@@ -39,6 +39,7 @@
     hudBallSave: document.getElementById('hud-ball-save'),
     btnPause: document.getElementById('btn-pause'),
     btnRestart: document.getElementById('btn-restart'),
+    playfieldShell: document.getElementById('playfield-shell'),
     canvas: document.getElementById('pinball-canvas'),
     btnFlipLeftSide: document.getElementById('btn-flip-left-side'),
     btnFlipRightSide: document.getElementById('btn-flip-right-side'),
@@ -226,6 +227,14 @@
     els.canvas.width = Core.TABLE_WIDTH * dpr;
     els.canvas.height = Core.TABLE_HEIGHT * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    if (els.playfieldShell) {
+      const availW = Math.max(120, els.playfieldShell.clientWidth - 4);
+      const availH = Math.max(180, els.playfieldShell.clientHeight - 4);
+      const scale = Math.min(availW / Core.TABLE_WIDTH, availH / Core.TABLE_HEIGHT);
+      els.canvas.style.width = `${Math.floor(Core.TABLE_WIDTH * scale)}px`;
+      els.canvas.style.height = `${Math.floor(Core.TABLE_HEIGHT * scale)}px`;
+    }
   }
 
   function gameLoop(ts) {
@@ -834,6 +843,12 @@
   window.addEventListener('resize', () => {
     if (activeScreen === 'game') resizeCanvas();
   });
+
+  if (typeof ResizeObserver !== 'undefined' && els.playfieldShell) {
+    new ResizeObserver(() => {
+      if (activeScreen === 'game') resizeCanvas();
+    }).observe(els.playfieldShell);
+  }
 
   runPreloader();
 })();

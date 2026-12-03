@@ -593,22 +593,11 @@ kbd {
   display: block;
   max-width: 100%;
   max-height: 100%;
-  aspect-ratio: 450 / 720;
-  width: auto;
-  height: 100%;
-  object-fit: contain;
   border-radius: 16px;
   border: 2px solid rgba(0, 240, 255, 0.42);
   box-shadow: 0 0 28px rgba(0, 240, 255, 0.22), inset 0 0 18px rgba(0, 0, 0, 0.6);
   background: #050a18;
   touch-action: none;
-}
-
-@media (max-aspect-ratio: 450 / 720) {
-  #pinball-canvas {
-    width: 100%;
-    height: auto;
-  }
 }
 
 /* Side Docks (shown on Landscape / Tablet / Desktop) */
