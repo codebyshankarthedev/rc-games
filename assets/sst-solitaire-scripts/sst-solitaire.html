@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta name="theme-color" content="#0b3b2c">
+  <title>SST Spider Solitaire — Master TPSSRRR</title>
+  <link rel="stylesheet" href="sst-solitaire.css?v=2">
+</head>
+<body>
+  <main id="app-stage" class="app-stage" aria-label="SST Spider Solitaire">
+    <!-- Persistent Global Controls (Exit & Audio Mute) -->
+    <div id="global-hud" class="global-hud">
+      <button id="btn-global-exit" class="icon-pill-btn" type="button" aria-label="Exit or Back">
+        <span aria-hidden="true">✕</span>
+      </button>
+      <button id="btn-global-mute" class="icon-pill-btn" type="button" aria-label="Toggle Audio">
+        <span id="mute-icon" aria-hidden="true">🔊</span>
+      </button>
+    </div>
+
+    <!-- PAGE 1: Landing / Preloader -->
+    <section id="page-1" class="screen screen-landing active" aria-label="Loading Screen">
+      <div class="landing-backdrop"></div>
+      <div class="landing-content">
+        <div class="brand-crest">
+          <span class="crest-eyebrow">QC CORE • TPSSRRR EDITION</span>
+          <h1 class="game-title">SST Spider<br><span>Solitaire</span></h1>
+          <p class="game-tagline">Match System Suitability Parameters, Objectives &amp; Acceptance Limits</p>
+        </div>
+
+        <div class="sst-preview-ribbon" aria-hidden="true">
+          <span class="stone-chip">%RSD</span>
+          <span class="stone-chip">Resolution</span>
+          <span class="stone-chip">Plate Count</span>
+          <span class="stone-chip">Tailing</span>
+          <span class="stone-chip">Retention</span>
+          <span class="stone-chip">Std Agr</span>
+          <span class="stone-chip">S/N</span>
+        </div>
+
+        <div class="loader-box">
+          <div id="loader-status-wrap" class="loader-status-wrap">
+            <div class="loader-track">
+              <div id="loader-fill" class="loader-fill"></div>
+            </div>
+            <div id="loader-percent" class="loader-percent">Loading Assets… 0%</div>
+          </div>
+          <button id="btn-p1-next" class="primary-cta hidden" type="button">
+            <span>Enter Game</span>
+            <span class="cta-arrow" aria-hidden="true">➜</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: Animated Demo (2.1 & 2.2 Slides) -->
+    <section id="page-2" class="screen screen-demo" aria-label="How to Play Demo">
+      <div class="hub-backdrop"></div>
+      <div class="demo-shell">
+        <header class="demo-header">
+          <span class="demo-kicker">HOW TO PLAY</span>
+          <h2 id="demo-title" class="demo-title">Match SST Pairs &amp; Chains</h2>
+        </header>
+
+        <div class="demo-viewport">
+          <!-- Slide 2.1: Matching & Fly-Up -->
+          <div id="demo-slide-1" class="demo-slide active">
+            <div class="demo-stage-card">
+              <div class="demo-mini-strip">
+                <span class="demo-strip-badge" id="demo-strip-rsd">%RSD: <strong id="demo-rsd-count">0/2</strong></span>
+                <span class="demo-strip-badge">Res: 0/2</span>
+                <span class="demo-strip-badge">Plate: 0/2</span>
+              </div>
+              <div class="demo-cards-arena">
+                <div class="demo-card param demo-card-target">
+                  <span class="dc-type">Parameter</span>
+                  <span class="dc-main">%RSD</span>
+                </div>
+                <div class="demo-card obj demo-card-mover">
+                  <span class="dc-type">Objective</span>
+                  <span class="dc-main">Precision</span>
+                </div>
+                <div class="demo-spark-burst" aria-hidden="true">✨</div>
+              </div>
+            </div>
+            <p class="demo-caption">
+              <strong>Match &amp; Collect:</strong> Drag or tap <strong>Objective</strong> onto its matching <strong>Parameter</strong> (and add the <strong>Acceptance Limit</strong> in Advanced &amp; Pro). Cleared sets fly up into the Collected Strip!
+            </p>
+          </div>
+
+          <!-- Slide 2.2: Flip, Park & Deal -->
+          <div id="demo-slide-2" class="demo-slide">
+            <div class="demo-stage-card">
+              <div class="demo-mechanics-grid">
+                <div class="demo-mech-col">
+                  <div class="demo-card back"></div>
+                  <div class="demo-card obj demo-park-mover">
+                    <span class="dc-type">Objective</span>
+                    <span class="dc-main">Efficiency</span>
+                  </div>
+                </div>
+                <div class="demo-mech-slot">
+                  <span class="slot-hint-lbl">HOLDING SLOT</span>
+                  <div class="demo-slot-box"></div>
+                </div>
+                <div class="demo-mech-deal">
+                  <div class="demo-deal-stack">DEAL</div>
+                  <span class="slot-hint-lbl">+5 CARDS</span>
+                </div>
+              </div>
+            </div>
+            <p class="demo-caption">
+              <strong>Uncover &amp; Strategize:</strong> Park cards in empty columns or <strong>Holding Slots</strong> to flip hidden cards underneath. Tap the <strong>Deal Pile</strong> when you need fresh cards!
+            </p>
+          </div>
+        </div>
+
+        <footer class="demo-footer">
+          <div class="demo-dots" role="tablist" aria-label="Demo slides">
+            <button id="demo-dot-0" class="demo-dot active" type="button" aria-label="Slide 1"></button>
+            <button id="demo-dot-1" class="demo-dot" type="button" aria-label="Slide 2"></button>
+          </div>
+          <div class="demo-actions">
+            <button id="btn-demo-skip" class="secondary-cta" type="button">Skip</button>
+            <button id="btn-demo-next" class="primary-cta" type="button">Next ➜</button>
+          </div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- PAGE 3: Level Select Hub (Home) -->
+    <section id="page-3" class="screen screen-hub" aria-label="Level Select">
+      <div class="hub-backdrop"></div>
+      <div class="hub-shell">
+        <header class="hub-header">
+          <span class="hub-eyebrow">CHOOSE DIFFICULTY</span>
+          <h2 class="hub-title">SST Spider Solitaire</h2>
+        </header>
+
+        <div class="levels-grid" id="levels-grid">
+          <!-- BASIC CARD -->
+          <article class="level-card selected" data-level="basic" tabindex="0" role="button" aria-pressed="true">
+            <div class="level-top-row">
+              <span class="level-tier-badge tier-basic">TIER 1</span>
+              <span id="badge-basic-status" class="level-status-pill">Ready</span>
+            </div>
+            <h3 class="level-name">BASIC</h3>
+            <p class="level-desc">2-card pairs (Param + Obj) • 2 Holding Slots • -5s penalty</p>
+            <div class="level-stars-row" id="stars-basic"></div>
+          </article>
+
+          <!-- ADVANCED CARD -->
+          <article class="level-card locked" data-level="advanced" tabindex="0" role="button" aria-pressed="false">
+            <div class="level-top-row">
+              <span class="level-tier-badge tier-adv">TIER 2</span>
+              <span id="badge-adv-status" class="level-status-pill">Locked</span>
+            </div>
+            <h3 class="level-name">ADVANCED</h3>
+            <p class="level-desc">3-card chains (Param + Obj + Limit) • 1 Holding Slot • -10s penalty</p>
+            <div class="level-stars-row" id="stars-advanced"></div>
+            <div id="lock-advanced" class="lock-overlay">
+              <span class="lock-icon" aria-hidden="true">🔒</span>
+              <span class="lock-text">Earn 3 Basic ★ to Unlock</span>
+            </div>
+          </article>
+
+          <!-- PRO CARD -->
+          <article class="level-card locked" data-level="pro" tabindex="0" role="button" aria-pressed="false">
+            <div class="level-top-row">
+              <span class="level-tier-badge tier-pro">TIER 3</span>
+              <span id="badge-pro-status" class="level-status-pill">Locked</span>
+            </div>
+            <h3 class="level-name">PRO</h3>
+            <p class="level-desc">3-card chains • 0 Holding Slots • 0 Mistakes • 10 Daily ★</p>
+            <div class="level-daily-row" id="stars-pro"></div>
+            <div id="lock-pro" class="lock-overlay">
+              <span class="lock-icon" aria-hidden="true">🔒</span>
+              <span class="lock-text">Earn 3 Advanced ★ to Unlock</span>
+            </div>
+          </article>
+        </div>
+
+        <footer class="hub-footer">
+          <button id="btn-hub-demo" class="secondary-cta" type="button">📖 Demo</button>
+          <button id="btn-hub-play" class="primary-cta" type="button">Play Selected ➜</button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- PAGE 4: Main Gameplay Board -->
+    <section id="page-4" class="screen screen-play" aria-label="Solitaire Gameplay Board">
+      <div class="table-backdrop"></div>
+
+      <div class="board-layout">
+        <!-- Top HUD Bar -->
+        <header class="play-topbar">
+          <div class="topbar-left-spacer"></div>
+          <div class="topbar-center">
+            <span id="hud-level-pill" class="hud-level-pill">BASIC</span>
+            <span id="hud-sets-pill" class="hud-sets-pill">0 / 14</span>
+          </div>
+          <div class="topbar-right">
+            <div id="hud-timer" class="hud-timer" aria-live="polite">03:00</div>
+            <div class="topbar-mute-spacer"></div>
+          </div>
+        </header>
+
+        <!-- 7-Parameter Collected Strip (Warm amber stone pills) -->
+        <section id="collected-strip" class="collected-strip" aria-label="Collected SST Parameters"></section>
+
+        <!-- Main Play Area: Tableau + Controls (Adapts portrait bottom bar <-> landscape side rail) -->
+        <div class="play-workspace">
+          <div id="tableau-grid" class="tableau-grid" aria-label="Solitaire Columns"></div>
+
+          <aside class="controls-dock" aria-label="Holding Slots and Actions">
+            <div id="holding-slots-wrap" class="holding-slots-wrap"></div>
+
+            <div class="action-buttons-wrap">
+              <button id="btn-undo" class="action-btn" type="button" disabled>
+                <span class="action-ico" aria-hidden="true">↩</span>
+                <span class="action-lbl">Undo</span>
+              </button>
+              <button id="btn-hint" class="action-btn" type="button">
+                <span class="action-ico" aria-hidden="true">💡</span>
+                <span class="action-lbl">Hint</span>
+              </button>
+              <button id="btn-deal" class="deal-btn" type="button">
+                <div class="deal-card-visual">
+                  <span id="deal-count-badge" class="deal-count-badge">10</span>
+                </div>
+                <span class="action-lbl">Deal</span>
+              </button>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Toast for harmless feedback (e.g. duplicate card role / slot limit) -->
+      <div id="board-toast" class="board-toast" aria-live="polite"></div>
+
+      <!-- Layer for flying cleared cards & sparkles -->
+      <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+      <!-- Layer for active dragged card ghost -->
+      <div id="drag-layer" class="drag-layer" aria-hidden="true"></div>
+
+      <!-- PAGES 5, 9, 13 & 6, 7, 8, 10, 11, 12, 14, 15, 16 + Deadlock Feedback Dialogs -->
+      <div id="board-modal-backdrop" class="board-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div id="board-modal-card" class="board-modal-card">
+          <div id="modal-badge" class="modal-badge"></div>
+          <h2 id="modal-title" class="modal-title"></h2>
+          <p id="modal-subtitle" class="modal-subtitle"></p>
+          <div id="modal-detail" class="modal-detail"></div>
+          <div id="modal-stars" class="modal-stars"></div>
+          <div id="modal-actions" class="modal-actions"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="sst-solitaire-core.js?v=1"></script>
+  <script src="sst-solitaire-audio.js?v=1"></script>
+  <script src="sst-solitaire.js?v=1"></script>
+</body>
+</html>

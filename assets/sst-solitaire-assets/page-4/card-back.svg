@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 280" width="200" height="280">
+  <defs>
+    <linearGradient id="cbBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0e3b43"/>
+      <stop offset="50%" stop-color="#0b2833"/>
+      <stop offset="100%" stop-color="#071d26"/>
+    </linearGradient>
+    <linearGradient id="cbGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffe799"/>
+      <stop offset="50%" stop-color="#e3a842"/>
+      <stop offset="100%" stop-color="#b7771d"/>
+    </linearGradient>
+    <pattern id="cbLattice" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M10 0 L20 10 L10 20 L0 10 Z" fill="none" stroke="#e3a842" stroke-opacity="0.14" stroke-width="1"/>
+      <circle cx="10" cy="10" r="1.5" fill="#ffe799" fill-opacity="0.18"/>
+    </pattern>
+  </defs>
+  <rect width="200" height="280" rx="16" fill="#fffdf5"/>
+  <rect x="6" y="6" width="188" height="268" rx="12" fill="url(#cbBg)"/>
+  <rect x="12" y="12" width="176" height="256" rx="9" fill="url(#cbLattice)" stroke="url(#cbGold)" stroke-width="2"/>
+  <rect x="18" y="18" width="164" height="244" rx="6" fill="none" stroke="#e3a842" stroke-opacity="0.45" stroke-width="1"/>
+  <g fill="url(#cbGold)" opacity="0.85">
+    <circle cx="25" cy="25" r="3"/>
+    <circle cx="175" cy="25" r="3"/>
+    <circle cx="25" cy="255" r="3"/>
+    <circle cx="175" cy="255" r="3"/>
+  </g>
+  <g transform="translate(100,140)">
+    <polygon points="0,-46 38,-22 38,22 0,46 -38,22 -38,-22" fill="#09212a" stroke="url(#cbGold)" stroke-width="2.5"/>
+    <polygon points="0,-36 30,-17 30,17 0,36 -30,17 -30,-17" fill="none" stroke="#ffe799" stroke-opacity="0.4" stroke-width="1"/>
+    <g stroke="url(#cbGold)" stroke-width="2.2" stroke-linecap="round" fill="none">
+      <path d="M-8,-6 C-18,-18 -24,-14 -26,-24"/>
+      <path d="M8,-6 C18,-18 24,-14 26,-24"/>
+      <path d="M-10,0 C-20,-4 -24,4 -28,2"/>
+      <path d="M10,0 C20,-4 24,4 28,2"/>
+      <path d="M-9,6 C-18,16 -24,14 -25,24"/>
+      <path d="M9,6 C18,16 24,14 25,24"/>
+      <path d="M-6,10 C-12,22 -14,26 -12,30"/>
+      <path d="M6,10 C12,22 14,26 12,30"/>
+    </g>
+    <ellipse cx="0" cy="-7" rx="7" ry="6" fill="url(#cbGold)"/>
+    <ellipse cx="0" cy="6" rx="10" ry="12" fill="url(#cbGold)"/>
+    <circle cx="0" cy="6" r="4.5" fill="#09212a"/>
+    <circle cx="0" cy="6" r="2" fill="#ffe799"/>
+  </g>
+</svg>
+

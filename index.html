@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <title>RC Games — Interactive Mini-Game Arcade</title>
+  <style>
+    :root {
+      --bg: #040814;
+      --bg-panel: #0a1428;
+      --card-bg: #091326;
+      --cyan: #00d2d3;
+      --gold: #ffd32a;
+      --purple: #9d4edd;
+      --emerald: #10b981;
+      --border: rgba(0, 210, 211, 0.24);
+      --text-muted: #93abc4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 15% 10%, rgba(0, 210, 211, 0.14), transparent 35%),
+        radial-gradient(circle at 85% 15%, rgba(157, 78, 221, 0.16), transparent 38%),
+        var(--bg);
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding-bottom: 48px;
+      min-height: 100vh;
+    }
+
+    .app-header {
+      padding: 24px 20px 18px;
+      border-bottom: 1px solid rgba(0, 210, 211, 0.2);
+      background: rgba(4, 8, 20, 0.72);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .header-text {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .app-title {
+      font-size: clamp(1.4rem, 3vw, 1.9rem);
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      background: linear-gradient(90deg, #00d2d3, #9d4edd, #ffd32a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-transform: uppercase;
+    }
+
+    .app-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search-input {
+      background: rgba(9, 19, 38, 0.9);
+      border: 1px solid var(--border);
+      color: #ffffff;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      min-width: 210px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-input::placeholder {
+      color: #6e859e;
+    }
+
+    .search-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(0, 210, 211, 0.18);
+    }
+
+    .game-count-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--cyan);
+      background: rgba(0, 210, 211, 0.12);
+      border: 1px solid rgba(0, 210, 211, 0.35);
+      padding: 7px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+
+    .filter-bar {
+      max-width: 1180px;
+      margin: 20px auto 0;
+      padding: 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      background: rgba(9, 19, 38, 0.85);
+      border: 1px solid rgba(147, 171, 196, 0.25);
+      color: #c5d6e8;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--cyan);
+      color: #ffffff;
+    }
+
+    .filter-btn.active {
+      background: linear-gradient(90deg, rgba(0, 210, 211, 0.24), rgba(157, 78, 221, 0.24));
+      border-color: var(--cyan);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(0, 210, 211, 0.2);
+    }
+
+    .gallery-section {
+      display: block;
+      padding: 24px 20px 12px;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .game-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 24px;
+      justify-content: center;
+      margin: 0 auto;
+    }
+
+    .game-poster {
+      position: relative;
+      display: block;
+      text-decoration: none;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 210, 211, 0.3);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      background: var(--card-bg);
+    }
+
+    .game-poster[hidden] {
+      display: none;
+    }
+
+    .game-poster:hover,
+    .game-poster:focus-visible {
+      transform: translateY(-6px);
+      box-shadow: 0 18px 40px rgba(0, 210, 211, 0.35);
+      border-color: var(--cyan);
+      outline: none;
+    }
+
+    .poster-card-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 14;
+      background: #060d1a;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .poster-orbital-slingshot .poster-card-wrap {
+      background: radial-gradient(circle at 50% 35%, #1a2a6c 0%, #0d122b 50%, #040814 100%);
+    }
+
+    .poster-tetris .poster-card-wrap {
+      background: radial-gradient(circle at 50% 35%, #7209b7 0%, #1a103c 50%, #040814 100%);
+    }
+
+    .poster-conveyor-sorter .poster-card-wrap {
+      background: radial-gradient(circle at 50% 35%, #00f0ff 0%, #0e1e3e 50%, #040814 100%);
+    }
+
+    .poster-sst-solitaire .poster-card-wrap {
+      background: radial-gradient(circle at 50% 35%, #0f4c39 0%, #07261c 55%, #040814 100%);
+    }
+
+    .poster-card-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      z-index: 1;
+      transition: transform 0.3s ease;
+    }
+
+    .game-poster:hover .poster-card-image {
+      transform: scale(1.04);
+    }
+
+    .poster-overlay {
+      position: relative;
+      z-index: 2;
+      padding: 20px 14px 16px;
+      background: linear-gradient(180deg, rgba(4, 8, 20, 0) 0%, rgba(4, 8, 20, 0.86) 35%, rgba(4, 8, 20, 0.98) 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .poster-badge {
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 6px;
+      align-self: flex-start;
+      background: rgba(0, 210, 211, 0.2);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 210, 211, 0.4);
+    }
+
+    .poster-badge.badge-tetris {
+      background: rgba(0, 240, 255, 0.2);
+      color: #00f0ff;
+      border-color: rgba(0, 240, 255, 0.4);
+    }
+
+    .poster-badge.badge-conveyor {
+      background: rgba(0, 230, 118, 0.2);
+      color: #00e676;
+      border-color: rgba(0, 230, 118, 0.4);
+    }
+
+    .poster-badge.badge-solitaire {
+      background: rgba(255, 211, 42, 0.2);
+      color: #fde047;
+      border-color: rgba(255, 211, 42, 0.45);
+    }
+
+    .poster-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .poster-desc {
+      font-size: 0.78rem;
+      line-height: 1.35;
+      color: #b5c7da;
+    }
+
+    .poster-cta {
+      font-size: 0.76rem;
+      color: #d6e6f5;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+    }
+
+    .poster-cta span {
+      color: var(--cyan);
+      font-weight: 800;
+    }
+
+    .poster-sst-solitaire .poster-cta span {
+      color: #fde047;
+    }
+
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .empty-state.visible {
+      display: block;
+    }
+
+    @media (max-width: 540px) {
+      .search-input {
+        width: 100%;
+      }
+
+      .header-controls {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-text">
+        <h1 class="app-title">RC Games</h1>
+        <span class="app-subtitle">Aurobindo QC Core &amp; TPSSRRR Mini-Game Arcade</span>
+      </div>
+      <div class="header-controls">
+        <input type="search" id="game-search" class="search-input" placeholder="Search games..." aria-label="Search games">
+        <span class="game-count-pill" id="game-count-pill">4 Games</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="filter-bar" aria-label="Game categories">
+    <button type="button" class="filter-btn active" data-category="all">All Games</button>
+    <button type="button" class="filter-btn" data-category="arcade">Arcade &amp; Physics</button>
+    <button type="button" class="filter-btn" data-category="puzzle">Puzzle &amp; Sorting</button>
+    <button type="button" class="filter-btn" data-category="card">Card &amp; Strategy</button>
+  </nav>
+
+  <!-- ====================================================================
+       FEATURED RC GAMES GALLERY
+       ==================================================================== -->
+  <main class="gallery-section active" id="games">
+    <div class="game-gallery">
+      <!-- 1. ORBITAL SLINGSHOT -->
+      <a class="game-poster poster-orbital-slingshot playable-poster"
+        data-category="arcade"
+        data-title="orbital slingshot astrodynamics gravity probe space"
+        href="assets/orbital-slingshot-scripts/orbital-slingshot.html?v=1&amp;from=games"
+        aria-label="Play Orbital Slingshot">
+        <div class="poster-card-wrap">
+          <img src="assets/orbital-slingshot-assets/page-1/page-1-bg.png" alt="Orbital Slingshot"
+            class="poster-card-image">
+          <div class="poster-overlay">
+            <span class="poster-badge">Astrodynamics</span>
+            <div class="poster-title">Orbital Slingshot</div>
+            <p class="poster-desc">Plot gravity-assist trajectories past planets and hazards to reach the wormhole.</p>
+            <div class="poster-cta"><span>▶</span> Tap to Play</div>
+          </div>
+        </div>
+      </a>
+
+      <!-- 2. TETRIS -->
+      <a class="game-poster poster-tetris playable-poster"
+        data-category="puzzle"
+        data-title="tetris qc synthesis blocks puzzle"
+        href="assets/tetris-scripts/tetris.html?v=1&amp;from=games" aria-label="Play Tetris">
+        <div class="poster-card-wrap">
+          <img src="assets/tetris-assets/page-1/page-1-bg.png" alt="Tetris" class="poster-card-image">
+          <div class="poster-overlay">
+            <span class="poster-badge badge-tetris">QC Synthesis</span>
+            <div class="poster-title">Tetris</div>
+            <p class="poster-desc">Stack falling tetrominoes, chain line clears, and master precision matrix levels.</p>
+            <div class="poster-cta"><span>▶</span> Tap to Play</div>
+          </div>
+        </div>
+      </a>
+
+      <!-- 3. CONVEYOR SORTER -->
+      <a class="game-poster poster-conveyor-sorter playable-poster"
+        data-category="puzzle"
+        data-title="conveyor sorter qc sorting letters numbers arcade"
+        href="assets/conveyor-sorter-scripts/conveyor-sorter.html?v=1&amp;from=games"
+        aria-label="Play Conveyor Sorter">
+        <div class="poster-card-wrap">
+          <img src="assets/conveyor-sorter-assets/page-1/page-1-bg.png" alt="Conveyor Sorter"
+            class="poster-card-image">
+          <div class="poster-overlay">
+            <span class="poster-badge badge-conveyor">QC Sorting</span>
+            <div class="poster-title">Conveyor Sorter</div>
+            <p class="poster-desc">Route incoming symbols into the right containers before the belt speeds up.</p>
+            <div class="poster-cta"><span>▶</span> Tap to Play</div>
+          </div>
+        </div>
+      </a>
+
+      <!-- 4. SST SPIDER SOLITAIRE -->
+      <a class="game-poster poster-sst-solitaire playable-poster"
+        data-category="card"
+        data-title="sst spider solitaire tpssrrr card strategy"
+        href="assets/sst-solitaire-scripts/sst-solitaire.html?v=1&amp;from=games"
+        aria-label="Play SST Spider Solitaire">
+        <div class="poster-card-wrap">
+          <img src="assets/sst-solitaire-assets/page-1/page-1-bg.jpg" alt="SST Spider Solitaire"
+            class="poster-card-image">
+          <div class="poster-overlay">
+            <span class="poster-badge badge-solitaire">TPSSRRR Card Strategy</span>
+            <div class="poster-title">SST Spider Solitaire</div>
+            <p class="poster-desc">Match 7 System Suitability parameters, objectives, and limits across 3 tiers.</p>
+            <div class="poster-cta"><span>▶</span> Tap to Play</div>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <div class="empty-state" id="empty-state">No games match your search. Try clearing the filter.</div>
+  </main>
+
+  <!-- Hidden RC Game Gallery for compatibility and testing (no duplicates displayed) -->
+  <div id="rc-game-gallery" style="display: none !important;" aria-hidden="true">
+    <a class="game-poster poster-orbital-slingshot playable-poster"
+      href="assets/orbital-slingshot-scripts/orbital-slingshot.html?v=1&amp;from=rc-games"
+      aria-label="Play Orbital Slingshot">
+      <div class="poster-card-wrap">
+        <img src="assets/orbital-slingshot-assets/page-1/page-1-bg.png" alt="Orbital Slingshot"
+          class="poster-card-image">
+        <div class="poster-overlay">
+          <span class="poster-badge">Astrodynamics</span>
+          <div class="poster-title">Orbital Slingshot</div>
+          <div class="poster-cta"><span>▶</span> Tap to Launch</div>
+        </div>
+      </div>
+    </a>
+
+    <a class="game-poster poster-tetris playable-poster"
+      href="assets/tetris-scripts/tetris.html?v=1&amp;from=rc-games" aria-label="Play Tetris">
+      <div class="poster-card-wrap">
+        <img src="assets/tetris-assets/page-1/page-1-bg.png" alt="Tetris" class="poster-card-image">
+        <div class="poster-overlay">
+          <span class="poster-badge badge-tetris">QC Synthesis</span>
+          <div class="poster-title">Tetris</div>
+          <div class="poster-cta"><span>▶</span> Tap to Launch</div>
+        </div>
+      </div>
+    </a>
+
+    <a class="game-poster poster-conveyor-sorter playable-poster"
+      href="assets/conveyor-sorter-scripts/conveyor-sorter.html?v=1&amp;from=rc-games"
+      aria-label="Play Conveyor Sorter">
+      <div class="poster-card-wrap">
+        <img src="assets/conveyor-sorter-assets/page-1/page-1-bg.png" alt="Conveyor Sorter"
+          class="poster-card-image">
+        <div class="poster-overlay">
+          <span class="poster-badge badge-conveyor">QC Sorting</span>
+          <div class="poster-title">Conveyor Sorter</div>
+          <div class="poster-cta"><span>▶</span> Tap to Launch</div>
+        </div>
+      </div>
+    </a>
+
+    <a class="game-poster poster-sst-solitaire playable-poster"
+      href="assets/sst-solitaire-scripts/sst-solitaire.html?v=1&amp;from=rc-games"
+      aria-label="Play SST Spider Solitaire">
+      <div class="poster-card-wrap">
+        <img src="assets/sst-solitaire-assets/page-1/page-1-bg.jpg" alt="SST Spider Solitaire"
+          class="poster-card-image">
+        <div class="poster-overlay">
+          <span class="poster-badge badge-solitaire">TPSSRRR Card Strategy</span>
+          <div class="poster-title">SST Spider Solitaire</div>
+          <div class="poster-cta"><span>▶</span> Tap to Launch</div>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <script>
+    (function () {
+      const searchInput = document.getElementById('game-search');
+      const filterButtons = Array.from(document.querySelectorAll('.filter-btn'));
+      const posters = Array.from(document.querySelectorAll('#games .game-poster'));
+      const countPill = document.getElementById('game-count-pill');
+      const emptyState = document.getElementById('empty-state');
+      let activeCategory = 'all';
+
+      function applyFilters() {
+        const query = (searchInput.value || '').trim().toLowerCase();
+        let visibleCount = 0;
+
+        posters.forEach((poster) => {
+          const category = poster.getAttribute('data-category') || '';
+          const haystack = (poster.getAttribute('data-title') || poster.textContent || '').toLowerCase();
+          const matchesCategory = activeCategory === 'all' || category === activeCategory;
+          const matchesQuery = !query || haystack.includes(query);
+          const show = matchesCategory && matchesQuery;
+          poster.hidden = !show;
+          if (show) visibleCount += 1;
+        });
+
+        countPill.textContent = visibleCount === 1 ? '1 Game' : `${visibleCount} Games`;
+        emptyState.classList.toggle('visible', visibleCount === 0);
+      }
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.getAttribute('data-category') || 'all';
+          filterButtons.forEach((b) => b.classList.toggle('active', b === btn));
+          applyFilters();
+        });
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+    })();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js');
+      });
+    }
+  </script>
+</body>
+
+</html>
