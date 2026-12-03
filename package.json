@@ -1,10 +1,10 @@
 {
   "name": "rc-games",
   "version": "1.0.0",
-  "description": "RC Games — Unified Mini-Game Arcade (Orbital Slingshot, Tetris, Conveyor Sorter, SST Spider Solitaire)",
+  "description": "RC Games — Unified Mini-Game Arcade (Orbital Slingshot, Tetris, Conveyor Sorter, SST Spider Solitaire, Neon Pinball)",
   "main": "index.html",
   "scripts": {
-    "test": "node --test tests/orbital-slingshot.test.cjs tests/tetris.test.cjs tests/conveyor-sorter.test.cjs tests/sst-solitaire.test.cjs",
+    "test": "node --test tests/orbital-slingshot.test.cjs tests/tetris.test.cjs tests/conveyor-sorter.test.cjs tests/sst-solitaire.test.cjs tests/pinball.test.cjs",
     "build": "node build.cjs",
     "start": "npx serve ."
   },

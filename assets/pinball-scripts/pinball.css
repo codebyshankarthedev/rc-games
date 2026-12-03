@@ -1,0 +1,809 @@
+/* ==========================================================================
+   Neon Pinball — Responsive Zero-Overlay Styles (All Devices)
+   Fits portrait, short landscape (e.g. 667x375), tablet, and desktop cleanly.
+   ========================================================================== */
+
+:root {
+  --bg: #040814;
+  --panel: rgba(9, 18, 38, 0.88);
+  --cyan: #00f0ff;
+  --magenta: #ec4899;
+  --gold: #ffd32a;
+  --purple: #9d4edd;
+  --emerald: #10b981;
+  --danger: #ff1744;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at center, #0c1733 0%, #03060f 100%);
+  color: var(--text);
+  font-family: var(--font);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.app-stage {
+  position: relative;
+  width: 100%;
+  max-width: 1200px;
+  height: 100dvh;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--bg);
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.75);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* Global Top Corner Controls */
+.global-corners {
+  position: absolute;
+  top: calc(8px + env(safe-area-inset-top));
+  left: calc(10px + env(safe-area-inset-left));
+  right: calc(10px + env(safe-area-inset-right));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+  z-index: 40;
+}
+
+.corner-right {
+  display: flex;
+  gap: 8px;
+}
+
+.corner-pill {
+  pointer-events: auto;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 240, 255, 0.45);
+  background: rgba(6, 14, 30, 0.88);
+  color: #e2e8f0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.corner-pill.icon-only {
+  width: 34px;
+  padding: 0;
+}
+
+.corner-pill:active {
+  transform: scale(0.94);
+}
+
+/* Screens */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.screen.active {
+  display: flex;
+}
+
+.landing-bg, .hub-bg, .table-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.landing-bg {
+  background-image: linear-gradient(180deg, rgba(4, 8, 20, 0.35) 0%, rgba(4, 8, 20, 0.88) 100%),
+    url('../pinball-assets/page-1/page-1-bg.jpg');
+}
+
+.hub-bg {
+  background-image: linear-gradient(180deg, rgba(4, 8, 20, 0.72) 0%, rgba(4, 8, 20, 0.94) 100%),
+    url('../pinball-assets/page-4/table-backdrop.jpg');
+}
+
+.table-bg {
+  background-image: linear-gradient(180deg, rgba(4, 8, 20, 0.45) 0%, rgba(4, 8, 20, 0.7) 100%),
+    url('../pinball-assets/page-4/table-backdrop.jpg');
+}
+
+/* Shared Buttons */
+.eyebrow-pill {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(0, 240, 255, 0.14);
+  border: 1px solid rgba(0, 240, 255, 0.45);
+  color: var(--cyan);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.btn-primary, .btn-secondary {
+  border: none;
+  border-radius: 12px;
+  padding: 12px 18px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #00f0ff 0%, #3b82f6 55%, #9d4edd 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 20px rgba(0, 240, 255, 0.35);
+}
+
+.btn-secondary {
+  background: rgba(15, 29, 58, 0.9);
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  color: #e2e8f0;
+}
+
+.btn-primary:active, .btn-secondary:active {
+  transform: scale(0.97);
+}
+
+/* ==========================================================================
+   PAGE 1: LANDING & PRELOADER
+   ========================================================================== */
+.landing-inner {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(52px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom));
+  text-align: center;
+  gap: 16px;
+}
+
+.landing-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.landing-emblem {
+  width: clamp(56px, 11vh, 84px);
+  height: clamp(56px, 11vh, 84px);
+  filter: drop-shadow(0 0 18px rgba(0, 240, 255, 0.45));
+}
+
+.landing-title {
+  font-size: clamp(1.85rem, 5vw, 3rem);
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #ffffff, #00f0ff, #ec4899);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.landing-subtitle {
+  font-size: clamp(0.82rem, 2vw, 1rem);
+  color: #cbd5e1;
+}
+
+.landing-actions {
+  width: min(420px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.preloader-card {
+  background: var(--panel);
+  border: 1px solid rgba(0, 240, 255, 0.3);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.preloader-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--cyan);
+  margin-bottom: 8px;
+}
+
+.preloader-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.preloader-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #00f0ff, #ec4899);
+  transition: width 0.2s ease;
+}
+
+.preloader-status {
+  margin-top: 6px;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.cta-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn-giant {
+  width: 100%;
+  padding: 14px 20px;
+  font-size: 1.05rem;
+}
+
+.cta-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+  .landing-inner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    padding-top: 46px;
+  }
+  .landing-hero {
+    flex: 1;
+    max-width: 46%;
+  }
+  .landing-actions {
+    flex: 1;
+    max-width: 380px;
+  }
+  .landing-emblem {
+    width: 52px;
+    height: 52px;
+  }
+}
+
+/* ==========================================================================
+   PAGE 2 & PAGE 3: SCROLLABLE HUBS
+   ========================================================================== */
+.screen-scroll {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  overflow-y: auto;
+  padding: calc(52px + env(safe-area-inset-top)) 18px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 960px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.page-header {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.page-header h2 {
+  font-size: clamp(1.3rem, 3.5vw, 1.9rem);
+  font-weight: 900;
+}
+
+.page-header p {
+  font-size: 0.88rem;
+  color: #cbd5e1;
+}
+
+.stats-bar {
+  display: flex;
+  gap: 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 14px;
+}
+
+.guide-card {
+  background: var(--panel);
+  border: 1px solid rgba(0, 240, 255, 0.28);
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.guide-card img {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  border-radius: 12px;
+}
+
+.guide-card h3 {
+  font-size: 0.96rem;
+  color: var(--cyan);
+  margin-bottom: 4px;
+}
+
+.guide-card p {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: #cbd5e1;
+}
+
+kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.sticky-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  padding-top: 6px;
+}
+
+/* Skins & Sectors */
+.skins-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.skin-chip {
+  background: rgba(15, 29, 58, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.skin-chip.active {
+  border-color: var(--cyan);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
+}
+
+.skin-chip.locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.skin-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+
+.sector-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.sector-card {
+  background: var(--panel);
+  border: 1px solid rgba(0, 240, 255, 0.3);
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  color: #ffffff;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.sector-card:hover:not(.locked) {
+  transform: translateY(-3px);
+  border-color: var(--cyan);
+}
+
+.sector-card.locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+  border-color: rgba(148, 163, 184, 0.22);
+}
+
+.sector-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--cyan);
+}
+
+.sector-stars {
+  color: var(--gold);
+  letter-spacing: 2px;
+}
+
+.sector-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.sector-meta {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   PAGE 4: ACTIVE PINBALL WORKSPACE (ZERO OVERLAP ON ALL VIEWPORTS)
+   ========================================================================== */
+#screen-game {
+  padding-top: calc(46px + env(safe-area-inset-top));
+}
+
+.game-hud {
+  position: relative;
+  z-index: 5;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 10px 6px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: rgba(9, 18, 38, 0.9);
+  border: 1px solid rgba(0, 240, 255, 0.28);
+}
+
+.hud-metric {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.hud-label {
+  font-size: 0.62rem;
+  color: var(--muted);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.hud-value {
+  font-size: clamp(0.85rem, 2.2vw, 1.05rem);
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.accent-gold {
+  color: var(--gold);
+}
+
+.hud-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.save-badge {
+  font-size: 0.66rem;
+  font-weight: 900;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid var(--emerald);
+  color: #6ee7b7;
+  animation: pulseBadge 1.1s infinite;
+}
+
+@keyframes pulseBadge {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.hud-mini-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  background: rgba(15, 29, 58, 0.9);
+  color: #ffffff;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.game-workspace {
+  position: relative;
+  z-index: 3;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 0 10px 6px;
+}
+
+.playfield-shell {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#pinball-canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 450 / 720;
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 16px;
+  border: 2px solid rgba(0, 240, 255, 0.42);
+  box-shadow: 0 0 28px rgba(0, 240, 255, 0.22), inset 0 0 18px rgba(0, 0, 0, 0.6);
+  background: #050a18;
+  touch-action: none;
+}
+
+@media (max-aspect-ratio: 450 / 720) {
+  #pinball-canvas {
+    width: 100%;
+    height: auto;
+  }
+}
+
+/* Side Docks (shown on Landscape / Tablet / Desktop) */
+.side-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: clamp(112px, 16vw, 156px);
+  flex-shrink: 0;
+}
+
+.arcade-btn {
+  border-radius: 14px;
+  border: 2px solid rgba(0, 240, 255, 0.45);
+  background: linear-gradient(180deg, rgba(16, 34, 68, 0.95) 0%, rgba(8, 17, 36, 0.98) 100%);
+  color: #ffffff;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 14px 10px;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.55);
+  touch-action: none;
+  transition: transform 0.06s ease, border-color 0.08s ease;
+}
+
+.arcade-btn.pressed,
+.arcade-btn:active {
+  transform: translateY(3px);
+  border-color: var(--gold);
+  background: linear-gradient(180deg, rgba(0, 240, 255, 0.28) 0%, rgba(20, 42, 82, 0.98) 100%);
+}
+
+.flip-right {
+  border-color: rgba(236, 72, 153, 0.5);
+}
+
+.launch-btn, .center-action-btn {
+  border-color: rgba(255, 211, 42, 0.55);
+}
+
+.btn-icon-lg {
+  font-size: 1.25rem;
+}
+
+.btn-caption {
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
+
+.btn-kbd {
+  font-size: 0.66rem;
+  color: var(--muted);
+}
+
+.plunger-meter {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  border: 1px solid rgba(255, 211, 42, 0.35);
+}
+
+.plunger-meter-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #00f0ff, #ffd32a, #ff1744);
+}
+
+/* Portrait Deck (shown ONLY in portrait orientation; hidden in landscape) */
+.portrait-deck {
+  display: none;
+  position: relative;
+  z-index: 5;
+  flex-shrink: 0;
+  padding: 6px 10px 10px;
+  gap: 8px;
+  grid-template-columns: 1fr 1.1fr 1fr;
+}
+
+.portrait-deck .arcade-btn {
+  padding: 13px 6px;
+  font-size: 0.84rem;
+}
+
+@media (orientation: portrait) {
+  .side-dock {
+    display: none;
+  }
+  .portrait-deck {
+    display: grid;
+  }
+}
+
+/* Ultra-short landscape mobile (e.g. 667x375) */
+@media (orientation: landscape) and (max-height: 460px) {
+  #screen-game {
+    padding-top: 42px;
+  }
+  .game-hud {
+    padding: 4px 10px;
+    margin-bottom: 4px;
+  }
+  .arcade-btn {
+    padding: 9px 6px;
+    gap: 2px;
+  }
+  .btn-kbd {
+    display: none;
+  }
+  .side-dock {
+    width: 104px;
+    gap: 8px;
+  }
+}
+
+/* ==========================================================================
+   MODAL OVERLAY (ONLY ON DEMAND: RULES / PAUSE / RESULT)
+   ========================================================================== */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  background: rgba(2, 6, 16, 0.78);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-card {
+  width: min(440px, 100%);
+  max-height: 88dvh;
+  overflow-y: auto;
+  background: #0a1428;
+  border: 1px solid rgba(0, 240, 255, 0.45);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-head h3 {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: var(--cyan);
+}
+
+.modal-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.modal-body {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.modal-stars {
+  font-size: 1.8rem;
+  text-align: center;
+  color: var(--gold);
+  letter-spacing: 4px;
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.modal-actions button {
+  flex: 1 1 120px;
+}

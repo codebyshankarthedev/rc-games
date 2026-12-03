@@ -274,6 +274,12 @@
       border-color: rgba(255, 211, 42, 0.45);
     }
 
+    .poster-badge.badge-pinball {
+      background: rgba(236, 72, 153, 0.22);
+      color: #f472b6;
+      border-color: rgba(236, 72, 153, 0.45);
+    }
+
     .poster-title {
       font-size: 1.12rem;
       font-weight: 800;
@@ -339,7 +345,7 @@
       </div>
       <div class="header-controls">
         <input type="search" id="game-search" class="search-input" placeholder="Search games..." aria-label="Search games">
-        <span class="game-count-pill" id="game-count-pill">4 Games</span>
+        <span class="game-count-pill" id="game-count-pill">5 Games</span>
       </div>
     </div>
   </header>
@@ -425,6 +431,24 @@
           </div>
         </div>
       </a>
+
+      <!-- 5. NEON PINBALL -->
+      <a class="game-poster poster-pinball playable-poster"
+        data-category="arcade"
+        data-title="neon pinball arcade physics flippers bumpers multiball"
+        href="assets/pinball-scripts/pinball.html?v=1&amp;from=games"
+        aria-label="Play Neon Pinball">
+        <div class="poster-card-wrap">
+          <img src="assets/pinball-assets/page-1/page-1-bg.jpg" alt="Neon Pinball"
+            class="poster-card-image">
+          <div class="poster-overlay">
+            <span class="poster-badge badge-pinball">Arcade Pinball</span>
+            <div class="poster-title">Neon Pinball</div>
+            <p class="poster-desc">Fire precision flippers, clear drop banks, and unleash Multiball across 6 sectors.</p>
+            <div class="poster-cta"><span>▶</span> Tap to Play</div>
+          </div>
+        </div>
+      </a>
     </div>
 
     <div class="empty-state" id="empty-state">No games match your search. Try clearing the filter.</div>
@@ -481,6 +505,20 @@
         <div class="poster-overlay">
           <span class="poster-badge badge-solitaire">TPSSRRR Card Strategy</span>
           <div class="poster-title">SST Spider Solitaire</div>
+          <div class="poster-cta"><span>▶</span> Tap to Launch</div>
+        </div>
+      </div>
+    </a>
+
+    <a class="game-poster poster-pinball playable-poster"
+      href="assets/pinball-scripts/pinball.html?v=1&amp;from=rc-games"
+      aria-label="Play Neon Pinball">
+      <div class="poster-card-wrap">
+        <img src="assets/pinball-assets/page-1/page-1-bg.jpg" alt="Neon Pinball"
+          class="poster-card-image">
+        <div class="poster-overlay">
+          <span class="poster-badge badge-pinball">Arcade Pinball</span>
+          <div class="poster-title">Neon Pinball</div>
           <div class="poster-cta"><span>▶</span> Tap to Launch</div>
         </div>
       </div>

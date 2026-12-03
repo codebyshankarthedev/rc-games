@@ -1,6 +1,6 @@
 # RC Games
 
-Unified static mini-game arcade combining the Aurobindo QC Core games and SST Spider Solitaire for GitHub Pages.
+Unified static mini-game arcade for GitHub Pages.
 
 ## Games Included
 
@@ -8,6 +8,7 @@ Unified static mini-game arcade combining the Aurobindo QC Core games and SST Sp
 - **Tetris** — QC Synthesis falling-block puzzle (`assets/tetris-scripts/tetris.html`)
 - **Conveyor Sorter** — High-speed symbol sorting arcade (`assets/conveyor-sorter-scripts/conveyor-sorter.html`)
 - **SST Spider Solitaire** — TPSSRRR System Suitability card strategy (`assets/sst-solitaire-scripts/sst-solitaire.html`)
+- **Neon Pinball** — Responsive multi-device arcade pinball (`assets/pinball-scripts/pinball.html`)
 
 ## Validation & Tests
 
