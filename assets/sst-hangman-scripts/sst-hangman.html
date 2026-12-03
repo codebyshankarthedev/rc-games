@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1524">
+  <title>SST Hangman — TPSSRRR Edition</title>
+  <link rel="stylesheet" href="sst-hangman.css?v=1">
+</head>
+<body>
+  <main class="app-stage" id="app-stage" role="main" aria-label="SST Hangman">
+    <!-- Persistent Top Corner Controls -->
+    <div class="global-corners">
+      <button type="button" class="corner-pill" id="btn-global-back" aria-label="Back or Exit">‹ Back</button>
+      <div class="corner-right">
+        <button type="button" class="corner-pill icon-only" id="btn-global-rules" aria-label="Game Rules">?</button>
+        <button type="button" class="corner-pill icon-only" id="btn-global-mute" aria-label="Toggle Sound">🔊</button>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         PAGE 1: LANDING & ASSET PRELOADER
+         ==================================================================== -->
+    <section class="screen active" id="screen-landing" aria-label="Loading Screen">
+      <div class="landing-bg"></div>
+      <div class="landing-inner">
+        <div class="landing-hero">
+          <img src="../sst-hangman-assets/page-1/emblem.svg" alt="SST Hangman Emblem" class="landing-emblem">
+          <span class="eyebrow-pill">QC CORE • TPSSRRR WORD PUZZLE</span>
+          <h1 class="landing-title">SST Hangman</h1>
+          <p class="landing-subtitle">Guess the 7 System Suitability Parameters, Objectives &amp; Limits</p>
+        </div>
+
+        <div class="landing-actions">
+          <div class="preloader-card">
+            <div class="preloader-row">
+              <span>Lab Chalkboard Assets</span>
+              <span id="preloader-percent">0%</span>
+            </div>
+            <div class="preloader-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+              <div class="preloader-fill" id="preloader-fill"></div>
+            </div>
+            <div class="preloader-status" id="preloader-status">Loading puzzle studio…</div>
+          </div>
+
+          <div class="cta-stack hidden" id="landing-cta-stack">
+            <button type="button" class="btn-primary btn-giant" id="btn-quick-play">▶ Quick Play (Basic)</button>
+            <div class="cta-row">
+              <button type="button" class="btn-secondary" id="btn-to-briefing">📖 Rules &amp; Sets</button>
+              <button type="button" class="btn-secondary" id="btn-to-map">🎯 Select Tier</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PAGE 2: HOW TO PLAY & 7 SST SETS REFERENCE
+         ==================================================================== -->
+    <section class="screen" id="screen-briefing" aria-label="How to Play">
+      <div class="hub-bg"></div>
+      <div class="screen-scroll">
+        <header class="page-header">
+          <span class="eyebrow-pill">TPSSRRR GUIDE</span>
+          <h2>How to Play SST Hangman</h2>
+          <p>Uncover each analytical term letter by letter, then lock in its acceptance limit.</p>
+        </header>
+
+        <div class="guide-grid">
+          <article class="guide-card">
+            <img src="../sst-hangman-assets/page-2/clue-guide.svg" alt="Read Clue">
+            <div>
+              <h3>1. Read the SST Clue</h3>
+              <p>Each round pairs a <strong>Parameter</strong> and <strong>Objective</strong> from the 7 TPSSRRR sets.</p>
+            </div>
+          </article>
+          <article class="guide-card">
+            <img src="../sst-hangman-assets/page-2/keyboard-guide.svg" alt="Guess Letters">
+            <div>
+              <h3>2. Guess A–Z Letters</h3>
+              <p>Tap on-screen keys or use your keyboard (<kbd>A–Z</kbd>). Tap <strong>Hint</strong> to reveal a letter.</p>
+            </div>
+          </article>
+          <article class="guide-card">
+            <img src="../sst-hangman-assets/page-2/gallows-guide.svg" alt="Watch Lives">
+            <div>
+              <h3>3. Protect Your Lives</h3>
+              <p>Wrong letters draw the chalkboard figure. Solve the term before running out of lives!</p>
+            </div>
+          </article>
+          <article class="guide-card">
+            <img src="../sst-hangman-assets/page-2/limit-guide.svg" alt="Verify Limit">
+            <div>
+              <h3>4. Verify Acceptance Limit</h3>
+              <p>After solving the word, choose its exact limit (<kbd>1</kbd>–<kbd>3</kbd>) for a <strong>+300 bonus</strong>.</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="sst-table-wrap">
+          <h3>7 SST (TPSSRRR) Sets Reference</h3>
+          <div class="sst-ref-grid" id="sst-ref-grid"></div>
+        </div>
+
+        <footer class="sticky-footer">
+          <button type="button" class="btn-primary" id="btn-briefing-map">🎯 Select Tier</button>
+          <button type="button" class="btn-secondary" id="btn-briefing-play">▶ Play Basic</button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PAGE 3: TIER SELECTION HUB
+         ==================================================================== -->
+    <section class="screen" id="screen-map" aria-label="Tier Selection">
+      <div class="hub-bg"></div>
+      <div class="screen-scroll">
+        <header class="page-header">
+          <span class="eyebrow-pill">DIFFICULTY TIERS</span>
+          <h2>Choose Your Challenge</h2>
+          <div class="stats-bar">
+            <span id="map-total-stars">★ 0 / 9 Stars</span>
+            <span id="map-best-score">Best: 0</span>
+          </div>
+        </header>
+
+        <div class="tier-grid" id="tier-grid"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PAGE 4: ACTIVE HANGMAN PUZZLE STAGE (RESPONSIVE ALL-DEVICE)
+         ==================================================================== -->
+    <section class="screen" id="screen-game" aria-label="Hangman Gameplay">
+      <div class="stage-bg"></div>
+
+      <header class="game-hud" id="game-hud">
+        <div class="hud-metric">
+          <span class="hud-label">SET</span>
+          <strong class="hud-value" id="hud-round">1 / 7</strong>
+        </div>
+        <div class="hud-metric">
+          <span class="hud-label">SCORE</span>
+          <strong class="hud-value" id="hud-score">0</strong>
+        </div>
+        <div class="hud-metric">
+          <span class="hud-label">STREAK</span>
+          <strong class="hud-value accent-amber" id="hud-streak">0</strong>
+        </div>
+        <div class="hud-metric hidden" id="hud-timer-wrap">
+          <span class="hud-label">TIME</span>
+          <strong class="hud-value accent-cyan" id="hud-timer">03:00</strong>
+        </div>
+        <div class="hud-actions">
+          <button type="button" class="hint-btn" id="btn-hint" aria-label="Reveal Hint">💡 Hint (<span id="hint-count">2</span>)</button>
+        </div>
+      </header>
+
+      <div class="puzzle-workspace" id="puzzle-workspace">
+        <!-- Left Column (Landscape) / Top Row (Portrait): Gallows + Clue -->
+        <div class="figure-column">
+          <div class="chalkboard-frame">
+            <svg class="gallows-svg" viewBox="0 0 220 200" aria-label="Hangman Figure">
+              <!-- Gallows Stand -->
+              <line x1="28" y1="184" x2="124" y2="184" class="chalk-stand" />
+              <line x1="60" y1="184" x2="60" y2="24" class="chalk-stand" />
+              <line x1="60" y1="24" x2="146" y2="24" class="chalk-stand" />
+              <line x1="60" y1="54" x2="90" y2="24" class="chalk-stand" />
+              <line x1="146" y1="24" x2="146" y2="48" class="chalk-rope" />
+              <!-- 6 Hangman Parts -->
+              <circle cx="146" cy="66" r="18" class="man-part" id="part-1" />
+              <line x1="146" y1="84" x2="146" y2="132" class="man-part" id="part-2" />
+              <line x1="146" y1="96" x2="118" y2="118" class="man-part" id="part-3" />
+              <line x1="146" y1="96" x2="174" y2="118" class="man-part" id="part-4" />
+              <line x1="146" y1="132" x2="122" y2="168" class="man-part" id="part-5" />
+              <line x1="146" y1="132" x2="170" y2="168" class="man-part" id="part-6" />
+            </svg>
+            <div class="lives-strip" id="lives-strip" aria-label="Remaining Lives"></div>
+          </div>
+
+          <div class="clue-card" id="clue-card">
+            <span class="clue-badge" id="clue-badge">TARGET: OBJECTIVE</span>
+            <div class="clue-main" id="clue-main">Parameter: %RSD</div>
+            <div class="clue-sub" id="clue-sub">Limit: ≤ 2.0%</div>
+          </div>
+        </div>
+
+        <!-- Right Column (Landscape) / Bottom Stack (Portrait): Tiles + Keyboard / Limit Lock -->
+        <div class="input-column">
+          <div class="word-board" id="word-board" aria-live="polite"></div>
+
+          <div class="keyboard-panel" id="keyboard-panel"></div>
+
+          <div class="verify-panel hidden" id="verify-panel">
+            <div class="verify-title" id="verify-title">Word Solved! Select the Acceptance Limit:</div>
+            <div class="verify-options" id="verify-options"></div>
+          </div>
+
+          <div class="round-banner hidden" id="round-banner">
+            <div class="banner-status" id="banner-status">Triad Complete!</div>
+            <div class="banner-triad" id="banner-triad"></div>
+            <button type="button" class="btn-primary" id="btn-next-round">Next SST Set ➜</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         MODALS (RULES / SESSION RESULT)
+         ==================================================================== -->
+    <div class="modal-backdrop hidden" id="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3 id="modal-title">SST Hangman</h3>
+          <button type="button" class="modal-close" id="btn-modal-close" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+        <div class="modal-actions" id="modal-actions"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="sst-hangman-core.js?v=1"></script>
+  <script src="sst-hangman-audio.js?v=1"></script>
+  <script src="sst-hangman.js?v=1"></script>
+</body>
+</html>

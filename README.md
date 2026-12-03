@@ -9,6 +9,7 @@ Unified static mini-game arcade for GitHub Pages.
 - **Conveyor Sorter** — High-speed symbol sorting arcade (`assets/conveyor-sorter-scripts/conveyor-sorter.html`)
 - **SST Spider Solitaire** — TPSSRRR System Suitability card strategy (`assets/sst-solitaire-scripts/sst-solitaire.html`)
 - **Neon Pinball** — Responsive multi-device arcade pinball (`assets/pinball-scripts/pinball.html`)
+- **SST Hangman** — TPSSRRR word-guessing & acceptance limit puzzle (`assets/sst-hangman-scripts/sst-hangman.html`)
 
 ## Validation & Tests
 

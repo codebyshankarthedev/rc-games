@@ -28,7 +28,11 @@ const criticalFiles = [
   'assets/pinball-scripts/pinball.html',
   'assets/pinball-scripts/pinball.js',
   'assets/pinball-scripts/pinball-core.js',
-  'assets/pinball-scripts/pinball-audio.js'
+  'assets/pinball-scripts/pinball-audio.js',
+  'assets/sst-hangman-scripts/sst-hangman.html',
+  'assets/sst-hangman-scripts/sst-hangman.js',
+  'assets/sst-hangman-scripts/sst-hangman-core.js',
+  'assets/sst-hangman-scripts/sst-hangman-audio.js'
 ];
 
 for (const relPath of criticalFiles) {
@@ -51,7 +55,10 @@ const jsFilesToCheck = [
   'assets/sst-solitaire-scripts/sst-solitaire.js',
   'assets/pinball-scripts/pinball-core.js',
   'assets/pinball-scripts/pinball-audio.js',
-  'assets/pinball-scripts/pinball.js'
+  'assets/pinball-scripts/pinball.js',
+  'assets/sst-hangman-scripts/sst-hangman-core.js',
+  'assets/sst-hangman-scripts/sst-hangman-audio.js',
+  'assets/sst-hangman-scripts/sst-hangman.js'
 ];
 
 for (const f of jsFilesToCheck) {
@@ -60,7 +67,7 @@ for (const f of jsFilesToCheck) {
 console.log('JavaScript syntax valid for all game scripts.');
 
 execSync(
-  'node --test tests/orbital-slingshot.test.cjs tests/tetris.test.cjs tests/conveyor-sorter.test.cjs tests/sst-solitaire.test.cjs tests/pinball.test.cjs',
+  'node --test tests/orbital-slingshot.test.cjs tests/tetris.test.cjs tests/conveyor-sorter.test.cjs tests/sst-solitaire.test.cjs tests/pinball.test.cjs tests/sst-hangman.test.cjs',
   { stdio: 'inherit' }
 );
 console.log('All unit tests passed successfully.');

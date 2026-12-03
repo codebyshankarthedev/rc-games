@@ -280,6 +280,12 @@
       border-color: rgba(236, 72, 153, 0.45);
     }
 
+    .poster-badge.badge-hangman {
+      background: rgba(16, 185, 129, 0.22);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
     .poster-title {
       font-size: 1.12rem;
       font-weight: 800;
@@ -345,7 +351,7 @@
       </div>
       <div class="header-controls">
         <input type="search" id="game-search" class="search-input" placeholder="Search games..." aria-label="Search games">
-        <span class="game-count-pill" id="game-count-pill">5 Games</span>
+        <span class="game-count-pill" id="game-count-pill">6 Games</span>
       </div>
     </div>
   </header>
@@ -449,6 +455,24 @@
           </div>
         </div>
       </a>
+
+      <!-- 6. SST HANGMAN -->
+      <a class="game-poster poster-sst-hangman playable-poster"
+        data-category="puzzle"
+        data-title="sst hangman tpssrrr word puzzle chemistry precision"
+        href="assets/sst-hangman-scripts/sst-hangman.html?v=1&amp;from=games"
+        aria-label="Play SST Hangman">
+        <div class="poster-card-wrap">
+          <img src="assets/sst-hangman-assets/page-1/page-1-bg.jpg" alt="SST Hangman"
+            class="poster-card-image">
+          <div class="poster-overlay">
+            <span class="poster-badge badge-hangman">TPSSRRR Word Puzzle</span>
+            <div class="poster-title">SST Hangman</div>
+            <p class="poster-desc">Uncover all 7 TPSSRRR parameters, objectives, and acceptance limits letter by letter.</p>
+            <div class="poster-cta"><span>▶</span> Tap to Play</div>
+          </div>
+        </div>
+      </a>
     </div>
 
     <div class="empty-state" id="empty-state">No games match your search. Try clearing the filter.</div>
@@ -519,6 +543,20 @@
         <div class="poster-overlay">
           <span class="poster-badge badge-pinball">Arcade Pinball</span>
           <div class="poster-title">Neon Pinball</div>
+          <div class="poster-cta"><span>▶</span> Tap to Launch</div>
+        </div>
+      </div>
+    </a>
+
+    <a class="game-poster poster-sst-hangman playable-poster"
+      href="assets/sst-hangman-scripts/sst-hangman.html?v=1&amp;from=rc-games"
+      aria-label="Play SST Hangman">
+      <div class="poster-card-wrap">
+        <img src="assets/sst-hangman-assets/page-1/page-1-bg.jpg" alt="SST Hangman"
+          class="poster-card-image">
+        <div class="poster-overlay">
+          <span class="poster-badge badge-hangman">TPSSRRR Word Puzzle</span>
+          <div class="poster-title">SST Hangman</div>
           <div class="poster-cta"><span>▶</span> Tap to Launch</div>
         </div>
       </div>
