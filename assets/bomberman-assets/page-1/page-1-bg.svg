@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1400" viewBox="0 0 900 1400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#0b1f14"/>
+      <stop offset="50%" stop-color="#0d2a1b"/>
+      <stop offset="100%" stop-color="#070d18"/>
+    </linearGradient>
+    <radialGradient id="blastGlow" cx="50%" cy="42%" r="45%">
+      <stop offset="0%" stop-color="#f97316" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#eab308" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#070d18" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="900" height="1400" fill="url(#bg)"/>
+  <rect width="900" height="1400" fill="url(#blastGlow)"/>
+
+  <!-- Classic NES Bomberman Green Field Maze Backdrop -->
+  <g transform="translate(90, 250)" opacity="0.9">
+    <rect x="0" y="0" width="720" height="600" rx="22" fill="#14532d" stroke="#475569" stroke-width="18"/>
+    <!-- Concrete Pillars -->
+    <g fill="#94a3b8" stroke="#334155" stroke-width="4">
+      <rect x="90" y="90" width="84" height="84" rx="8"/>
+      <rect x="318" y="90" width="84" height="84" rx="8"/>
+      <rect x="546" y="90" width="84" height="84" rx="8"/>
+      <rect x="90" y="258" width="84" height="84" rx="8"/>
+      <rect x="318" y="258" width="84" height="84" rx="8"/>
+      <rect x="546" y="258" width="84" height="84" rx="8"/>
+      <rect x="90" y="426" width="84" height="84" rx="8"/>
+      <rect x="318" y="426" width="84" height="84" rx="8"/>
+      <rect x="546" y="426" width="84" height="84" rx="8"/>
+    </g>
+    <!-- Destructible Brick Blocks -->
+    <g fill="#b45309" stroke="#78350f" stroke-width="3">
+      <rect x="204" y="90" width="84" height="84" rx="6"/>
+      <rect x="432" y="90" width="84" height="84" rx="6"/>
+      <rect x="204" y="426" width="84" height="84" rx="6"/>
+      <rect x="432" y="258" width="84" height="84" rx="6"/>
+    </g>
+    <!-- Cross Flame Explosion -->
+    <g opacity="0.92">
+      <rect x="190" y="198" width="340" height="52" rx="24" fill="#f97316"/>
+      <rect x="334" y="54" width="52" height="340" rx="24" fill="#f97316"/>
+      <rect x="210" y="210" width="300" height="28" rx="14" fill="#fde047"/>
+      <rect x="346" y="74" width="28" height="300" rx="14" fill="#fde047"/>
+    </g>
+    <!-- Classic Bomber Sprite -->
+    <g transform="translate(60, 58)">
+      <ellipse cx="0" cy="4" rx="34" ry="30" fill="#f8fafc" stroke="#1e293b" stroke-width="4"/>
+      <circle cx="0" cy="-30" r="10" fill="#f472b6" stroke="#1e293b" stroke-width="3"/>
+      <rect x="-22" y="-10" width="44" height="24" rx="8" fill="#fde68a" stroke="#1e293b" stroke-width="3"/>
+      <rect x="-10" y="-4" width="5" height="12" rx="2" fill="#0f172a"/>
+      <rect x="5" y="-4" width="5" height="12" rx="2" fill="#0f172a"/>
+    </g>
+    <!-- Ballom Enemy -->
+    <g transform="translate(610, 224)">
+      <circle cx="0" cy="0" r="32" fill="#fb7185" stroke="#881337" stroke-width="4"/>
+      <circle cx="-10" cy="-6" r="6" fill="#fff"/><circle cx="10" cy="-6" r="6" fill="#fff"/>
+      <circle cx="-10" cy="-6" r="3" fill="#0f172a"/><circle cx="10" cy="-6" r="3" fill="#0f172a"/>
+      <path d="M-12,12 Q0,20 12,12" stroke="#881337" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

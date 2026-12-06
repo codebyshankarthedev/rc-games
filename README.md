@@ -11,6 +11,7 @@ Unified static mini-game arcade for GitHub Pages.
 - **Neon Pinball** — Responsive multi-device arcade pinball (`assets/pinball-scripts/pinball.html`)
 - **SST Hangman** — TPSSRRR word-guessing & acceptance limit puzzle (`assets/sst-hangman-scripts/sst-hangman.html`)
 - **Candy Drop Saga** — Drop-to-Collect Match-3 puzzle rescuing Gummy Dragons to green exit arrows (`assets/candy-drop-scripts/candy-drop.html`)
+- **Bomber Blast** — Classic NES Bomberman maze action with power-ups, chain-reaction bombs, and Exit Door escapes (`assets/bomberman-scripts/bomberman.html`)
 
 ## Validation & Tests
 
