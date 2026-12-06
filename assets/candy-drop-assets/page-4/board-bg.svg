@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#170a33"/>
+      <stop offset="50%" stop-color="#10183a"/>
+      <stop offset="100%" stop-color="#071529"/>
+    </linearGradient>
+    <radialGradient id="auraL" cx="18%" cy="28%" r="42%">
+      <stop offset="0%" stop-color="#ec4899" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#10183a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="auraR" cx="84%" cy="72%" r="44%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#071529" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#bgGrad)"/>
+  <rect width="1200" height="900" fill="url(#auraL)"/>
+  <rect width="1200" height="900" fill="url(#auraR)"/>
+  <g fill="#f8fafc" opacity="0.18">
+    <circle cx="120" cy="140" r="3"/><circle cx="310" cy="90" r="2"/>
+    <circle cx="960" cy="160" r="3"/><circle cx="1090" cy="280" r="4"/>
+    <circle cx="180" cy="760" r="3"/><circle cx="1020" cy="780" r="3"/>
+  </g>
+</svg>

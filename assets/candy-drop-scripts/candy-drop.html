@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#140b2e">
+  <title>Candy Drop Saga — RC Games</title>
+  <link rel="stylesheet" href="candy-drop.css?v=1">
+</head>
+<body>
+  <main class="app-stage" id="app-stage" role="main" aria-label="Candy Drop Saga">
+    <!-- Persistent Top Corner Controls -->
+    <div class="global-corners" id="global-corners">
+      <button type="button" class="corner-pill" id="btn-global-back" aria-label="Back or Exit">‹ Back</button>
+      <div class="corner-right">
+        <button type="button" class="corner-pill icon-only" id="btn-global-rules" aria-label="Game Rules">?</button>
+        <button type="button" class="corner-pill icon-only" id="btn-global-mute" aria-label="Toggle Sound">🔊</button>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         PAGE 1: LANDING & ASSET PRELOADER
+         ==================================================================== -->
+    <section class="screen active" id="screen-landing" aria-label="Loading Screen">
+      <div class="landing-bg"></div>
+      <div class="landing-inner">
+        <div class="landing-hero">
+          <img src="../candy-drop-assets/page-1/emblem.svg" alt="Candy Drop Saga Emblem" class="landing-emblem">
+          <span class="eyebrow-pill">RC GAMES • DROP-TO-COLLECT MATCH 3</span>
+          <h1 class="landing-title">Candy Drop Saga</h1>
+          <p class="landing-subtitle">Clear paths, crush frosting, and rescue Gummy Dragons to the green exit arrows!</p>
+        </div>
+
+        <div class="landing-actions">
+          <div class="preloader-card">
+            <div class="preloader-row">
+              <span>Candy Kingdom Assets</span>
+              <span id="preloader-percent">0%</span>
+            </div>
+            <div class="preloader-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+              <div class="preloader-fill" id="preloader-fill"></div>
+            </div>
+            <div class="preloader-status" id="preloader-status">Preparing sweet board…</div>
+          </div>
+
+          <div class="cta-stack hidden" id="landing-cta-stack">
+            <button type="button" class="btn-primary btn-giant" id="btn-quick-play">
+              <span>🐉 Quick Play Level 1</span>
+            </button>
+            <div class="cta-row">
+              <button type="button" class="btn-secondary" id="btn-to-briefing">📖 How to Play</button>
+              <button type="button" class="btn-secondary" id="btn-to-map">🗺️ Select Level</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PAGE 2: HOW TO PLAY & MECHANICS GUIDE
+         ==================================================================== -->
+    <section class="screen" id="screen-briefing" aria-label="How to Play">
+      <div class="hub-bg"></div>
+      <div class="screen-scroll">
+        <header class="page-header">
+          <span class="eyebrow-pill">SUGAR BRIEFING</span>
+          <h2>How to Play Candy Drop</h2>
+          <p>Inspired by Candy Crush Level 17 — clear candies beneath trapped collectibles to bring them home.</p>
+        </header>
+
+        <div class="guide-grid">
+          <article class="guide-card">
+            <img src="../candy-drop-assets/page-2/match-guide.svg" alt="Match 3 Candies">
+            <div>
+              <h3>1. Swap &amp; Match 3+</h3>
+              <p>Swipe or tap two adjacent candies (or use <kbd>Arrows</kbd> + <kbd>Space</kbd>) to align 3 or more matching colors.</p>
+            </div>
+          </article>
+
+          <article class="guide-card">
+            <img src="../candy-drop-assets/page-2/special-guide.svg" alt="Special Candies">
+            <div>
+              <h3>2. Craft Special Candies</h3>
+              <p>Match 4 for a <strong>Striped</strong> line-clearer, T/L for a double-blast <strong>Wrapped</strong>, or 5 for a <strong>Color Bomb</strong>!</p>
+            </div>
+          </article>
+
+          <article class="guide-card">
+            <img src="../candy-drop-assets/page-2/drop-guide.svg" alt="Drop Path Clearing">
+            <div>
+              <h3>3. Clear Frosting &amp; Cages</h3>
+              <p>Match adjacent to <strong>Frosting</strong> or match inside <strong>Sugar Cages</strong> so gravity pulls Gummy Dragons down.</p>
+            </div>
+          </article>
+
+          <article class="guide-card">
+            <img src="../candy-drop-assets/page-2/exit-guide.svg" alt="Green Exit Arrows">
+            <div>
+              <h3>4. Reach Green Exit Arrows</h3>
+              <p>Drop every collectible onto a glowing <strong>Green Exit Arrow (⬇)</strong> before moves run out!</p>
+            </div>
+          </article>
+        </div>
+
+        <footer class="sticky-footer">
+          <button type="button" class="btn-primary" id="btn-briefing-map">🗺️ Choose Level</button>
+          <button type="button" class="btn-secondary" id="btn-briefing-play">▶ Play Level 1</button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PAGE 3: KINGDOM LEVEL HUB & COLLECTIBLE SKINS
+         ==================================================================== -->
+    <section class="screen" id="screen-map" aria-label="Level Selection">
+      <div class="hub-bg"></div>
+      <div class="screen-scroll">
+        <header class="page-header">
+          <span class="eyebrow-pill">CANDY KINGDOM MAP</span>
+          <h2>Select Drop Stage</h2>
+          <div class="stats-bar">
+            <span id="map-total-stars">★ 0 / 24 Stars</span>
+            <span id="map-total-rescued">🐉 0 Rescued</span>
+          </div>
+        </header>
+
+        <div class="themes-strip" id="themes-strip" aria-label="Collectible Themes"></div>
+        <div class="level-grid" id="level-grid"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PAGE 4: LIVE MATCH-3 PLAYFIELD (RESPONSIVE ALL DEVICES)
+         ==================================================================== -->
+    <section class="screen" id="screen-game" aria-label="Candy Drop Board">
+      <div class="board-bg"></div>
+
+      <div class="game-layout">
+        <!-- Left Dock (Landscape) / Top HUD (Portrait) -->
+        <aside class="hud-panel" aria-label="Level Status">
+          <div class="hud-title-row">
+            <span class="hud-level-pill" id="hud-level-name">Lv.1 Sugar Meadow</span>
+            <span class="hud-status-toast hidden" id="hud-toast">Sweet!</span>
+          </div>
+
+          <div class="hud-metrics-grid">
+            <div class="hud-card hud-goal-card" id="hud-goal-card">
+              <span class="hud-label" id="hud-goal-label">GUMMY DRAGONS</span>
+              <strong class="hud-value accent-emerald" id="hud-goal">0 / 2</strong>
+            </div>
+            <div class="hud-card">
+              <span class="hud-label">MOVES</span>
+              <strong class="hud-value accent-pink" id="hud-moves">22</strong>
+            </div>
+            <div class="hud-card">
+              <span class="hud-label">SCORE</span>
+              <strong class="hud-value accent-gold" id="hud-score">0</strong>
+            </div>
+          </div>
+
+          <div class="star-meter-wrap" aria-label="Star Progress">
+            <div class="star-meter-track">
+              <div class="star-meter-fill" id="star-meter-fill"></div>
+            </div>
+            <div class="star-meter-icons">
+              <span id="star-icon-1">☆</span>
+              <span id="star-icon-2">☆</span>
+              <span id="star-icon-3">☆</span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Center Board Shell -->
+        <div class="board-stage">
+          <div class="board-shell" id="board-shell">
+            <canvas id="candy-canvas" aria-label="Candy Drop 8 by 8 puzzle board"></canvas>
+          </div>
+        </div>
+
+        <!-- Right Dock (Landscape) / Bottom Bar (Portrait) -->
+        <aside class="actions-panel" aria-label="Board Controls">
+          <div class="action-buttons">
+            <button type="button" class="action-btn" id="btn-hint" title="Hint (H)">💡 <span>Hint</span></button>
+            <button type="button" class="action-btn" id="btn-restart" title="Restart (R)">↻ <span>Restart</span></button>
+            <button type="button" class="action-btn" id="btn-pause" title="Pause (P)">⏸ <span>Pause</span></button>
+          </div>
+          <div class="combo-legend">
+            <div class="legend-title">Special Combos</div>
+            <div class="legend-row"><span class="dot dot-striped"></span> 4-Match → Row/Col Blast</div>
+            <div class="legend-row"><span class="dot dot-wrapped"></span> T/L → 2× 3×3 Explosion</div>
+            <div class="legend-row"><span class="dot dot-bomb"></span> 5-Match → Color Bomb</div>
+            <div class="legend-row"><span class="dot dot-exit"></span> Drop to Green Arrows ⬇</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SHARED MODAL (RULES, PAUSE, WIN, GAME OVER)
+         ==================================================================== -->
+    <div class="modal-backdrop hidden" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3 id="modal-title">Modal</h3>
+          <button type="button" class="modal-close" id="btn-modal-close" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+        <div class="modal-actions" id="modal-actions"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="candy-drop-core.js?v=1"></script>
+  <script src="candy-drop-audio.js?v=1"></script>
+  <script src="candy-drop.js?v=1"></script>
+</body>
+</html>

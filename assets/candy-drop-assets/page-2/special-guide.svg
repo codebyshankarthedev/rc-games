@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <rect width="120" height="120" rx="20" fill="#1b123d"/>
+  <!-- Striped Candy -->
+  <circle cx="36" cy="40" r="16" fill="#3b82f6" stroke="#bfdbfe" stroke-width="2"/>
+  <path d="M24,33 H48 M22,40 H50 M24,47 H48" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  <!-- Wrapped Candy -->
+  <rect x="68" y="24" width="32" height="32" rx="9" fill="#f97316" stroke="#fed7aa" stroke-width="2.5"/>
+  <rect x="74" y="30" width="20" height="20" rx="5" fill="none" stroke="#fff7ed" stroke-width="2" stroke-dasharray="4 3"/>
+  <!-- Color Bomb -->
+  <circle cx="60" cy="84" r="18" fill="#451a03" stroke="#fde047" stroke-width="2.5"/>
+  <circle cx="53" cy="78" r="3" fill="#ef4444"/><circle cx="66" cy="77" r="3" fill="#38bdf8"/>
+  <circle cx="60" cy="86" r="3" fill="#4ade80"/><circle cx="52" cy="91" r="3" fill="#facc15"/>
+  <circle cx="68" cy="90" r="3" fill="#e879f9"/>
+</svg>

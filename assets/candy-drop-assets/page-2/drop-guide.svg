@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <rect width="120" height="120" rx="20" fill="#13193b"/>
+  <!-- Gummy Dragon -->
+  <ellipse cx="60" cy="34" rx="18" ry="16" fill="#10b981" stroke="#a7f3d0" stroke-width="2"/>
+  <circle cx="54" cy="31" r="3" fill="#0f172a"/><circle cx="66" cy="31" r="3" fill="#0f172a"/>
+  <!-- Frosted block below cracking -->
+  <rect x="42" y="56" width="36" height="24" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M52,58 L60,68 L55,78" stroke="#475569" stroke-width="2" fill="none"/>
+  <!-- Down arrow -->
+  <path d="M60,86 L60,104 M51,96 L60,106 L69,96" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

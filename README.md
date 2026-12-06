@@ -10,6 +10,7 @@ Unified static mini-game arcade for GitHub Pages.
 - **SST Spider Solitaire** — TPSSRRR System Suitability card strategy (`assets/sst-solitaire-scripts/sst-solitaire.html`)
 - **Neon Pinball** — Responsive multi-device arcade pinball (`assets/pinball-scripts/pinball.html`)
 - **SST Hangman** — TPSSRRR word-guessing & acceptance limit puzzle (`assets/sst-hangman-scripts/sst-hangman.html`)
+- **Candy Drop Saga** — Drop-to-Collect Match-3 puzzle rescuing Gummy Dragons to green exit arrows (`assets/candy-drop-scripts/candy-drop.html`)
 
 ## Validation & Tests
 
