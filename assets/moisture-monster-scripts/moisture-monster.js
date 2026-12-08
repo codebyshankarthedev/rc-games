@@ -203,8 +203,8 @@
     els.swarmRight.classList.remove('repelled', 'entered');
     els.bottleStage.style.setProperty('--rush', '0');
 
-    // Play Shocked audio for open-jar waiting phase
-    AudioMgr.playSfx(session.currentIndex % 2 === 0 ? 'shocked1' : 'shocked2');
+    // Play Shocked audio synced to 4.0s open-jar waiting phase
+    AudioMgr.playSfx(session.currentIndex % 2 === 0 ? 'shocked1' : 'shocked2', 3950);
   }
 
   function updateBacteriaRush() {
@@ -214,21 +214,21 @@
   }
 
   function triggerContaminationSequence() {
-    // 1. Germs arc into jar mouth (~350ms) -> stay visible inside for 1s
+    // 1. Germs arc into jar mouth (~300ms) -> stay visible inside for 0.5s (300ms -> 800ms)
     els.bottleStage.style.setProperty('--rush', '1');
     els.swarmLeft.classList.add('entered');
     els.swarmRight.classList.add('entered');
 
     insideTimeout = setTimeout(() => {
       els.jarGermsInside.classList.remove('hidden', 'fading');
-    }, 350);
+    }, 300);
 
-    // 2. After 1s inside jar (350 + 1000 = 1350ms), fade out & hide germs completely
+    // 2. After 0.5s inside jar (800ms), fade out & hide germs completely
     hideInsideTimeout = setTimeout(() => {
       els.jarGermsInside.classList.add('fading');
-    }, 1350);
+    }, 800);
 
-    // 3. Hide germs completely & show green smoke animation for 1s (1620ms -> 2620ms)
+    // 3. Hide germs completely & show green smoke animation for 0.5s (950ms -> 1450ms)
     smokeTimeout = setTimeout(() => {
       els.jarGermsInside.classList.add('hidden');
       els.jarGermsInside.classList.remove('fading');
@@ -238,9 +238,9 @@
         void el.offsetWidth;
         el.style.animation = '';
       });
-    }, 1620);
+    }, 950);
 
-    // 4. After 1s green smoke (2620ms), hide smoke & show contaminated jar + Sad reaction + Sad audio for 1s
+    // 4. After 0.5s green smoke (1450ms), hide smoke & show contaminated jar + Sad reaction + synced Sad audio (500ms)
     contaminateTimeout = setTimeout(() => {
       els.greenSmokeFx.classList.add('hidden');
       els.jarBody.src = ASSETS.contaminatedJar;
@@ -248,8 +248,8 @@
       els.jarAssembly.classList.remove('jar-shake');
       void els.jarAssembly.offsetWidth;
       els.jarAssembly.classList.add('jar-shake');
-      AudioMgr.playSfx('sad');
-    }, 2620);
+      AudioMgr.playSfx('sad', 500);
+    }, 1450);
   }
 
   function handleOutcome(outcome, chosenKey, correctKey) {
@@ -260,8 +260,8 @@
     });
 
     if (outcome === 'sealed') {
-      // Correct -> close jar lid flush on jar mouth + Happy reaction & Happy audio
-      AudioMgr.playSfx('happy');
+      // Correct -> close jar lid flush on jar mouth + Happy reaction & synced Happy audio (900ms)
+      AudioMgr.playSfx('happy', 900);
       els.jarLid.src = ASSETS.closedLid;
       els.jarLid.classList.remove('open');
       els.jarLid.classList.add('closed');
@@ -282,7 +282,7 @@
       } else {
         renderQuestion();
       }
-    }, outcome === 'sealed' ? 1200 : 3620);
+    }, outcome === 'sealed' ? 950 : 1980);
   }
 
   function selectChoice(choiceKey) {

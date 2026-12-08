@@ -24,6 +24,8 @@
       this.unlocked = false;
       this.sfxVolume = 0.85;
       this.activeAudio = null;
+      this.clipTimer = 0;
+      this.fadeTimer = 0;
 
       this.bgmTracks = {};
       this.sfxTracks = {
@@ -79,6 +81,8 @@
 
     stopAll() {
       if (!this.isBrowser) return;
+      clearTimeout(this.clipTimer);
+      clearTimeout(this.fadeTimer);
       Object.values(this.sfxPool).forEach((pool) => {
         pool.forEach((a) => {
           try {
@@ -94,7 +98,7 @@
       // Custom Hygro Audio clips play per game state (shocked / happy / sad)
     }
 
-    playSfx(key) {
+    playSfx(key, maxDurationMs) {
       if (!this.isBrowser || this.muted) return;
       const pool = this.sfxPool[key];
       if (!pool || pool.length === 0) return;
@@ -105,6 +109,21 @@
         a.volume = this.sfxVolume;
         this.activeAudio = a;
         a.play().catch(() => {});
+
+        if (typeof maxDurationMs === 'number' && maxDurationMs > 120) {
+          this.fadeTimer = setTimeout(() => {
+            if (this.activeAudio === a) a.volume = this.sfxVolume * 0.35;
+          }, maxDurationMs - 100);
+          this.clipTimer = setTimeout(() => {
+            if (this.activeAudio === a) {
+              try {
+                a.pause();
+                a.currentTime = 0;
+              } catch (e) {}
+              this.activeAudio = null;
+            }
+          }, maxDurationMs);
+        }
       } catch (e) {}
     }
   }
