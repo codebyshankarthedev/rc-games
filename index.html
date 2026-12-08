@@ -3,8 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport"
-    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <title>RC Games — Interactive Mini-Game Arcade</title>
   <style>
@@ -16,7 +15,7 @@
       --gold: #ffd32a;
       --purple: #9d4edd;
       --emerald: #10b981;
-      --border: rgba(0, 210, 211, 0.24);
+      --border: rgba(17, 19, 19, 0.24);
       --text-muted: #93abc4;
     }
 
@@ -41,6 +40,7 @@
       padding: 24px 20px 18px;
       border-bottom: 1px solid rgba(0, 210, 211, 0.2);
       background: rgba(4, 8, 20, 0.72);
+      -webkit-backdrop-filter: blur(10px);
       backdrop-filter: blur(10px);
       position: sticky;
       top: 0;
@@ -368,7 +368,8 @@
         <span class="app-subtitle">Aurobindo QC Core &amp; TPSSRRR Mini-Game Arcade</span>
       </div>
       <div class="header-controls">
-        <input type="search" id="game-search" class="search-input" placeholder="Search games..." aria-label="Search games">
+        <input type="search" id="game-search" class="search-input" placeholder="Search games..."
+          aria-label="Search games">
         <span class="game-count-pill" id="game-count-pill">9 Games</span>
       </div>
     </div>
@@ -387,26 +388,25 @@
   <main class="gallery-section active" id="games">
     <div class="game-gallery">
       <!-- 1. MOISTURE MONSTER -->
-      <a class="game-poster poster-moisture-monster playable-poster"
-        data-category="puzzle"
+      <a class="game-poster poster-moisture-monster playable-poster" data-category="puzzle"
         data-title="moisture monster hygroscopic quiz qa bacteria bottle lab defense"
         href="assets/moisture-monster-scripts/moisture-monster.html?v=1&amp;from=games"
         aria-label="Play Moisture Monster">
         <div class="poster-card-wrap">
-          <img src="assets/moisture-monster-assets/mm-page-1-title-page/mm-page-1-title-page-reference.webp" alt="Moisture Monster"
-            class="poster-card-image">
+          <img src="assets/moisture-monster-assets/mm-page-1-title-page/mm-page-1-title-page-reference.webp"
+            alt="Moisture Monster" class="poster-card-image">
           <div class="poster-overlay">
             <span class="poster-badge badge-moisture">Hygroscopic Q&amp;A</span>
             <div class="poster-title">Moisture Monster</div>
-            <p class="poster-desc">Answer 10 hygroscopic questions within 4s each to seal the bottle before bacteria contaminate it.</p>
+            <p class="poster-desc">Answer 10 hygroscopic questions within 4s each to seal the bottle before bacteria
+              contaminate it.</p>
             <div class="poster-cta"><span>▶</span> Tap to Play</div>
           </div>
         </div>
       </a>
 
       <!-- 2. ORBITAL SLINGSHOT -->
-      <a class="game-poster poster-orbital-slingshot playable-poster"
-        data-category="arcade"
+      <a class="game-poster poster-orbital-slingshot playable-poster" data-category="arcade"
         data-title="orbital slingshot astrodynamics gravity probe space"
         href="assets/orbital-slingshot-scripts/orbital-slingshot.html?v=1&amp;from=games"
         aria-label="Play Orbital Slingshot">
@@ -423,10 +423,9 @@
       </a>
 
       <!-- 2. TETRIS -->
-      <a class="game-poster poster-tetris playable-poster"
-        data-category="puzzle"
-        data-title="tetris qc synthesis blocks puzzle"
-        href="assets/tetris-scripts/tetris.html?v=1&amp;from=games" aria-label="Play Tetris">
+      <a class="game-poster poster-tetris playable-poster" data-category="puzzle"
+        data-title="tetris qc synthesis blocks puzzle" href="assets/tetris-scripts/tetris.html?v=1&amp;from=games"
+        aria-label="Play Tetris">
         <div class="poster-card-wrap">
           <img src="assets/tetris-assets/page-1/page-1-bg.png" alt="Tetris" class="poster-card-image">
           <div class="poster-overlay">
@@ -439,14 +438,11 @@
       </a>
 
       <!-- 3. CONVEYOR SORTER -->
-      <a class="game-poster poster-conveyor-sorter playable-poster"
-        data-category="puzzle"
+      <a class="game-poster poster-conveyor-sorter playable-poster" data-category="puzzle"
         data-title="conveyor sorter qc sorting letters numbers arcade"
-        href="assets/conveyor-sorter-scripts/conveyor-sorter.html?v=1&amp;from=games"
-        aria-label="Play Conveyor Sorter">
+        href="assets/conveyor-sorter-scripts/conveyor-sorter.html?v=1&amp;from=games" aria-label="Play Conveyor Sorter">
         <div class="poster-card-wrap">
-          <img src="assets/conveyor-sorter-assets/page-1/page-1-bg.png" alt="Conveyor Sorter"
-            class="poster-card-image">
+          <img src="assets/conveyor-sorter-assets/page-1/page-1-bg.png" alt="Conveyor Sorter" class="poster-card-image">
           <div class="poster-overlay">
             <span class="poster-badge badge-conveyor">QC Sorting</span>
             <div class="poster-title">Conveyor Sorter</div>
@@ -457,8 +453,7 @@
       </a>
 
       <!-- 4. SST SPIDER SOLITAIRE -->
-      <a class="game-poster poster-sst-solitaire playable-poster"
-        data-category="card"
+      <a class="game-poster poster-sst-solitaire playable-poster" data-category="card"
         data-title="sst spider solitaire tpssrrr card strategy"
         href="assets/sst-solitaire-scripts/sst-solitaire.html?v=1&amp;from=games"
         aria-label="Play SST Spider Solitaire">
@@ -475,72 +470,64 @@
       </a>
 
       <!-- 5. NEON PINBALL -->
-      <a class="game-poster poster-pinball playable-poster"
-        data-category="arcade"
+      <a class="game-poster poster-pinball playable-poster" data-category="arcade"
         data-title="neon pinball arcade physics flippers bumpers multiball"
-        href="assets/pinball-scripts/pinball.html?v=1&amp;from=games"
-        aria-label="Play Neon Pinball">
+        href="assets/pinball-scripts/pinball.html?v=1&amp;from=games" aria-label="Play Neon Pinball">
         <div class="poster-card-wrap">
-          <img src="assets/pinball-assets/page-1/page-1-bg.jpg" alt="Neon Pinball"
-            class="poster-card-image">
+          <img src="assets/pinball-assets/page-1/page-1-bg.jpg" alt="Neon Pinball" class="poster-card-image">
           <div class="poster-overlay">
             <span class="poster-badge badge-pinball">Arcade Pinball</span>
             <div class="poster-title">Neon Pinball</div>
-            <p class="poster-desc">Fire precision flippers, clear drop banks, and unleash Multiball across 6 sectors.</p>
+            <p class="poster-desc">Fire precision flippers, clear drop banks, and unleash Multiball across 6 sectors.
+            </p>
             <div class="poster-cta"><span>▶</span> Tap to Play</div>
           </div>
         </div>
       </a>
 
       <!-- 6. SST HANGMAN -->
-      <a class="game-poster poster-sst-hangman playable-poster"
-        data-category="puzzle"
+      <a class="game-poster poster-sst-hangman playable-poster" data-category="puzzle"
         data-title="sst hangman tpssrrr word puzzle chemistry precision"
-        href="assets/sst-hangman-scripts/sst-hangman.html?v=1&amp;from=games"
-        aria-label="Play SST Hangman">
+        href="assets/sst-hangman-scripts/sst-hangman.html?v=1&amp;from=games" aria-label="Play SST Hangman">
         <div class="poster-card-wrap">
-          <img src="assets/sst-hangman-assets/page-1/page-1-bg.jpg" alt="SST Hangman"
-            class="poster-card-image">
+          <img src="assets/sst-hangman-assets/page-1/page-1-bg.jpg" alt="SST Hangman" class="poster-card-image">
           <div class="poster-overlay">
             <span class="poster-badge badge-hangman">TPSSRRR Word Puzzle</span>
             <div class="poster-title">SST Hangman</div>
-            <p class="poster-desc">Uncover all 7 TPSSRRR parameters, objectives, and acceptance limits letter by letter.</p>
+            <p class="poster-desc">Uncover all 7 TPSSRRR parameters, objectives, and acceptance limits letter by letter.
+            </p>
             <div class="poster-cta"><span>▶</span> Tap to Play</div>
           </div>
         </div>
       </a>
 
       <!-- 7. CANDY DROP SAGA -->
-      <a class="game-poster poster-candy-drop playable-poster"
-        data-category="puzzle"
+      <a class="game-poster poster-candy-drop playable-poster" data-category="puzzle"
         data-title="candy drop saga match 3 gummy dragons ingredient drop puzzle"
-        href="assets/candy-drop-scripts/candy-drop.html?v=1&amp;from=games"
-        aria-label="Play Candy Drop Saga">
+        href="assets/candy-drop-scripts/candy-drop.html?v=1&amp;from=games" aria-label="Play Candy Drop Saga">
         <div class="poster-card-wrap">
-          <img src="assets/candy-drop-assets/page-1/page-1-bg.svg" alt="Candy Drop Saga"
-            class="poster-card-image">
+          <img src="assets/candy-drop-assets/page-1/page-1-bg.svg" alt="Candy Drop Saga" class="poster-card-image">
           <div class="poster-overlay">
             <span class="poster-badge badge-candy">Drop-to-Collect Match 3</span>
             <div class="poster-title">Candy Drop Saga</div>
-            <p class="poster-desc">Clear paths &amp; frosting beneath Gummy Dragons to guide them to green exit arrows.</p>
+            <p class="poster-desc">Clear paths &amp; frosting beneath Gummy Dragons to guide them to green exit arrows.
+            </p>
             <div class="poster-cta"><span>▶</span> Tap to Play</div>
           </div>
         </div>
       </a>
 
       <!-- 8. BOMBER BLAST -->
-      <a class="game-poster poster-bomberman playable-poster"
-        data-category="arcade"
+      <a class="game-poster poster-bomberman playable-poster" data-category="arcade"
         data-title="bomber blast bomberman nes arcade maze bombs powerups retro"
-        href="assets/bomberman-scripts/bomberman.html?v=1&amp;from=games"
-        aria-label="Play Bomber Blast">
+        href="assets/bomberman-scripts/bomberman.html?v=1&amp;from=games" aria-label="Play Bomber Blast">
         <div class="poster-card-wrap">
-          <img src="assets/bomberman-assets/page-1/page-1-bg.svg" alt="Bomber Blast"
-            class="poster-card-image">
+          <img src="assets/bomberman-assets/page-1/page-1-bg.svg" alt="Bomber Blast" class="poster-card-image">
           <div class="poster-overlay">
             <span class="poster-badge badge-bomberman">NES Maze Arcade</span>
             <div class="poster-title">Bomber Blast</div>
-            <p class="poster-desc">Blast brick mazes, grab classic power-ups, defeat enemies, and escape through the Exit Door.</p>
+            <p class="poster-desc">Blast brick mazes, grab classic power-ups, defeat enemies, and escape through the
+              Exit Door.</p>
             <div class="poster-cta"><span>▶</span> Tap to Play</div>
           </div>
         </div>
@@ -556,8 +543,8 @@
       href="assets/moisture-monster-scripts/moisture-monster.html?v=1&amp;from=rc-games"
       aria-label="Play Moisture Monster">
       <div class="poster-card-wrap">
-        <img src="assets/moisture-monster-assets/mm-page-1-title-page/mm-page-1-title-page-reference.webp" alt="Moisture Monster"
-          class="poster-card-image">
+        <img src="assets/moisture-monster-assets/mm-page-1-title-page/mm-page-1-title-page-reference.webp"
+          alt="Moisture Monster" class="poster-card-image">
         <div class="poster-overlay">
           <span class="poster-badge badge-moisture">Hygroscopic Q&amp;A</span>
           <div class="poster-title">Moisture Monster</div>
@@ -580,8 +567,8 @@
       </div>
     </a>
 
-    <a class="game-poster poster-tetris playable-poster"
-      href="assets/tetris-scripts/tetris.html?v=1&amp;from=rc-games" aria-label="Play Tetris">
+    <a class="game-poster poster-tetris playable-poster" href="assets/tetris-scripts/tetris.html?v=1&amp;from=rc-games"
+      aria-label="Play Tetris">
       <div class="poster-card-wrap">
         <img src="assets/tetris-assets/page-1/page-1-bg.png" alt="Tetris" class="poster-card-image">
         <div class="poster-overlay">
@@ -596,8 +583,7 @@
       href="assets/conveyor-sorter-scripts/conveyor-sorter.html?v=1&amp;from=rc-games"
       aria-label="Play Conveyor Sorter">
       <div class="poster-card-wrap">
-        <img src="assets/conveyor-sorter-assets/page-1/page-1-bg.png" alt="Conveyor Sorter"
-          class="poster-card-image">
+        <img src="assets/conveyor-sorter-assets/page-1/page-1-bg.png" alt="Conveyor Sorter" class="poster-card-image">
         <div class="poster-overlay">
           <span class="poster-badge badge-conveyor">QC Sorting</span>
           <div class="poster-title">Conveyor Sorter</div>
@@ -621,11 +607,9 @@
     </a>
 
     <a class="game-poster poster-pinball playable-poster"
-      href="assets/pinball-scripts/pinball.html?v=1&amp;from=rc-games"
-      aria-label="Play Neon Pinball">
+      href="assets/pinball-scripts/pinball.html?v=1&amp;from=rc-games" aria-label="Play Neon Pinball">
       <div class="poster-card-wrap">
-        <img src="assets/pinball-assets/page-1/page-1-bg.jpg" alt="Neon Pinball"
-          class="poster-card-image">
+        <img src="assets/pinball-assets/page-1/page-1-bg.jpg" alt="Neon Pinball" class="poster-card-image">
         <div class="poster-overlay">
           <span class="poster-badge badge-pinball">Arcade Pinball</span>
           <div class="poster-title">Neon Pinball</div>
@@ -635,11 +619,9 @@
     </a>
 
     <a class="game-poster poster-sst-hangman playable-poster"
-      href="assets/sst-hangman-scripts/sst-hangman.html?v=1&amp;from=rc-games"
-      aria-label="Play SST Hangman">
+      href="assets/sst-hangman-scripts/sst-hangman.html?v=1&amp;from=rc-games" aria-label="Play SST Hangman">
       <div class="poster-card-wrap">
-        <img src="assets/sst-hangman-assets/page-1/page-1-bg.jpg" alt="SST Hangman"
-          class="poster-card-image">
+        <img src="assets/sst-hangman-assets/page-1/page-1-bg.jpg" alt="SST Hangman" class="poster-card-image">
         <div class="poster-overlay">
           <span class="poster-badge badge-hangman">TPSSRRR Word Puzzle</span>
           <div class="poster-title">SST Hangman</div>
@@ -649,11 +631,9 @@
     </a>
 
     <a class="game-poster poster-candy-drop playable-poster"
-      href="assets/candy-drop-scripts/candy-drop.html?v=1&amp;from=rc-games"
-      aria-label="Play Candy Drop Saga">
+      href="assets/candy-drop-scripts/candy-drop.html?v=1&amp;from=rc-games" aria-label="Play Candy Drop Saga">
       <div class="poster-card-wrap">
-        <img src="assets/candy-drop-assets/page-1/page-1-bg.svg" alt="Candy Drop Saga"
-          class="poster-card-image">
+        <img src="assets/candy-drop-assets/page-1/page-1-bg.svg" alt="Candy Drop Saga" class="poster-card-image">
         <div class="poster-overlay">
           <span class="poster-badge badge-candy">Drop-to-Collect Match 3</span>
           <div class="poster-title">Candy Drop Saga</div>
@@ -663,11 +643,9 @@
     </a>
 
     <a class="game-poster poster-bomberman playable-poster"
-      href="assets/bomberman-scripts/bomberman.html?v=1&amp;from=rc-games"
-      aria-label="Play Bomber Blast">
+      href="assets/bomberman-scripts/bomberman.html?v=1&amp;from=rc-games" aria-label="Play Bomber Blast">
       <div class="poster-card-wrap">
-        <img src="assets/bomberman-assets/page-1/page-1-bg.svg" alt="Bomber Blast"
-          class="poster-card-image">
+        <img src="assets/bomberman-assets/page-1/page-1-bg.svg" alt="Bomber Blast" class="poster-card-image">
         <div class="poster-overlay">
           <span class="poster-badge badge-bomberman">NES Maze Arcade</span>
           <div class="poster-title">Bomber Blast</div>

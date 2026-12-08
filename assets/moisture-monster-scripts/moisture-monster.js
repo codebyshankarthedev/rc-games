@@ -21,6 +21,8 @@
     preloaderFill: document.getElementById('preloader-fill'),
     btnGlobalClose: document.getElementById('btn-global-close'),
     btnGlobalMute: document.getElementById('btn-global-mute'),
+    landscapeTip: document.getElementById('landscape-tip'),
+    btnTipClose: document.getElementById('btn-tip-close'),
     btnStartGame: document.getElementById('btn-start-game'),
     sceneFrame: document.querySelector('.scene-frame'),
     qBadgeWrap: document.querySelector('.q-badge-wrap'),
@@ -374,6 +376,11 @@
     Core.saveGameData(window.localStorage, saveData);
     updateMuteIcon();
   });
+  if (els.btnTipClose && els.landscapeTip) {
+    els.btnTipClose.addEventListener('click', () => {
+      els.landscapeTip.classList.add('dismissed');
+    });
+  }
   els.btnGlobalClose.addEventListener('click', () => {
     clearTimeout(transitionTimeout);
     clearTimeout(insideTimeout);

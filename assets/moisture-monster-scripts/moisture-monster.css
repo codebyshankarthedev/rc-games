@@ -246,16 +246,17 @@ html, body {
 
 .question-panel-text {
   position: absolute;
-  inset: 12% 7%;
+  inset: 10% 6%;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-size: clamp(0.78rem, 2.05vw, 1.48rem);
+  font-size: clamp(0.62rem, 2.55dvh, 1.38rem);
   font-weight: 800;
-  line-height: 1.22;
+  line-height: 1.18;
   color: #ffffff;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+  overflow: hidden;
 }
 
 .question-panel-wrap.q-enter {
@@ -318,26 +319,27 @@ html, body {
   position: relative;
   z-index: 1;
   width: 100%;
-  padding: 10% 11%;
+  padding: 7% 9%;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #0b1c3d;
-  font-size: clamp(0.64rem, 1.32vw, 1.02rem);
+  font-size: clamp(0.56rem, 2.15dvh, 0.98rem);
   font-weight: 900;
   text-align: center;
-  line-height: 1.16;
+  line-height: 1.14;
   overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .answer-btn.long-text .answer-content {
-  padding: 9% 11%;
-  font-size: clamp(0.56rem, 1.08vw, 0.86rem);
+  padding: 6% 9%;
+  font-size: clamp(0.5rem, 1.82dvh, 0.84rem);
 }
 
 .answer-btn.xlong-text .answer-content {
-  padding: 8% 10%;
-  font-size: clamp(0.52rem, 0.96vw, 0.78rem);
+  padding: 5.5% 8%;
+  font-size: clamp(0.46rem, 1.62dvh, 0.74rem);
 }
 
 .answer-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.05); }
@@ -544,6 +546,47 @@ html, body {
 .g-l-7, .g-r-7 { left: 60%; top: 6%; animation-delay: 0.25s; }
 .g-l-8, .g-r-8 { left: 72%; top: 36%; animation-delay: 0.45s; }
 .g-l-9, .g-r-9 { left: 62%; top: 60%; animation-delay: 0.15s; }
+
+/* Non-blocking Rotate Tip (Mobile Portrait Only) */
+.landscape-tip {
+  display: none;
+}
+
+@media (orientation: portrait) and (max-width: 767px) {
+  .landscape-tip:not(.dismissed) {
+    position: absolute;
+    top: calc(12px + env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 45;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(9, 25, 60, 0.92);
+    border: 1.5px solid rgba(56, 189, 248, 0.65);
+    color: #e0f2fe;
+    padding: 5px 10px 5px 12px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  }
+
+  .landscape-tip-close {
+    background: rgba(255, 255, 255, 0.14);
+    border: none;
+    color: #ffffff;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    font-size: 0.65rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
 
 /* Portrait Phones: keep 100% playable without overlap */
 @media (orientation: portrait) {
