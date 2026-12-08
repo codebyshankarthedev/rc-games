@@ -28,7 +28,6 @@
       'assets/moisture-monster-assets/mm-page-4-main-gameplay-page/mm-normal-jar.webp',
       'assets/moisture-monster-assets/mm-page-4-main-gameplay-page/mm-contaminated-jar.webp',
       'assets/moisture-monster-assets/gif/bacteria gif/water fly.gif',
-      'assets/moisture-monster-assets/gif/bacteria gif/water angry.gif',
       'assets/moisture-monster-assets/gif/container gif/Happy.gif',
       'assets/moisture-monster-assets/gif/container gif/Sad.gif',
       'assets/moisture-monster-assets/gif/container gif/Shocked.gif'

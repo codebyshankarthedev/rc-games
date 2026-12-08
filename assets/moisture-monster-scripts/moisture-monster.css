@@ -64,11 +64,7 @@ html, body {
 
 .global-corners.gameplay-mode {
   justify-content: flex-end;
-}
-
-.global-corners.gameplay-mode #btn-global-close,
-.global-corners.gameplay-mode #btn-global-mute {
-  display: none;
+  gap: 8px;
 }
 
 .corner-right {
@@ -351,7 +347,7 @@ html, body {
 .jar-lid {
   position: relative;
   z-index: 4;
-  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), margin-bottom 0.34s cubic-bezier(0.22, 1, 0.36, 1), width 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .jar-assembly.jar-shake {
@@ -373,9 +369,9 @@ html, body {
 }
 
 .jar-lid.closed {
-  width: 98%;
-  margin-bottom: -18%;
-  transform: translateY(8%);
+  width: 102%;
+  margin-bottom: -24%;
+  transform: translateY(4%);
 }
 
 .jar-body {
@@ -421,30 +417,30 @@ html, body {
   100% { opacity: 0; transform: translateY(-54px) scale(1.6); }
 }
 
-/* Germ Swarms: 1 King + 9 Medium (Full Scale — No Dynamic Scaling) */
+/* Germ Swarms: 1 King + 9 Medium (Water Fly Only — Smooth Sequence) */
 .swarm {
   position: absolute;
   bottom: 11%;
   width: 32%;
   height: 36%;
   z-index: 3;
-  transition: transform 0.28s ease-out, opacity 0.28s ease-out;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
 }
 
 .swarm-left {
   left: 3%;
-  transform: translateX(calc(var(--rush) * 5.5vw));
+  transform: translateX(calc(var(--rush) * 3.5vw));
 }
 
 .swarm-right {
   right: 3%;
-  transform: scaleX(-1) translateX(calc(var(--rush) * 5.5vw));
+  transform: scaleX(-1) translateX(calc(var(--rush) * 3.5vw));
 }
 
-.swarm-left.repelled { opacity: 0; transform: translateX(-4vw) translateY(-18px); }
-.swarm-right.repelled { opacity: 0; transform: scaleX(-1) translateX(-4vw) translateY(-18px); }
-.swarm-left.entered { opacity: 0; transform: translateX(13vw); }
-.swarm-right.entered { opacity: 0; transform: scaleX(-1) translateX(13vw); }
+.swarm-left.repelled { opacity: 0; transform: translateX(-5vw) translateY(-16px); }
+.swarm-right.repelled { opacity: 0; transform: scaleX(-1) translateX(-5vw) translateY(-16px); }
+.swarm-left.entered { opacity: 0; transform: translateX(15vw) translateY(-6px); }
+.swarm-right.entered { opacity: 0; transform: scaleX(-1) translateX(15vw) translateY(-6px); }
 
 .germ {
   position: absolute;
@@ -543,12 +539,3 @@ html, body {
 .btn-primary { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #ffffff; box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35); }
 .btn-giant { padding: 13px 22px; font-size: 0.98rem; }
 .btn-secondary { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.24); color: #f8fafc; }
-
-.modal-backdrop { position: absolute; inset: 0; background: rgba(4, 10, 24, 0.8); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 80; }
-.modal-card { width: 100%; max-width: 420px; background: #0b1f44; border: 1px solid rgba(56, 189, 248, 0.5); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-.modal-head { display: flex; align-items: center; justify-content: space-between; }
-.modal-head h3 { font-size: 1.12rem; color: #bae6fd; }
-.modal-close { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.08); color: #fff; cursor: pointer; }
-.modal-body { font-size: 0.86rem; line-height: 1.48; color: #e2e8f0; display: flex; flex-direction: column; gap: 8px; }
-.modal-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-.modal-actions > button { flex: 1; min-width: 110px; }

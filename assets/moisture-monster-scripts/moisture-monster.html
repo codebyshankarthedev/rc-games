@@ -12,11 +12,10 @@
 </head>
 <body>
   <main class="app-stage" id="app-stage" role="main" aria-label="Moisture Monster">
-    <!-- Persistent Corner Controls (Title/Scoreboard: X left, Mute right; Gameplay: Pause right only, matching reference) -->
+    <!-- Persistent Corner Controls (Close X, Mute) -->
     <div class="global-corners" id="global-corners">
       <button type="button" class="corner-pill icon-only" id="btn-global-close" aria-label="Close">✕</button>
       <div class="corner-right">
-        <button type="button" class="corner-pill icon-only hidden" id="btn-pause" aria-label="Pause" title="Pause (P)">⏸</button>
         <button type="button" class="corner-pill icon-only" id="btn-global-mute" aria-label="Toggle Sound">🔊</button>
       </div>
     </div>
@@ -159,23 +158,8 @@
       </div>
     </section>
 
-    <!-- ====================================================================
-         PAUSE MODAL
-         ==================================================================== -->
-    <div class="modal-backdrop hidden" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <div class="modal-card">
-        <div class="modal-head">
-          <h3 id="modal-title">Game Paused</h3>
-          <button type="button" class="modal-close" id="btn-modal-close" aria-label="Close">✕</button>
-        </div>
-        <div class="modal-body" id="modal-body"></div>
-        <div class="modal-actions" id="modal-actions"></div>
-      </div>
-    </div>
-  </main>
-
-  <script src="moisture-monster-core.js?v=4"></script>
-  <script src="moisture-monster-audio.js?v=4"></script>
-  <script src="moisture-monster.js?v=4"></script>
+  <script src="moisture-monster-core.js?v=5"></script>
+  <script src="moisture-monster-audio.js?v=5"></script>
+  <script src="moisture-monster.js?v=5"></script>
 </body>
 </html>

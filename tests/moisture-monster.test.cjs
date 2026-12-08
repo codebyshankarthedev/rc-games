@@ -9,7 +9,7 @@ const ROOT = path.resolve(__dirname, '..');
 
 test('Asset manifest: all Moisture Monster images, audio files, and rules .md exist on disk', () => {
   const all = [...Core.ASSET_MANIFEST.images, ...Core.ASSET_MANIFEST.audio];
-  assert.ok(all.length >= 23);
+  assert.ok(all.length >= 22);
   for (const rel of all) {
     const full = path.join(ROOT, rel);
     assert.ok(fs.existsSync(full), `Missing asset: ${rel}`);
@@ -119,6 +119,8 @@ test('Responsive zero-overlay compliance & RC Games integration', () => {
   assert.equal(html.includes('screen-briefing'), false);
   assert.equal(html.includes('timer-strip'), false);
   assert.equal(html.includes('hud-score'), false);
+  assert.equal(html.includes('btn-pause'), false);
+  assert.equal(html.includes('modal-backdrop'), false);
   assert.ok(html.includes('btn-global-close'));
   assert.ok(html.includes('green-smoke-fx'));
   assert.ok(css.includes('greenSmokeRise'));

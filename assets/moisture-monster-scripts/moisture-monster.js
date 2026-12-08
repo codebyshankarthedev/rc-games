@@ -1,5 +1,5 @@
 /**
- * Moisture Monster — UI Controller, Lid Snap, Green Smoke & Scoreboard
+ * Moisture Monster — UI Controller, Clean Lid Seal & Green Smoke Sequence
  */
 (function () {
   'use strict';
@@ -21,7 +21,6 @@
     preloaderFill: document.getElementById('preloader-fill'),
     btnGlobalClose: document.getElementById('btn-global-close'),
     btnGlobalMute: document.getElementById('btn-global-mute'),
-    btnPause: document.getElementById('btn-pause'),
     btnStartGame: document.getElementById('btn-start-game'),
     qBadgeWrap: document.querySelector('.q-badge-wrap'),
     questionPanelWrap: document.querySelector('.question-panel-wrap'),
@@ -56,18 +55,12 @@
     sbStreak: document.getElementById('sb-streak'),
     sbList: document.getElementById('sb-list'),
     btnPlayAgain: document.getElementById('btn-play-again'),
-    btnSbGallery: document.getElementById('btn-sb-gallery'),
-    modalBackdrop: document.getElementById('modal-backdrop'),
-    modalTitle: document.getElementById('modal-title'),
-    modalBody: document.getElementById('modal-body'),
-    modalActions: document.getElementById('modal-actions'),
-    btnModalClose: document.getElementById('btn-modal-close')
+    btnSbGallery: document.getElementById('btn-sb-gallery')
   };
 
   let saveData = Core.loadSaveData(window.localStorage);
   let activeScreen = 'landing';
   let session = null;
-  let paused = false;
   let rafId = 0;
   let lastTs = 0;
   let lastWholeSec = 4;
@@ -82,8 +75,7 @@
     shockedGif: '../moisture-monster-assets/gif/container gif/Shocked.gif',
     happyGif: '../moisture-monster-assets/gif/container gif/Happy.gif',
     sadGif: '../moisture-monster-assets/gif/container gif/Sad.gif',
-    flyGif: '../moisture-monster-assets/gif/bacteria gif/water fly.gif',
-    angryGif: '../moisture-monster-assets/gif/bacteria gif/water angry.gif'
+    flyGif: '../moisture-monster-assets/gif/bacteria gif/water fly.gif'
   };
 
   AudioMgr.setMuted(!!saveData.muted);
@@ -102,7 +94,6 @@
     Object.keys(screens).forEach((k) => {
       screens[k].classList.toggle('active', k === name);
     });
-    els.btnPause.classList.toggle('hidden', name !== 'game');
     els.globalCorners.classList.toggle('gameplay-mode', name === 'game');
     if (name === 'game') AudioMgr.playBgm('game');
     else AudioMgr.playBgm('menu');
@@ -154,10 +145,7 @@
     clearTimeout(transitionTimeout);
     clearTimeout(smokeTimeout);
     session = Core.createSession();
-    paused = false;
     lastWholeSec = 4;
-    els.btnPause.textContent = '⏸';
-    closeModal();
     showScreen('game');
     renderQuestion();
     startLoop();
@@ -171,7 +159,6 @@
     els.hudQNum.textContent = `${session.currentIndex + 1} / ${session.questions.length}`;
     els.questionText.textContent = q.question;
 
-    // Trigger visible question transition animations
     [els.qBadgeWrap, els.questionPanelWrap].forEach((el) => {
       if (!el) return;
       el.classList.remove('q-pop', 'q-enter');
@@ -188,6 +175,7 @@
       els.choiceButtons[k].classList.add('ans-enter');
     });
 
+    // State 1: Water fly waiting + jar open & shocked
     els.jarAssembly.classList.remove('jar-shake');
     els.jarLid.src = ASSETS.openLid;
     els.jarLid.classList.remove('closed');
@@ -196,7 +184,11 @@
     els.jarMood.src = ASSETS.shockedGif;
     els.greenSmokeFx.classList.add('hidden');
 
-    els.germs.forEach((g) => { g.src = ASSETS.flyGif; });
+    els.germs.forEach((g) => {
+      if (!g.src.endsWith('water%20fly.gif') && !g.src.endsWith('water fly.gif')) {
+        g.src = ASSETS.flyGif;
+      }
+    });
     els.swarmLeft.classList.remove('repelled', 'entered');
     els.swarmRight.classList.remove('repelled', 'entered');
     els.bottleStage.style.setProperty('--rush', '0');
@@ -206,16 +198,12 @@
 
   function updateBacteriaRush() {
     if (!session) return;
-    const t = session.timeLeft;
-    const rush = 1 - t / Core.QUESTION_TIME_LIMIT;
+    const rush = 1 - session.timeLeft / Core.QUESTION_TIME_LIMIT;
     els.bottleStage.style.setProperty('--rush', rush.toFixed(3));
-    if (session.bottleState === 'open' && t <= 1.5) {
-      els.germs.forEach((g) => { if (!g.src.endsWith('angry.gif')) g.src = ASSETS.angryGif; });
-    }
   }
 
-  function triggerGreenSmokeThenContaminate() {
-    els.germs.forEach((g) => { g.src = ASSETS.angryGif; });
+  function triggerContaminationSequence() {
+    // State 2: Water fly germs enter jar -> green smoke -> contaminated jar + sad gif
     els.bottleStage.style.setProperty('--rush', '1');
     els.swarmLeft.classList.add('entered');
     els.swarmRight.classList.add('entered');
@@ -233,7 +221,7 @@
       els.jarAssembly.classList.remove('jar-shake');
       void els.jarAssembly.offsetWidth;
       els.jarAssembly.classList.add('jar-shake');
-    }, 360);
+    }, 340);
   }
 
   function handleOutcome(outcome, chosenKey, correctKey) {
@@ -244,6 +232,7 @@
     });
 
     if (outcome === 'sealed') {
+      // State 3: Correct -> close jar lid flush with no gap + happy gif
       AudioMgr.playSfx('correct');
       els.jarLid.src = ASSETS.closedLid;
       els.jarLid.classList.remove('open');
@@ -253,7 +242,7 @@
       els.swarmRight.classList.add('repelled');
     } else {
       AudioMgr.playSfx('wrong');
-      triggerGreenSmokeThenContaminate();
+      triggerContaminationSequence();
     }
 
     clearTimeout(transitionTimeout);
@@ -269,7 +258,7 @@
   }
 
   function selectChoice(choiceKey) {
-    if (!session || paused || session.status !== 'playing' || session.bottleState !== 'open') return;
+    if (!session || session.status !== 'playing' || session.bottleState !== 'open') return;
     const res = Core.submitAnswer(session, choiceKey);
     if (!res.valid) return;
     handleOutcome(res.outcome, choiceKey, res.correctAnswer);
@@ -315,7 +304,7 @@
     const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
     lastTs = ts;
 
-    if (!paused && session.bottleState === 'open') {
+    if (session.bottleState === 'open') {
       const res = Core.tickTimer(session, dt);
       updateBacteriaRush();
       const whole = Math.ceil(session.timeLeft);
@@ -336,51 +325,6 @@
     rafId = requestAnimationFrame(tickLoop);
   }
 
-  function openModal(title, htmlBody, actions) {
-    els.modalTitle.textContent = title;
-    els.modalBody.innerHTML = htmlBody;
-    els.modalActions.innerHTML = '';
-    actions.forEach((act) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = act.primary ? 'btn-primary' : 'btn-secondary';
-      btn.textContent = act.label;
-      btn.addEventListener('click', act.onClick);
-      els.modalActions.appendChild(btn);
-    });
-    els.modalBackdrop.classList.remove('hidden');
-  }
-
-  function closeModal() {
-    els.modalBackdrop.classList.add('hidden');
-  }
-
-  function togglePause() {
-    if (!session || session.status !== 'playing') return;
-    paused = !paused;
-    els.btnPause.textContent = paused ? '▶' : '⏸';
-    if (paused) {
-      openModal(
-        'Game Paused',
-        `<p>Question <strong>${session.currentIndex + 1} / ${session.questions.length}</strong></p>`,
-        [
-          { label: 'Resume', primary: true, onClick: () => { paused = false; els.btnPause.textContent = '⏸'; closeModal(); } },
-          { label: 'Restart', primary: false, onClick: startRun },
-          { label: AudioMgr.muted ? '🔇 Sound Off' : '🔊 Sound On', primary: false, onClick: () => {
-            saveData.muted = AudioMgr.setMuted(!AudioMgr.muted);
-            Core.saveGameData(window.localStorage, saveData);
-            updateMuteIcon();
-            paused = false;
-            togglePause();
-          } },
-          { label: '✕ Exit', primary: false, onClick: () => { closeModal(); showScreen('landing'); } }
-        ]
-      );
-    } else {
-      closeModal();
-    }
-  }
-
   ['A', 'B', 'C', 'D'].forEach((k) => {
     els.choiceButtons[k].addEventListener('click', () => selectChoice(k));
   });
@@ -388,22 +332,12 @@
   els.btnStartGame.addEventListener('click', startRun);
   els.btnPlayAgain.addEventListener('click', startRun);
   els.btnSbGallery.addEventListener('click', () => { window.location.href = '../../index.html'; });
-  els.btnPause.addEventListener('click', togglePause);
   els.btnGlobalMute.addEventListener('click', () => {
     saveData.muted = AudioMgr.setMuted(!AudioMgr.muted);
     Core.saveGameData(window.localStorage, saveData);
     updateMuteIcon();
   });
-  els.btnModalClose.addEventListener('click', () => {
-    if (paused) togglePause();
-    else closeModal();
-  });
   els.btnGlobalClose.addEventListener('click', () => {
-    if (!els.modalBackdrop.classList.contains('hidden')) {
-      if (paused) togglePause();
-      else closeModal();
-      return;
-    }
     clearTimeout(transitionTimeout);
     clearTimeout(smokeTimeout);
     if (activeScreen === 'game' || activeScreen === 'scoreboard') {
@@ -423,7 +357,6 @@
     }
     if (k === 'escape') { els.btnGlobalClose.click(); return; }
     if (activeScreen !== 'game' || !session || session.status !== 'playing') return;
-    if (k === 'p') { togglePause(); return; }
     if (k === 'r') { startRun(); return; }
     const keyMap = { a: 'A', '1': 'A', b: 'B', '2': 'B', c: 'C', '3': 'C', d: 'D', '4': 'D' };
     if (keyMap[k]) selectChoice(keyMap[k]);
