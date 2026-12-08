@@ -57,7 +57,10 @@
     sbStreak: document.getElementById('sb-streak'),
     sbList: document.getElementById('sb-list'),
     btnPlayAgain: document.getElementById('btn-play-again'),
-    btnSbGallery: document.getElementById('btn-sb-gallery')
+    btnSbGallery: document.getElementById('btn-sb-gallery'),
+    outcomeFxLayer: document.getElementById('outcome-fx-layer'),
+    lidDropzone: document.getElementById('lid-dropzone'),
+    lidDropzoneQ: document.getElementById('lid-dropzone-q')
   };
 
   let saveData = Core.loadSaveData(window.localStorage);
@@ -67,6 +70,8 @@
   let lastTs = 0;
   let lastWholeSec = 4;
   let transitionTimeout = 0;
+  let sealFxTimeout = 0;
+  let enterTimeout = 0;
   let insideTimeout = 0;
   let hideInsideTimeout = 0;
   let smokeTimeout = 0;
@@ -147,6 +152,8 @@
 
   function startRun() {
     clearTimeout(transitionTimeout);
+    clearTimeout(sealFxTimeout);
+    clearTimeout(enterTimeout);
     clearTimeout(insideTimeout);
     clearTimeout(hideInsideTimeout);
     clearTimeout(smokeTimeout);
@@ -188,20 +195,47 @@
         btn.disabled = true;
         return;
       }
+      const textEl = els.choiceTexts[k];
       btn.classList.remove('hidden', 'correct', 'wrong', 'ans-enter', 'long-text', 'xlong-text');
       if (txt.length > 42) btn.classList.add('xlong-text');
       else if (txt.length > 26) btn.classList.add('long-text');
-      els.choiceTexts[k].textContent = txt;
+      textEl.style.fontSize = '';
+      textEl.textContent = txt;
       btn.disabled = false;
       void btn.offsetWidth;
+      // Auto-fit text strictly inside the cream inner oval of the answer pill
+      let px = parseFloat(window.getComputedStyle(textEl).fontSize) || 14;
+      for (let step = 0; step < 24; step++) {
+        if (textEl.scrollHeight <= textEl.clientHeight && textEl.scrollWidth <= textEl.clientWidth) break;
+        if (px <= 7.5) break;
+        px = Math.max(7.5, px - 0.5);
+        textEl.style.fontSize = px.toFixed(1) + 'px';
+      }
       btn.classList.add('ans-enter');
     });
 
+    // Also auto-fit question text inside the top steel question banner
+    if (els.questionText) {
+      els.questionText.style.fontSize = '';
+      void els.questionText.offsetWidth;
+      let qPx = parseFloat(window.getComputedStyle(els.questionText).fontSize) || 18;
+      for (let step = 0; step < 20; step++) {
+        if (els.questionText.scrollHeight <= els.questionText.clientHeight && els.questionText.scrollWidth <= els.questionText.clientWidth) break;
+        if (qPx <= 10) break;
+        qPx = Math.max(10, qPx - 0.6);
+        els.questionText.style.fontSize = qPx.toFixed(1) + 'px';
+      }
+    }
+
     // State 1: Water fly waiting + jar open & shocked
+    cancelActiveDrag();
     els.jarAssembly.classList.remove('jar-shake');
     els.jarLid.src = ASSETS.openLid;
     els.jarLid.classList.remove('closed');
     els.jarLid.classList.add('open');
+    if (els.lidDropzone) {
+      els.lidDropzone.classList.remove('hidden', 'is-drag-active', 'is-drag-over');
+    }
     els.jarBody.src = ASSETS.normalJar;
     els.jarMood.src = ASSETS.shockedGif;
     els.jarGermsInside.classList.add('hidden');
@@ -213,9 +247,11 @@
         g.src = ASSETS.flyGif;
       }
     });
-    els.swarmLeft.classList.remove('repelled', 'entered');
-    els.swarmRight.classList.remove('repelled', 'entered');
+    els.swarmLeft.classList.remove('repelled', 'grouping', 'entered');
+    els.swarmRight.classList.remove('repelled', 'grouping', 'entered');
     els.bottleStage.style.setProperty('--rush', '0');
+    if (els.sceneFrame) els.sceneFrame.classList.remove('fx-celebrate', 'fx-danger');
+    if (els.outcomeFxLayer) els.outcomeFxLayer.innerHTML = '';
 
     // Play Shocked audio synced to 4.0s open-jar waiting phase
     AudioMgr.playSfx(session.currentIndex % 2 === 0 ? 'shocked1' : 'shocked2', 3950);
@@ -276,34 +312,74 @@
     els.bottleStage.style.setProperty('--rush', rush.toFixed(3));
   }
 
+  function spawnEntryTrail() {
+    if (!els.outcomeFxLayer || !els.sceneFrame) return;
+    const w = els.sceneFrame.clientWidth || 800;
+    const h = els.sceneFrame.clientHeight || 450;
+    const mouthX = w * 0.5;
+    const mouthY = h * 0.56;
+    const insideY = h * 0.74;
+
+    for (let i = 0; i < 18; i++) {
+      const fromLeft = i % 2 === 0;
+      const drop = document.createElement('span');
+      drop.className = 'fx-trail-drop';
+      const sxPct = fromLeft ? (37 + Math.random() * 5) : (58 + Math.random() * 5);
+      const syPct = 52 + Math.random() * 5;
+      const sx = (sxPct / 100) * w;
+      const sy = (syPct / 100) * h;
+      drop.style.setProperty('--sx', `${sxPct.toFixed(1)}%`);
+      drop.style.setProperty('--sy', `${syPct.toFixed(1)}%`);
+      drop.style.setProperty('--mx', `${Math.round(mouthX - sx)}px`);
+      drop.style.setProperty('--my', `${Math.round(mouthY - sy)}px`);
+      drop.style.setProperty('--ex', `${Math.round(mouthX - sx + (Math.random() - 0.5) * 14)}px`);
+      drop.style.setProperty('--ey', `${Math.round(insideY - sy + (Math.random() - 0.5) * 16)}px`);
+      drop.style.setProperty('--sz', `${Math.round(6 + Math.random() * 6)}px`);
+      drop.style.setProperty('--delay', `${(i * 0.022).toFixed(3)}s`);
+      els.outcomeFxLayer.appendChild(drop);
+    }
+  }
+
   function triggerContaminationSequence() {
-    // 1. Germs arc into jar mouth (~300ms) -> stay visible inside for 0.5s (300ms -> 800ms)
+    // Beat 1 (0ms): Red screen warning flash + swarms compact & flow continuously into the open glass neck
+    triggerOutcomeFx(false);
     els.bottleStage.style.setProperty('--rush', '1');
     els.swarmLeft.classList.add('entered');
     els.swarmRight.classList.add('entered');
 
-    insideTimeout = setTimeout(() => {
-      els.jarGermsInside.classList.remove('hidden', 'fading');
-    }, 300);
+    // Trailing moisture droplets stream seamlessly right behind the curving swarm
+    enterTimeout = setTimeout(() => {
+      spawnEntryTrail();
+    }, 320);
 
-    // 2. After 0.5s inside jar (800ms), fade out & hide germs completely
+    // Beat 2 (920ms): Germs appear shrunken behind eyes & dart randomly inside the jar
+    insideTimeout = setTimeout(() => {
+      els.jarGermsInside.querySelectorAll('.inside-germ').forEach((g) => {
+        g.style.left = `${Math.round(14 + Math.random() * 54)}%`;
+        g.style.top = `${Math.round(14 + Math.random() * 44)}%`;
+        g.style.right = 'auto';
+      });
+      els.jarGermsInside.classList.remove('hidden', 'fading');
+    }, 920);
+
+    // Beat 4 (1600ms): Germs fade out before toxic smoke rises
     hideInsideTimeout = setTimeout(() => {
       els.jarGermsInside.classList.add('fading');
-    }, 800);
+    }, 1600);
 
-    // 3. Hide germs completely & show green smoke animation for 0.5s (950ms -> 1450ms)
+    // Beat 5 (1800ms): Volumetric green toxic gas + bubbles erupt cleanly for 820ms
     smokeTimeout = setTimeout(() => {
       els.jarGermsInside.classList.add('hidden');
       els.jarGermsInside.classList.remove('fading');
       els.greenSmokeFx.classList.remove('hidden');
-      els.greenSmokeFx.querySelectorAll('.smoke-puff').forEach((el) => {
+      els.greenSmokeFx.querySelectorAll('.gas-core-glow, .smoke-puff, .gas-bubble').forEach((el) => {
         el.style.animation = 'none';
         void el.offsetWidth;
         el.style.animation = '';
       });
-    }, 950);
+    }, 1800);
 
-    // 4. After 0.5s green smoke (1450ms), hide smoke & show contaminated jar + Sad reaction + synced Sad audio (500ms)
+    // Beat 6 (2620ms): Smoke clears -> contaminated jar + Sad reaction + CONTAMINATED banner + Sad audio
     contaminateTimeout = setTimeout(() => {
       els.greenSmokeFx.classList.add('hidden');
       els.jarBody.src = ASSETS.contaminatedJar;
@@ -311,26 +387,66 @@
       els.jarAssembly.classList.remove('jar-shake');
       void els.jarAssembly.offsetWidth;
       els.jarAssembly.classList.add('jar-shake');
-      AudioMgr.playSfx('sad', 500);
-    }, 1450);
+      AudioMgr.playSfx('sad', 850);
+    }, 2620);
+  }
+
+  function triggerOutcomeFx(isPositive) {
+    if (!els.sceneFrame || !els.outcomeFxLayer) return;
+    els.sceneFrame.classList.remove('fx-celebrate', 'fx-danger');
+    els.outcomeFxLayer.innerHTML = '';
+    void els.sceneFrame.offsetWidth;
+
+    if (isPositive) {
+      els.sceneFrame.classList.add('fx-celebrate');
+      const colors = ['#34d399', '#facc15', '#38bdf8', '#f472b6', '#a78bfa', '#fb923c'];
+      const symbols = ['★', '✦', '✨'];
+      for (let i = 0; i < 24; i++) {
+        const p = document.createElement('span');
+        const angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.25;
+        const dist = 70 + Math.random() * 145;
+        p.className = i % 3 === 0 ? 'fx-confetti' : 'fx-confetti is-chip';
+        p.style.setProperty('--dx', `${Math.round(Math.cos(angle) * dist)}px`);
+        p.style.setProperty('--dy', `${Math.round(Math.sin(angle) * dist - 35)}px`);
+        p.style.setProperty('--rot', `${Math.round((Math.random() - 0.5) * 320)}deg`);
+        if (i % 3 === 0) {
+          p.textContent = symbols[i % symbols.length];
+          p.style.color = colors[i % colors.length];
+        } else {
+          p.style.background = colors[i % colors.length];
+        }
+        els.outcomeFxLayer.appendChild(p);
+      }
+    } else {
+      els.sceneFrame.classList.add('fx-danger');
+    }
   }
 
   function handleOutcome(outcome, chosenKey, correctKey) {
+    cancelActiveDrag();
     ['A', 'B', 'C', 'D'].forEach((k) => {
       els.choiceButtons[k].disabled = true;
       if (k === correctKey) els.choiceButtons[k].classList.add('correct');
       else if (k === chosenKey && outcome === 'contaminated') els.choiceButtons[k].classList.add('wrong');
     });
 
+    clearTimeout(sealFxTimeout);
+
     if (outcome === 'sealed') {
-      // Correct -> close jar lid flush on jar mouth + Happy reaction & synced Happy audio (900ms)
-      AudioMgr.playSfx('happy', 900);
+      // Beat 1 (0ms): Lid snaps shut & germs repel outward
+      if (els.lidDropzone) els.lidDropzone.classList.add('hidden');
       els.jarLid.src = ASSETS.closedLid;
       els.jarLid.classList.remove('open');
       els.jarLid.classList.add('closed');
-      els.jarMood.src = ASSETS.happyGif;
       els.swarmLeft.classList.add('repelled');
       els.swarmRight.classList.add('repelled');
+
+      // Beat 2 (280ms): Happy reaction + confetti celebration + synced Happy audio
+      sealFxTimeout = setTimeout(() => {
+        els.jarMood.src = ASSETS.happyGif;
+        triggerOutcomeFx(true);
+        AudioMgr.playSfx('happy', 1100);
+      }, 280);
     } else {
       AudioMgr.stopAll();
       triggerContaminationSequence();
@@ -345,7 +461,7 @@
       } else {
         renderQuestion();
       }
-    }, outcome === 'sealed' ? 950 : 1980);
+    }, outcome === 'sealed' ? 1850 : 3400);
   }
 
   function selectChoice(choiceKey) {
@@ -417,9 +533,100 @@
     rafId = requestAnimationFrame(tickLoop);
   }
 
-  ['A', 'B', 'C', 'D'].forEach((k) => {
-    els.choiceButtons[k].addEventListener('click', () => selectChoice(k));
-  });
+  // ==================== DRAG & DROP ANSWER PILLS ONTO LID ====================
+  let activeDrag = null;
+
+  function cancelActiveDrag() {
+    if (!activeDrag) return;
+    if (activeDrag.ghost && activeDrag.ghost.parentNode) {
+      activeDrag.ghost.parentNode.removeChild(activeDrag.ghost);
+    }
+    if (activeDrag.btn) {
+      activeDrag.btn.classList.remove('is-dragging');
+    }
+    if (els.lidDropzone) {
+      els.lidDropzone.classList.remove('is-drag-active', 'is-drag-over');
+    }
+    activeDrag = null;
+  }
+
+  function isPointerOverLid(clientX, clientY) {
+    const target = els.jarLid || els.lidDropzone;
+    if (!target) return false;
+    const r = target.getBoundingClientRect();
+    const pad = 26;
+    return (
+      clientX >= r.left - pad &&
+      clientX <= r.right + pad &&
+      clientY >= r.top - pad &&
+      clientY <= r.bottom + pad
+    );
+  }
+
+  function setupChoiceDrag() {
+    ['A', 'B', 'C', 'D'].forEach((k) => {
+      const btn = els.choiceButtons[k];
+      if (!btn) return;
+
+      btn.addEventListener('pointerdown', (e) => {
+        if (!session || session.status !== 'playing' || session.bottleState !== 'open') return;
+        if (btn.disabled || btn.classList.contains('hidden')) return;
+        e.preventDefault();
+        cancelActiveDrag();
+
+        const rect = btn.getBoundingClientRect();
+        const ghost = btn.cloneNode(true);
+        ghost.removeAttribute('id');
+        ghost.className = 'answer-drag-ghost';
+        ghost.style.width = `${rect.width}px`;
+        ghost.style.height = `${rect.height}px`;
+        ghost.style.left = `${e.clientX}px`;
+        ghost.style.top = `${e.clientY}px`;
+        const ghostText = ghost.querySelector('.answer-content');
+        if (ghostText) {
+          ghostText.removeAttribute('id');
+          ghostText.style.fontSize = window.getComputedStyle(els.choiceTexts[k]).fontSize;
+        }
+        document.body.appendChild(ghost);
+
+        btn.classList.add('is-dragging');
+        if (els.lidDropzone) els.lidDropzone.classList.add('is-drag-active');
+        try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+
+        activeDrag = {
+          key: k,
+          btn,
+          ghost,
+          pointerId: e.pointerId
+        };
+      });
+
+      btn.addEventListener('pointermove', (e) => {
+        if (!activeDrag || activeDrag.pointerId !== e.pointerId) return;
+        e.preventDefault();
+        activeDrag.ghost.style.left = `${e.clientX}px`;
+        activeDrag.ghost.style.top = `${e.clientY}px`;
+        const over = isPointerOverLid(e.clientX, e.clientY);
+        activeDrag.ghost.classList.toggle('is-over-lid', over);
+        if (els.lidDropzone) els.lidDropzone.classList.toggle('is-drag-over', over);
+      });
+
+      function finishDrag(e) {
+        if (!activeDrag || activeDrag.pointerId !== e.pointerId) return;
+        const droppedOnLid = isPointerOverLid(e.clientX, e.clientY);
+        const key = activeDrag.key;
+        cancelActiveDrag();
+        if (droppedOnLid) {
+          selectChoice(key);
+        }
+      }
+
+      btn.addEventListener('pointerup', finishDrag);
+      btn.addEventListener('pointercancel', () => cancelActiveDrag());
+    });
+  }
+
+  setupChoiceDrag();
 
   els.btnStartGame.addEventListener('click', startRun);
   els.btnPlayAgain.addEventListener('click', startRun);
@@ -430,7 +637,10 @@
     updateMuteIcon();
   });
   els.btnGlobalClose.addEventListener('click', () => {
+    cancelActiveDrag();
     clearTimeout(transitionTimeout);
+    clearTimeout(sealFxTimeout);
+    clearTimeout(enterTimeout);
     clearTimeout(insideTimeout);
     clearTimeout(hideInsideTimeout);
     clearTimeout(smokeTimeout);

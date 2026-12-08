@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#081a38">
   <title>Moisture Monster — Hygroscopic Defense | RC Games</title>
-  <link rel="stylesheet" href="moisture-monster.css?v=6">
+  <link rel="stylesheet" href="moisture-monster.css?v=20">
 </head>
 <body>
   <!-- Blocking Rotate-to-Landscape Overlay (Portrait Mode) -->
@@ -135,6 +135,9 @@
 
           <div class="jar-assembly" id="jar-assembly">
             <img src="../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-open-lid.webp" alt="Jar Lid" class="jar-lid open" id="jar-lid">
+            <div class="lid-dropzone" id="lid-dropzone" aria-label="Drop answer on lid">
+              <span class="lid-dropzone-q" id="lid-dropzone-q">?</span>
+            </div>
             <img src="../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-normal-jar.webp" alt="Sample Jar" class="jar-body" id="jar-body">
             <img src="../moisture-monster-assets/gif/container gif/Shocked.gif" alt="Jar Expression" class="jar-mood" id="jar-mood">
 
@@ -145,53 +148,69 @@
               <img src="../moisture-monster-assets/gif/bacteria gif/water fly.gif" alt="" class="inside-germ ig-3">
             </div>
 
-            <!-- Green Toxic Smoke Effect when Germs Enter -->
+            <!-- Green Toxic Gas Eruption Effect when Germs Contaminate Jar -->
             <div class="green-smoke-fx hidden" id="green-smoke-fx" aria-hidden="true">
+              <span class="gas-core-glow"></span>
               <span class="smoke-puff p1"></span>
               <span class="smoke-puff p2"></span>
               <span class="smoke-puff p3"></span>
               <span class="smoke-puff p4"></span>
               <span class="smoke-puff p5"></span>
+              <span class="smoke-puff p6"></span>
+              <span class="smoke-puff p7"></span>
+              <span class="smoke-puff p8"></span>
+              <span class="gas-bubble b1"></span>
+              <span class="gas-bubble b2"></span>
+              <span class="gas-bubble b3"></span>
+              <span class="gas-bubble b4"></span>
+              <span class="gas-bubble b5"></span>
             </div>
           </div>
         </div>
+
+        <!-- Outcome Screen FX Layer (Positive Celebration / Negative Red Flash) -->
+        <div class="outcome-fx-layer" id="outcome-fx-layer" aria-hidden="true"></div>
       </div>
     </section>
 
     <!-- ====================================================================
-         FINAL SCOREBOARD (AFTER 10 QUESTIONS)
+         FINAL SCOREBOARD (AFTER 10 QUESTIONS — 2-COLUMN LANDSCAPE DASHBOARD)
          ==================================================================== -->
     <section class="screen" id="screen-scoreboard" aria-label="Final Scoreboard">
       <div class="hub-bg"></div>
-      <div class="screen-scroll">
-        <header class="page-header">
-          <span class="eyebrow-pill">RUN COMPLETE • 10 QUESTIONS</span>
-          <h2 id="sb-title">Lab Scoreboard</h2>
-          <div class="sb-stars" id="sb-stars">★★★</div>
-        </header>
+      <div class="screen-scroll sb-landscape-grid">
+        <div class="sb-left-col">
+          <header class="page-header">
+            <span class="eyebrow-pill">RUN COMPLETE • 10 QUESTIONS</span>
+            <h2 id="sb-title">Lab Scoreboard</h2>
+            <div class="sb-stars" id="sb-stars">★★★</div>
+          </header>
 
-        <div class="sb-summary-grid">
-          <div class="sb-card"><span>Total Score</span><strong id="sb-score">0</strong></div>
-          <div class="sb-card"><span>Sealed (Safe)</span><strong class="accent-emerald" id="sb-sealed">0 / 10</strong></div>
-          <div class="sb-card"><span>Contaminated</span><strong class="accent-red" id="sb-contaminated">0 / 10</strong></div>
-          <div class="sb-card"><span>Best Streak</span><strong class="accent-gold" id="sb-streak">0</strong></div>
+          <div class="sb-summary-grid">
+            <div class="sb-card"><span>Total Score</span><strong id="sb-score">0</strong></div>
+            <div class="sb-card"><span>Sealed (Safe)</span><strong class="accent-emerald" id="sb-sealed">0 / 10</strong></div>
+            <div class="sb-card"><span>Contaminated</span><strong class="accent-red" id="sb-contaminated">0 / 10</strong></div>
+            <div class="sb-card"><span>Best Streak</span><strong class="accent-gold" id="sb-streak">0</strong></div>
+          </div>
+
+          <footer class="sticky-footer">
+            <button type="button" class="btn-primary btn-giant" id="btn-play-again">↻ Play Again</button>
+            <button type="button" class="btn-secondary" id="btn-sb-gallery">✕ Close</button>
+          </footer>
         </div>
 
-        <div class="sb-table-wrap">
-          <h3>Question Breakdown</h3>
-          <div class="sb-list" id="sb-list"></div>
+        <div class="sb-right-col">
+          <div class="sb-table-wrap">
+            <h3>Question Breakdown</h3>
+            <div class="sb-list" id="sb-list"></div>
+          </div>
         </div>
-
-        <footer class="sticky-footer">
-          <button type="button" class="btn-primary btn-giant" id="btn-play-again">↻ Play Again</button>
-          <button type="button" class="btn-secondary" id="btn-sb-gallery">✕ Close</button>
-        </footer>
       </div>
     </section>
   </main>
 
   <script src="moisture-monster-core.js?v=6"></script>
   <script src="moisture-monster-audio.js?v=6"></script>
-  <script src="moisture-monster.js?v=6"></script>
+  <script src="moisture-monster.js?v=17"></script>
 </body>
 </html>
