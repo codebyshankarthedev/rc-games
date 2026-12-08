@@ -1,5 +1,5 @@
 /**
- * Moisture Monster — Custom Hygro Audio Manager (Shocked, Happy, Sad MP3s)
+ * Moisture Monster — Audio Manager (Overall Game BGM + Jar Reaction Clips)
  */
 (function (root, factory) {
   const api = factory();
@@ -22,12 +22,17 @@
       this.isBrowser = typeof window !== 'undefined' && typeof Audio !== 'undefined';
       this.muted = false;
       this.unlocked = false;
+      this.bgmVolume = 0.28;
       this.sfxVolume = 0.85;
+      this.currentBgm = null;
+      this.currentTrack = null;
       this.activeAudio = null;
       this.clipTimer = 0;
       this.fadeTimer = 0;
 
-      this.bgmTracks = {};
+      this.bgmTracks = {
+        main: 'assets/moisture-monster-assets/audio/bgm.mp3'
+      };
       this.sfxTracks = {
         happy: 'assets/moisture-monster-assets/audio/happy.mp3',
         sad: 'assets/moisture-monster-assets/audio/sad.mp3',
@@ -59,6 +64,9 @@
       const unlock = () => {
         if (this.unlocked) return;
         this.unlocked = true;
+        if (this.currentBgm && !this.muted && this.currentBgm.paused) {
+          this.currentBgm.play().catch(() => {});
+        }
         ['pointerdown', 'touchstart', 'keydown'].forEach((evt) => {
           window.removeEventListener(evt, unlock, { capture: true });
         });
@@ -70,6 +78,9 @@
 
     setMuted(muted) {
       this.muted = !!muted;
+      if (this.currentBgm) {
+        this.currentBgm.volume = this.muted ? 0 : this.bgmVolume;
+      }
       if (this.activeAudio) {
         this.activeAudio.volume = this.muted ? 0 : this.sfxVolume;
         if (this.muted) {
@@ -94,8 +105,27 @@
       this.activeAudio = null;
     }
 
-    playBgm() {
-      // Custom Hygro Audio clips play per game state (shocked / happy / sad)
+    playBgm(name = 'main') {
+      if (!this.isBrowser) return;
+      const track = this.bgmTracks[name] || this.bgmTracks.main;
+      if (!track) return;
+      if (this.currentTrack === name && this.currentBgm && !this.currentBgm.paused) return;
+
+      if (this.currentBgm) {
+        try {
+          this.currentBgm.pause();
+          this.currentBgm.currentTime = 0;
+        } catch (e) {}
+      }
+
+      try {
+        const a = new Audio(resolveAudioUrl(track));
+        a.loop = true;
+        a.volume = this.muted ? 0 : this.bgmVolume;
+        this.currentBgm = a;
+        this.currentTrack = name;
+        a.play().catch(() => {});
+      } catch (e) {}
     }
 
     playSfx(key, maxDurationMs) {

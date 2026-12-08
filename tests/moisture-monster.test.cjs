@@ -29,13 +29,15 @@ test('Asset manifest: all Moisture Monster images, audio files, and rules .md ex
   assert.ok(fs.readFileSync(rulesPath, 'utf8').includes('4.0 seconds'));
 });
 
-test('10 temporary hygroscopic questions have A/B/C/D choices and valid answer keys', () => {
-  assert.equal(Core.DEFAULT_QUESTIONS.length, 10);
+test('31 sheet hygroscopic questions have valid choices (2-4) and answer keys', () => {
+  assert.equal(Core.DEFAULT_QUESTIONS.length, 31);
+  assert.equal(Core.TOTAL_QUESTIONS, 10);
   assert.equal(Core.QUESTION_TIME_LIMIT, 4.0);
   for (const q of Core.DEFAULT_QUESTIONS) {
     assert.ok(q.question.length > 5);
-    assert.ok(q.choices.A && q.choices.B && q.choices.C && q.choices.D);
+    assert.ok(q.choices.A && q.choices.B);
     assert.ok(['A', 'B', 'C', 'D'].includes(q.answer));
+    assert.ok(q.choices[q.answer], `Missing answer option ${q.answer} for Q${q.id}`);
   }
 });
 

@@ -33,6 +33,7 @@
       'assets/moisture-monster-assets/gif/container gif/Shocked.gif'
     ],
     audio: [
+      'assets/moisture-monster-assets/audio/bgm.mp3',
       'assets/moisture-monster-assets/audio/happy.mp3',
       'assets/moisture-monster-assets/audio/sad.mp3',
       'assets/moisture-monster-assets/audio/shocked-1.mp3',
@@ -40,78 +41,39 @@
     ]
   };
 
-  // Temporary 10 Hygroscopic Questions (replace with real question content anytime)
+  // 31 Questions from "Moisture Questions" Sheet
   const DEFAULT_QUESTIONS = [
-    {
-      id: 1,
-      question: 'Which property causes a substance to absorb atmospheric moisture?',
-      choices: { A: 'Hygroscopicity', B: 'Volatility', C: 'Solubility', D: 'Density' },
-      answer: 'A',
-      explanation: 'Hygroscopicity is the tendency of a material to attract and hold water molecules from the surrounding air.'
-    },
-    {
-      id: 2,
-      question: 'What happens if a hygroscopic API bottle is left open in humid air?',
-      choices: { A: 'It turns magnetic', B: 'It absorbs moisture', C: 'It loses mass', D: 'It freezes' },
-      answer: 'B',
-      explanation: 'Open hygroscopic powders rapidly uptake ambient water vapor, risking clumping or degradation.'
-    },
-    {
-      id: 3,
-      question: 'Which desiccant packet is commonly placed inside moisture-sensitive bottles?',
-      choices: { A: 'Table salt', B: 'Silica gel', C: 'Sucrose', D: 'Starch' },
-      answer: 'B',
-      explanation: 'Silica gel adsorbs stray moisture inside sealed containers to keep the sample dry.'
-    },
-    {
-      id: 4,
-      question: 'Which term describes a solid that absorbs enough moisture to dissolve into liquid?',
-      choices: { A: 'Deliquescent', B: 'Efflorescent', C: 'Sublimation', D: 'Refractive' },
-      answer: 'A',
-      explanation: 'Deliquescent substances absorb so much atmospheric water that they form an aqueous solution.'
-    },
-    {
-      id: 5,
-      question: 'What is the best immediate action after weighing a hygroscopic sample?',
-      choices: { A: 'Leave cap off', B: 'Heat over flame', C: 'Seal lid tightly', D: 'Add tap water' },
-      answer: 'C',
-      explanation: 'Promptly closing and sealing the container minimizes moisture exposure.'
-    },
-    {
-      id: 6,
-      question: 'Which gas is commonly used to purge headspace for ultra-hygroscopic vials?',
-      choices: { A: 'Oxygen', B: 'Dry Nitrogen', C: 'Steam', D: 'Methane' },
-      answer: 'B',
-      explanation: 'Dry nitrogen blankets displace humid air and protect moisture-sensitive materials.'
-    },
-    {
-      id: 7,
-      question: 'Which lab chamber controls low relative humidity for handling hygroscopic powders?',
-      choices: { A: 'Desiccator', B: 'Autoclave', C: 'Water bath', D: 'Centrifuge' },
-      answer: 'A',
-      explanation: 'A desiccator maintains a dry internal environment using desiccant or vacuum.'
-    },
-    {
-      id: 8,
-      question: 'How does moisture uptake affect Karl Fischer titration accuracy if unsealed?',
-      choices: { A: 'Lowers water reading', B: 'Inflates water result', C: 'No effect', D: 'Turns sample blue' },
-      answer: 'B',
-      explanation: 'Absorbed atmospheric moisture adds extra water, falsely elevating Karl Fischer moisture results.'
-    },
-    {
-      id: 9,
-      question: 'Which storage condition best protects hygroscopic reference standards?',
-      choices: { A: 'Open beaker', B: 'Airtight amber jar', C: 'Wet sink tray', D: 'Sunny windowsill' },
-      answer: 'B',
-      explanation: 'Airtight containers with tight closures prevent moisture ingress and photodegradation.'
-    },
-    {
-      id: 10,
-      question: 'Why must container lids be closed quickly between sample aliquots?',
-      choices: { A: 'Prevent moisture entry', B: 'Increase humidity', C: 'Slow balance drift', D: 'Cool the powder' },
-      answer: 'A',
-      explanation: 'Fast sealing blocks ambient humidity and moisture-borne contamination from entering.'
-    }
+    { id: 1, question: 'When does a hygroscopic substance absorb moisture most easily?', choices: { A: 'During sealed storage', B: 'During open handling', C: 'During sealed transport', D: 'Under dry nitrogen' }, answer: 'B' },
+    { id: 2, question: 'How long should a sample be exposed to air?', choices: { A: 'A fixed time for all samples', B: 'Until it absorbs enough moisture', C: 'Until weighing is stable', D: 'As briefly as possible' }, answer: 'D' },
+    { id: 3, question: 'What is the suitable RH condition for handling hygroscopic substances?', choices: { A: 'Within the specified low RH limit', B: 'Normal room humidity', C: 'High humidity', D: 'Any RH at low temperature' }, answer: 'A' },
+    { id: 4, question: 'When can moisture affect sample quality?', choices: { A: 'During report review', B: 'During data entry', C: 'From sampling to testing', D: 'During result approval' }, answer: 'C' },
+    { id: 5, question: 'When should a prepared sample be tested?', choices: { A: 'After resting in open air', B: 'Immediately or within the approved time', C: '', D: '' }, answer: 'B' },
+    { id: 6, question: 'Which weighing method helps reduce moisture exposure?', choices: { A: 'Volume measurement', B: 'Open-pan weighing', C: 'Repeated weighing', D: 'Weighing by difference' }, answer: 'D' },
+    { id: 7, question: 'When should water content and assay be tested?', choices: { A: 'Together, as specified', B: 'On different days', C: 'After open-air storage', D: 'Only when results fail' }, answer: 'A' },
+    { id: 8, question: 'How should glassware be before sample preparation?', choices: { A: 'Cold', B: 'Freshly washed', C: 'Clean and dry', D: 'Hot' }, answer: 'C' },
+    { id: 9, question: 'Why should sample containers remain closed?', choices: { A: 'To improve solubility', B: 'To maintain particle size', C: 'To prevent moisture entry', D: 'To reduce temperature' }, answer: 'C' },
+    { id: 10, question: 'The RH is above the approved limit. What should you do?', choices: { A: 'Stop and follow the SOP', B: 'Increase sample quantity', C: 'Continue testing', D: 'Reduce temperature alone' }, answer: 'A' },
+    { id: 11, question: 'The glassware is slightly wet. What should you do?', choices: { A: 'Adjust the sample weight', B: 'Use it only for standards', C: 'Remove visible water', D: 'Dry it as per procedure' }, answer: 'D' },
+    { id: 12, question: 'How should hygroscopic standards be stored?', choices: { A: 'Always in a refrigerator', B: 'Sealed with desiccant, if required', C: '', D: '' }, answer: 'B' },
+    { id: 13, question: 'A sample is left open for six hours. What is the main risk?', choices: { A: 'Balance calibration fails', B: 'Sample composition changes', C: '', D: '' }, answer: 'B' },
+    { id: 14, question: 'Which gas is commonly used to protect samples from moisture?', choices: { A: 'Dry nitrogen', B: 'Oxygen', C: 'Normal air', D: 'Carbon dioxide' }, answer: 'A' },
+    { id: 15, question: 'Where should dried KBr be stored?', choices: { A: 'Fume hood', B: 'Refrigerator', C: 'Open cabinet', D: 'Sealed container in a desiccator' }, answer: 'D' },
+    { id: 16, question: 'How should a properly prepared KBr pellet look?', choices: { A: 'Rough and cloudy', B: 'Clear and uniform', C: 'Sticky and uneven', D: 'Powdery and fragile' }, answer: 'B' },
+    { id: 17, question: 'A KBr pellet looks cloudy even after proper pressing. What could be the reason?', choices: { A: 'Moisture absorption', B: 'Incorrect scan range', C: 'Wrong sample label', D: 'Software error' }, answer: 'A' },
+    { id: 18, question: 'Which FTIR bands usually indicate moisture?', choices: { A: '2900 and 1450 cm⁻¹', B: '1000 and 800 cm⁻¹', C: '3400 and 1640 cm⁻¹', D: '2350 and 670 cm⁻¹' }, answer: 'C' },
+    { id: 19, question: 'An unexpected broad peak appears at 3400 cm⁻¹. What should you check?', choices: { A: 'Scanning speed', B: 'Sample label', C: 'Balance calibration', D: 'Moisture in KBr' }, answer: 'D' },
+    { id: 20, question: 'Which desiccant shows moisture absorption through colour change?', choices: { A: 'Regular silica gel', B: 'Colour-indicating silica gel', C: 'Activated carbon', D: 'Regular molecular sieves' }, answer: 'B' },
+    { id: 21, question: 'The silica gel has reached its saturation colour. What should you do?', choices: { A: 'Replace or regenerate it', B: 'Add more sample', C: '', D: '' }, answer: 'A' },
+    { id: 22, question: 'The sample weight keeps increasing during weighing. Why?', choices: { A: 'Solvent evaporation', B: 'Sample loss', C: 'Moisture absorption', D: 'Change in particle size' }, answer: 'C' },
+    { id: 23, question: 'What should you do first after weighing?', choices: { A: 'Record the weight', B: 'Clean the balance', C: 'Prepare the next sample', D: 'Close the sample container' }, answer: 'D' },
+    { id: 24, question: 'Which practices best protect a sample from moisture?', choices: { A: 'Low RH, short exposure and sealed storage', B: 'Cooling and repeated weighing', C: '', D: '' }, answer: 'A' },
+    { id: 25, question: 'A standard absorbs moisture before weighing. If no correction is made, what could happen?', choices: { A: 'Actual standard concentration decreases', B: 'Actual standard concentration increases', C: '', D: '' }, answer: 'A' },
+    { id: 26, question: 'What is the correct way to collect a hygroscopic API sample?', choices: { A: 'Keep the container open during weighing', B: 'Collect the sample and immediately seal the container', C: 'Allow the sample to adjust to room humidity', D: '' }, answer: 'B' },
+    { id: 27, question: 'The room humidity is 65% RH. What should you do before sampling?', choices: { A: 'Continue sampling', B: 'Check the approved RH limit and controlled area', C: 'Reduce sample quantity', D: 'Lower room temperature alone' }, answer: 'B' },
+    { id: 28, question: 'An analyst weighs a hygroscopic sample in an open watch glass. What is the main risk?', choices: { A: 'Sample evaporation', B: 'Balance calibration error', C: 'Increased moisture absorption', D: 'Change in particle size' }, answer: 'C' },
+    { id: 29, question: 'Which is the correct practice when using a weighing bottle?', choices: { A: 'Close the bottle immediately after sample transfer.', B: 'Keep the bottle open until it is documented.', C: '', D: '' }, answer: 'A' },
+    { id: 30, question: 'KBr has been left open for 30 minutes. What should you do?', choices: { A: 'Use it directly', B: 'Dry as per SOP and store in a desiccator', C: 'Increase sample quantity', D: 'Refrigerate the KBr' }, answer: 'B' },
+    { id: 31, question: 'Unexpected FTIR bands appear at 3400 cm⁻¹ and 1640 cm⁻¹. What is the likely cause?', choices: { A: 'Incorrect pellet pressure', B: 'Excess sample quantity', C: 'Moisture contamination', D: 'Incorrect scanning speed' }, answer: 'C' }
   ];
 
   function createSession(options) {
@@ -120,13 +82,24 @@
       ? opts.questions
       : DEFAULT_QUESTIONS;
 
-    const questions = customQuestions.slice(0, TOTAL_QUESTIONS).map((q, idx) => ({
+    const pool = customQuestions.map((q, idx) => ({
       id: q.id || idx + 1,
       question: q.question,
       choices: { ...q.choices },
       answer: q.answer,
       explanation: q.explanation || ''
     }));
+
+    if (!opts.deterministic) {
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = pool[i];
+        pool[i] = pool[j];
+        pool[j] = tmp;
+      }
+    }
+
+    const questions = pool.slice(0, TOTAL_QUESTIONS);
 
     return {
       questions,
@@ -138,7 +111,7 @@
       contaminatedCount: 0,
       streak: 0,
       bestStreak: 0,
-      results: [], // { questionId, question, chosen, correctAnswer, outcome: 'sealed'|'contaminated', timeRemaining, points }
+      results: [],
       status: 'playing' // 'playing' | 'finished'
     };
   }
@@ -156,6 +129,7 @@
     if (!q) return { valid: false };
 
     const normalized = String(choiceKey || '').toUpperCase();
+    if (!q.choices[normalized]) return { valid: false };
     const isCorrect = normalized === q.answer;
 
     if (isCorrect) {
@@ -179,7 +153,6 @@
       return { valid: true, correct: true, outcome: 'sealed', points, correctAnswer: q.answer };
     }
 
-    // Wrong answer lets bacteria contaminate the open bottle
     state.bottleState = 'contaminated';
     state.contaminatedCount += 1;
     state.streak = 0;

@@ -99,8 +99,7 @@
       screens[k].classList.toggle('active', k === name);
     });
     els.globalCorners.classList.toggle('gameplay-mode', name === 'game');
-    if (name === 'game') AudioMgr.playBgm('game');
-    else AudioMgr.playBgm('menu');
+    AudioMgr.playBgm('main');
   }
 
   function runPreloader() {
@@ -176,11 +175,18 @@
     if (els.questionPanelWrap) els.questionPanelWrap.classList.add('q-enter');
 
     ['A', 'B', 'C', 'D'].forEach((k) => {
-      els.choiceTexts[k].textContent = q.choices[k];
-      els.choiceButtons[k].disabled = false;
-      els.choiceButtons[k].classList.remove('correct', 'wrong', 'ans-enter');
-      void els.choiceButtons[k].offsetWidth;
-      els.choiceButtons[k].classList.add('ans-enter');
+      const txt = q.choices[k];
+      const btn = els.choiceButtons[k];
+      if (!txt) {
+        btn.classList.add('hidden');
+        btn.disabled = true;
+        return;
+      }
+      btn.classList.remove('hidden', 'correct', 'wrong', 'ans-enter');
+      els.choiceTexts[k].textContent = txt;
+      btn.disabled = false;
+      void btn.offsetWidth;
+      btn.classList.add('ans-enter');
     });
 
     // State 1: Water fly waiting + jar open & shocked
