@@ -214,21 +214,21 @@
   }
 
   function triggerContaminationSequence() {
-    // 1. Germs arc into the open jar mouth (~400ms) -> stay visible inside for 2s
+    // 1. Germs arc into jar mouth (~350ms) -> stay visible inside for 1s
     els.bottleStage.style.setProperty('--rush', '1');
     els.swarmLeft.classList.add('entered');
     els.swarmRight.classList.add('entered');
 
     insideTimeout = setTimeout(() => {
       els.jarGermsInside.classList.remove('hidden', 'fading');
-    }, 400);
+    }, 350);
 
-    // 2. After 2s inside jar (400 + 2000 = 2400ms), fade out & hide germs completely
+    // 2. After 1s inside jar (350 + 1000 = 1350ms), fade out & hide germs completely
     hideInsideTimeout = setTimeout(() => {
       els.jarGermsInside.classList.add('fading');
-    }, 2400);
+    }, 1350);
 
-    // 3. Hide germs completely & show green smoke animation for 2s (2720ms -> 4720ms)
+    // 3. Hide germs completely & show green smoke animation for 1s (1620ms -> 2620ms)
     smokeTimeout = setTimeout(() => {
       els.jarGermsInside.classList.add('hidden');
       els.jarGermsInside.classList.remove('fading');
@@ -238,9 +238,9 @@
         void el.offsetWidth;
         el.style.animation = '';
       });
-    }, 2720);
+    }, 1620);
 
-    // 4. After 2s green smoke (4720ms), hide smoke & show contaminated jar + Sad reaction for 2s
+    // 4. After 1s green smoke (2620ms), hide smoke & show contaminated jar + Sad reaction + Sad audio for 1s
     contaminateTimeout = setTimeout(() => {
       els.greenSmokeFx.classList.add('hidden');
       els.jarBody.src = ASSETS.contaminatedJar;
@@ -249,7 +249,7 @@
       void els.jarAssembly.offsetWidth;
       els.jarAssembly.classList.add('jar-shake');
       AudioMgr.playSfx('sad');
-    }, 4720);
+    }, 2620);
   }
 
   function handleOutcome(outcome, chosenKey, correctKey) {
@@ -282,7 +282,7 @@
       } else {
         renderQuestion();
       }
-    }, outcome === 'sealed' ? 1400 : 6720);
+    }, outcome === 'sealed' ? 1200 : 3620);
   }
 
   function selectChoice(choiceKey) {
@@ -295,8 +295,8 @@
   function showScoreboard() {
     cancelAnimationFrame(rafId);
     rafId = 0;
+    AudioMgr.stopAll();
     const stars = Core.calculateStars(session);
-    AudioMgr.playSfx(stars >= 1 ? 'happy' : 'sad');
 
     saveData = Core.recordRunResult(saveData, session);
     Core.saveGameData(window.localStorage, saveData);
