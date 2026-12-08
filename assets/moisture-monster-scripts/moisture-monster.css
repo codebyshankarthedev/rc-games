@@ -218,12 +218,20 @@ html, body {
 
 .q-badge-num {
   position: absolute;
-  left: 38%;
+  left: 37%;
   top: 50%;
-  width: 52%;
+  transform: translateY(-50%);
+  width: 54%;
+  height: 44%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   text-align: center;
-  font-size: clamp(0.75rem, 1.8vw, 1.35rem);
+  font-size: clamp(0.85rem, 2.2vw, 1.75rem);
   font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
   color: #ffffff;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
 }
@@ -246,17 +254,19 @@ html, body {
 
 .question-panel-text {
   position: absolute;
-  inset: 10% 6%;
+  inset: 13% 7%;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-size: clamp(0.62rem, 2.55dvh, 1.38rem);
+  font-size: clamp(0.85rem, 3.2dvh, 1.95rem);
   font-weight: 800;
-  line-height: 1.18;
+  line-height: 1.15;
   color: #ffffff;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
   overflow: hidden;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .question-panel-wrap.q-enter {
@@ -273,7 +283,7 @@ html, body {
 .answer-btn {
   position: absolute;
   width: 22.8%;
-  min-height: 9.8%;
+  height: 11.2%;
   background: transparent;
   border: none;
   padding: 0;
@@ -292,17 +302,19 @@ html, body {
 
 /* When a question has only 2 choices: A on Left, B on Right */
 .scene-frame.two-choices .ans-a {
-  left: 12.5%;
+  left: 12%;
   right: auto;
-  top: 32.5%;
-  width: 24.5%;
+  top: 31.5%;
+  width: 25.5%;
+  height: 13.5%;
 }
 
 .scene-frame.two-choices .ans-b {
   left: auto;
-  right: 12.5%;
-  top: 32.5%;
-  width: 24.5%;
+  right: 12%;
+  top: 31.5%;
+  width: 25.5%;
+  height: 13.5%;
 }
 
 .answer-panel-bg {
@@ -319,27 +331,29 @@ html, body {
   position: relative;
   z-index: 1;
   width: 100%;
-  padding: 7% 9%;
+  height: 100%;
+  padding: 6% 8%;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #0b1c3d;
-  font-size: clamp(0.56rem, 2.15dvh, 0.98rem);
+  font-size: clamp(0.72rem, 2.5dvh, 1.35rem);
   font-weight: 900;
   text-align: center;
-  line-height: 1.14;
+  line-height: 1.12;
+  overflow: hidden;
   overflow-wrap: break-word;
   word-break: break-word;
 }
 
 .answer-btn.long-text .answer-content {
-  padding: 6% 9%;
-  font-size: clamp(0.5rem, 1.82dvh, 0.84rem);
+  padding: 5.5% 8%;
+  font-size: clamp(0.64rem, 2.15dvh, 1.12rem);
 }
 
 .answer-btn.xlong-text .answer-content {
-  padding: 5.5% 8%;
-  font-size: clamp(0.46rem, 1.62dvh, 0.74rem);
+  padding: 5% 7.5%;
+  font-size: clamp(0.56rem, 1.85dvh, 0.96rem);
 }
 
 .answer-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.05); }
@@ -567,9 +581,11 @@ html, body {
     color: #e0f2fe;
     padding: 5px 10px 5px 12px;
     border-radius: 999px;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 800;
-    white-space: nowrap;
+    max-width: calc(100vw - 24px);
+    white-space: normal;
+    text-align: center;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
   }
 
@@ -600,19 +616,19 @@ html, body {
   }
 
   .q-badge-wrap { top: 1.5%; left: 2%; width: 32%; }
-  .q-badge-num { font-size: 0.82rem; }
+  .q-badge-num { font-size: clamp(0.85rem, 3.6vw, 1.3rem); }
   .question-panel-wrap { top: 11%; width: 94%; }
-  .question-panel-text { font-size: 0.88rem; }
+  .question-panel-text { inset: 13% 7%; font-size: clamp(0.95rem, 3.8vw, 1.55rem); }
 
-  .ans-a { left: 3%; top: auto; bottom: 13%; width: 45%; min-height: 8.5%; }
-  .ans-b { left: 3%; top: auto; bottom: 3%; width: 45%; min-height: 8.5%; }
-  .ans-c { right: 3%; top: auto; bottom: 13%; width: 45%; min-height: 8.5%; }
-  .ans-d { right: 3%; top: auto; bottom: 3%; width: 45%; min-height: 8.5%; }
-  .scene-frame.two-choices .ans-a { left: 3%; right: auto; top: auto; bottom: 7%; width: 45%; }
-  .scene-frame.two-choices .ans-b { left: auto; right: 3%; top: auto; bottom: 7%; width: 45%; }
-  .answer-content { padding: 8% 9%; font-size: 0.74rem; }
-  .answer-btn.long-text .answer-content { font-size: 0.68rem; }
-  .answer-btn.xlong-text .answer-content { font-size: 0.62rem; }
+  .ans-a { left: 3%; top: auto; bottom: 13%; width: 45%; height: 8.8%; }
+  .ans-b { left: 3%; top: auto; bottom: 3%; width: 45%; height: 8.8%; }
+  .ans-c { right: 3%; top: auto; bottom: 13%; width: 45%; height: 8.8%; }
+  .ans-d { right: 3%; top: auto; bottom: 3%; width: 45%; height: 8.8%; }
+  .scene-frame.two-choices .ans-a { left: 3%; right: auto; top: auto; bottom: 6.5%; width: 45%; height: 10.5%; }
+  .scene-frame.two-choices .ans-b { left: auto; right: 3%; top: auto; bottom: 6.5%; width: 45%; height: 10.5%; }
+  .answer-content { padding: 6% 8%; font-size: clamp(0.75rem, 3.2vw, 1.15rem); }
+  .answer-btn.long-text .answer-content { font-size: clamp(0.68rem, 2.8vw, 1.02rem); }
+  .answer-btn.xlong-text .answer-content { font-size: clamp(0.62rem, 2.5vw, 0.92rem); }
 
   .jar-assembly { bottom: 26%; width: 44%; }
   .swarm { bottom: 28%; width: 28%; height: 18%; }
@@ -639,6 +655,7 @@ html, body {
 }
 
 .page-header { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.page-header h2 { font-size: clamp(1.25rem, 3.8vw, 1.9rem); }
 .eyebrow-pill {
   font-size: 0.68rem; font-weight: 800; letter-spacing: 1px; padding: 4px 10px; border-radius: 999px;
   background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.45); color: #bae6fd; text-transform: uppercase;
@@ -654,7 +671,7 @@ html, body {
 .sb-table-wrap { background: var(--panel); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .sb-table-wrap h3 { font-size: 0.94rem; color: #bae6fd; }
 .sb-list { display: flex; flex-direction: column; gap: 6px; }
-.sb-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: rgba(255, 255, 255, 0.05); border-radius: 10px; padding: 8px 10px; font-size: 0.78rem; }
+.sb-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: rgba(255, 255, 255, 0.05); border-radius: 10px; padding: 8px 10px; font-size: clamp(0.75rem, 2.1vw, 0.92rem); overflow-wrap: anywhere; word-break: break-word; }
 .sb-row-tag { font-weight: 800; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; flex-shrink: 0; }
 .sb-row-tag.sealed { background: rgba(52, 211, 153, 0.22); color: #6ee7b7; }
 .sb-row-tag.contaminated { background: rgba(251, 113, 133, 0.22); color: #fda4af; }

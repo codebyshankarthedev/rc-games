@@ -221,6 +221,46 @@
 
     // Play Shocked audio synced to 4.0s open-jar waiting phase
     AudioMgr.playSfx(session.currentIndex % 2 === 0 ? 'shocked1' : 'shocked2', 3950);
+
+    fitAllGameText();
+    requestAnimationFrame(fitAllGameText);
+  }
+
+  function fitTextToContainer(el, minPx, maxPx) {
+    if (!el || !el.clientWidth || !el.clientHeight) return;
+    let low = minPx;
+    let high = Math.max(minPx, Math.floor(maxPx));
+    let best = minPx;
+    while (low <= high) {
+      const mid = Math.floor((low + high) / 2);
+      el.style.fontSize = `${mid}px`;
+      if (el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1) {
+        best = mid;
+        low = mid + 1;
+      } else {
+        high = mid - 1;
+      }
+    }
+    el.style.fontSize = `${best}px`;
+  }
+
+  function fitAllGameText() {
+    if (activeScreen !== 'game') return;
+    if (els.hudQNum) {
+      const maxBadge = Math.max(12, Math.round(els.hudQNum.clientHeight * 0.72));
+      fitTextToContainer(els.hudQNum, 10, Math.min(34, maxBadge));
+    }
+    if (els.questionText) {
+      const maxQ = Math.max(16, Math.round(els.questionText.clientHeight * 0.44));
+      fitTextToContainer(els.questionText, 11, Math.min(44, maxQ));
+    }
+    ['A', 'B', 'C', 'D'].forEach((k) => {
+      const btn = els.choiceButtons[k];
+      const txtEl = els.choiceTexts[k];
+      if (!btn || !txtEl || btn.classList.contains('hidden')) return;
+      const maxAns = Math.max(13, Math.round(txtEl.clientHeight * 0.5));
+      fitTextToContainer(txtEl, 9, Math.min(28, maxAns));
+    });
   }
 
   function updateBacteriaRush() {
@@ -409,6 +449,9 @@
     const keyMap = { a: 'A', '1': 'A', b: 'B', '2': 'B', c: 'C', '3': 'C', d: 'D', '4': 'D' };
     if (keyMap[k]) selectChoice(keyMap[k]);
   });
+
+  window.addEventListener('resize', () => requestAnimationFrame(fitAllGameText));
+  window.addEventListener('orientationchange', () => setTimeout(fitAllGameText, 120));
 
   runPreloader();
 })();
