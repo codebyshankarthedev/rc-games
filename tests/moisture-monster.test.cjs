@@ -116,8 +116,9 @@ test('Responsive zero-overlay compliance & RC Games integration', () => {
   const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const swJs = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 
-  assert.equal(html.includes('rotate-overlay'), false);
-  assert.equal(css.includes('rotate-overlay'), false);
+  assert.ok(html.includes('rotate-overlay'));
+  assert.ok(css.includes('rotate-overlay'));
+  assert.ok(css.includes('@media (orientation: portrait)'));
   assert.equal(html.includes('screen-briefing'), false);
   assert.equal(html.includes('timer-strip'), false);
   assert.equal(html.includes('hud-score'), false);

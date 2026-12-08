@@ -560,46 +560,65 @@ html, body {
 .g-l-8, .g-r-8 { left: 72%; top: 36%; animation-delay: 0.45s; }
 .g-l-9, .g-r-9 { left: 62%; top: 60%; animation-delay: 0.15s; }
 
-/* Non-blocking Rotate Tip (Mobile Portrait Only) */
-.landscape-tip {
+/* Blocking Rotate to Landscape Overlay (Shown in Portrait Mode) */
+.rotate-overlay {
   display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: radial-gradient(circle at 50% 35%, #0c2d57 0%, #05162d 100%);
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
 }
 
-@media (orientation: portrait) and (max-width: 767px) {
-  .landscape-tip:not(.dismissed) {
-    position: absolute;
-    top: calc(12px + env(safe-area-inset-top));
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 45;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(9, 25, 60, 0.92);
-    border: 1.5px solid rgba(56, 189, 248, 0.65);
-    color: #e0f2fe;
-    padding: 5px 10px 5px 12px;
-    border-radius: 999px;
-    font-size: 0.75rem;
-    font-weight: 800;
-    max-width: calc(100vw - 24px);
-    white-space: normal;
-    text-align: center;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-  }
+.rotate-card {
+  width: 100%;
+  max-width: 340px;
+  background: linear-gradient(180deg, #4b2009 0%, #361505 100%);
+  border: 2.5px solid #fbbf24;
+  border-radius: 18px;
+  padding: 28px 22px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72);
+}
 
-  .landscape-tip-close {
-    background: rgba(255, 255, 255, 0.14);
-    border: none;
-    color: #ffffff;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    font-size: 0.65rem;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+.rotate-phone-anim {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 76px;
+  margin-bottom: 4px;
+  animation: rotatePhoneLandscape 2.2s ease-in-out infinite;
+}
+
+@keyframes rotatePhoneLandscape {
+  0%, 15% { transform: rotate(0deg) scale(1); }
+  45%, 68% { transform: rotate(-90deg) scale(1.04); }
+  90%, 100% { transform: rotate(0deg) scale(1); }
+}
+
+.rotate-title {
+  font-size: 1.38rem;
+  font-weight: 800;
+  color: #fbbf24;
+  letter-spacing: 0.2px;
+}
+
+.rotate-desc {
+  font-size: 0.94rem;
+  line-height: 1.48;
+  color: #f1f5f9;
+  font-weight: 500;
+}
+
+@media (orientation: portrait) {
+  .rotate-overlay {
+    display: flex;
   }
 }
 
