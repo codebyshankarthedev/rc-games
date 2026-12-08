@@ -218,16 +218,15 @@ html, body {
 
 .q-badge-num {
   position: absolute;
-  left: 37%;
-  top: 50%;
-  transform: translateY(-50%);
+  left: 36%;
+  top: 48%;
   width: 54%;
-  height: 44%;
+  height: 36%;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-size: clamp(0.85rem, 2.2vw, 1.75rem);
+  font-size: clamp(0.78rem, 2vw, 1.55rem);
   font-weight: 900;
   line-height: 1;
   white-space: nowrap;
@@ -254,14 +253,14 @@ html, body {
 
 .question-panel-text {
   position: absolute;
-  inset: 13% 7%;
+  inset: 17% 9%;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-size: clamp(0.85rem, 3.2dvh, 1.95rem);
+  font-size: clamp(0.82rem, 3dvh, 1.75rem);
   font-weight: 800;
-  line-height: 1.15;
+  line-height: 1.18;
   color: #ffffff;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
   overflow: hidden;
@@ -332,28 +331,28 @@ html, body {
   z-index: 1;
   width: 100%;
   height: 100%;
-  padding: 6% 8%;
+  padding: 9% 11%;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #0b1c3d;
-  font-size: clamp(0.72rem, 2.5dvh, 1.35rem);
+  font-size: clamp(0.7rem, 2.3dvh, 1.2rem);
   font-weight: 900;
   text-align: center;
-  line-height: 1.12;
+  line-height: 1.15;
   overflow: hidden;
   overflow-wrap: break-word;
   word-break: break-word;
 }
 
 .answer-btn.long-text .answer-content {
-  padding: 5.5% 8%;
-  font-size: clamp(0.64rem, 2.15dvh, 1.12rem);
+  padding: 8.5% 10.5%;
+  font-size: clamp(0.62rem, 2dvh, 1.04rem);
 }
 
 .answer-btn.xlong-text .answer-content {
-  padding: 5% 7.5%;
-  font-size: clamp(0.56rem, 1.85dvh, 0.96rem);
+  padding: 8% 10%;
+  font-size: clamp(0.55rem, 1.75dvh, 0.9rem);
 }
 
 .answer-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.05); }
@@ -616,9 +615,9 @@ html, body {
   }
 
   .q-badge-wrap { top: 1.5%; left: 2%; width: 32%; }
-  .q-badge-num { font-size: clamp(0.85rem, 3.6vw, 1.3rem); }
+  .q-badge-num { font-size: clamp(0.78rem, 3.3vw, 1.2rem); }
   .question-panel-wrap { top: 11%; width: 94%; }
-  .question-panel-text { inset: 13% 7%; font-size: clamp(0.95rem, 3.8vw, 1.55rem); }
+  .question-panel-text { inset: 17% 9%; font-size: clamp(0.9rem, 3.6vw, 1.45rem); }
 
   .ans-a { left: 3%; top: auto; bottom: 13%; width: 45%; height: 8.8%; }
   .ans-b { left: 3%; top: auto; bottom: 3%; width: 45%; height: 8.8%; }
@@ -626,9 +625,9 @@ html, body {
   .ans-d { right: 3%; top: auto; bottom: 3%; width: 45%; height: 8.8%; }
   .scene-frame.two-choices .ans-a { left: 3%; right: auto; top: auto; bottom: 6.5%; width: 45%; height: 10.5%; }
   .scene-frame.two-choices .ans-b { left: auto; right: 3%; top: auto; bottom: 6.5%; width: 45%; height: 10.5%; }
-  .answer-content { padding: 6% 8%; font-size: clamp(0.75rem, 3.2vw, 1.15rem); }
-  .answer-btn.long-text .answer-content { font-size: clamp(0.68rem, 2.8vw, 1.02rem); }
-  .answer-btn.xlong-text .answer-content { font-size: clamp(0.62rem, 2.5vw, 0.92rem); }
+  .answer-content { padding: 9% 11%; font-size: clamp(0.72rem, 3vw, 1.08rem); }
+  .answer-btn.long-text .answer-content { font-size: clamp(0.66rem, 2.7vw, 0.96rem); }
+  .answer-btn.xlong-text .answer-content { font-size: clamp(0.6rem, 2.4vw, 0.88rem); }
 
   .jar-assembly { bottom: 26%; width: 44%; }
   .swarm { bottom: 28%; width: 28%; height: 18%; }

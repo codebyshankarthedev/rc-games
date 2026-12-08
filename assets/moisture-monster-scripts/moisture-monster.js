@@ -227,14 +227,14 @@
   }
 
   function fitTextToContainer(el, minPx, maxPx) {
-    if (!el || !el.clientWidth || !el.clientHeight) return;
+    if (!el || !el.clientWidth || !el.clientHeight) return minPx;
     let low = minPx;
     let high = Math.max(minPx, Math.floor(maxPx));
     let best = minPx;
     while (low <= high) {
       const mid = Math.floor((low + high) / 2);
       el.style.fontSize = `${mid}px`;
-      if (el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1) {
+      if (el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth) {
         best = mid;
         low = mid + 1;
       } else {
@@ -242,25 +242,34 @@
       }
     }
     el.style.fontSize = `${best}px`;
+    return best;
   }
 
   function fitAllGameText() {
     if (activeScreen !== 'game') return;
     if (els.hudQNum) {
-      const maxBadge = Math.max(12, Math.round(els.hudQNum.clientHeight * 0.72));
-      fitTextToContainer(els.hudQNum, 10, Math.min(34, maxBadge));
+      const maxBadge = Math.max(11, Math.round(els.hudQNum.clientHeight * 0.78));
+      fitTextToContainer(els.hudQNum, 9, Math.min(28, maxBadge));
     }
     if (els.questionText) {
-      const maxQ = Math.max(16, Math.round(els.questionText.clientHeight * 0.44));
-      fitTextToContainer(els.questionText, 11, Math.min(44, maxQ));
+      const maxQ = Math.max(14, Math.round(els.questionText.clientHeight * 0.42));
+      fitTextToContainer(els.questionText, 10, Math.min(34, maxQ));
     }
+    const visibleAnswers = [];
     ['A', 'B', 'C', 'D'].forEach((k) => {
       const btn = els.choiceButtons[k];
       const txtEl = els.choiceTexts[k];
       if (!btn || !txtEl || btn.classList.contains('hidden')) return;
-      const maxAns = Math.max(13, Math.round(txtEl.clientHeight * 0.5));
-      fitTextToContainer(txtEl, 9, Math.min(28, maxAns));
+      const maxAns = Math.max(12, Math.round(txtEl.clientHeight * 0.44));
+      const fitted = fitTextToContainer(txtEl, 9, Math.min(22, maxAns));
+      visibleAnswers.push({ txtEl, fitted });
     });
+    if (visibleAnswers.length > 1) {
+      const uniformSize = Math.min(...visibleAnswers.map((v) => v.fitted));
+      visibleAnswers.forEach(({ txtEl }) => {
+        txtEl.style.fontSize = `${uniformSize}px`;
+      });
+    }
   }
 
   function updateBacteriaRush() {
