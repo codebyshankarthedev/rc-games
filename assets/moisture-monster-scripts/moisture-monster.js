@@ -22,6 +22,7 @@
     btnGlobalClose: document.getElementById('btn-global-close'),
     btnGlobalMute: document.getElementById('btn-global-mute'),
     btnStartGame: document.getElementById('btn-start-game'),
+    sceneFrame: document.querySelector('.scene-frame'),
     qBadgeWrap: document.querySelector('.q-badge-wrap'),
     questionPanelWrap: document.querySelector('.question-panel-wrap'),
     hudQNum: document.getElementById('hud-q-num'),
@@ -174,6 +175,11 @@
     if (els.qBadgeWrap) els.qBadgeWrap.classList.add('q-pop');
     if (els.questionPanelWrap) els.questionPanelWrap.classList.add('q-enter');
 
+    const activeChoices = ['A', 'B', 'C', 'D'].filter((k) => Boolean(q.choices[k]));
+    if (els.sceneFrame) {
+      els.sceneFrame.classList.toggle('two-choices', activeChoices.length === 2);
+    }
+
     ['A', 'B', 'C', 'D'].forEach((k) => {
       const txt = q.choices[k];
       const btn = els.choiceButtons[k];
@@ -182,7 +188,9 @@
         btn.disabled = true;
         return;
       }
-      btn.classList.remove('hidden', 'correct', 'wrong', 'ans-enter');
+      btn.classList.remove('hidden', 'correct', 'wrong', 'ans-enter', 'long-text', 'xlong-text');
+      if (txt.length > 42) btn.classList.add('xlong-text');
+      else if (txt.length > 26) btn.classList.add('long-text');
       els.choiceTexts[k].textContent = txt;
       btn.disabled = false;
       void btn.offsetWidth;
