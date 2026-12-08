@@ -252,10 +252,11 @@ html, body {
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
 }
 
-/* 4 Answer Pills Flanking the Open Lid */
+/* 4 Uniform Answer Pills Flanking the Open Lid */
 .answer-btn {
   position: absolute;
   width: 22.8%;
+  height: 9.8%;
   background: transparent;
   border: none;
   padding: 0;
@@ -271,22 +272,24 @@ html, body {
 
 .answer-panel-bg {
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: fill;
   display: block;
   filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
 }
 
 .answer-content {
   position: absolute;
-  inset: 0 10%;
+  inset: 10% 10%;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #0b1c3d;
-  font-size: clamp(0.7rem, 1.75vw, 1.25rem);
+  font-size: clamp(0.62rem, 1.32vw, 1.02rem);
   font-weight: 900;
   text-align: center;
-  line-height: 1.1;
+  line-height: 1.12;
+  overflow: hidden;
 }
 
 .answer-btn:hover:not(:disabled) { transform: translateY(-2px) scale(1.02); }
@@ -376,28 +379,48 @@ html, body {
   100% { opacity: 0; transform: translateY(-54px) scale(1.6); }
 }
 
-.bacteria-sprite {
+/* Germ Swarms: 1 Big + 9 Small on Left and Right */
+.swarm {
   position: absolute;
-  bottom: 16%;
-  width: 24%;
+  bottom: 14%;
+  width: 28%;
+  height: 30%;
+  z-index: 3;
+  transition: transform 0.08s linear, opacity 0.22s ease;
+}
+
+.swarm-left {
+  left: 5.5%;
+  transform: translateX(calc(var(--rush) * 6vw));
+}
+
+.swarm-right {
+  right: 5.5%;
+  transform: scaleX(-1) translateX(calc(var(--rush) * 6vw));
+}
+
+.swarm.repelled { opacity: 0.14; transform: translateY(-34px) scale(0.7); }
+.swarm.entered { opacity: 0; transform: scale(0.3); }
+
+.germ {
+  position: absolute;
   height: auto;
   object-fit: contain;
-  transition: transform 0.08s linear, opacity 0.22s ease;
-  z-index: 3;
 }
 
-.bacteria-left {
-  left: 7%;
-  transform: translateX(calc(var(--rush) * 8vw));
-}
+.germ-big { width: 34%; left: 36%; top: 24%; z-index: 2; }
+.germ-sm { width: 17%; z-index: 1; }
 
-.bacteria-right {
-  right: 7%;
-  transform: scaleX(-1) translateX(calc(var(--rush) * 8vw));
-}
-
-.bacteria-sprite.repelled { opacity: 0.14; transform: translateY(-34px) scale(0.7); }
-.bacteria-sprite.entered { opacity: 0; transform: scale(0.3); }
+/* 9 small germs fanned around the big germ */
+.g-l-1, .g-r-1 { left: 26%; top: 4%; width: 15%; }
+.g-l-2, .g-r-2 { left: 6%;  top: 22%; width: 16%; }
+.g-l-3, .g-r-3 { left: 6%;  top: 52%; width: 15%; }
+.g-l-4, .g-r-4 { left: 20%; top: 42%; width: 18%; }
+.g-l-5, .g-r-5 { left: 20%; top: 72%; width: 16%; }
+.g-l-6, .g-r-6 { left: 42%; top: 76%; width: 14%; }
+.g-l-7, .g-r-7 { left: 62%; top: 14%; width: 16%; }
+.g-l-8, .g-r-8 { left: 74%; top: 40%; width: 15%; }
+.g-l-9, .g-r-9 { left: 64%; top: 64%; width: 16%; }
 
 /* Portrait Phones: keep 100% playable without overlap */
 @media (orientation: portrait) {
@@ -415,16 +438,16 @@ html, body {
   .question-panel-wrap { top: 11%; width: 94%; }
   .question-panel-text { font-size: 0.88rem; }
 
-  .ans-a { left: 3%; top: auto; bottom: 13%; width: 45%; }
-  .ans-b { left: 3%; top: auto; bottom: 3%; width: 45%; }
-  .ans-c { right: 3%; top: auto; bottom: 13%; width: 45%; }
-  .ans-d { right: 3%; top: auto; bottom: 3%; width: 45%; }
-  .answer-content { font-size: 0.82rem; }
+  .ans-a { left: 3%; top: auto; bottom: 13%; width: 45%; height: 8.5%; }
+  .ans-b { left: 3%; top: auto; bottom: 3%; width: 45%; height: 8.5%; }
+  .ans-c { right: 3%; top: auto; bottom: 13%; width: 45%; height: 8.5%; }
+  .ans-d { right: 3%; top: auto; bottom: 3%; width: 45%; height: 8.5%; }
+  .answer-content { font-size: 0.76rem; }
 
   .jar-assembly { bottom: 26%; width: 44%; }
-  .bacteria-sprite { bottom: 29%; width: 26%; }
-  .bacteria-left { left: 2%; }
-  .bacteria-right { right: 2%; }
+  .swarm { bottom: 28%; width: 28%; height: 18%; }
+  .swarm-left { left: 2%; }
+  .swarm-right { right: 2%; }
 }
 
 /* ==========================================================================

@@ -30,8 +30,9 @@
     jarBody: document.getElementById('jar-body'),
     jarMood: document.getElementById('jar-mood'),
     greenSmokeFx: document.getElementById('green-smoke-fx'),
-    bacteriaLeft: document.getElementById('bacteria-left'),
-    bacteriaRight: document.getElementById('bacteria-right'),
+    swarmLeft: document.getElementById('swarm-left'),
+    swarmRight: document.getElementById('swarm-right'),
+    germs: Array.from(document.querySelectorAll('#bottle-stage .germ')),
     choiceButtons: {
       A: document.getElementById('btn-choice-A'),
       B: document.getElementById('btn-choice-B'),
@@ -180,10 +181,9 @@
     els.jarMood.src = ASSETS.shockedGif;
     els.greenSmokeFx.classList.add('hidden');
 
-    els.bacteriaLeft.src = ASSETS.flyGif;
-    els.bacteriaRight.src = ASSETS.flyGif;
-    els.bacteriaLeft.classList.remove('repelled', 'entered');
-    els.bacteriaRight.classList.remove('repelled', 'entered');
+    els.germs.forEach((g) => { g.src = ASSETS.flyGif; });
+    els.swarmLeft.classList.remove('repelled', 'entered');
+    els.swarmRight.classList.remove('repelled', 'entered');
     els.bottleStage.style.setProperty('--rush', '0');
 
     lastWholeSec = 4;
@@ -195,17 +195,15 @@
     const rush = 1 - t / Core.QUESTION_TIME_LIMIT;
     els.bottleStage.style.setProperty('--rush', rush.toFixed(3));
     if (session.bottleState === 'open' && t <= 1.5) {
-      els.bacteriaLeft.src = ASSETS.angryGif;
-      els.bacteriaRight.src = ASSETS.angryGif;
+      els.germs.forEach((g) => { if (!g.src.endsWith('angry.gif')) g.src = ASSETS.angryGif; });
     }
   }
 
   function triggerGreenSmokeThenContaminate() {
-    els.bacteriaLeft.src = ASSETS.angryGif;
-    els.bacteriaRight.src = ASSETS.angryGif;
+    els.germs.forEach((g) => { g.src = ASSETS.angryGif; });
     els.bottleStage.style.setProperty('--rush', '1');
-    els.bacteriaLeft.classList.add('entered');
-    els.bacteriaRight.classList.add('entered');
+    els.swarmLeft.classList.add('entered');
+    els.swarmRight.classList.add('entered');
 
     els.greenSmokeFx.classList.remove('hidden');
     els.greenSmokeFx.querySelectorAll('.smoke-puff').forEach((el) => {
@@ -233,8 +231,8 @@
       els.jarLid.classList.remove('open');
       els.jarLid.classList.add('closed');
       els.jarMood.src = ASSETS.happyGif;
-      els.bacteriaLeft.classList.add('repelled');
-      els.bacteriaRight.classList.add('repelled');
+      els.swarmLeft.classList.add('repelled');
+      els.swarmRight.classList.add('repelled');
     } else {
       AudioMgr.playSfx('wrong');
       triggerGreenSmokeThenContaminate();
