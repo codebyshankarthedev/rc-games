@@ -31,6 +31,7 @@
     jarLid: document.getElementById('jar-lid'),
     jarBody: document.getElementById('jar-body'),
     jarMood: document.getElementById('jar-mood'),
+    jarGermsInside: document.getElementById('jar-germs-inside'),
     greenSmokeFx: document.getElementById('green-smoke-fx'),
     swarmLeft: document.getElementById('swarm-left'),
     swarmRight: document.getElementById('swarm-right'),
@@ -65,7 +66,9 @@
   let lastTs = 0;
   let lastWholeSec = 4;
   let transitionTimeout = 0;
+  let insideTimeout = 0;
   let smokeTimeout = 0;
+  let contaminateTimeout = 0;
 
   const ASSETS = {
     openLid: '../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-open-lid.webp',
@@ -143,7 +146,9 @@
 
   function startRun() {
     clearTimeout(transitionTimeout);
+    clearTimeout(insideTimeout);
     clearTimeout(smokeTimeout);
+    clearTimeout(contaminateTimeout);
     session = Core.createSession();
     lastWholeSec = 4;
     showScreen('game');
@@ -182,6 +187,8 @@
     els.jarLid.classList.add('open');
     els.jarBody.src = ASSETS.normalJar;
     els.jarMood.src = ASSETS.shockedGif;
+    els.jarGermsInside.classList.add('hidden');
+    els.jarGermsInside.classList.remove('fading');
     els.greenSmokeFx.classList.add('hidden');
 
     els.germs.forEach((g) => {
@@ -203,25 +210,35 @@
   }
 
   function triggerContaminationSequence() {
-    // State 2: Water fly germs enter jar -> green smoke -> contaminated jar + sad gif
+    // 1. Water fly germs arc into jar mouth
     els.bottleStage.style.setProperty('--rush', '1');
     els.swarmLeft.classList.add('entered');
     els.swarmRight.classList.add('entered');
 
-    els.greenSmokeFx.classList.remove('hidden');
-    els.greenSmokeFx.querySelectorAll('.smoke-puff').forEach((el) => {
-      el.style.animation = 'none';
-      void el.offsetWidth;
-      el.style.animation = '';
-    });
+    // 2. Show germs clearly inside the jar
+    insideTimeout = setTimeout(() => {
+      els.jarGermsInside.classList.remove('hidden', 'fading');
+    }, 360);
 
+    // 3. Erupt green toxic smoke inside the jar
     smokeTimeout = setTimeout(() => {
+      els.greenSmokeFx.classList.remove('hidden');
+      els.greenSmokeFx.querySelectorAll('.smoke-puff').forEach((el) => {
+        el.style.animation = 'none';
+        void el.offsetWidth;
+        el.style.animation = '';
+      });
+    }, 820);
+
+    // 4. Switch jar to contaminated + sad gif
+    contaminateTimeout = setTimeout(() => {
+      els.jarGermsInside.classList.add('fading');
       els.jarBody.src = ASSETS.contaminatedJar;
       els.jarMood.src = ASSETS.sadGif;
       els.jarAssembly.classList.remove('jar-shake');
       void els.jarAssembly.offsetWidth;
       els.jarAssembly.classList.add('jar-shake');
-    }, 520);
+    }, 1180);
   }
 
   function handleOutcome(outcome, chosenKey, correctKey) {
@@ -254,7 +271,7 @@
       } else {
         renderQuestion();
       }
-    }, outcome === 'sealed' ? 1150 : 1550);
+    }, outcome === 'sealed' ? 1150 : 1950);
   }
 
   function selectChoice(choiceKey) {
@@ -339,7 +356,9 @@
   });
   els.btnGlobalClose.addEventListener('click', () => {
     clearTimeout(transitionTimeout);
+    clearTimeout(insideTimeout);
     clearTimeout(smokeTimeout);
+    clearTimeout(contaminateTimeout);
     if (activeScreen === 'game' || activeScreen === 'scoreboard') {
       showScreen('landing');
     } else {

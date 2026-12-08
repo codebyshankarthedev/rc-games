@@ -346,9 +346,12 @@ html, body {
 }
 
 .jar-lid {
-  position: relative;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 4;
-  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), margin-bottom 0.34s cubic-bezier(0.22, 1, 0.36, 1), width 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  transition: bottom 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .jar-assembly.jar-shake {
@@ -364,15 +367,13 @@ html, body {
 }
 
 .jar-lid.open {
-  width: 92%;
-  margin-bottom: -14%;
-  transform: translateY(0);
+  width: 90%;
+  bottom: 74%;
 }
 
 .jar-lid.closed {
-  width: 82%;
-  margin-bottom: -12%;
-  transform: translateY(2%);
+  width: 75%;
+  bottom: 65%;
 }
 
 .jar-body {
@@ -390,6 +391,36 @@ html, body {
   height: auto;
   z-index: 3;
 }
+
+/* Germs Visible Inside Jar */
+.jar-germs-inside {
+  position: absolute;
+  inset: 22% 18% 22%;
+  z-index: 4;
+  pointer-events: none;
+  animation: insideAppear 0.35s ease-out forwards;
+}
+
+.jar-germs-inside.fading {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+@keyframes insideAppear {
+  0% { opacity: 0; transform: translateY(-22%); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.inside-germ {
+  position: absolute;
+  width: 34%;
+  height: auto;
+  animation: germBob 0.9s ease-in-out infinite;
+}
+
+.ig-1 { left: 10%; top: 20%; animation-delay: 0s; }
+.ig-2 { left: 34%; top: 42%; animation-delay: 0.15s; }
+.ig-3 { right: 10%; top: 18%; transform: scaleX(-1); animation-delay: 0.3s; }
 
 /* Green Smoke Contamination Effect */
 .green-smoke-fx {
