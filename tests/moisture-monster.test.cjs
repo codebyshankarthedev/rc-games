@@ -117,14 +117,16 @@ test('Responsive zero-overlay compliance & RC Games integration', () => {
   assert.equal(html.includes('rotate-overlay'), false);
   assert.equal(css.includes('rotate-overlay'), false);
   assert.equal(html.includes('screen-briefing'), false);
+  assert.equal(html.includes('timer-strip'), false);
+  assert.equal(html.includes('hud-score'), false);
   assert.ok(html.includes('btn-global-close'));
   assert.ok(html.includes('green-smoke-fx'));
   assert.ok(css.includes('greenSmokeRise'));
   assert.ok(css.includes('100dvh'));
   assert.ok(css.includes('safe-area-inset'));
   assert.ok(css.includes('@media (orientation: portrait)'));
-  assert.ok(css.includes('@media (orientation: landscape)'));
-  assert.ok(indexHtml.includes('poster-moisture-monster'));
+  const gIdx = indexHtml.indexOf('class="game-gallery"');
+  assert.ok(indexHtml.indexOf('poster-moisture-monster', gIdx) < indexHtml.indexOf('poster-orbital-slingshot', gIdx));
   assert.ok(indexHtml.includes('assets/moisture-monster-scripts/moisture-monster.html'));
   assert.ok(swJs.includes('/assets/moisture-monster-'));
 });

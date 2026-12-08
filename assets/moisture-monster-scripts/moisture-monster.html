@@ -8,11 +8,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#081a38">
   <title>Moisture Monster — Hygroscopic Defense | RC Games</title>
-  <link rel="stylesheet" href="moisture-monster.css?v=2">
+  <link rel="stylesheet" href="moisture-monster.css?v=3">
 </head>
 <body>
   <main class="app-stage" id="app-stage" role="main" aria-label="Moisture Monster">
-    <!-- Persistent Top Corner Controls (Close X on left, Mute & Pause on right) -->
+    <!-- Persistent Corner Controls -->
     <div class="global-corners" id="global-corners">
       <button type="button" class="corner-pill icon-only" id="btn-global-close" aria-label="Close">✕</button>
       <div class="corner-right">
@@ -22,7 +22,7 @@
     </div>
 
     <!-- ====================================================================
-         PAGE 1: TITLE SCREEN & PRELOADER (EXACT REFERENCE DESIGN)
+         PAGE 1: TITLE SCREEN & PRELOADER
          ==================================================================== -->
     <section class="screen active" id="screen-landing" aria-label="Title Screen">
       <div class="landing-bg"></div>
@@ -44,13 +44,13 @@
     </section>
 
     <!-- ====================================================================
-         PAGE 4: MAIN GAMEPLAY SCREEN (EXACT REFERENCE DESIGN)
+         PAGE 4: MAIN GAMEPLAY SCREEN (EXACT REFERENCE — NO TIMER/SCORE)
          ==================================================================== -->
     <section class="screen" id="screen-game" aria-label="Moisture Monster Gameplay">
       <div class="gameplay-bg"></div>
 
       <div class="gameplay-layout">
-        <!-- Top Row: Question Counter Badge + Question Panel -->
+        <!-- Top Row: Question Counter Badge (Left) + Question Panel (Center) -->
         <header class="top-row">
           <div class="q-badge-wrap">
             <img src="../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-no-of-questions-panel.webp" alt="Question" class="q-badge-img">
@@ -63,35 +63,16 @@
           </div>
         </header>
 
-        <!-- Compact 4s Timer & Score Strip -->
-        <div class="timer-strip">
-          <div class="timer-pill" id="timer-box">
-            <span class="timer-label">TIME</span>
-            <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
-            <strong id="hud-timer">4.0s</strong>
-          </div>
-          <div class="score-mini">
-            <span>SCORE <strong id="hud-score">0</strong></span>
-            <span>SEALED <strong class="accent-emerald" id="hud-sealed">0</strong></span>
-          </div>
-        </div>
-
-        <!-- Main Arena: Left Answers (A/B) | Center Jar + Lid + Germs | Right Answers (C/D) -->
+        <!-- Main Stage: Answers Flanking Open Lid/Jar + Incoming Bacteria -->
         <div class="arena-grid">
           <div class="answers-col answers-left">
             <button type="button" class="answer-btn" data-choice="A" id="btn-choice-A">
               <img src="../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-answer-panel-1.webp" alt="" class="answer-panel-bg">
-              <span class="answer-content">
-                <span class="choice-key">A</span>
-                <span class="choice-text" id="text-choice-A">Option A</span>
-              </span>
+              <span class="answer-content" id="text-choice-A">Option A</span>
             </button>
             <button type="button" class="answer-btn" data-choice="B" id="btn-choice-B">
               <img src="../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-answer-panel-2.webp" alt="" class="answer-panel-bg">
-              <span class="answer-content">
-                <span class="choice-key">B</span>
-                <span class="choice-text" id="text-choice-B">Option B</span>
-              </span>
+              <span class="answer-content" id="text-choice-B">Option B</span>
             </button>
           </div>
 
@@ -99,11 +80,8 @@
             <img src="../moisture-monster-assets/gif/bacteria gif/water fly.gif" alt="Bacteria Left" class="bacteria-sprite bacteria-left" id="bacteria-left">
 
             <div class="jar-assembly" id="jar-assembly">
-              <!-- Hinged Lid (Open above jar -> Closed on jar rim) -->
               <img src="../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-open-lid.webp" alt="Jar Lid" class="jar-lid open" id="jar-lid">
-              <!-- Glass Jar Body (Normal -> Contaminated) -->
               <img src="../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-normal-jar.webp" alt="Sample Jar" class="jar-body" id="jar-body">
-              <!-- Animated Jar Face -->
               <img src="../moisture-monster-assets/gif/container gif/Shocked.gif" alt="Jar Expression" class="jar-mood" id="jar-mood">
 
               <!-- Green Toxic Smoke Effect when Germs Enter -->
@@ -114,8 +92,6 @@
                 <span class="smoke-puff p4"></span>
                 <span class="smoke-puff p5"></span>
               </div>
-
-              <div class="bottle-status-badge hidden" id="bottle-status-badge">SEALED!</div>
             </div>
 
             <img src="../moisture-monster-assets/gif/bacteria gif/water fly.gif" alt="Bacteria Right" class="bacteria-sprite bacteria-right" id="bacteria-right">
@@ -124,17 +100,11 @@
           <div class="answers-col answers-right">
             <button type="button" class="answer-btn" data-choice="C" id="btn-choice-C">
               <img src="../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-answer-panel-1.webp" alt="" class="answer-panel-bg">
-              <span class="answer-content">
-                <span class="choice-key">C</span>
-                <span class="choice-text" id="text-choice-C">Option C</span>
-              </span>
+              <span class="answer-content" id="text-choice-C">Option C</span>
             </button>
             <button type="button" class="answer-btn" data-choice="D" id="btn-choice-D">
               <img src="../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-answer-panel-2.webp" alt="" class="answer-panel-bg">
-              <span class="answer-content">
-                <span class="choice-key">D</span>
-                <span class="choice-text" id="text-choice-D">Option D</span>
-              </span>
+              <span class="answer-content" id="text-choice-D">Option D</span>
             </button>
           </div>
         </div>
@@ -187,8 +157,8 @@
     </div>
   </main>
 
-  <script src="moisture-monster-core.js?v=2"></script>
-  <script src="moisture-monster-audio.js?v=2"></script>
-  <script src="moisture-monster.js?v=2"></script>
+  <script src="moisture-monster-core.js?v=3"></script>
+  <script src="moisture-monster-audio.js?v=3"></script>
+  <script src="moisture-monster.js?v=3"></script>
 </body>
 </html>
