@@ -23,9 +23,12 @@
     btnGlobalMute: document.getElementById('btn-global-mute'),
     btnPause: document.getElementById('btn-pause'),
     btnStartGame: document.getElementById('btn-start-game'),
+    qBadgeWrap: document.querySelector('.q-badge-wrap'),
+    questionPanelWrap: document.querySelector('.question-panel-wrap'),
     hudQNum: document.getElementById('hud-q-num'),
     questionText: document.getElementById('question-text'),
     bottleStage: document.getElementById('bottle-stage'),
+    jarAssembly: document.getElementById('jar-assembly'),
     jarLid: document.getElementById('jar-lid'),
     jarBody: document.getElementById('jar-body'),
     jarMood: document.getElementById('jar-mood'),
@@ -168,12 +171,24 @@
     els.hudQNum.textContent = `${session.currentIndex + 1} / ${session.questions.length}`;
     els.questionText.textContent = q.question;
 
+    // Trigger visible question transition animations
+    [els.qBadgeWrap, els.questionPanelWrap].forEach((el) => {
+      if (!el) return;
+      el.classList.remove('q-pop', 'q-enter');
+      void el.offsetWidth;
+    });
+    if (els.qBadgeWrap) els.qBadgeWrap.classList.add('q-pop');
+    if (els.questionPanelWrap) els.questionPanelWrap.classList.add('q-enter');
+
     ['A', 'B', 'C', 'D'].forEach((k) => {
       els.choiceTexts[k].textContent = q.choices[k];
       els.choiceButtons[k].disabled = false;
-      els.choiceButtons[k].classList.remove('correct', 'wrong');
+      els.choiceButtons[k].classList.remove('correct', 'wrong', 'ans-enter');
+      void els.choiceButtons[k].offsetWidth;
+      els.choiceButtons[k].classList.add('ans-enter');
     });
 
+    els.jarAssembly.classList.remove('jar-shake');
     els.jarLid.src = ASSETS.openLid;
     els.jarLid.classList.remove('closed');
     els.jarLid.classList.add('open');
@@ -215,6 +230,9 @@
     smokeTimeout = setTimeout(() => {
       els.jarBody.src = ASSETS.contaminatedJar;
       els.jarMood.src = ASSETS.sadGif;
+      els.jarAssembly.classList.remove('jar-shake');
+      void els.jarAssembly.offsetWidth;
+      els.jarAssembly.classList.add('jar-shake');
     }, 360);
   }
 
