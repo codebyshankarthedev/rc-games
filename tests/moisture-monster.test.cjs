@@ -1,0 +1,126 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const Core = require('../assets/moisture-monster-scripts/moisture-monster-core.js');
+const AudioCls = require('../assets/moisture-monster-scripts/moisture-monster-audio.js');
+const ROOT = path.resolve(__dirname, '..');
+
+test('Asset manifest: all Moisture Monster images, audio files, and rules .md exist on disk', () => {
+  const all = [...Core.ASSET_MANIFEST.images, ...Core.ASSET_MANIFEST.audio];
+  assert.ok(all.length >= 23);
+  for (const rel of all) {
+    const full = path.join(ROOT, rel);
+    assert.ok(fs.existsSync(full), `Missing asset: ${rel}`);
+    assert.ok(fs.statSync(full).size > 0, `Empty asset: ${rel}`);
+  }
+
+  const audioMgr = new AudioCls();
+  for (const k of Object.keys(audioMgr.sfxTracks)) {
+    assert.ok(fs.existsSync(path.join(ROOT, audioMgr.sfxTracks[k])), `Missing SFX: ${k}`);
+  }
+  for (const k of Object.keys(audioMgr.bgmTracks)) {
+    assert.ok(fs.existsSync(path.join(ROOT, audioMgr.bgmTracks[k])), `Missing BGM: ${k}`);
+  }
+
+  const rulesPath = path.join(ROOT, 'assets/moisture-monster-scripts/moisture-monster-rules.md');
+  assert.ok(fs.existsSync(rulesPath));
+  assert.ok(fs.readFileSync(rulesPath, 'utf8').includes('4.0 seconds'));
+});
+
+test('10 temporary hygroscopic questions have A/B/C/D choices and valid answer keys', () => {
+  assert.equal(Core.DEFAULT_QUESTIONS.length, 10);
+  assert.equal(Core.QUESTION_TIME_LIMIT, 4.0);
+  for (const q of Core.DEFAULT_QUESTIONS) {
+    assert.ok(q.question.length > 5);
+    assert.ok(q.choices.A && q.choices.B && q.choices.C && q.choices.D);
+    assert.ok(['A', 'B', 'C', 'D'].includes(q.answer));
+  }
+});
+
+test('Correct answer within 4s seals bottle with lid and advances; timeout/wrong contaminates', () => {
+  const s = Core.createSession();
+  assert.equal(s.bottleState, 'open');
+  assert.equal(s.timeLeft, 4.0);
+
+  // Tick 1.5s then answer Q1 correctly
+  const t1 = Core.tickTimer(s, 1.5);
+  assert.equal(t1.expired, false);
+  const q1 = Core.getCurrentQuestion(s);
+  const res1 = Core.submitAnswer(s, q1.answer);
+  assert.equal(res1.valid, true);
+  assert.equal(res1.correct, true);
+  assert.equal(s.bottleState, 'sealed');
+  assert.equal(s.correctCount, 1);
+  assert.ok(s.score > 100);
+
+  // Advance to Q2 and let 4s timer expire -> contaminated
+  const adv2 = Core.nextQuestion(s);
+  assert.equal(adv2.finished, false);
+  assert.equal(s.bottleState, 'open');
+  assert.equal(s.timeLeft, 4.0);
+
+  const t2 = Core.tickTimer(s, 4.1);
+  assert.equal(t2.expired, true);
+  assert.equal(s.bottleState, 'contaminated');
+  assert.equal(s.contaminatedCount, 1);
+  assert.equal(s.streak, 0);
+
+  // Advance through remaining 8 questions and finish run
+  for (let i = 2; i < 10; i++) {
+    const adv = Core.nextQuestion(s);
+    assert.equal(adv.finished, false);
+    const q = Core.getCurrentQuestion(s);
+    Core.submitAnswer(s, q.answer);
+  }
+  const end = Core.nextQuestion(s);
+  assert.equal(end.finished, true);
+  assert.equal(s.status, 'finished');
+  assert.equal(s.results.length, 10);
+  assert.equal(Core.calculateStars(s), 3);
+});
+
+test('Star calculation and Private Browsing-safe persistence', () => {
+  const store = {};
+  const mockStorage = {
+    getItem: (k) => store[k] || null,
+    setItem: (k, v) => { store[k] = v; }
+  };
+
+  const s = Core.createSession();
+  s.correctCount = 9;
+  s.score = 1650;
+  let save = Core.loadSaveData(mockStorage);
+  save = Core.recordRunResult(save, s);
+  Core.saveGameData(mockStorage, save);
+
+  const reloaded = Core.loadSaveData(mockStorage);
+  assert.equal(reloaded.bestStars, 3);
+  assert.equal(reloaded.bestScore, 1650);
+  assert.equal(reloaded.gamesPlayed, 1);
+
+  const throwingStorage = {
+    getItem: () => { throw new Error('denied'); },
+    setItem: () => { throw new Error('denied'); }
+  };
+  assert.equal(Core.loadSaveData(throwingStorage).bestScore, 0);
+  assert.equal(Core.saveGameData(throwingStorage, reloaded), false);
+});
+
+test('Responsive zero-overlay compliance & RC Games integration', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'assets/moisture-monster-scripts/moisture-monster.html'), 'utf8');
+  const css = fs.readFileSync(path.join(ROOT, 'assets/moisture-monster-scripts/moisture-monster.css'), 'utf8');
+  const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const swJs = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+
+  assert.equal(html.includes('rotate-overlay'), false);
+  assert.equal(css.includes('rotate-overlay'), false);
+  assert.ok(css.includes('100dvh'));
+  assert.ok(css.includes('safe-area-inset'));
+  assert.ok(css.includes('@media (orientation: portrait)'));
+  assert.ok(css.includes('@media (orientation: landscape)'));
+  assert.ok(indexHtml.includes('poster-moisture-monster'));
+  assert.ok(indexHtml.includes('assets/moisture-monster-scripts/moisture-monster.html'));
+  assert.ok(swJs.includes('/assets/moisture-monster-'));
+});

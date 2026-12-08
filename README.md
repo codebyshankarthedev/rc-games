@@ -12,6 +12,7 @@ Unified static mini-game arcade for GitHub Pages.
 - **SST Hangman** — TPSSRRR word-guessing & acceptance limit puzzle (`assets/sst-hangman-scripts/sst-hangman.html`)
 - **Candy Drop Saga** — Drop-to-Collect Match-3 puzzle rescuing Gummy Dragons to green exit arrows (`assets/candy-drop-scripts/candy-drop.html`)
 - **Bomber Blast** — Classic NES Bomberman maze action with power-ups, chain-reaction bombs, and Exit Door escapes (`assets/bomberman-scripts/bomberman.html`)
+- **Moisture Monster** — 10-question 4-second hygroscopic lab defense Q&A (`assets/moisture-monster-scripts/moisture-monster.html`)
 
 ## Validation & Tests
 

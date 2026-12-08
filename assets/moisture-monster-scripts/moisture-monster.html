@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#081a38">
+  <title>Moisture Monster — Hygroscopic Defense | RC Games</title>
+  <link rel="stylesheet" href="moisture-monster.css?v=1">
+</head>
+<body>
+  <main class="app-stage" id="app-stage" role="main" aria-label="Moisture Monster">
+    <!-- Persistent Top Corner Controls -->
+    <div class="global-corners" id="global-corners">
+      <button type="button" class="corner-pill" id="btn-global-back" aria-label="Back or Exit">‹ Back</button>
+      <div class="corner-right">
+        <button type="button" class="corner-pill icon-only" id="btn-global-rules" aria-label="Game Rules">?</button>
+        <button type="button" class="corner-pill icon-only" id="btn-global-mute" aria-label="Toggle Sound">🔊</button>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         PAGE 1: LANDING & ASSET PRELOADER
+         ==================================================================== -->
+    <section class="screen active" id="screen-landing" aria-label="Title Screen">
+      <div class="landing-bg"></div>
+      <div class="landing-inner">
+        <div class="landing-hero">
+          <img src="../moisture-monster-assets/gif/bacteria gif/water fly.gif" alt="Moisture Monster" class="landing-monster">
+          <span class="eyebrow-pill">RC GAMES • HYGROSCOPIC LAB DEFENSE</span>
+          <h1 class="landing-title">Moisture Monster</h1>
+          <p class="landing-subtitle">Answer each hygroscopic question within 4 seconds to snap the bottle lid shut before bacteria contaminate the sample!</p>
+        </div>
+
+        <div class="landing-actions">
+          <div class="preloader-card">
+            <div class="preloader-row">
+              <span>Lab &amp; Monster Assets</span>
+              <span id="preloader-percent">0%</span>
+            </div>
+            <div class="preloader-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+              <div class="preloader-fill" id="preloader-fill"></div>
+            </div>
+            <div class="preloader-status" id="preloader-status">Loading lab assets…</div>
+          </div>
+
+          <div class="cta-stack hidden" id="landing-cta-stack">
+            <button type="button" class="btn-next-img" id="btn-start-game" aria-label="Start Game">
+              <img src="../moisture-monster-assets/mm-next-button.webp" alt="Next">
+            </button>
+            <button type="button" class="btn-secondary" id="btn-to-briefing">📖 How to Play</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PAGE 2: HOW TO PLAY
+         ==================================================================== -->
+    <section class="screen" id="screen-briefing" aria-label="How to Play">
+      <div class="hub-bg"></div>
+      <div class="screen-scroll">
+        <header class="page-header">
+          <span class="eyebrow-pill">LAB PROTOCOL</span>
+          <h2>Protect the Dry Sample</h2>
+          <p>10 Hygroscopic Q&amp;A rounds — you have 4.0 seconds per question to seal the bottle.</p>
+        </header>
+
+        <div class="guide-grid">
+          <article class="guide-card">
+            <img src="../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-open-lid.webp" alt="Open Bottle">
+            <div>
+              <h3>1. Open Bottle Alert</h3>
+              <p>Each round starts with the sample bottle <strong>open</strong> while bacteria rush in from both sides.</p>
+            </div>
+          </article>
+
+          <article class="guide-card">
+            <img src="../moisture-monster-assets/gif/bacteria gif/water fly.gif" alt="4 Second Timer">
+            <div>
+              <h3>2. Beat the 4s Timer</h3>
+              <p>Tap <strong>A, B, C, or D</strong> (or press <kbd>A–D</kbd> / <kbd>1–4</kbd>) within <strong>4.0 seconds</strong>.</p>
+            </div>
+          </article>
+
+          <article class="guide-card">
+            <img src="../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-closed-lid.webp" alt="Sealed Lid">
+            <div>
+              <h3>3. Correct = Lid Closes</h3>
+              <p>Right answers snap the lid shut, block the bacteria, and award speed + streak bonuses!</p>
+            </div>
+          </article>
+
+          <article class="guide-card">
+            <img src="../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-contaminated-jar.webp" alt="Contaminated Bottle">
+            <div>
+              <h3>4. Timeout / Wrong = Contaminated</h3>
+              <p>If 4 seconds expire or you pick wrong, bacteria enter and contaminate the sample!</p>
+            </div>
+          </article>
+        </div>
+
+        <footer class="sticky-footer">
+          <button type="button" class="btn-primary btn-giant" id="btn-briefing-play">▶ Start 10-Question Run</button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PAGE 4: LIVE GAMEPLAY STAGE (RESPONSIVE ALL DEVICES)
+         ==================================================================== -->
+    <section class="screen" id="screen-game" aria-label="Moisture Monster Gameplay">
+      <div class="gameplay-bg"></div>
+
+      <div class="gameplay-layout">
+        <!-- Top Bar: Question Badge, Timer & Score -->
+        <header class="top-hud">
+          <div class="q-counter-badge">
+            <span id="hud-q-num">QUESTION 1 / 10</span>
+          </div>
+
+          <div class="timer-box" id="timer-box">
+            <div class="timer-head">
+              <span>SEAL TIMER</span>
+              <strong id="hud-timer">4.0s</strong>
+            </div>
+            <div class="timer-track">
+              <div class="timer-fill" id="timer-fill"></div>
+            </div>
+          </div>
+
+          <div class="score-pill-group">
+            <div class="stat-pill"><span>SCORE</span><strong id="hud-score">0</strong></div>
+            <div class="stat-pill"><span>SEALED</span><strong class="accent-emerald" id="hud-sealed">0</strong></div>
+            <button type="button" class="mini-pause-btn" id="btn-pause" title="Pause (P)">⏸</button>
+          </div>
+        </header>
+
+        <!-- Question Panel -->
+        <div class="question-banner" id="question-banner">
+          <p id="question-text">Loading question…</p>
+        </div>
+
+        <!-- Center Arena: Answers Flanking Open/Closed/Contaminated Bottle + Bacteria -->
+        <div class="arena-grid">
+          <!-- Left Answers (A, B) -->
+          <div class="answers-col answers-left">
+            <button type="button" class="answer-btn" data-choice="A" id="btn-choice-A">
+              <span class="choice-key">A</span>
+              <span class="choice-text" id="text-choice-A">Option A</span>
+            </button>
+            <button type="button" class="answer-btn" data-choice="B" id="btn-choice-B">
+              <span class="choice-key">B</span>
+              <span class="choice-text" id="text-choice-B">Option B</span>
+            </button>
+          </div>
+
+          <!-- Center Bottle & Incoming Bacteria -->
+          <div class="bottle-stage" id="bottle-stage">
+            <img src="../moisture-monster-assets/gif/bacteria gif/water fly.gif" alt="Bacteria Left" class="bacteria-sprite bacteria-left" id="bacteria-left">
+            <div class="bottle-wrap">
+              <img src="../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-open-lid.webp" alt="Sample Bottle" class="bottle-img" id="bottle-img">
+              <img src="../moisture-monster-assets/gif/container gif/Shocked.gif" alt="Sample Mood" class="bottle-mood" id="bottle-mood">
+              <div class="bottle-status-badge hidden" id="bottle-status-badge">SEALED!</div>
+            </div>
+            <img src="../moisture-monster-assets/gif/bacteria gif/water fly.gif" alt="Bacteria Right" class="bacteria-sprite bacteria-right" id="bacteria-right">
+          </div>
+
+          <!-- Right Answers (C, D) -->
+          <div class="answers-col answers-right">
+            <button type="button" class="answer-btn" data-choice="C" id="btn-choice-C">
+              <span class="choice-key">C</span>
+              <span class="choice-text" id="text-choice-C">Option C</span>
+            </button>
+            <button type="button" class="answer-btn" data-choice="D" id="btn-choice-D">
+              <span class="choice-key">D</span>
+              <span class="choice-text" id="text-choice-D">Option D</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PAGE 5: FINAL SCOREBOARD (AFTER 10 QUESTIONS)
+         ==================================================================== -->
+    <section class="screen" id="screen-scoreboard" aria-label="Final Scoreboard">
+      <div class="hub-bg"></div>
+      <div class="screen-scroll">
+        <header class="page-header">
+          <span class="eyebrow-pill">RUN COMPLETE • 10 QUESTIONS</span>
+          <h2 id="sb-title">Lab Scoreboard</h2>
+          <div class="sb-stars" id="sb-stars">★★★</div>
+        </header>
+
+        <div class="sb-summary-grid">
+          <div class="sb-card"><span>Total Score</span><strong id="sb-score">0</strong></div>
+          <div class="sb-card"><span>Sealed (Safe)</span><strong class="accent-emerald" id="sb-sealed">0 / 10</strong></div>
+          <div class="sb-card"><span>Contaminated</span><strong class="accent-red" id="sb-contaminated">0 / 10</strong></div>
+          <div class="sb-card"><span>Best Streak</span><strong class="accent-gold" id="sb-streak">0</strong></div>
+        </div>
+
+        <div class="sb-table-wrap">
+          <h3>Question Breakdown</h3>
+          <div class="sb-list" id="sb-list"></div>
+        </div>
+
+        <footer class="sticky-footer">
+          <button type="button" class="btn-primary btn-giant" id="btn-play-again">↻ Play Again</button>
+          <button type="button" class="btn-secondary" id="btn-sb-gallery">‹ RC Games</button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SHARED MODAL (RULES, PAUSE)
+         ==================================================================== -->
+    <div class="modal-backdrop hidden" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3 id="modal-title">Modal</h3>
+          <button type="button" class="modal-close" id="btn-modal-close" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+        <div class="modal-actions" id="modal-actions"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="moisture-monster-core.js?v=1"></script>
+  <script src="moisture-monster-audio.js?v=1"></script>
+  <script src="moisture-monster.js?v=1"></script>
+</body>
+</html>
