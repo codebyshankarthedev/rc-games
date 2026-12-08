@@ -201,12 +201,12 @@ html, body {
 }
 
 .q-badge-wrap.q-pop {
-  animation: badgePop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: badgePop 0.72s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes badgePop {
   0% { transform: scale(1); filter: brightness(1); }
-  40% { transform: scale(1.1); filter: brightness(1.35) drop-shadow(0 0 14px rgba(56, 189, 248, 0.9)); }
+  35% { transform: scale(1.14); filter: brightness(1.45) drop-shadow(0 0 18px rgba(56, 189, 248, 0.95)); }
   100% { transform: scale(1); filter: brightness(1); }
 }
 
@@ -259,12 +259,13 @@ html, body {
 }
 
 .question-panel-wrap.q-enter {
-  animation: questionSlideIn 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: questionSlideIn 0.68s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes questionSlideIn {
-  0% { opacity: 0; transform: translateX(-50%) translateY(-14px); }
-  100% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  0% { opacity: 0; transform: translateX(-50%) translateY(-22px); filter: brightness(1.35); }
+  60% { opacity: 1; transform: translateX(-50%) translateY(2px); filter: brightness(1.15); }
+  100% { opacity: 1; transform: translateX(-50%) translateY(0); filter: brightness(1); }
 }
 
 /* 4 Uniform Answer Pills Flanking the Open Lid */
@@ -309,14 +310,14 @@ html, body {
 
 .answer-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.05); }
 .answer-btn:active:not(:disabled) { transform: translateY(1px); }
-.answer-btn.ans-enter { animation: ansFadeIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-.ans-a.ans-enter { animation-delay: 0.03s; }
-.ans-b.ans-enter { animation-delay: 0.07s; }
-.ans-c.ans-enter { animation-delay: 0.11s; }
-.ans-d.ans-enter { animation-delay: 0.15s; }
+.answer-btn.ans-enter { animation: ansFadeIn 0.56s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.ans-a.ans-enter { animation-delay: 0.08s; }
+.ans-b.ans-enter { animation-delay: 0.16s; }
+.ans-c.ans-enter { animation-delay: 0.24s; }
+.ans-d.ans-enter { animation-delay: 0.32s; }
 
 @keyframes ansFadeIn {
-  0% { opacity: 0; transform: translateY(10px); }
+  0% { opacity: 0; transform: translateY(16px); }
   100% { opacity: 1; transform: translateY(0); }
 }
 
@@ -369,9 +370,9 @@ html, body {
 }
 
 .jar-lid.closed {
-  width: 102%;
-  margin-bottom: -24%;
-  transform: translateY(4%);
+  width: 82%;
+  margin-bottom: -12%;
+  transform: translateY(2%);
 }
 
 .jar-body {
@@ -439,8 +440,20 @@ html, body {
 
 .swarm-left.repelled { opacity: 0; transform: translateX(-5vw) translateY(-16px); }
 .swarm-right.repelled { opacity: 0; transform: scaleX(-1) translateX(-5vw) translateY(-16px); }
-.swarm-left.entered { opacity: 0; transform: translateX(15vw) translateY(-6px); }
-.swarm-right.entered { opacity: 0; transform: scaleX(-1) translateX(15vw) translateY(-6px); }
+.swarm-left.entered { animation: enterMouthLeft 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.swarm-right.entered { animation: enterMouthRight 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+@keyframes enterMouthLeft {
+  0% { opacity: 1; transform: translateX(calc(var(--rush) * 3.5vw)) translateY(0); }
+  55% { opacity: 1; transform: translateX(13vw) translateY(-15vh); }
+  100% { opacity: 0; transform: translateX(18vw) translateY(-3vh); }
+}
+
+@keyframes enterMouthRight {
+  0% { opacity: 1; transform: scaleX(-1) translateX(calc(var(--rush) * 3.5vw)) translateY(0); }
+  55% { opacity: 1; transform: scaleX(-1) translateX(13vw) translateY(-15vh); }
+  100% { opacity: 0; transform: scaleX(-1) translateX(18vw) translateY(-3vh); }
+}
 
 .germ {
   position: absolute;

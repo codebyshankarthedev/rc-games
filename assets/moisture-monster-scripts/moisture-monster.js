@@ -221,7 +221,7 @@
       els.jarAssembly.classList.remove('jar-shake');
       void els.jarAssembly.offsetWidth;
       els.jarAssembly.classList.add('jar-shake');
-    }, 340);
+    }, 520);
   }
 
   function handleOutcome(outcome, chosenKey, correctKey) {
@@ -232,7 +232,7 @@
     });
 
     if (outcome === 'sealed') {
-      // State 3: Correct -> close jar lid flush with no gap + happy gif
+      // State 3: Correct -> close jar lid flush on jar mouth + happy gif
       AudioMgr.playSfx('correct');
       els.jarLid.src = ASSETS.closedLid;
       els.jarLid.classList.remove('open');
@@ -254,7 +254,7 @@
       } else {
         renderQuestion();
       }
-    }, outcome === 'sealed' ? 950 : 1350);
+    }, outcome === 'sealed' ? 1150 : 1550);
   }
 
   function selectChoice(choiceKey) {
