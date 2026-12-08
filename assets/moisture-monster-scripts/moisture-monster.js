@@ -349,7 +349,15 @@
         `<p>Question <strong>${session.currentIndex + 1} / ${session.questions.length}</strong></p>`,
         [
           { label: 'Resume', primary: true, onClick: () => { paused = false; els.btnPause.textContent = '⏸'; closeModal(); } },
-          { label: 'Restart', primary: false, onClick: startRun }
+          { label: 'Restart', primary: false, onClick: startRun },
+          { label: AudioMgr.muted ? '🔇 Sound Off' : '🔊 Sound On', primary: false, onClick: () => {
+            saveData.muted = AudioMgr.setMuted(!AudioMgr.muted);
+            Core.saveGameData(window.localStorage, saveData);
+            updateMuteIcon();
+            paused = false;
+            togglePause();
+          } },
+          { label: '✕ Exit', primary: false, onClick: () => { closeModal(); showScreen('landing'); } }
         ]
       );
     } else {
