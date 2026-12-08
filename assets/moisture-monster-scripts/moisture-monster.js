@@ -1,5 +1,5 @@
 /**
- * Moisture Monster — UI Controller, 4-Second Bacteria Rush & Scoreboard
+ * Moisture Monster — UI Controller, Lid Snap, Green Smoke & Scoreboard
  */
 (function () {
   'use strict';
@@ -10,33 +10,30 @@
 
   const screens = {
     landing: document.getElementById('screen-landing'),
-    briefing: document.getElementById('screen-briefing'),
     game: document.getElementById('screen-game'),
     scoreboard: document.getElementById('screen-scoreboard')
   };
 
   const els = {
+    preloaderCard: document.getElementById('preloader-card'),
     preloaderPercent: document.getElementById('preloader-percent'),
     preloaderFill: document.getElementById('preloader-fill'),
-    preloaderStatus: document.getElementById('preloader-status'),
-    landingCtaStack: document.getElementById('landing-cta-stack'),
-    btnGlobalBack: document.getElementById('btn-global-back'),
-    btnGlobalRules: document.getElementById('btn-global-rules'),
+    btnGlobalClose: document.getElementById('btn-global-close'),
     btnGlobalMute: document.getElementById('btn-global-mute'),
+    btnPause: document.getElementById('btn-pause'),
     btnStartGame: document.getElementById('btn-start-game'),
-    btnToBriefing: document.getElementById('btn-to-briefing'),
-    btnBriefingPlay: document.getElementById('btn-briefing-play'),
     hudQNum: document.getElementById('hud-q-num'),
     timerBox: document.getElementById('timer-box'),
     hudTimer: document.getElementById('hud-timer'),
     timerFill: document.getElementById('timer-fill'),
     hudScore: document.getElementById('hud-score'),
     hudSealed: document.getElementById('hud-sealed'),
-    btnPause: document.getElementById('btn-pause'),
     questionText: document.getElementById('question-text'),
     bottleStage: document.getElementById('bottle-stage'),
-    bottleImg: document.getElementById('bottle-img'),
-    bottleMood: document.getElementById('bottle-mood'),
+    jarLid: document.getElementById('jar-lid'),
+    jarBody: document.getElementById('jar-body'),
+    jarMood: document.getElementById('jar-mood'),
+    greenSmokeFx: document.getElementById('green-smoke-fx'),
     bottleStatusBadge: document.getElementById('bottle-status-badge'),
     bacteriaLeft: document.getElementById('bacteria-left'),
     bacteriaRight: document.getElementById('bacteria-right'),
@@ -76,10 +73,12 @@
   let lastTs = 0;
   let lastWholeSec = 4;
   let transitionTimeout = 0;
+  let smokeTimeout = 0;
 
   const ASSETS = {
     openLid: '../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-open-lid.webp',
     closedLid: '../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-closed-lid.webp',
+    normalJar: '../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-normal-jar.webp',
     contaminatedJar: '../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-contaminated-jar.webp',
     shockedGif: '../moisture-monster-assets/gif/container gif/Shocked.gif',
     happyGif: '../moisture-monster-assets/gif/container gif/Happy.gif',
@@ -104,9 +103,9 @@
     Object.keys(screens).forEach((k) => {
       screens[k].classList.toggle('active', k === name);
     });
+    els.btnPause.classList.toggle('hidden', name !== 'game');
     if (name === 'game') AudioMgr.playBgm('game');
     else AudioMgr.playBgm('menu');
-    els.btnGlobalBack.textContent = name === 'landing' ? '‹ Gallery' : '‹ Back';
   }
 
   function runPreloader() {
@@ -114,39 +113,38 @@
     let done = 0;
     const total = imgs.length;
 
-    function tick(msg) {
+    function tick() {
       done += 1;
       const pct = Math.min(100, Math.round((done / total) * 100));
       els.preloaderPercent.textContent = `${pct}%`;
       els.preloaderFill.style.width = `${pct}%`;
-      if (msg) els.preloaderStatus.textContent = msg;
       if (done >= total) {
-        els.preloaderStatus.textContent = 'Lab bench ready!';
-        els.landingCtaStack.classList.remove('hidden');
+        els.preloaderCard.classList.add('hidden');
+        els.btnStartGame.classList.remove('hidden');
       }
     }
 
     imgs.forEach((rel) => {
       const img = new Image();
       let settled = false;
-      const finish = (ok) => {
+      const finish = () => {
         if (settled) return;
         settled = true;
         preloadedImages.push(img);
-        tick(ok ? `Loaded ${rel.split('/').pop()}` : 'Ready');
+        tick();
       };
-      const timer = setTimeout(() => finish(false), 2500);
+      const timer = setTimeout(finish, 2500);
       img.onload = () => {
         clearTimeout(timer);
         if (typeof img.decode === 'function') {
-          img.decode().catch(() => {}).finally(() => finish(true));
+          img.decode().catch(() => {}).finally(finish);
         } else {
-          finish(true);
+          finish();
         }
       };
       img.onerror = () => {
         clearTimeout(timer);
-        finish(false);
+        finish();
       };
       img.src = resolveAssetUrl(rel);
     });
@@ -154,6 +152,7 @@
 
   function startRun() {
     clearTimeout(transitionTimeout);
+    clearTimeout(smokeTimeout);
     session = Core.createSession();
     paused = false;
     lastWholeSec = 4;
@@ -169,7 +168,7 @@
     const q = Core.getCurrentQuestion(session);
     if (!q) return;
 
-    els.hudQNum.textContent = `QUESTION ${session.currentIndex + 1} / ${session.questions.length}`;
+    els.hudQNum.textContent = `${session.currentIndex + 1} / ${session.questions.length}`;
     els.hudScore.textContent = session.score.toLocaleString();
     els.hudSealed.textContent = String(session.correctCount);
     els.questionText.textContent = q.question;
@@ -180,16 +179,21 @@
       els.choiceButtons[k].classList.remove('correct', 'wrong');
     });
 
-    els.bottleImg.src = ASSETS.openLid;
-    els.bottleMood.src = ASSETS.shockedGif;
-    els.bottleMood.classList.remove('hidden');
+    // Reset jar to open condition
+    els.jarLid.src = ASSETS.openLid;
+    els.jarLid.classList.remove('closed');
+    els.jarLid.classList.add('open');
+    els.jarBody.src = ASSETS.normalJar;
+    els.jarMood.src = ASSETS.shockedGif;
+    els.greenSmokeFx.classList.add('hidden');
+
     els.bottleStatusBadge.classList.add('hidden');
     els.bottleStatusBadge.classList.remove('sealed', 'contaminated');
 
     els.bacteriaLeft.src = ASSETS.flyGif;
     els.bacteriaRight.src = ASSETS.flyGif;
-    els.bacteriaLeft.classList.remove('repelled');
-    els.bacteriaRight.classList.remove('repelled');
+    els.bacteriaLeft.classList.remove('repelled', 'entered');
+    els.bacteriaRight.classList.remove('repelled', 'entered');
     els.bottleStage.style.setProperty('--rush', '0');
 
     lastWholeSec = 4;
@@ -212,6 +216,31 @@
     }
   }
 
+  function triggerGreenSmokeThenContaminate(chosenKey) {
+    // Germs enter the open jar -> green smoke erupts -> jar turns contaminated
+    els.bacteriaLeft.src = ASSETS.angryGif;
+    els.bacteriaRight.src = ASSETS.angryGif;
+    els.bottleStage.style.setProperty('--rush', '1');
+    els.bacteriaLeft.classList.add('entered');
+    els.bacteriaRight.classList.add('entered');
+
+    els.greenSmokeFx.classList.remove('hidden');
+    // Restart smoke CSS animation cleanly
+    els.greenSmokeFx.querySelectorAll('.smoke-puff').forEach((el) => {
+      el.style.animation = 'none';
+      void el.offsetWidth;
+      el.style.animation = '';
+    });
+
+    smokeTimeout = setTimeout(() => {
+      els.jarBody.src = ASSETS.contaminatedJar;
+      els.jarMood.src = ASSETS.sadGif;
+      els.bottleStatusBadge.textContent = chosenKey === 'TIMEOUT' ? 'TIME UP! CONTAMINATED' : 'CONTAMINATED!';
+      els.bottleStatusBadge.classList.remove('hidden');
+      els.bottleStatusBadge.classList.add('contaminated');
+    }, 360);
+  }
+
   function handleOutcome(outcome, chosenKey, correctKey, points) {
     ['A', 'B', 'C', 'D'].forEach((k) => {
       els.choiceButtons[k].disabled = true;
@@ -221,8 +250,10 @@
 
     if (outcome === 'sealed') {
       AudioMgr.playSfx('correct');
-      els.bottleImg.src = ASSETS.closedLid;
-      els.bottleMood.src = ASSETS.happyGif;
+      els.jarLid.src = ASSETS.closedLid;
+      els.jarLid.classList.remove('open');
+      els.jarLid.classList.add('closed');
+      els.jarMood.src = ASSETS.happyGif;
       els.bottleStatusBadge.textContent = `SEALED! +${points}`;
       els.bottleStatusBadge.classList.remove('hidden');
       els.bottleStatusBadge.classList.add('sealed');
@@ -230,14 +261,7 @@
       els.bacteriaRight.classList.add('repelled');
     } else {
       AudioMgr.playSfx('wrong');
-      els.bottleImg.src = ASSETS.contaminatedJar;
-      els.bottleMood.src = ASSETS.sadGif;
-      els.bacteriaLeft.src = ASSETS.angryGif;
-      els.bacteriaRight.src = ASSETS.angryGif;
-      els.bottleStage.style.setProperty('--rush', '1');
-      els.bottleStatusBadge.textContent = chosenKey === 'TIMEOUT' ? 'TIME UP! CONTAMINATED' : 'CONTAMINATED!';
-      els.bottleStatusBadge.classList.remove('hidden');
-      els.bottleStatusBadge.classList.add('contaminated');
+      triggerGreenSmokeThenContaminate(chosenKey);
     }
 
     els.hudScore.textContent = session.score.toLocaleString();
@@ -252,7 +276,7 @@
       } else {
         renderQuestion();
       }
-    }, 1050);
+    }, outcome === 'sealed' ? 950 : 1350);
   }
 
   function selectChoice(choiceKey) {
@@ -342,19 +366,6 @@
     els.modalBackdrop.classList.add('hidden');
   }
 
-  function showRulesModal() {
-    openModal(
-      'Moisture Monster Rules',
-      `
-        <p><strong>Open Bottle Defense:</strong> Each question starts with an open sample bottle and bacteria swarming in.</p>
-        <p><strong>4-Second Timer:</strong> Answer <strong>A, B, C, or D</strong> within <strong>4.0 seconds</strong> to snap the lid closed and keep the sample safe.</p>
-        <p><strong>Contamination:</strong> If time runs out or you pick a wrong option, bacteria enter and contaminate the sample!</p>
-        <p><strong>Controls:</strong> Tap A–D or press <kbd>A</kbd>/<kbd>B</kbd>/<kbd>C</kbd>/<kbd>D</kbd> (or <kbd>1</kbd>–<kbd>4</kbd>).</p>
-      `,
-      [{ label: 'Got It', primary: true, onClick: closeModal }]
-    );
-  }
-
   function togglePause() {
     if (!session || session.status !== 'playing') return;
     paused = !paused;
@@ -373,18 +384,14 @@
     }
   }
 
-  // Wire buttons & keyboard
   ['A', 'B', 'C', 'D'].forEach((k) => {
     els.choiceButtons[k].addEventListener('click', () => selectChoice(k));
   });
 
   els.btnStartGame.addEventListener('click', startRun);
-  els.btnToBriefing.addEventListener('click', () => showScreen('briefing'));
-  els.btnBriefingPlay.addEventListener('click', startRun);
   els.btnPlayAgain.addEventListener('click', startRun);
   els.btnSbGallery.addEventListener('click', () => { window.location.href = '../../index.html'; });
   els.btnPause.addEventListener('click', togglePause);
-  els.btnGlobalRules.addEventListener('click', showRulesModal);
   els.btnGlobalMute.addEventListener('click', () => {
     saveData.muted = AudioMgr.setMuted(!AudioMgr.muted);
     Core.saveGameData(window.localStorage, saveData);
@@ -394,14 +401,15 @@
     if (paused) togglePause();
     else closeModal();
   });
-  els.btnGlobalBack.addEventListener('click', () => {
+  els.btnGlobalClose.addEventListener('click', () => {
     if (!els.modalBackdrop.classList.contains('hidden')) {
       if (paused) togglePause();
       else closeModal();
       return;
     }
     clearTimeout(transitionTimeout);
-    if (activeScreen === 'game' || activeScreen === 'briefing' || activeScreen === 'scoreboard') {
+    clearTimeout(smokeTimeout);
+    if (activeScreen === 'game' || activeScreen === 'scoreboard') {
       showScreen('landing');
     } else {
       window.location.href = '../../index.html';
@@ -416,8 +424,7 @@
       updateMuteIcon();
       return;
     }
-    if (k === '?' || k === 'i') { showRulesModal(); return; }
-    if (k === 'escape') { els.btnGlobalBack.click(); return; }
+    if (k === 'escape') { els.btnGlobalClose.click(); return; }
     if (activeScreen !== 'game' || !session || session.status !== 'playing') return;
     if (k === 'p') { togglePause(); return; }
     if (k === 'r') { startRun(); return; }

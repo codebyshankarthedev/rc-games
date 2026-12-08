@@ -116,6 +116,10 @@ test('Responsive zero-overlay compliance & RC Games integration', () => {
 
   assert.equal(html.includes('rotate-overlay'), false);
   assert.equal(css.includes('rotate-overlay'), false);
+  assert.equal(html.includes('screen-briefing'), false);
+  assert.ok(html.includes('btn-global-close'));
+  assert.ok(html.includes('green-smoke-fx'));
+  assert.ok(css.includes('greenSmokeRise'));
   assert.ok(css.includes('100dvh'));
   assert.ok(css.includes('safe-area-inset'));
   assert.ok(css.includes('@media (orientation: portrait)'));
