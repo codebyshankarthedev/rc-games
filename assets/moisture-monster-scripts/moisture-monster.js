@@ -67,6 +67,7 @@
   let lastWholeSec = 4;
   let transitionTimeout = 0;
   let insideTimeout = 0;
+  let hideInsideTimeout = 0;
   let smokeTimeout = 0;
   let contaminateTimeout = 0;
 
@@ -147,8 +148,10 @@
   function startRun() {
     clearTimeout(transitionTimeout);
     clearTimeout(insideTimeout);
+    clearTimeout(hideInsideTimeout);
     clearTimeout(smokeTimeout);
     clearTimeout(contaminateTimeout);
+    AudioMgr.stopAll();
     session = Core.createSession();
     lastWholeSec = 4;
     showScreen('game');
@@ -200,7 +203,8 @@
     els.swarmRight.classList.remove('repelled', 'entered');
     els.bottleStage.style.setProperty('--rush', '0');
 
-    lastWholeSec = 4;
+    // Play Shocked audio for open-jar waiting phase
+    AudioMgr.playSfx(session.currentIndex % 2 === 0 ? 'shocked1' : 'shocked2');
   }
 
   function updateBacteriaRush() {
@@ -210,35 +214,42 @@
   }
 
   function triggerContaminationSequence() {
-    // 1. Water fly germs arc into jar mouth
+    // 1. Germs arc into the open jar mouth (~400ms) -> stay visible inside for 2s
     els.bottleStage.style.setProperty('--rush', '1');
     els.swarmLeft.classList.add('entered');
     els.swarmRight.classList.add('entered');
 
-    // 2. Show germs clearly inside the jar
     insideTimeout = setTimeout(() => {
       els.jarGermsInside.classList.remove('hidden', 'fading');
-    }, 360);
+    }, 400);
 
-    // 3. Erupt green toxic smoke inside the jar
+    // 2. After 2s inside jar (400 + 2000 = 2400ms), fade out & hide germs completely
+    hideInsideTimeout = setTimeout(() => {
+      els.jarGermsInside.classList.add('fading');
+    }, 2400);
+
+    // 3. Hide germs completely & show green smoke animation for 2s (2720ms -> 4720ms)
     smokeTimeout = setTimeout(() => {
+      els.jarGermsInside.classList.add('hidden');
+      els.jarGermsInside.classList.remove('fading');
       els.greenSmokeFx.classList.remove('hidden');
       els.greenSmokeFx.querySelectorAll('.smoke-puff').forEach((el) => {
         el.style.animation = 'none';
         void el.offsetWidth;
         el.style.animation = '';
       });
-    }, 820);
+    }, 2720);
 
-    // 4. Switch jar to contaminated + sad gif
+    // 4. After 2s green smoke (4720ms), hide smoke & show contaminated jar + Sad reaction for 2s
     contaminateTimeout = setTimeout(() => {
-      els.jarGermsInside.classList.add('fading');
+      els.greenSmokeFx.classList.add('hidden');
       els.jarBody.src = ASSETS.contaminatedJar;
       els.jarMood.src = ASSETS.sadGif;
       els.jarAssembly.classList.remove('jar-shake');
       void els.jarAssembly.offsetWidth;
       els.jarAssembly.classList.add('jar-shake');
-    }, 1180);
+      AudioMgr.playSfx('sad');
+    }, 4720);
   }
 
   function handleOutcome(outcome, chosenKey, correctKey) {
@@ -249,8 +260,8 @@
     });
 
     if (outcome === 'sealed') {
-      // State 3: Correct -> close jar lid flush on jar mouth + happy gif
-      AudioMgr.playSfx('correct');
+      // Correct -> close jar lid flush on jar mouth + Happy reaction & Happy audio
+      AudioMgr.playSfx('happy');
       els.jarLid.src = ASSETS.closedLid;
       els.jarLid.classList.remove('open');
       els.jarLid.classList.add('closed');
@@ -258,7 +269,7 @@
       els.swarmLeft.classList.add('repelled');
       els.swarmRight.classList.add('repelled');
     } else {
-      AudioMgr.playSfx('wrong');
+      AudioMgr.stopAll();
       triggerContaminationSequence();
     }
 
@@ -271,7 +282,7 @@
       } else {
         renderQuestion();
       }
-    }, outcome === 'sealed' ? 1150 : 1950);
+    }, outcome === 'sealed' ? 1400 : 6720);
   }
 
   function selectChoice(choiceKey) {
@@ -285,7 +296,7 @@
     cancelAnimationFrame(rafId);
     rafId = 0;
     const stars = Core.calculateStars(session);
-    AudioMgr.playSfx(stars >= 1 ? 'win' : 'lose');
+    AudioMgr.playSfx(stars >= 1 ? 'happy' : 'sad');
 
     saveData = Core.recordRunResult(saveData, session);
     Core.saveGameData(window.localStorage, saveData);
@@ -324,11 +335,6 @@
     if (session.bottleState === 'open') {
       const res = Core.tickTimer(session, dt);
       updateBacteriaRush();
-      const whole = Math.ceil(session.timeLeft);
-      if (whole < lastWholeSec && whole >= 1) {
-        lastWholeSec = whole;
-        AudioMgr.playSfx('tick');
-      }
       if (res.expired) {
         handleOutcome('contaminated', 'TIMEOUT', res.correctAnswer);
       }
@@ -357,8 +363,10 @@
   els.btnGlobalClose.addEventListener('click', () => {
     clearTimeout(transitionTimeout);
     clearTimeout(insideTimeout);
+    clearTimeout(hideInsideTimeout);
     clearTimeout(smokeTimeout);
     clearTimeout(contaminateTimeout);
+    AudioMgr.stopAll();
     if (activeScreen === 'game' || activeScreen === 'scoreboard') {
       showScreen('landing');
     } else {

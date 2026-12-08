@@ -33,13 +33,10 @@
       'assets/moisture-monster-assets/gif/container gif/Shocked.gif'
     ],
     audio: [
-      'assets/moisture-monster-assets/audio/menu-bgm.wav',
-      'assets/moisture-monster-assets/audio/game-bgm.wav',
-      'assets/moisture-monster-assets/audio/correct-lid.wav',
-      'assets/moisture-monster-assets/audio/wrong-contaminate.wav',
-      'assets/moisture-monster-assets/audio/tick.wav',
-      'assets/moisture-monster-assets/audio/win.wav',
-      'assets/moisture-monster-assets/audio/lose.wav'
+      'assets/moisture-monster-assets/audio/happy.mp3',
+      'assets/moisture-monster-assets/audio/sad.mp3',
+      'assets/moisture-monster-assets/audio/shocked-1.mp3',
+      'assets/moisture-monster-assets/audio/shocked-2.mp3'
     ]
   };
 

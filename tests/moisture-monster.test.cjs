@@ -9,7 +9,7 @@ const ROOT = path.resolve(__dirname, '..');
 
 test('Asset manifest: all Moisture Monster images, audio files, and rules .md exist on disk', () => {
   const all = [...Core.ASSET_MANIFEST.images, ...Core.ASSET_MANIFEST.audio];
-  assert.ok(all.length >= 22);
+  assert.ok(all.length >= 19);
   for (const rel of all) {
     const full = path.join(ROOT, rel);
     assert.ok(fs.existsSync(full), `Missing asset: ${rel}`);

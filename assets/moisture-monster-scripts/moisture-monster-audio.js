@@ -1,5 +1,5 @@
 /**
- * Moisture Monster — Audio Manager
+ * Moisture Monster — Custom Hygro Audio Manager (Shocked, Happy, Sad MP3s)
  */
 (function (root, factory) {
   const api = factory();
@@ -22,22 +22,15 @@
       this.isBrowser = typeof window !== 'undefined' && typeof Audio !== 'undefined';
       this.muted = false;
       this.unlocked = false;
-      this.currentBgm = null;
-      this.currentTrack = null;
-      this.bgmVolume = 0.28;
-      this.sfxVolume = 0.65;
+      this.sfxVolume = 0.85;
+      this.activeAudio = null;
 
-      this.bgmTracks = {
-        menu: 'assets/moisture-monster-assets/audio/menu-bgm.wav',
-        game: 'assets/moisture-monster-assets/audio/game-bgm.wav'
-      };
-
+      this.bgmTracks = {};
       this.sfxTracks = {
-        correct: 'assets/moisture-monster-assets/audio/correct-lid.wav',
-        wrong: 'assets/moisture-monster-assets/audio/wrong-contaminate.wav',
-        tick: 'assets/moisture-monster-assets/audio/tick.wav',
-        win: 'assets/moisture-monster-assets/audio/win.wav',
-        lose: 'assets/moisture-monster-assets/audio/lose.wav'
+        happy: 'assets/moisture-monster-assets/audio/happy.mp3',
+        sad: 'assets/moisture-monster-assets/audio/sad.mp3',
+        shocked1: 'assets/moisture-monster-assets/audio/shocked-1.mp3',
+        shocked2: 'assets/moisture-monster-assets/audio/shocked-2.mp3'
       };
 
       this.sfxPool = {};
@@ -50,13 +43,12 @@
     initPools() {
       Object.keys(this.sfxTracks).forEach((key) => {
         const url = resolveAudioUrl(this.sfxTracks[key]);
-        this.sfxPool[key] = [];
-        for (let i = 0; i < 3; i++) {
-          try {
-            const a = new Audio(url);
-            a.preload = 'auto';
-            this.sfxPool[key].push(a);
-          } catch (e) {}
+        try {
+          const a = new Audio(url);
+          a.preload = 'auto';
+          this.sfxPool[key] = [a];
+        } catch (e) {
+          this.sfxPool[key] = [];
         }
       });
     }
@@ -65,9 +57,6 @@
       const unlock = () => {
         if (this.unlocked) return;
         this.unlocked = true;
-        if (this.currentBgm && !this.muted && this.currentBgm.paused) {
-          this.currentBgm.play().catch(() => {});
-        }
         ['pointerdown', 'touchstart', 'keydown'].forEach((evt) => {
           window.removeEventListener(evt, unlock, { capture: true });
         });
@@ -79,43 +68,42 @@
 
     setMuted(muted) {
       this.muted = !!muted;
-      if (this.currentBgm) {
-        this.currentBgm.volume = this.muted ? 0 : this.bgmVolume;
+      if (this.activeAudio) {
+        this.activeAudio.volume = this.muted ? 0 : this.sfxVolume;
+        if (this.muted) {
+          try { this.activeAudio.pause(); } catch (e) {}
+        }
       }
       return this.muted;
     }
 
-    playBgm(name) {
+    stopAll() {
       if (!this.isBrowser) return;
-      const track = this.bgmTracks[name];
-      if (!track) return;
-      if (this.currentTrack === name && this.currentBgm && !this.currentBgm.paused) return;
+      Object.values(this.sfxPool).forEach((pool) => {
+        pool.forEach((a) => {
+          try {
+            a.pause();
+            a.currentTime = 0;
+          } catch (e) {}
+        });
+      });
+      this.activeAudio = null;
+    }
 
-      if (this.currentBgm) {
-        try {
-          this.currentBgm.pause();
-          this.currentBgm.currentTime = 0;
-        } catch (e) {}
-      }
-
-      try {
-        const a = new Audio(resolveAudioUrl(track));
-        a.loop = true;
-        a.volume = this.muted ? 0 : this.bgmVolume;
-        this.currentBgm = a;
-        this.currentTrack = name;
-        a.play().catch(() => {});
-      } catch (e) {}
+    playBgm() {
+      // Custom Hygro Audio clips play per game state (shocked / happy / sad)
     }
 
     playSfx(key) {
       if (!this.isBrowser || this.muted) return;
       const pool = this.sfxPool[key];
       if (!pool || pool.length === 0) return;
-      const a = pool.find((el) => el.paused || el.ended) || pool[0];
+      this.stopAll();
+      const a = pool[0];
       try {
         a.currentTime = 0;
         a.volume = this.sfxVolume;
+        this.activeAudio = a;
         a.play().catch(() => {});
       } catch (e) {}
     }
