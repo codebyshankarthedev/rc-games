@@ -29,8 +29,8 @@ test('Asset manifest: all Moisture Monster images, audio files, and rules .md ex
   assert.ok(fs.readFileSync(rulesPath, 'utf8').includes('4.0 seconds'));
 });
 
-test('31 sheet hygroscopic questions have valid choices (2-4) and answer keys', () => {
-  assert.equal(Core.DEFAULT_QUESTIONS.length, 31);
+test('28 filtered hygroscopic questions have valid 2-choice answers', () => {
+  assert.equal(Core.DEFAULT_QUESTIONS.length, 28);
   assert.equal(Core.TOTAL_QUESTIONS, 10);
   assert.equal(Core.QUESTION_TIME_LIMIT, 4.0);
   for (const q of Core.DEFAULT_QUESTIONS) {

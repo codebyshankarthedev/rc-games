@@ -42,39 +42,36 @@
     ]
   };
 
-  // 31 Questions from "Hygroscopic_Substances_Quiz.xlsx" (2 Options: A & B)
+  // 28 Questions from "Hygroscopic_Substances_Quiz (1).xlsx" (Yellow rows #3, #12, #21 removed)
   const DEFAULT_QUESTIONS = [
-    { id: 1, question: 'When does a hygroscopic substance absorb moisture most easily?', choices: { A: 'During sealed storage', B: 'During open handling', C: '', D: '' }, answer: 'B' },
-    { id: 2, question: 'How long should a sample be exposed to air?', choices: { A: 'Until weighing is stable', B: 'As briefly as possible', C: '', D: '' }, answer: 'B' },
-    { id: 3, question: 'What is the suitable RH condition for handling hygroscopic substances?', choices: { A: 'Within the specified low RH limit', B: 'Any RH at low temperature', C: '', D: '' }, answer: 'A' },
-    { id: 4, question: 'When can moisture affect sample quality?', choices: { A: 'From sampling to testing', B: 'Only during sample preparation', C: '', D: '' }, answer: 'A' },
-    { id: 5, question: 'When should a prepared sample be tested?', choices: { A: 'After resting in open air', B: 'Immediately or within the approved time', C: '', D: '' }, answer: 'B' },
+    { id: 1, question: 'When does a hygroscopic substance absorb moisture most easily?', choices: { A: 'Sealed storage', B: 'Open handling', C: '', D: '' }, answer: 'B' },
+    { id: 2, question: 'How long should a sample be exposed to air?', choices: { A: 'Until weight stabilises', B: 'Minimum time', C: '', D: '' }, answer: 'B' },
+    { id: 4, question: 'When can moisture affect sample quality?', choices: { A: 'Sampling to testing', B: 'Only during preparation', C: '', D: '' }, answer: 'A' },
+    { id: 5, question: 'When should a prepared sample be tested?', choices: { A: 'After open-air storage', B: 'Within approved time', C: '', D: '' }, answer: 'B' },
     { id: 6, question: 'Which weighing method helps reduce moisture exposure?', choices: { A: 'Repeated weighing', B: 'Weighing by difference', C: '', D: '' }, answer: 'B' },
-    { id: 7, question: 'When should water content and assay be tested?', choices: { A: 'Together, as specified', B: 'On different days', C: '', D: '' }, answer: 'A' },
-    { id: 8, question: 'How should glassware be before sample preparation?', choices: { A: 'Freshly washed', B: 'Clean and dry', C: '', D: '' }, answer: 'B' },
-    { id: 9, question: 'Why should sample containers remain closed?', choices: { A: 'To maintain particle size', B: 'To prevent moisture entry', C: '', D: '' }, answer: 'B' },
-    { id: 10, question: 'The RH is above the approved limit. What should you do?', choices: { A: 'Stop and follow the SOP', B: 'Reduce temperature alone', C: '', D: '' }, answer: 'A' },
-    { id: 11, question: 'The glassware is slightly wet. What should you do?', choices: { A: 'Remove visible water', B: 'Dry it as per procedure', C: '', D: '' }, answer: 'B' },
-    { id: 12, question: 'How should hygroscopic standards be stored?', choices: { A: 'Always in a refrigerator', B: 'Sealed with desiccant, if required', C: '', D: '' }, answer: 'B' },
-    { id: 13, question: 'A sample is left open for six hours. What is the main risk?', choices: { A: 'Balance calibration fails', B: 'The sample can get contaminated with moisture and other impurities', C: '', D: '' }, answer: 'B' },
+    { id: 7, question: 'When should water content & assay be tested?', choices: { A: 'Together, as specified', B: 'On different days', C: '', D: '' }, answer: 'A' },
+    { id: 8, question: 'How should glassware be before sample preparation?', choices: { A: 'Freshly washed', B: 'Clean & dry', C: '', D: '' }, answer: 'B' },
+    { id: 9, question: 'Why should sample containers remain closed?', choices: { A: 'Maintain particle size', B: 'Prevent moisture entry', C: '', D: '' }, answer: 'B' },
+    { id: 10, question: 'The RH is above the approved limit. What should you do?', choices: { A: 'Stop & follow SOP', B: 'Reduce temperature alone', C: '', D: '' }, answer: 'A' },
+    { id: 11, question: 'The glassware is slightly wet. What should you do?', choices: { A: 'Remove visible water', B: 'Dry as per SOP', C: '', D: '' }, answer: 'B' },
+    { id: 13, question: 'A sample is left open for six hours. What is the main risk?', choices: { A: 'Balance calibration failure', B: 'Moisture & other impurities', C: '', D: '' }, answer: 'B' },
     { id: 14, question: 'Which gas is commonly used to protect samples from moisture?', choices: { A: 'Dry nitrogen', B: 'Oxygen', C: '', D: '' }, answer: 'A' },
-    { id: 15, question: 'Where should dried KBr be stored?', choices: { A: 'Refrigerator', B: 'Sealed container in a desiccator', C: '', D: '' }, answer: 'B' },
-    { id: 16, question: 'How should a properly prepared KBr pellet look?', choices: { A: 'Rough and cloudy', B: 'Clear and uniform', C: '', D: '' }, answer: 'B' },
+    { id: 15, question: 'Where should dried KBr be stored?', choices: { A: 'Refrigerator', B: 'Sealed in a desiccator', C: '', D: '' }, answer: 'B' },
+    { id: 16, question: 'How should a properly prepared KBr pellet look?', choices: { A: 'Rough & cloudy', B: 'Clear & uniform', C: '', D: '' }, answer: 'B' },
     { id: 17, question: 'A KBr pellet looks cloudy even after proper pressing. What could be the reason?', choices: { A: 'Moisture absorption', B: 'Incorrect scan range', C: '', D: '' }, answer: 'A' },
-    { id: 18, question: 'Which FTIR bands usually indicate moisture?', choices: { A: '3400 and 1640 cm⁻¹', B: '2900 and 1450 cm⁻¹', C: '', D: '' }, answer: 'A' },
-    { id: 19, question: 'An unexpected broad peak appears at 3400 cm⁻¹. What should you check?', choices: { A: 'Balance calibration', B: 'Moisture in KBr and/or in the sample', C: '', D: '' }, answer: 'B' },
+    { id: 18, question: 'Which FTIR bands usually indicate moisture?', choices: { A: '3400 & 1640 cm⁻¹', B: '2900 & 1450 cm⁻¹', C: '', D: '' }, answer: 'A' },
+    { id: 19, question: 'An unexpected broad peak appears at 3400 cm⁻¹. What should you check?', choices: { A: 'Balance calibration', B: 'Moisture in KBr &/or sample', C: '', D: '' }, answer: 'B' },
     { id: 20, question: 'Which desiccant shows moisture absorption through colour change?', choices: { A: 'Regular silica gel', B: 'Colour-indicating silica gel', C: '', D: '' }, answer: 'B' },
-    { id: 21, question: 'The desiccant has reached its saturation colour. What should you do?', choices: { A: 'Replace or regenerate it', B: 'Wait until the next scheduled replacement', C: '', D: '' }, answer: 'A' },
-    { id: 22, question: 'The sample weight keeps increasing during weighing. Why?', choices: { A: 'Change in particle size', B: 'Moisture absorption', C: '', D: '' }, answer: 'B' },
-    { id: 23, question: 'What should you do first after weighing?', choices: { A: 'Record the weight', B: 'Close the sample container', C: '', D: '' }, answer: 'B' },
-    { id: 24, question: 'Which practices best protect a sample from moisture?', choices: { A: 'Low RH, short exposure and sealed storage', B: 'Cooling and repeated weighing', C: '', D: '' }, answer: 'A' },
-    { id: 25, question: 'A standard absorbs moisture before weighing. If no correction is made, what could happen?', choices: { A: 'Actual standard concentration decreases', B: 'Actual standard concentration increases', C: '', D: '' }, answer: 'A' },
-    { id: 26, question: 'What is the correct way to collect a hygroscopic API sample?', choices: { A: 'Keep the container open during weighing', B: 'Collect the sample and immediately seal the container', C: '', D: '' }, answer: 'B' },
+    { id: 22, question: 'The sample weight keeps increasing during weighing. Why?', choices: { A: 'Particle size change', B: 'Moisture absorption', C: '', D: '' }, answer: 'B' },
+    { id: 23, question: 'What should you do first after weighing?', choices: { A: 'Record the weight', B: 'Seal the container', C: '', D: '' }, answer: 'B' },
+    { id: 24, question: 'Which practices best protect a sample from moisture?', choices: { A: 'Low RH, short exposure, sealed storage', B: 'Cooling & repeated weighing', C: '', D: '' }, answer: 'A' },
+    { id: 25, question: 'A standard absorbs moisture before weighing. If no correction is made, what could happen?', choices: { A: 'Lower actual concentration', B: 'Higher actual concentration', C: '', D: '' }, answer: 'A' },
+    { id: 26, question: 'What is the correct way to collect a hygroscopic API sample?', choices: { A: 'Keep container open', B: 'Collect & seal immediately', C: '', D: '' }, answer: 'B' },
     { id: 27, question: 'The room humidity is 65% RH. What should you do before sampling the hygroscopic substance?', choices: { A: 'Continue sampling', B: 'Stop sampling', C: '', D: '' }, answer: 'B' },
-    { id: 28, question: 'An analyst weighs a hygroscopic sample in an open watch glass. What is the main risk?', choices: { A: 'Sample evaporation', B: 'Increased moisture absorption', C: '', D: '' }, answer: 'B' },
-    { id: 29, question: 'Which is the correct practice when using a weighing bottle?', choices: { A: 'Close the bottle immediately after sample transfer', B: 'Keep the bottle open until it is documented', C: '', D: '' }, answer: 'A' },
-    { id: 30, question: 'KBr has been left open for 30 minutes. What should you do?', choices: { A: 'Refrigerate the KBr', B: 'Dry as per SOP and store in a desiccator', C: '', D: '' }, answer: 'B' },
-    { id: 31, question: 'Unexpected FTIR bands appear at 3400 cm⁻¹ and 1640 cm⁻¹. What is the likely cause?', choices: { A: 'Moisture contamination', B: 'Excess sample quantity', C: '', D: '' }, answer: 'A' }
+    { id: 28, question: 'An analyst weighs a hygroscopic sample in an open watch glass. What is the main risk?', choices: { A: 'Sample evaporation', B: 'Moisture absorption', C: '', D: '' }, answer: 'B' },
+    { id: 29, question: 'Which is the correct practice when using a weighing bottle?', choices: { A: 'Close immediately after transfer', B: 'Close after documentation', C: '', D: '' }, answer: 'A' },
+    { id: 30, question: 'KBr has been left open for 30 minutes. What should you do?', choices: { A: 'Refrigerate', B: 'Dry & store in desiccator', C: '', D: '' }, answer: 'B' },
+    { id: 31, question: 'Unexpected FTIR bands appear at 3400 cm⁻¹ & 1640 cm⁻¹. What is the likely cause?', choices: { A: 'Moisture contamination', B: 'Excess sample quantity', C: '', D: '' }, answer: 'A' }
   ];
 
   function toBinaryQuestion(q, deterministic) {

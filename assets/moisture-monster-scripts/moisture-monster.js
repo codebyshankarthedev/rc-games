@@ -287,11 +287,11 @@
     if (activeScreen !== 'game' || !els.sceneFrame) return;
     const sceneW = els.sceneFrame.clientWidth || 360;
     if (els.hudQNum) {
-      const maxBadge = Math.min(28, Math.max(13, Math.round(sceneW * 0.043)));
+      const maxBadge = Math.min(26, Math.max(13, Math.round(sceneW * 0.04)));
       fitTextToContainer(els.hudQNum, 10, maxBadge);
     }
     if (els.questionText) {
-      const maxQ = Math.min(34, Math.max(15, Math.round(sceneW * 0.047)));
+      const maxQ = Math.min(28, Math.max(14, Math.round(sceneW * 0.044)));
       fitTextToContainer(els.questionText, 11, maxQ);
     }
     const visibleAnswers = [];
