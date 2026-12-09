@@ -240,12 +240,13 @@ html, body {
 
 .q-badge-num {
   position: absolute;
-  inset: 12% 10%;
+  inset: 14% 10% 18% 10%;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-size: clamp(0.72rem, 3vw, 1.05rem);
+  font-family: var(--font);
+  font-size: clamp(0.85rem, 4cqw, 1.45rem);
   font-weight: 900;
   line-height: 1;
   white-space: nowrap;
@@ -258,31 +259,38 @@ html, body {
   color: #fbbf24;
 }
 
-/* Top-Center Steel Question Banner with Flask */
+/* Top-Center Steel Question Banner with Flask (asset 1067x313, dynamically expands if long) */
 .question-panel-wrap {
   position: absolute;
   top: 8.6%;
   left: 50%;
   transform: translateX(-50%);
   width: 95%;
+  aspect-ratio: 1067 / 313;
   z-index: 5;
+  transition: aspect-ratio 0.2s ease, top 0.2s ease;
+}
+
+.scene-frame.q-tall .question-panel-wrap {
+  aspect-ratio: 1067 / 370;
 }
 
 .question-panel-img {
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: fill;
   display: block;
 }
 
 .question-panel-text {
   position: absolute;
-  inset: 17% 6% 23% 21%;
+  inset: 14% 6% 18% 18%;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
   font-family: var(--font);
-  font-size: clamp(0.88rem, 3.6vw, 1.38rem);
+  font-size: clamp(0.95rem, 4.3cqw, 1.55rem);
   font-weight: 800;
   line-height: 1.18;
   color: #ffffff;
@@ -302,11 +310,11 @@ html, body {
   100% { opacity: 1; transform: translateX(-50%) translateY(0); filter: brightness(1); }
 }
 
-/* 2 Side-by-Side Answer Pills Directly Below Question Banner */
+/* 2 Side-by-Side Answer Pills (mm-answer-panel-1: 457x133, mm-answer-panel-2: 549x231) */
 .answer-btn {
   position: absolute;
-  width: 46.5%;
-  height: 8.6%;
+  width: 46%;
+  aspect-ratio: 457 / 133;
   background: transparent;
   border: none;
   padding: 0;
@@ -316,7 +324,7 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.12s ease, filter 0.12s ease, opacity 0.15s ease;
+  transition: transform 0.12s ease, filter 0.12s ease, opacity 0.15s ease, top 0.2s ease, aspect-ratio 0.2s ease;
 }
 
 .answer-btn.is-dragging {
@@ -341,39 +349,44 @@ html, body {
   filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.95));
 }
 
-.ans-a { left: 3%; top: 23.6%; }
-.ans-b { right: 3%; left: auto; top: 23.6%; }
-.ans-c { right: 3%; top: 23.6%; }
-.ans-d { right: 3%; top: 23.6%; }
+.ans-a { left: 3%; top: 24%; }
+.ans-b { right: 3%; left: auto; top: 24%; }
+.ans-c { right: 3%; top: 24%; }
+.ans-d { right: 3%; top: 24%; }
 
 /* Keep 2-choice placement identical */
 .scene-frame.two-choices .ans-a {
   left: 3%;
   right: auto;
-  top: 23.6%;
-  width: 46.5%;
-  height: 8.6%;
+  top: 24%;
+  width: 46%;
 }
 
 .scene-frame.two-choices .ans-b {
   left: auto;
   right: 3%;
-  top: 23.6%;
-  width: 46.5%;
-  height: 8.6%;
+  top: 24%;
+  width: 46%;
 }
 
-/* Symmetrical dynamic height expansion when either answer is long */
+.scene-frame.q-tall .ans-a,
+.scene-frame.q-tall .ans-b,
+.scene-frame.two-choices.q-tall .ans-a,
+.scene-frame.two-choices.q-tall .ans-b {
+  top: 26%;
+}
+
+/* Symmetrical dynamic swap to taller mm-answer-panel-2 when either answer is long */
 .scene-frame.ans-tall .answer-btn,
 .scene-frame.two-choices.ans-tall .ans-a,
 .scene-frame.two-choices.ans-tall .ans-b {
-  height: 10.6%;
+  aspect-ratio: 549 / 231;
 }
 
 .scene-frame.ans-xtall .answer-btn,
 .scene-frame.two-choices.ans-xtall .ans-a,
 .scene-frame.two-choices.ans-xtall .ans-b {
-  height: 12.6%;
+  aspect-ratio: 549 / 260;
 }
 
 .answer-panel-bg {
@@ -389,22 +402,29 @@ html, body {
 .answer-content {
   position: relative;
   z-index: 1;
-  width: 80%;
-  height: 60%;
-  margin-bottom: 3%;
-  padding: 2px 6px;
+  width: 82%;
+  height: 68%;
+  margin-bottom: 2.5%;
+  padding: 2px 4px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font);
   color: #0b1c3d;
-  font-size: clamp(0.76rem, 2.35dvh, 1.25rem);
+  font-size: clamp(0.88rem, 4.1cqw, 1.45rem);
   font-weight: 800;
   text-align: center;
   line-height: 1.14;
   overflow: hidden;
   overflow-wrap: break-word;
   word-break: break-word;
+}
+
+.scene-frame.ans-tall .answer-content,
+.scene-frame.ans-xtall .answer-content {
+  width: 82%;
+  height: 74%;
+  margin-bottom: 2%;
 }
 
 .answer-btn.long-text .answer-content {
@@ -834,7 +854,7 @@ html, body {
 }
 
 .swarm-top {
-  top: 32.2%;
+  top: 32.5%;
   left: 50%;
   width: 54%;
   height: 12%;
@@ -842,11 +862,19 @@ html, body {
 }
 
 .scene-frame.ans-tall .swarm-top {
-  top: 34%;
+  top: 35.6%;
 }
 
 .scene-frame.ans-xtall .swarm-top {
-  top: 35.6%;
+  top: 37%;
+}
+
+.scene-frame.q-tall.ans-tall .swarm-top {
+  top: 37.5%;
+}
+
+.scene-frame.q-tall.ans-xtall .swarm-top {
+  top: 38.8%;
 }
 
 .swarm-top .germ {

@@ -84,6 +84,8 @@
   const ASSETS = {
     openLid: '../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-open-lid.webp',
     closedLid: '../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-closed-lid.webp',
+    ansPanel1: '../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-answer-panel-1.webp',
+    ansPanel2: '../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-answer-panel-2.webp',
     normalJar: '../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-normal-jar.webp',
     contaminatedJar: '../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-contaminated-jar.webp',
     shockedGif: '../moisture-monster-assets/gif/container gif/Shocked.gif',
@@ -192,10 +194,14 @@
 
     const activeChoices = ['A', 'B', 'C', 'D'].filter((k) => Boolean(q.choices[k]));
     const maxChoiceLen = Math.max(...activeChoices.map((k) => (q.choices[k] || '').length), 0);
+    const isTallAns = maxChoiceLen > 28;
+    const isXTallAns = maxChoiceLen > 48;
+    const isQTall = (q.question || '').length > 74;
     if (els.sceneFrame) {
       els.sceneFrame.classList.toggle('two-choices', activeChoices.length === 2);
-      els.sceneFrame.classList.toggle('ans-xtall', maxChoiceLen > 48);
-      els.sceneFrame.classList.toggle('ans-tall', maxChoiceLen > 28 && maxChoiceLen <= 48);
+      els.sceneFrame.classList.toggle('q-tall', isQTall);
+      els.sceneFrame.classList.toggle('ans-xtall', isXTallAns);
+      els.sceneFrame.classList.toggle('ans-tall', isTallAns && !isXTallAns);
     }
 
     ['A', 'B', 'C', 'D'].forEach((k) => {
@@ -206,6 +212,10 @@
         btn.disabled = true;
         return;
       }
+      const bgImg = btn.querySelector('.answer-panel-bg');
+      if (bgImg) {
+        bgImg.src = isTallAns ? ASSETS.ansPanel2 : ASSETS.ansPanel1;
+      }
       const textEl = els.choiceTexts[k];
       btn.classList.remove('hidden', 'correct', 'wrong', 'ans-enter', 'long-text', 'xlong-text');
       if (txt.length > 42) btn.classList.add('xlong-text');
@@ -214,29 +224,8 @@
       textEl.textContent = txt;
       btn.disabled = false;
       void btn.offsetWidth;
-      // Auto-fit text strictly inside the cream inner oval of the answer pill
-      let px = parseFloat(window.getComputedStyle(textEl).fontSize) || 14;
-      for (let step = 0; step < 24; step++) {
-        if (textEl.scrollHeight <= textEl.clientHeight && textEl.scrollWidth <= textEl.clientWidth) break;
-        if (px <= 7.5) break;
-        px = Math.max(7.5, px - 0.5);
-        textEl.style.fontSize = px.toFixed(1) + 'px';
-      }
       btn.classList.add('ans-enter');
     });
-
-    // Also auto-fit question text inside the top steel question banner
-    if (els.questionText) {
-      els.questionText.style.fontSize = '';
-      void els.questionText.offsetWidth;
-      let qPx = parseFloat(window.getComputedStyle(els.questionText).fontSize) || 18;
-      for (let step = 0; step < 20; step++) {
-        if (els.questionText.scrollHeight <= els.questionText.clientHeight && els.questionText.scrollWidth <= els.questionText.clientWidth) break;
-        if (qPx <= 10) break;
-        qPx = Math.max(10, qPx - 0.6);
-        els.questionText.style.fontSize = qPx.toFixed(1) + 'px';
-      }
-    }
 
     // State 1: Water fly waiting + jar open & shocked
     cancelActiveDrag();
@@ -283,7 +272,7 @@
     while (low <= high) {
       const mid = Math.floor((low + high) / 2);
       el.style.fontSize = `${mid}px`;
-      if (el.scrollHeight <= el.clientHeight - 2 && el.scrollWidth <= el.clientWidth - 2) {
+      if (el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1) {
         best = mid;
         low = mid + 1;
       } else {
@@ -295,22 +284,23 @@
   }
 
   function fitAllGameText() {
-    if (activeScreen !== 'game') return;
+    if (activeScreen !== 'game' || !els.sceneFrame) return;
+    const sceneW = els.sceneFrame.clientWidth || 360;
     if (els.hudQNum) {
-      const maxBadge = Math.max(11, Math.round(els.hudQNum.clientHeight * 0.78));
-      fitTextToContainer(els.hudQNum, 9, Math.min(28, maxBadge));
+      const maxBadge = Math.min(28, Math.max(13, Math.round(sceneW * 0.043)));
+      fitTextToContainer(els.hudQNum, 10, maxBadge);
     }
     if (els.questionText) {
-      const maxQ = Math.max(14, Math.round(els.questionText.clientHeight * 0.42));
-      fitTextToContainer(els.questionText, 10, Math.min(34, maxQ));
+      const maxQ = Math.min(34, Math.max(15, Math.round(sceneW * 0.047)));
+      fitTextToContainer(els.questionText, 11, maxQ);
     }
     const visibleAnswers = [];
     ['A', 'B', 'C', 'D'].forEach((k) => {
       const btn = els.choiceButtons[k];
       const txtEl = els.choiceTexts[k];
       if (!btn || !txtEl || btn.classList.contains('hidden')) return;
-      const maxAns = Math.max(12, Math.round(txtEl.clientHeight * 0.56));
-      const fitted = fitTextToContainer(txtEl, 9, Math.min(24, maxAns));
+      const maxAns = Math.min(28, Math.max(14, Math.round(sceneW * 0.044)));
+      const fitted = fitTextToContainer(txtEl, 10, maxAns);
       visibleAnswers.push({ txtEl, fitted });
     });
     if (visibleAnswers.length > 1) {
