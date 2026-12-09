@@ -67,6 +67,10 @@ html, body {
   gap: 8px;
 }
 
+.global-corners.gameplay-mode #btn-global-close {
+  display: none;
+}
+
 .corner-right {
   display: flex;
   gap: 8px;
@@ -210,7 +214,7 @@ html, body {
 /* Top-Center Question Counter Pill */
 .q-badge-wrap {
   position: absolute;
-  top: 2%;
+  top: 1.8%;
   left: 50%;
   transform: translateX(-50%);
   width: 38%;
@@ -256,7 +260,7 @@ html, body {
 /* Top-Center Steel Question Banner with Flask */
 .question-panel-wrap {
   position: absolute;
-  top: 6.6%;
+  top: 8.6%;
   left: 50%;
   transform: translateX(-50%);
   width: 95%;
@@ -335,16 +339,16 @@ html, body {
   filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.95));
 }
 
-.ans-a { left: 3%; top: 21.5%; }
-.ans-b { right: 3%; left: auto; top: 21.5%; }
-.ans-c { right: 3%; top: 21.5%; }
-.ans-d { right: 3%; top: 21.5%; }
+.ans-a { left: 3%; top: 23.6%; }
+.ans-b { right: 3%; left: auto; top: 23.6%; }
+.ans-c { right: 3%; top: 23.6%; }
+.ans-d { right: 3%; top: 23.6%; }
 
 /* Keep 2-choice placement identical */
 .scene-frame.two-choices .ans-a {
   left: 3%;
   right: auto;
-  top: 21.5%;
+  top: 23.6%;
   width: 46.5%;
   height: 8.6%;
 }
@@ -352,7 +356,7 @@ html, body {
 .scene-frame.two-choices .ans-b {
   left: auto;
   right: 3%;
-  top: 21.5%;
+  top: 23.6%;
   width: 46.5%;
   height: 8.6%;
 }
@@ -805,7 +809,7 @@ html, body {
 }
 
 .swarm-top {
-  top: 29.8%;
+  top: 32.8%;
   left: 50%;
   width: 52%;
   height: 12%;
