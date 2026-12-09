@@ -253,7 +253,7 @@
     els.swarmLeft.classList.remove('repelled', 'grouping', 'entered');
     els.swarmRight.classList.remove('repelled', 'grouping', 'entered');
     els.bottleStage.style.setProperty('--rush', '0');
-    if (els.sceneFrame) els.sceneFrame.classList.remove('fx-celebrate', 'fx-danger');
+    if (els.sceneFrame) els.sceneFrame.classList.remove('fx-celebrate', 'fx-danger', 'lid-closed-hud');
     if (els.outcomeFxLayer) els.outcomeFxLayer.innerHTML = '';
 
     // Play Shocked audio synced to 4.0s open-jar waiting phase
@@ -366,6 +366,7 @@
       els.jarLid.src = ASSETS.closedLid;
       els.jarLid.classList.remove('open');
       els.jarLid.classList.add('closed');
+      if (els.sceneFrame) els.sceneFrame.classList.add('lid-closed-hud');
 
       els.jarGermsInside.querySelectorAll('.inside-germ').forEach((g) => {
         g.style.left = `${Math.round(14 + Math.random() * 54)}%`;
@@ -446,11 +447,12 @@
     clearTimeout(sealFxTimeout);
 
     if (outcome === 'sealed') {
-      // Beat 1 (0ms): Lid snaps shut & all monster groups repel outward
+      // Beat 1 (0ms): Lid snaps shut, top HUD hides until next open lid, & all monster groups repel outward
       if (els.lidDropzone) els.lidDropzone.classList.add('hidden');
       els.jarLid.src = ASSETS.closedLid;
       els.jarLid.classList.remove('open');
       els.jarLid.classList.add('closed');
+      if (els.sceneFrame) els.sceneFrame.classList.add('lid-closed-hud');
       if (els.swarmTop) els.swarmTop.classList.add('repelled');
       if (els.swarmDiagLeft) els.swarmDiagLeft.classList.add('repelled');
       if (els.swarmDiagRight) els.swarmDiagRight.classList.add('repelled');

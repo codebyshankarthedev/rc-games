@@ -220,6 +220,21 @@ html, body {
   transform: translateX(-50%);
   width: 38%;
   z-index: 5;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+/* Hide Question, Banner & Answer HUD while jar lid is closed */
+.scene-frame.lid-closed-hud .q-badge-wrap,
+.scene-frame.lid-closed-hud .question-panel-wrap {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(-14px);
+}
+
+.scene-frame.lid-closed-hud .answer-btn {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-14px);
 }
 
 .q-badge-wrap.q-pop {
@@ -854,27 +869,27 @@ html, body {
 }
 
 .swarm-top {
-  top: 32.5%;
+  top: 32.2%;
   left: 50%;
-  width: 54%;
-  height: 12%;
-  transform: translateX(-50%) translateY(calc(var(--rush) * 2.5cqh));
+  width: 62%;
+  height: 14%;
+  transform: translateX(-50%) translateY(calc(var(--rush) * 1cqh));
 }
 
 .scene-frame.ans-tall .swarm-top {
-  top: 35.6%;
+  top: 35.2%;
 }
 
 .scene-frame.ans-xtall .swarm-top {
-  top: 37%;
+  top: 36.6%;
 }
 
 .scene-frame.q-tall.ans-tall .swarm-top {
-  top: 37.5%;
+  top: 37%;
 }
 
 .scene-frame.q-tall.ans-xtall .swarm-top {
-  top: 38.8%;
+  top: 38.2%;
 }
 
 .swarm-top .germ {
@@ -887,19 +902,19 @@ html, body {
 }
 
 .swarm-diag-left {
-  left: 1%;
+  left: 0.5%;
   top: 32.5%;
-  width: 30%;
-  height: 23%;
-  transform: translate(calc(var(--rush) * 4cqw), calc(var(--rush) * 2.5cqh));
+  width: 24%;
+  height: 16%;
+  transform: translate(calc(var(--rush) * 1.2cqw), calc(var(--rush) * 0.8cqh));
 }
 
 .swarm-diag-right {
-  right: 1%;
+  right: 0.5%;
   top: 32.5%;
-  width: 30%;
-  height: 23%;
-  transform: scaleX(-1) translate(calc(var(--rush) * 4cqw), calc(var(--rush) * 2.5cqh));
+  width: 24%;
+  height: 16%;
+  transform: scaleX(-1) translate(calc(var(--rush) * 1.2cqw), calc(var(--rush) * 0.8cqh));
 }
 
 .swarm-diag-left .germ,
@@ -926,44 +941,43 @@ html, body {
 }
 
 @keyframes diveIntoMouthDiagLeft {
-  0%   { opacity: 1; transform: translate(calc(var(--rush) * 4cqw), calc(var(--rush) * 2.5cqh)) scale(1); }
-  45%  { opacity: 1; transform: translate(22cqw, 14cqh) scale(0.68); }
-  80%  { opacity: 1; transform: translate(34cqw, 24cqh) scale(0.38); }
-  100% { opacity: 0; transform: translate(34cqw, 33cqh) scale(0.16); }
+  0%   { opacity: 1; transform: translate(calc(var(--rush) * 1.2cqw), calc(var(--rush) * 0.8cqh)) scale(1); }
+  45%  { opacity: 1; transform: translate(24cqw, 16cqh) scale(0.68); }
+  80%  { opacity: 1; transform: translate(38cqw, 26cqh) scale(0.38); }
+  100% { opacity: 0; transform: translate(38cqw, 35cqh) scale(0.16); }
 }
 
 @keyframes diveIntoMouthDiagRight {
-  0%   { opacity: 1; transform: scaleX(-1) translate(calc(var(--rush) * 4cqw), calc(var(--rush) * 2.5cqh)) scale(1); }
-  45%  { opacity: 1; transform: scaleX(-1) translate(22cqw, 14cqh) scale(0.68); }
-  80%  { opacity: 1; transform: scaleX(-1) translate(34cqw, 24cqh) scale(0.38); }
-  100% { opacity: 0; transform: scaleX(-1) translate(34cqw, 33cqh) scale(0.16); }
+  0%   { opacity: 1; transform: scaleX(-1) translate(calc(var(--rush) * 1.2cqw), calc(var(--rush) * 0.8cqh)) scale(1); }
+  45%  { opacity: 1; transform: scaleX(-1) translate(24cqw, 16cqh) scale(0.68); }
+  80%  { opacity: 1; transform: scaleX(-1) translate(38cqw, 26cqh) scale(0.38); }
+  100% { opacity: 0; transform: scaleX(-1) translate(38cqw, 35cqh) scale(0.16); }
 }
 
-.g-dl-0, .g-dr-0 { left: 28%; top: 20%; z-index: 2; }
-.g-dl-1, .g-dr-1 { left: 2%; top: 0%; animation-delay: 0.12s; }
-.g-dl-2, .g-dr-2 { left: 46%; top: 2%; animation-delay: 0.28s; }
-.g-dl-3, .g-dr-3 { left: 4%; top: 56%; animation-delay: 0.42s; }
-.g-dl-4, .g-dr-4 { left: 66%; top: 56%; animation-delay: 0.2s; }
-.g-dl-5, .g-dr-5 { left: 68%; top: 22%; animation-delay: 0.34s; }
-.g-dl-6, .g-dr-6 { left: 36%; top: 72%; animation-delay: 0.16s; }
-.g-dl-7, .g-dr-7 { left: 0%; top: 34%; animation-delay: 0.5s; }
-.g-dl-8, .g-dr-8 { left: 82%; top: 68%; animation-delay: 0.24s; }
-.g-dl-9, .g-dr-9 { left: 84%; top: 38%; animation-delay: 0.38s; }
+/* Stay cleanly in upper-diagonal space (clear of open lid & jar shoulders) while filling gap 4 */
+.g-dl-0, .g-dr-0 { left: 2%; top: 4%; z-index: 2; }
+.g-dl-1, .g-dr-1 { left: 46%; top: 0%; animation-delay: 0.12s; }
+.g-dl-2, .g-dr-2 { left: 24%; top: 38%; animation-delay: 0.28s; }
+.g-dl-3, .g-dr-3 { left: 0%; top: 68%; animation-delay: 0.42s; }
+.g-dl-4, .g-dr-4 { left: 56%; top: 52%; animation-delay: 0.2s; }
+.g-dl-5, .g-dr-5 { left: 36%; top: 76%; animation-delay: 0.34s; }
+.g-dl-6, .g-dr-6 { left: 68%; top: 14%; animation-delay: 0.16s; }
 
+/* Strict side zones (0..16cqw left, 84..100cqw right) so germs never touch the jar/lid before 4s */
 .swarm-left {
-  left: 1%;
-  bottom: 22%;
-  width: 30%;
-  height: 23%;
-  transform: translateX(calc(var(--rush) * 4cqw));
+  left: 0.5%;
+  bottom: 18%;
+  width: 16.5%;
+  height: 33%;
+  transform: translateX(calc(var(--rush) * 1cqw));
 }
 
 .swarm-right {
-  right: 1%;
-  bottom: 22%;
-  width: 30%;
-  height: 23%;
-  transform: scaleX(-1) translateX(calc(var(--rush) * 4cqw));
+  right: 0.5%;
+  bottom: 18%;
+  width: 16.5%;
+  height: 33%;
+  transform: scaleX(-1) translateX(calc(var(--rush) * 1cqw));
 }
 
 .swarm-left .germ,
@@ -1001,34 +1015,36 @@ html, body {
 }
 
 @keyframes diveIntoMouthTop {
-  0%   { opacity: 1; transform: translateX(-50%) translateY(calc(var(--rush) * 2.5cqh)) scale(1); }
+  0%   { opacity: 1; transform: translateX(-50%) translateY(calc(var(--rush) * 1cqh)) scale(1); }
   45%  { opacity: 1; transform: translateX(-50%) translateY(20cqh) scale(0.64); }
   80%  { opacity: 1; transform: translateX(-50%) translateY(31cqh) scale(0.38); }
   100% { opacity: 0; transform: translateX(-50%) translateY(40cqh) scale(0.16); }
 }
 
-.g-t-0 { left: calc(50% - 5.25cqw); top: 8%; z-index: 2; }
-.g-t-1 { left: 4%; top: 6%; }
-.g-t-2 { right: 4%; top: 6%; }
-.g-t-3 { left: 19%; top: 36%; }
-.g-t-4 { right: 19%; top: 36%; }
-.g-t-5 { left: 8%; top: 72%; animation-delay: 0.25s; }
-.g-t-6 { right: 8%; top: 72%; animation-delay: 0.4s; }
+/* Fill center & side upper gaps (#4) above the open lid without overlapping the lid */
+.g-t-0 { left: calc(50% - 5.25cqw); top: 4%; z-index: 2; }
+.g-t-1 { left: 6%; top: 4%; }
+.g-t-2 { right: 6%; top: 4%; }
+.g-t-3 { left: 22%; top: 28%; }
+.g-t-4 { right: 22%; top: 28%; }
+.g-t-5 { left: 6%; top: 52%; animation-delay: 0.25s; }
+.g-t-6 { right: 6%; top: 52%; animation-delay: 0.4s; }
+.g-t-7 { left: calc(50% - 5.25cqw); top: 54%; animation-delay: 0.18s; }
 
 @keyframes diveIntoMouthLeft {
-  0%   { opacity: 1; transform: translate(calc(var(--rush) * 4cqw), 0) scale(1); }
-  36%  { opacity: 1; transform: translate(18cqw, -7cqh) scale(0.72); }
-  68%  { opacity: 1; transform: translate(31cqw, -8cqh) scale(0.48); }
-  86%  { opacity: 1; transform: translate(35cqw, -1cqh) scale(0.34); }
-  100% { opacity: 0; transform: translate(35cqw, 10cqh) scale(0.16); }
+  0%   { opacity: 1; transform: translate(calc(var(--rush) * 1cqw), 0) scale(1); }
+  36%  { opacity: 1; transform: translate(22cqw, -6cqh) scale(0.72); }
+  68%  { opacity: 1; transform: translate(36cqw, -7cqh) scale(0.48); }
+  86%  { opacity: 1; transform: translate(41cqw, 0cqh) scale(0.34); }
+  100% { opacity: 0; transform: translate(41cqw, 10cqh) scale(0.16); }
 }
 
 @keyframes diveIntoMouthRight {
-  0%   { opacity: 1; transform: scaleX(-1) translate(calc(var(--rush) * 4cqw), 0) scale(1); }
-  36%  { opacity: 1; transform: scaleX(-1) translate(18cqw, -7cqh) scale(0.72); }
-  68%  { opacity: 1; transform: scaleX(-1) translate(31cqw, -8cqh) scale(0.48); }
-  86%  { opacity: 1; transform: scaleX(-1) translate(35cqw, -1cqh) scale(0.34); }
-  100% { opacity: 0; transform: scaleX(-1) translate(35cqw, 10cqh) scale(0.16); }
+  0%   { opacity: 1; transform: scaleX(-1) translate(calc(var(--rush) * 1cqw), 0) scale(1); }
+  36%  { opacity: 1; transform: scaleX(-1) translate(22cqw, -6cqh) scale(0.72); }
+  68%  { opacity: 1; transform: scaleX(-1) translate(36cqw, -7cqh) scale(0.48); }
+  86%  { opacity: 1; transform: scaleX(-1) translate(41cqw, 0cqh) scale(0.34); }
+  100% { opacity: 0; transform: scaleX(-1) translate(41cqw, 10cqh) scale(0.16); }
 }
 
 /* Glowing moisture trail streaks diving into the open jar mouth */
@@ -1077,20 +1093,17 @@ html, body {
 .germ-big { width: 10.5cqw; left: 26%; top: 18%; z-index: 2; }
 .germ-sm { width: 10.5cqw; z-index: 1; }
 
-/* 14 germs distributed across left/right sides including lower shoulders and outer edges */
-.g-l-1, .g-r-1 { left: 20%; top: 0%; animation-delay: 0.1s; }
-.g-l-2, .g-r-2 { left: 0%;  top: 14%; animation-delay: 0.3s; }
-.g-l-3, .g-r-3 { left: 0%;  top: 46%; animation-delay: 0.5s; }
-.g-l-4, .g-r-4 { left: 12%; top: 36%; animation-delay: 0.2s; }
-.g-l-5, .g-r-5 { left: 14%; top: 66%; animation-delay: 0.4s; }
-.g-l-6, .g-r-6 { left: 42%; top: 68%; animation-delay: 0.6s; }
-.g-l-7, .g-r-7 { left: 58%; top: 4%; animation-delay: 0.25s; }
-.g-l-8, .g-r-8 { left: 70%; top: 36%; animation-delay: 0.45s; }
-.g-l-9, .g-r-9 { left: 62%; top: 62%; animation-delay: 0.15s; }
-.g-l-10, .g-r-10 { left: 2%; top: 80%; animation-delay: 0.35s; }
-.g-l-11, .g-r-11 { left: 46%; top: 84%; animation-delay: 0.55s; }
-.g-l-12, .g-r-12 { left: 74%; top: 76%; animation-delay: 0.28s; }
-.g-l-13, .g-r-13 { left: 0%; top: -6%; animation-delay: 0.42s; }
+/* 10 germs strictly inside left/right side corridors (clear of jar/lid before 4s) */
+.g-l-0, .g-r-0 { left: 2%; top: 0%; animation-delay: 0s; }
+.g-l-1, .g-r-1 { left: 32%; top: 14%; animation-delay: 0.1s; }
+.g-l-2, .g-r-2 { left: 0%;  top: 28%; animation-delay: 0.3s; }
+.g-l-3, .g-r-3 { left: 28%; top: 42%; animation-delay: 0.5s; }
+.g-l-4, .g-r-4 { left: 2%; top: 56%; animation-delay: 0.2s; }
+.g-l-5, .g-r-5 { left: 32%; top: 68%; animation-delay: 0.4s; }
+.g-l-6, .g-r-6 { left: 4%; top: 82%; animation-delay: 0.6s; }
+.g-l-7, .g-r-7 { left: 34%; top: -4%; animation-delay: 0.25s; }
+.g-l-8, .g-r-8 { left: 28%; top: 92%; animation-delay: 0.45s; }
+.g-l-9, .g-r-9 { left: 0%; top: 70%; animation-delay: 0.15s; }
 
 /* Blocking Rotate to Portrait Overlay (Shown in Mobile Landscape Mode) */
 .rotate-overlay {
