@@ -89,7 +89,7 @@
     shockedGif: '../moisture-monster-assets/gif/container gif/Shocked.gif',
     happyGif: '../moisture-monster-assets/gif/container gif/Happy.gif',
     sadGif: '../moisture-monster-assets/gif/container gif/Sad.gif',
-    flyGif: '../moisture-monster-assets/gif/bacteria gif/water fly.gif'
+    flyGif: '../moisture-monster-assets/gif/bacteria gif/monster-front.png'
   };
 
   AudioMgr.setMuted(!!saveData.muted);
@@ -254,7 +254,7 @@
     els.greenSmokeFx.classList.add('hidden');
 
     els.germs.forEach((g) => {
-      if (!g.src.endsWith('water%20fly.gif') && !g.src.endsWith('water fly.gif')) {
+      if (!g.src.endsWith('monster-front.png')) {
         g.src = ASSETS.flyGif;
       }
     });
@@ -276,13 +276,14 @@
 
   function fitTextToContainer(el, minPx, maxPx) {
     if (!el || !el.clientWidth || !el.clientHeight) return minPx;
+    el.style.fontSize = '';
     let low = minPx;
     let high = Math.max(minPx, Math.floor(maxPx));
     let best = minPx;
     while (low <= high) {
       const mid = Math.floor((low + high) / 2);
       el.style.fontSize = `${mid}px`;
-      if (el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth) {
+      if (el.scrollHeight <= el.clientHeight - 2 && el.scrollWidth <= el.clientWidth - 2) {
         best = mid;
         low = mid + 1;
       } else {
@@ -308,7 +309,7 @@
       const btn = els.choiceButtons[k];
       const txtEl = els.choiceTexts[k];
       if (!btn || !txtEl || btn.classList.contains('hidden')) return;
-      const maxAns = Math.max(13, Math.round(txtEl.clientHeight * 0.48));
+      const maxAns = Math.max(12, Math.round(txtEl.clientHeight * 0.56));
       const fitted = fitTextToContainer(txtEl, 9, Math.min(24, maxAns));
       visibleAnswers.push({ txtEl, fitted });
     });
