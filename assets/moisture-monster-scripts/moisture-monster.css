@@ -815,27 +815,27 @@ html, body {
   100% { opacity: 0; transform: translate(var(--bx), var(--by)) scale(0.5); }
 }
 
-/* Germ Swarms: Multi-Direction Attacks (Top, Left, Right) */
+/* Germ Swarms: Multi-Direction Attacks (Top, Diagonal, Left, Right) */
 .swarm {
   position: absolute;
-  z-index: 3;
+  z-index: 6;
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
 }
 
 .swarm-top {
-  top: 33%;
+  top: 32.2%;
   left: 50%;
-  width: 52%;
+  width: 54%;
   height: 12%;
-  transform: translateX(-50%) translateY(calc(var(--rush) * 2.5dvh));
+  transform: translateX(-50%) translateY(calc(var(--rush) * 2dvh));
 }
 
 .scene-frame.ans-tall .swarm-top {
-  top: 34.8%;
+  top: 34%;
 }
 
 .scene-frame.ans-xtall .swarm-top {
-  top: 36.8%;
+  top: 35.6%;
 }
 
 .swarm-top .germ {
@@ -877,34 +877,34 @@ html, body {
 .swarm-diag-right.repelled { opacity: 0; transform: scaleX(-1) translate(-6vw, -22px); }
 
 .swarm-diag-left.entered {
-  z-index: 6;
+  z-index: 8;
   animation: diveIntoMouthDiagLeft 0.96s cubic-bezier(0.38, 0.06, 0.56, 0.94) forwards;
 }
 
 .swarm-diag-right.entered {
-  z-index: 6;
+  z-index: 8;
   animation: diveIntoMouthDiagRight 0.96s cubic-bezier(0.38, 0.06, 0.56, 0.94) forwards;
 }
 
 @keyframes diveIntoMouthDiagLeft {
   0% { opacity: 1; transform: translate(calc(var(--rush) * 3vw), calc(var(--rush) * 2dvh)) scale(1); }
-  50% { opacity: 1; transform: translate(24vw, 14dvh) scale(0.58); }
-  80% { opacity: 1; transform: translate(34vw, 24dvh) scale(0.32); }
-  100% { opacity: 0; transform: translate(34vw, 31dvh) scale(0.16); }
+  50% { opacity: 1; transform: translate(24vw, 15dvh) scale(0.62); }
+  82% { opacity: 1; transform: translate(35vw, 25dvh) scale(0.36); }
+  100% { opacity: 0; transform: translate(36vw, 33dvh) scale(0.18); }
 }
 
 @keyframes diveIntoMouthDiagRight {
   0% { opacity: 1; transform: scaleX(-1) translate(calc(var(--rush) * 3vw), calc(var(--rush) * 2dvh)) scale(1); }
-  50% { opacity: 1; transform: scaleX(-1) translate(24vw, 14dvh) scale(0.58); }
-  80% { opacity: 1; transform: scaleX(-1) translate(34vw, 24dvh) scale(0.32); }
-  100% { opacity: 0; transform: scaleX(-1) translate(34vw, 31dvh) scale(0.16); }
+  50% { opacity: 1; transform: scaleX(-1) translate(24vw, 15dvh) scale(0.62); }
+  82% { opacity: 1; transform: scaleX(-1) translate(35vw, 25dvh) scale(0.36); }
+  100% { opacity: 0; transform: scaleX(-1) translate(36vw, 33dvh) scale(0.18); }
 }
 
-.g-dl-0, .g-dr-0 { width: 46%; left: 26%; top: 22%; z-index: 2; }
-.g-dl-1, .g-dr-1 { width: 26%; left: 4%; top: 2%; animation-delay: 0.12s; }
-.g-dl-2, .g-dr-2 { width: 24%; left: 44%; top: 4%; animation-delay: 0.28s; }
-.g-dl-3, .g-dr-3 { width: 24%; left: 8%; top: 54%; animation-delay: 0.42s; }
-.g-dl-4, .g-dr-4 { width: 22%; left: 56%; top: 58%; animation-delay: 0.2s; }
+.g-dl-0, .g-dr-0 { width: 56%; left: 22%; top: 20%; z-index: 2; }
+.g-dl-1, .g-dr-1 { width: 32%; left: 2%; top: 0%; animation-delay: 0.12s; }
+.g-dl-2, .g-dr-2 { width: 30%; left: 46%; top: 2%; animation-delay: 0.28s; }
+.g-dl-3, .g-dr-3 { width: 30%; left: 6%; top: 54%; animation-delay: 0.42s; }
+.g-dl-4, .g-dr-4 { width: 28%; left: 56%; top: 58%; animation-delay: 0.2s; }
 
 .swarm-left {
   left: 1%;
@@ -936,19 +936,19 @@ html, body {
 .swarm-left.repelled { opacity: 0; transform: translateX(-5vw) translateY(-16px); }
 .swarm-right.repelled { opacity: 0; transform: scaleX(-1) translateX(-5vw) translateY(-16px); }
 
-/* Continuous fluid flow: swarms compact, curve smoothly into the open glass neck from Top, Left & Right */
+/* Continuous fluid flow: swarms compact, curve smoothly into the open glass neck from Top, Diagonal, Left & Right */
 .swarm-top.entered {
-  z-index: 6;
+  z-index: 8;
   animation: diveIntoMouthTop 0.96s cubic-bezier(0.38, 0.06, 0.56, 0.94) forwards;
 }
 
 .swarm-left.entered {
-  z-index: 6;
+  z-index: 8;
   animation: diveIntoMouthLeft 0.96s cubic-bezier(0.38, 0.06, 0.56, 0.94) forwards;
 }
 
 .swarm-right.entered {
-  z-index: 6;
+  z-index: 8;
   animation: diveIntoMouthRight 0.96s cubic-bezier(0.38, 0.06, 0.56, 0.94) forwards;
 }
 
@@ -957,32 +957,32 @@ html, body {
 }
 
 @keyframes diveIntoMouthTop {
-  0% { opacity: 1; transform: translateX(-50%) translateY(calc(var(--rush) * 2.5dvh)) scale(1); }
-  45% { opacity: 1; transform: translateX(-50%) translateY(20dvh) scale(0.62); }
-  78% { opacity: 1; transform: translateX(-50%) translateY(31dvh) scale(0.36); }
-  100% { opacity: 0; transform: translateX(-50%) translateY(40dvh) scale(0.16); }
+  0% { opacity: 1; transform: translateX(-50%) translateY(calc(var(--rush) * 2dvh)) scale(1); }
+  45% { opacity: 1; transform: translateX(-50%) translateY(20dvh) scale(0.64); }
+  80% { opacity: 1; transform: translateX(-50%) translateY(32dvh) scale(0.38); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(41dvh) scale(0.18); }
 }
 
-.g-t-0 { width: 32%; left: 34%; top: 0%; z-index: 2; }
-.g-t-1 { width: 20%; left: 6%; top: 12%; }
-.g-t-2 { width: 20%; right: 6%; top: 12%; }
-.g-t-3 { width: 15%; left: 22%; top: 38%; }
-.g-t-4 { width: 15%; right: 22%; top: 38%; }
+.g-t-0 { width: 38%; left: 31%; top: -4%; z-index: 2; }
+.g-t-1 { width: 25%; left: 4%; top: 8%; }
+.g-t-2 { width: 25%; right: 4%; top: 8%; }
+.g-t-3 { width: 20%; left: 19%; top: 34%; }
+.g-t-4 { width: 20%; right: 19%; top: 34%; }
 
 @keyframes diveIntoMouthLeft {
   0% { opacity: 1; transform: translateX(calc(var(--rush) * 3.5vw)) translateY(0) scale(1); }
-  32% { opacity: 1; transform: translate(42%, -28%) scale(0.70); }
-  60% { opacity: 1; transform: translate(78%, -43%) scale(0.48); }
-  80% { opacity: 1; transform: translate(97%, -34%) scale(0.34); }
-  100% { opacity: 0; transform: translate(97%, 8%) scale(0.18); }
+  35% { opacity: 1; transform: translate(18vw, -6dvh) scale(0.72); }
+  65% { opacity: 1; transform: translate(31vw, -7dvh) scale(0.5); }
+  84% { opacity: 1; transform: translate(36vw, -2dvh) scale(0.36); }
+  100% { opacity: 0; transform: translate(36vw, 9dvh) scale(0.18); }
 }
 
 @keyframes diveIntoMouthRight {
   0% { opacity: 1; transform: scaleX(-1) translateX(calc(var(--rush) * 3.5vw)) translateY(0) scale(1); }
-  32% { opacity: 1; transform: scaleX(-1) translate(42%, -28%) scale(0.70); }
-  60% { opacity: 1; transform: scaleX(-1) translate(78%, -43%) scale(0.48); }
-  80% { opacity: 1; transform: scaleX(-1) translate(97%, -34%) scale(0.34); }
-  100% { opacity: 0; transform: scaleX(-1) translate(97%, 8%) scale(0.18); }
+  35% { opacity: 1; transform: scaleX(-1) translate(18vw, -6dvh) scale(0.72); }
+  65% { opacity: 1; transform: scaleX(-1) translate(31vw, -7dvh) scale(0.5); }
+  84% { opacity: 1; transform: scaleX(-1) translate(36vw, -2dvh) scale(0.36); }
+  100% { opacity: 0; transform: scaleX(-1) translate(36vw, 9dvh) scale(0.18); }
 }
 
 /* Glowing moisture trail streaks diving into the open jar mouth */
@@ -1027,8 +1027,8 @@ html, body {
   50% { transform: translateY(-4px); }
 }
 
-.germ-big { width: 52%; left: 26%; top: 18%; z-index: 2; }
-.germ-sm { width: 27%; z-index: 1; }
+.germ-big { width: 62%; left: 20%; top: 15%; z-index: 2; }
+.germ-sm { width: 34%; z-index: 1; }
 
 /* 9 uniform medium-sized germs fanned around the 1 king germ */
 .g-l-1, .g-r-1 { left: 20%; top: 0%; animation-delay: 0.1s; }
