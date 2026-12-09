@@ -511,7 +511,7 @@
     const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
     lastTs = ts;
 
-    if (window.matchMedia && window.matchMedia('(orientation: portrait)').matches) {
+    if (window.matchMedia && window.matchMedia('(orientation: landscape) and (max-height: 500px)').matches) {
       lastTs = ts;
       rafId = requestAnimationFrame(tickLoop);
       return;

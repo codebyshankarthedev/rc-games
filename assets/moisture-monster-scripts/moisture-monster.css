@@ -172,12 +172,12 @@ html, body {
 .btn-next-img:active { transform: scale(0.95); }
 
 /* ==========================================================================
-   PAGE 4: EXACT 16:9 REFERENCE SCENE REPLICATION
+   PAGE 4: PORTRAIT-ONLY (9:16) REFERENCE SCENE REPLICATION
    ========================================================================== */
 .scene-frame {
   position: relative;
-  width: min(100vw, calc(100dvh * 16 / 9));
-  height: min(100dvh, calc(100vw * 9 / 16));
+  width: min(100vw, calc(100dvh * 9 / 16));
+  height: min(100dvh, calc(100vw * 16 / 9));
   overflow: hidden;
   box-shadow: 0 0 40px rgba(0, 0, 0, 0.75);
 }
@@ -186,7 +186,7 @@ html, body {
   position: absolute;
   inset: 0;
   background-image: url('../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-page-4-gameplay-bg.webp');
-  background-size: 100% 100%;
+  background-size: cover;
   background-position: center;
   z-index: 0;
 }
@@ -194,9 +194,9 @@ html, body {
 /* Top-Left Question Flask Badge */
 .q-badge-wrap {
   position: absolute;
-  top: 2%;
-  left: 1.2%;
-  width: 17%;
+  top: 1.5%;
+  left: 2.5%;
+  width: 34%;
   z-index: 5;
 }
 
@@ -226,7 +226,7 @@ html, body {
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-size: clamp(0.7rem, 1.75vw, 1.35rem);
+  font-size: clamp(0.76rem, 3.2vw, 1.15rem);
   font-weight: 900;
   line-height: 1;
   white-space: nowrap;
@@ -238,10 +238,10 @@ html, body {
 /* Top-Center Steel Question Banner */
 .question-panel-wrap {
   position: absolute;
-  top: 1.8%;
+  top: 10.5%;
   left: 50%;
   transform: translateX(-50%);
-  width: 61%;
+  width: 94%;
   z-index: 5;
 }
 
@@ -258,7 +258,7 @@ html, body {
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-size: clamp(0.76rem, 2.65dvh, 1.55rem);
+  font-size: clamp(0.86rem, 3.4vw, 1.32rem);
   font-weight: 800;
   line-height: 1.18;
   color: #ffffff;
@@ -278,11 +278,11 @@ html, body {
   100% { opacity: 1; transform: translateX(-50%) translateY(0); filter: brightness(1); }
 }
 
-/* 4 Uniform Answer Pills Flanking the Open Lid (Dynamically sized for long text) */
+/* 4 Uniform Answer Pills at Bottom (2x2 Portrait Grid) */
 .answer-btn {
   position: absolute;
-  width: 28.5%;
-  height: 14.2%;
+  width: 45.5%;
+  height: 9.2%;
   background: transparent;
   border: none;
   padding: 0;
@@ -317,26 +317,28 @@ html, body {
   filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.95));
 }
 
-.ans-a { left: 7.5%; top: 24.5%; }
-.ans-b { left: 7.5%; top: 40.2%; }
-.ans-c { right: 7.5%; top: 24.5%; }
-.ans-d { right: 7.5%; top: 40.2%; }
+.ans-a { left: 3%; top: auto; bottom: 13.5%; }
+.ans-b { left: 3%; top: auto; bottom: 2.8%; }
+.ans-c { right: 3%; top: auto; bottom: 13.5%; }
+.ans-d { right: 3%; top: auto; bottom: 2.8%; }
 
 /* When a question has only 2 choices: A on Left, B on Right */
 .scene-frame.two-choices .ans-a {
-  left: 6.5%;
+  left: 3%;
   right: auto;
-  top: 30%;
-  width: 30%;
-  height: 16.5%;
+  top: auto;
+  bottom: 6.5%;
+  width: 45.5%;
+  height: 11%;
 }
 
 .scene-frame.two-choices .ans-b {
   left: auto;
-  right: 6.5%;
-  top: 30%;
-  width: 30%;
-  height: 16.5%;
+  right: 3%;
+  top: auto;
+  bottom: 6.5%;
+  width: 45.5%;
+  height: 11%;
 }
 
 .answer-panel-bg {
@@ -527,8 +529,8 @@ html, body {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  bottom: 7.5%;
-  width: 24.5%;
+  bottom: 26%;
+  width: 46%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -782,20 +784,20 @@ html, body {
 /* Germ Swarms: 1 King + 9 Medium (Water Fly Only — Smooth Sequence) */
 .swarm {
   position: absolute;
-  bottom: 11%;
-  width: 32%;
-  height: 36%;
+  bottom: 28%;
+  width: 29%;
+  height: 19%;
   z-index: 3;
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
 }
 
 .swarm-left {
-  left: 3%;
+  left: 2%;
   transform: translateX(calc(var(--rush) * 3.5vw));
 }
 
 .swarm-right {
-  right: 3%;
+  right: 2%;
   transform: scaleX(-1) translateX(calc(var(--rush) * 3.5vw));
 }
 
@@ -889,7 +891,7 @@ html, body {
 .g-l-8, .g-r-8 { left: 72%; top: 36%; animation-delay: 0.45s; }
 .g-l-9, .g-r-9 { left: 62%; top: 60%; animation-delay: 0.15s; }
 
-/* Blocking Rotate to Landscape Overlay (Shown in Portrait Mode) */
+/* Blocking Rotate to Portrait Overlay (Shown in Mobile Landscape Mode) */
 .rotate-overlay {
   display: none;
   position: fixed;
@@ -922,13 +924,13 @@ html, body {
   justify-content: center;
   height: 76px;
   margin-bottom: 4px;
-  animation: rotatePhoneLandscape 2.2s ease-in-out infinite;
+  animation: rotatePhonePortrait 2.2s ease-in-out infinite;
 }
 
-@keyframes rotatePhoneLandscape {
-  0%, 15% { transform: rotate(0deg) scale(1); }
-  45%, 68% { transform: rotate(-90deg) scale(1.04); }
-  90%, 100% { transform: rotate(0deg) scale(1); }
+@keyframes rotatePhonePortrait {
+  0%, 15% { transform: rotate(-90deg) scale(1); }
+  45%, 68% { transform: rotate(0deg) scale(1.04); }
+  90%, 100% { transform: rotate(-90deg) scale(1); }
 }
 
 .rotate-title {
@@ -945,42 +947,10 @@ html, body {
   font-weight: 500;
 }
 
-@media (orientation: portrait) {
+@media (orientation: landscape) and (max-height: 500px) {
   .rotate-overlay {
     display: flex;
   }
-}
-
-/* Portrait Phones: keep 100% playable without overlap */
-@media (orientation: portrait) {
-  .scene-frame {
-    width: 100%;
-    height: 100%;
-  }
-
-  .gameplay-bg {
-    background-size: cover;
-  }
-
-  .q-badge-wrap { top: 1.5%; left: 2%; width: 32%; }
-  .q-badge-num { font-size: clamp(0.78rem, 3.3vw, 1.2rem); }
-  .question-panel-wrap { top: 11%; width: 94%; }
-  .question-panel-text { inset: 17% 9%; font-size: clamp(0.9rem, 3.6vw, 1.45rem); }
-
-  .ans-a { left: 3%; top: auto; bottom: 13%; width: 45%; height: 8.8%; }
-  .ans-b { left: 3%; top: auto; bottom: 3%; width: 45%; height: 8.8%; }
-  .ans-c { right: 3%; top: auto; bottom: 13%; width: 45%; height: 8.8%; }
-  .ans-d { right: 3%; top: auto; bottom: 3%; width: 45%; height: 8.8%; }
-  .scene-frame.two-choices .ans-a { left: 3%; right: auto; top: auto; bottom: 6.5%; width: 45%; height: 10.5%; }
-  .scene-frame.two-choices .ans-b { left: auto; right: 3%; top: auto; bottom: 6.5%; width: 45%; height: 10.5%; }
-  .answer-content { padding: 4px 10%; font-size: clamp(0.64rem, 2.5vw, 0.98rem); }
-  .answer-btn.long-text .answer-content { font-size: clamp(0.58rem, 2.2vw, 0.88rem); }
-  .answer-btn.xlong-text .answer-content { font-size: clamp(0.52rem, 2vw, 0.8rem); }
-
-  .jar-assembly { bottom: 26%; width: 44%; }
-  .swarm { bottom: 28%; width: 28%; height: 18%; }
-  .swarm-left { left: 2%; }
-  .swarm-right { right: 2%; }
 }
 
 /* ==========================================================================
@@ -1062,3 +1032,20 @@ html, body {
 .btn-primary { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #ffffff; box-shadow: 0 6px 16px rgba(245, 158, 11, 0.35); }
 .btn-giant { padding: clamp(9px, 1.8dvh, 13px) 14px; font-size: clamp(0.82rem, 1.4vw, 0.96rem); }
 .btn-secondary { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.24); color: #f8fafc; }
+
+@media (max-width: 700px) {
+  .screen-scroll {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 58px 16px 24px;
+    gap: 14px;
+  }
+  .sb-right-col {
+    height: auto;
+    min-height: 240px;
+  }
+  .sb-table-wrap {
+    overflow: visible;
+  }
+}

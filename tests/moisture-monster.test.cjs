@@ -117,8 +117,9 @@ test('Responsive zero-overlay compliance & RC Games integration', () => {
   const swJs = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 
   assert.ok(html.includes('rotate-overlay'));
+  assert.ok(html.includes('Rotate to Portrait'));
   assert.ok(css.includes('rotate-overlay'));
-  assert.ok(css.includes('@media (orientation: portrait)'));
+  assert.ok(css.includes('@media (orientation: landscape) and (max-height: 500px)'));
   assert.equal(html.includes('screen-briefing'), false);
   assert.equal(html.includes('timer-strip'), false);
   assert.equal(html.includes('hud-score'), false);
@@ -126,10 +127,9 @@ test('Responsive zero-overlay compliance & RC Games integration', () => {
   assert.equal(html.includes('modal-backdrop'), false);
   assert.ok(html.includes('btn-global-close'));
   assert.ok(html.includes('green-smoke-fx'));
-  assert.ok(css.includes('greenSmokeRise'));
+  assert.ok(css.includes('greenSmokeBillow'));
   assert.ok(css.includes('100dvh'));
   assert.ok(css.includes('safe-area-inset'));
-  assert.ok(css.includes('@media (orientation: portrait)'));
   const gIdx = indexHtml.indexOf('class="game-gallery"');
   assert.ok(indexHtml.indexOf('poster-moisture-monster', gIdx) < indexHtml.indexOf('poster-orbital-slingshot', gIdx));
   assert.ok(indexHtml.includes('assets/moisture-monster-scripts/moisture-monster.html'));
