@@ -359,7 +359,7 @@
       spawnEntryTrail();
     }, 340);
 
-    // Beat 2 (1000ms, end of 5th second): Germs enter inside jar & lid closes shut cleanly
+    // Beat 2 (1120ms): Germs enter inside jar & lid closes shut cleanly
     insideTimeout = setTimeout(() => {
       if (els.lidDropzone) els.lidDropzone.classList.add('hidden');
       els.jarLid.src = ASSETS.closedLid;
@@ -373,14 +373,14 @@
         g.style.right = 'auto';
       });
       els.jarGermsInside.classList.remove('hidden', 'fading');
-    }, 1000);
+    }, 1120);
 
-    // Beat 4 (1680ms): Germs fade out before toxic smoke rises
+    // Beat 4 (1750ms): Germs fade out before toxic smoke rises
     hideInsideTimeout = setTimeout(() => {
       els.jarGermsInside.classList.add('fading');
-    }, 1680);
+    }, 1750);
 
-    // Beat 5 (1880ms): Volumetric green toxic gas + bubbles erupt cleanly for 820ms
+    // Beat 5 (1950ms): Volumetric green toxic gas + bubbles erupt cleanly for 820ms
     smokeTimeout = setTimeout(() => {
       els.jarGermsInside.classList.add('hidden');
       els.jarGermsInside.classList.remove('fading');
@@ -390,9 +390,9 @@
         void el.offsetWidth;
         el.style.animation = '';
       });
-    }, 1880);
+    }, 1950);
 
-    // Beat 6 (2700ms): Smoke clears -> contaminated jar + Sad reaction + Sad audio
+    // Beat 6 (2770ms): Smoke clears -> contaminated jar + Sad reaction + Sad audio
     contaminateTimeout = setTimeout(() => {
       els.greenSmokeFx.classList.add('hidden');
       els.jarBody.src = ASSETS.contaminatedJar;
@@ -401,7 +401,7 @@
       void els.jarAssembly.offsetWidth;
       els.jarAssembly.classList.add('jar-shake');
       AudioMgr.playSfx('sad', 850);
-    }, 2700);
+    }, 2770);
   }
 
   function triggerOutcomeFx(isPositive) {
@@ -478,7 +478,7 @@
       } else {
         renderQuestion();
       }
-    }, outcome === 'sealed' ? 1850 : 3500);
+    }, outcome === 'sealed' ? 1850 : 3600);
   }
 
   function selectChoice(choiceKey) {
