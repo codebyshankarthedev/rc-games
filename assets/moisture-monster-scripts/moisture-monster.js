@@ -247,11 +247,13 @@
         g.src = ASSETS.flyGif;
       }
     });
-    if (els.swarmTop) els.swarmTop.classList.remove('repelled', 'grouping', 'entered');
-    if (els.swarmDiagLeft) els.swarmDiagLeft.classList.remove('repelled', 'grouping', 'entered');
-    if (els.swarmDiagRight) els.swarmDiagRight.classList.remove('repelled', 'grouping', 'entered');
-    els.swarmLeft.classList.remove('repelled', 'grouping', 'entered');
-    els.swarmRight.classList.remove('repelled', 'grouping', 'entered');
+    [els.swarmTop, els.swarmDiagLeft, els.swarmDiagRight, els.swarmLeft, els.swarmRight].forEach((sw) => {
+      if (!sw) return;
+      if (typeof sw.getAnimations === 'function') {
+        sw.getAnimations().forEach((a) => a.cancel());
+      }
+      sw.classList.remove('repelled', 'grouping', 'entered');
+    });
     els.bottleStage.style.setProperty('--rush', '0');
     if (els.sceneFrame) els.sceneFrame.classList.remove('fx-celebrate', 'fx-danger', 'lid-closed-hud');
     if (els.outcomeFxLayer) els.outcomeFxLayer.innerHTML = '';
@@ -345,14 +347,53 @@
     }
   }
 
+  function animateSwarmToJar(el, startTransform, keyframes) {
+    if (!el) return;
+    el.classList.add('entered');
+    if (typeof el.animate === 'function') {
+      el.animate([
+        { opacity: 1, transform: startTransform },
+        ...keyframes
+      ], {
+        duration: 1120,
+        easing: 'cubic-bezier(0.32, 0.08, 0.24, 1)',
+        fill: 'forwards'
+      });
+    }
+  }
+
   function triggerContaminationSequence() {
-    // Beat 1 (0ms -> 1000ms, i.e. 5th second): Smooth continuous entry from current --rush into jar
+    // Beat 1 (0ms -> 1120ms, i.e. 5th second): Smooth WAAPI glide directly from exact current rush transform into jar
     triggerOutcomeFx(false);
-    if (els.swarmTop) els.swarmTop.classList.add('entered');
-    if (els.swarmDiagLeft) els.swarmDiagLeft.classList.add('entered');
-    if (els.swarmDiagRight) els.swarmDiagRight.classList.add('entered');
-    els.swarmLeft.classList.add('entered');
-    els.swarmRight.classList.add('entered');
+    const rush = session ? (1 - session.timeLeft / Core.QUESTION_TIME_LIMIT) : 1;
+    const tScale = (1 - rush * 0.14).toFixed(3);
+    const dScale = (1 - rush * 0.12).toFixed(3);
+
+    animateSwarmToJar(els.swarmTop, `translateX(-50%) translateY(${(rush * 14).toFixed(2)}cqh) scale(${tScale})`, [
+      { opacity: 1, transform: 'translateX(-50%) translateY(25cqh) scale(0.56)', offset: 0.55 },
+      { opacity: 0.9, transform: 'translateX(-50%) translateY(34cqh) scale(0.32)', offset: 0.85 },
+      { opacity: 0, transform: 'translateX(-50%) translateY(40cqh) scale(0.18)', offset: 1 }
+    ]);
+    animateSwarmToJar(els.swarmDiagLeft, `translate(${(rush * 18).toFixed(2)}cqw, ${(rush * 14).toFixed(2)}cqh) scale(${dScale})`, [
+      { opacity: 1, transform: 'translate(31cqw, 22cqh) scale(0.56)', offset: 0.55 },
+      { opacity: 0.9, transform: 'translate(41cqw, 30cqh) scale(0.34)', offset: 0.85 },
+      { opacity: 0, transform: 'translate(43cqw, 36cqh) scale(0.18)', offset: 1 }
+    ]);
+    animateSwarmToJar(els.swarmDiagRight, `scaleX(-1) translate(${(rush * 18).toFixed(2)}cqw, ${(rush * 14).toFixed(2)}cqh) scale(${dScale})`, [
+      { opacity: 1, transform: 'scaleX(-1) translate(31cqw, 22cqh) scale(0.56)', offset: 0.55 },
+      { opacity: 0.9, transform: 'scaleX(-1) translate(41cqw, 30cqh) scale(0.34)', offset: 0.85 },
+      { opacity: 0, transform: 'scaleX(-1) translate(43cqw, 36cqh) scale(0.18)', offset: 1 }
+    ]);
+    animateSwarmToJar(els.swarmLeft, `translate(${(rush * 17).toFixed(2)}cqw, ${(rush * -7).toFixed(2)}cqh) scale(${dScale})`, [
+      { opacity: 1, transform: 'translate(32cqw, -8cqh) scale(0.58)', offset: 0.55 },
+      { opacity: 0.9, transform: 'translate(44cqw, -3cqh) scale(0.34)', offset: 0.85 },
+      { opacity: 0, transform: 'translate(47cqw, 8cqh) scale(0.18)', offset: 1 }
+    ]);
+    animateSwarmToJar(els.swarmRight, `scaleX(-1) translate(${(rush * 17).toFixed(2)}cqw, ${(rush * -7).toFixed(2)}cqh) scale(${dScale})`, [
+      { opacity: 1, transform: 'scaleX(-1) translate(32cqw, -8cqh) scale(0.58)', offset: 0.55 },
+      { opacity: 0.9, transform: 'scaleX(-1) translate(44cqw, -3cqh) scale(0.34)', offset: 0.85 },
+      { opacity: 0, transform: 'scaleX(-1) translate(47cqw, 8cqh) scale(0.18)', offset: 1 }
+    ]);
 
     // Trailing moisture droplets stream seamlessly right behind the curving swarm
     enterTimeout = setTimeout(() => {
