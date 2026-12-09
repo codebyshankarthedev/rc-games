@@ -46,7 +46,7 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  padding: 0;
 }
 
 /* Global Corner Controls */
@@ -124,7 +124,8 @@ html, body {
 
 .landing-bg {
   background-image: url('../moisture-monster-assets/mm-page-1-title-page/mm-page-1-title-page-bg.webp');
-  background-size: 100% 100%;
+  background-size: cover;
+  background-position: center;
 }
 
 .hub-bg {
@@ -184,9 +185,17 @@ html, body {
 .scene-frame {
   position: relative;
   width: min(100vw, calc(100dvh * 9 / 16));
-  height: min(100dvh, calc(100vw * 16 / 9));
+  height: 100dvh;
   overflow: hidden;
   box-shadow: 0 0 40px rgba(0, 0, 0, 0.75);
+}
+
+@media (orientation: portrait) {
+  .scene-frame {
+    width: 100%;
+    height: 100dvh;
+    box-shadow: none;
+  }
 }
 
 .gameplay-bg {
