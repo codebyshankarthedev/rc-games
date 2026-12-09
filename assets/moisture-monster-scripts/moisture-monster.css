@@ -206,7 +206,7 @@ html, body {
 .gameplay-bg {
   position: absolute;
   inset: 0;
-  background-image: url('../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-page-4-gameplay-bg.webp');
+  background-image: url('../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-page-4-gameplay-bg.webp?v=39');
   background-size: cover;
   background-position: center;
   z-index: 0;
@@ -615,9 +615,9 @@ html, body {
 .pedestal-base {
   position: absolute;
   left: 50%;
-  bottom: -1.6%;
+  bottom: -0.4%;
   transform: translateX(-50%);
-  width: 90%;
+  width: 92%;
   height: auto;
   z-index: 2;
   pointer-events: none;
