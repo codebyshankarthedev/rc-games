@@ -36,6 +36,8 @@
     jarGermsInside: document.getElementById('jar-germs-inside'),
     greenSmokeFx: document.getElementById('green-smoke-fx'),
     swarmTop: document.getElementById('swarm-top'),
+    swarmDiagLeft: document.getElementById('swarm-diag-left'),
+    swarmDiagRight: document.getElementById('swarm-diag-right'),
     swarmLeft: document.getElementById('swarm-left'),
     swarmRight: document.getElementById('swarm-right'),
     germs: Array.from(document.querySelectorAll('#bottle-stage .germ')),
@@ -189,8 +191,11 @@
     if (els.questionPanelWrap) els.questionPanelWrap.classList.add('q-enter');
 
     const activeChoices = ['A', 'B', 'C', 'D'].filter((k) => Boolean(q.choices[k]));
+    const maxChoiceLen = Math.max(...activeChoices.map((k) => (q.choices[k] || '').length), 0);
     if (els.sceneFrame) {
       els.sceneFrame.classList.toggle('two-choices', activeChoices.length === 2);
+      els.sceneFrame.classList.toggle('ans-xtall', maxChoiceLen > 48);
+      els.sceneFrame.classList.toggle('ans-tall', maxChoiceLen > 28 && maxChoiceLen <= 48);
     }
 
     ['A', 'B', 'C', 'D'].forEach((k) => {
@@ -254,6 +259,8 @@
       }
     });
     if (els.swarmTop) els.swarmTop.classList.remove('repelled', 'grouping', 'entered');
+    if (els.swarmDiagLeft) els.swarmDiagLeft.classList.remove('repelled', 'grouping', 'entered');
+    if (els.swarmDiagRight) els.swarmDiagRight.classList.remove('repelled', 'grouping', 'entered');
     els.swarmLeft.classList.remove('repelled', 'grouping', 'entered');
     els.swarmRight.classList.remove('repelled', 'grouping', 'entered');
     els.bottleStage.style.setProperty('--rush', '0');
@@ -301,8 +308,8 @@
       const btn = els.choiceButtons[k];
       const txtEl = els.choiceTexts[k];
       if (!btn || !txtEl || btn.classList.contains('hidden')) return;
-      const maxAns = Math.max(12, Math.round(txtEl.clientHeight * 0.44));
-      const fitted = fitTextToContainer(txtEl, 9, Math.min(22, maxAns));
+      const maxAns = Math.max(13, Math.round(txtEl.clientHeight * 0.48));
+      const fitted = fitTextToContainer(txtEl, 9, Math.min(24, maxAns));
       visibleAnswers.push({ txtEl, fitted });
     });
     if (visibleAnswers.length > 1) {
@@ -352,6 +359,8 @@
     triggerOutcomeFx(false);
     els.bottleStage.style.setProperty('--rush', '1');
     if (els.swarmTop) els.swarmTop.classList.add('entered');
+    if (els.swarmDiagLeft) els.swarmDiagLeft.classList.add('entered');
+    if (els.swarmDiagRight) els.swarmDiagRight.classList.add('entered');
     els.swarmLeft.classList.add('entered');
     els.swarmRight.classList.add('entered');
 
@@ -452,6 +461,8 @@
       els.jarLid.classList.remove('open');
       els.jarLid.classList.add('closed');
       if (els.swarmTop) els.swarmTop.classList.add('repelled');
+      if (els.swarmDiagLeft) els.swarmDiagLeft.classList.add('repelled');
+      if (els.swarmDiagRight) els.swarmDiagRight.classList.add('repelled');
       els.swarmLeft.classList.add('repelled');
       els.swarmRight.classList.add('repelled');
 
