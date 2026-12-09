@@ -346,9 +346,8 @@
   }
 
   function triggerContaminationSequence() {
-    // Beat 1 (0ms): Red screen warning flash + swarms from Top, Left & Right flow into the open glass neck
+    // Beat 1 (0ms -> 1000ms, i.e. 5th second): Smooth continuous entry from current --rush into jar
     triggerOutcomeFx(false);
-    els.bottleStage.style.setProperty('--rush', '1');
     if (els.swarmTop) els.swarmTop.classList.add('entered');
     if (els.swarmDiagLeft) els.swarmDiagLeft.classList.add('entered');
     if (els.swarmDiagRight) els.swarmDiagRight.classList.add('entered');
@@ -358,9 +357,9 @@
     // Trailing moisture droplets stream seamlessly right behind the curving swarm
     enterTimeout = setTimeout(() => {
       spawnEntryTrail();
-    }, 320);
+    }, 340);
 
-    // Beat 2 (920ms): Germs appear inside the jar & lid closes shut after timer/wrong response
+    // Beat 2 (1000ms, end of 5th second): Germs enter inside jar & lid closes shut cleanly
     insideTimeout = setTimeout(() => {
       if (els.lidDropzone) els.lidDropzone.classList.add('hidden');
       els.jarLid.src = ASSETS.closedLid;
@@ -374,14 +373,14 @@
         g.style.right = 'auto';
       });
       els.jarGermsInside.classList.remove('hidden', 'fading');
-    }, 920);
+    }, 1000);
 
-    // Beat 4 (1600ms): Germs fade out before toxic smoke rises
+    // Beat 4 (1680ms): Germs fade out before toxic smoke rises
     hideInsideTimeout = setTimeout(() => {
       els.jarGermsInside.classList.add('fading');
-    }, 1600);
+    }, 1680);
 
-    // Beat 5 (1800ms): Volumetric green toxic gas + bubbles erupt cleanly for 820ms
+    // Beat 5 (1880ms): Volumetric green toxic gas + bubbles erupt cleanly for 820ms
     smokeTimeout = setTimeout(() => {
       els.jarGermsInside.classList.add('hidden');
       els.jarGermsInside.classList.remove('fading');
@@ -391,9 +390,9 @@
         void el.offsetWidth;
         el.style.animation = '';
       });
-    }, 1800);
+    }, 1880);
 
-    // Beat 6 (2620ms): Smoke clears -> contaminated jar + Sad reaction + CONTAMINATED banner + Sad audio
+    // Beat 6 (2700ms): Smoke clears -> contaminated jar + Sad reaction + Sad audio
     contaminateTimeout = setTimeout(() => {
       els.greenSmokeFx.classList.add('hidden');
       els.jarBody.src = ASSETS.contaminatedJar;
@@ -402,7 +401,7 @@
       void els.jarAssembly.offsetWidth;
       els.jarAssembly.classList.add('jar-shake');
       AudioMgr.playSfx('sad', 850);
-    }, 2620);
+    }, 2700);
   }
 
   function triggerOutcomeFx(isPositive) {
@@ -479,7 +478,7 @@
       } else {
         renderQuestion();
       }
-    }, outcome === 'sealed' ? 1850 : 3400);
+    }, outcome === 'sealed' ? 1850 : 3500);
   }
 
   function selectChoice(choiceKey) {

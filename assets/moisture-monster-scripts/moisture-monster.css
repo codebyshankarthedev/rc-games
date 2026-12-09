@@ -861,11 +861,16 @@ html, body {
   100% { opacity: 0; transform: translate(var(--bx), var(--by)) scale(0.5); }
 }
 
-/* Germ Swarms: Multi-Direction Attacks (Top, Diagonal, Left, Right) */
+/* Germ Swarms: Continuous 4s Inward Creep + Smooth 5th-Second Entry Into Jar */
 .swarm {
   position: absolute;
   z-index: 6;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.swarm.repelled {
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
 }
 
 .swarm-top {
@@ -873,7 +878,7 @@ html, body {
   left: 50%;
   width: 62%;
   height: 14%;
-  transform: translateX(-50%) translateY(calc(var(--rush) * 1cqh));
+  transform: translateX(-50%) translateY(calc(var(--rush) * 4.5cqh));
 }
 
 .scene-frame.ans-tall .swarm-top {
@@ -906,7 +911,7 @@ html, body {
   top: 32.5%;
   width: 24%;
   height: 16%;
-  transform: translate(calc(var(--rush) * 1.2cqw), calc(var(--rush) * 0.8cqh));
+  transform: translate(calc(var(--rush) * 7cqw), calc(var(--rush) * 4.5cqh));
 }
 
 .swarm-diag-right {
@@ -914,17 +919,17 @@ html, body {
   top: 32.5%;
   width: 24%;
   height: 16%;
-  transform: scaleX(-1) translate(calc(var(--rush) * 1.2cqw), calc(var(--rush) * 0.8cqh));
+  transform: scaleX(-1) translate(calc(var(--rush) * 7cqw), calc(var(--rush) * 4.5cqh));
 }
 
 .swarm-diag-left .germ,
 .swarm-diag-right .germ {
-  animation: germBobDiag 1.8s ease-in-out infinite;
+  animation: germBobDiag 1.6s ease-in-out infinite;
 }
 
 @keyframes germBobDiag {
-  0%, 100% { transform: rotate(22deg) translateY(0); }
-  50% { transform: rotate(22deg) translateY(-4px); }
+  0%, 100% { transform: rotate(22deg) translate(0, 0); }
+  50% { transform: rotate(26deg) translate(2px, -4px); }
 }
 
 .swarm-diag-left.repelled { opacity: 0; transform: translate(-8cqw, -3cqh) scale(0.75); }
@@ -932,26 +937,26 @@ html, body {
 
 .swarm-diag-left.entered {
   z-index: 8;
-  animation: diveIntoMouthDiagLeft 0.92s cubic-bezier(0.32, 0.08, 0.45, 1) forwards;
+  animation: diveIntoMouthDiagLeft 1s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
 }
 
 .swarm-diag-right.entered {
   z-index: 8;
-  animation: diveIntoMouthDiagRight 0.92s cubic-bezier(0.32, 0.08, 0.45, 1) forwards;
+  animation: diveIntoMouthDiagRight 1s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
 }
 
 @keyframes diveIntoMouthDiagLeft {
-  0%   { opacity: 1; transform: translate(calc(var(--rush) * 1.2cqw), calc(var(--rush) * 0.8cqh)) scale(1); }
-  45%  { opacity: 1; transform: translate(24cqw, 16cqh) scale(0.68); }
-  80%  { opacity: 1; transform: translate(38cqw, 26cqh) scale(0.38); }
-  100% { opacity: 0; transform: translate(38cqw, 35cqh) scale(0.16); }
+  0%   { opacity: 1; transform: translate(calc(var(--rush) * 7cqw), calc(var(--rush) * 4.5cqh)) scale(1); }
+  45%  { opacity: 1; transform: translate(26cqw, 16cqh) scale(0.7); }
+  80%  { opacity: 1; transform: translate(38cqw, 26cqh) scale(0.4); }
+  100% { opacity: 0; transform: translate(38cqw, 35cqh) scale(0.18); }
 }
 
 @keyframes diveIntoMouthDiagRight {
-  0%   { opacity: 1; transform: scaleX(-1) translate(calc(var(--rush) * 1.2cqw), calc(var(--rush) * 0.8cqh)) scale(1); }
-  45%  { opacity: 1; transform: scaleX(-1) translate(24cqw, 16cqh) scale(0.68); }
-  80%  { opacity: 1; transform: scaleX(-1) translate(38cqw, 26cqh) scale(0.38); }
-  100% { opacity: 0; transform: scaleX(-1) translate(38cqw, 35cqh) scale(0.16); }
+  0%   { opacity: 1; transform: scaleX(-1) translate(calc(var(--rush) * 7cqw), calc(var(--rush) * 4.5cqh)) scale(1); }
+  45%  { opacity: 1; transform: scaleX(-1) translate(26cqw, 16cqh) scale(0.7); }
+  80%  { opacity: 1; transform: scaleX(-1) translate(38cqw, 26cqh) scale(0.4); }
+  100% { opacity: 0; transform: scaleX(-1) translate(38cqw, 35cqh) scale(0.18); }
 }
 
 /* Stay cleanly in upper-diagonal space (clear of open lid & jar shoulders) while filling gap 4 */
@@ -963,13 +968,13 @@ html, body {
 .g-dl-5, .g-dr-5 { left: 36%; top: 76%; animation-delay: 0.34s; }
 .g-dl-6, .g-dr-6 { left: 68%; top: 14%; animation-delay: 0.16s; }
 
-/* Strict side zones (0..16cqw left, 84..100cqw right) so germs never touch the jar/lid before 4s */
+/* Strict side zones (0..16cqw left, 84..100cqw right) creeping slowly inward 0->4s without touching jar */
 .swarm-left {
   left: 0.5%;
   bottom: 18%;
   width: 16.5%;
   height: 33%;
-  transform: translateX(calc(var(--rush) * 1cqw));
+  transform: translate(calc(var(--rush) * 5.5cqw), calc(var(--rush) * -2.2cqh));
 }
 
 .swarm-right {
@@ -977,37 +982,37 @@ html, body {
   bottom: 18%;
   width: 16.5%;
   height: 33%;
-  transform: scaleX(-1) translateX(calc(var(--rush) * 1cqw));
+  transform: scaleX(-1) translate(calc(var(--rush) * 5.5cqw), calc(var(--rush) * -2.2cqh));
 }
 
 .swarm-left .germ,
 .swarm-right .germ {
-  animation: germBobAngled 1.8s ease-in-out infinite;
+  animation: germBobAngled 1.6s ease-in-out infinite;
 }
 
 @keyframes germBobAngled {
-  0%, 100% { transform: rotate(8deg) translateY(0); }
-  50% { transform: rotate(8deg) translateY(-4px); }
+  0%, 100% { transform: rotate(8deg) translate(0, 0); }
+  50% { transform: rotate(12deg) translate(2px, -4px); }
 }
 
 .swarm-top.repelled { opacity: 0; transform: translateX(-50%) translateY(-5cqh) scale(0.7); }
 .swarm-left.repelled { opacity: 0; transform: translateX(-8cqw) translateY(-2cqh) scale(0.75); }
 .swarm-right.repelled { opacity: 0; transform: scaleX(-1) translateX(-8cqw) translateY(-2cqh) scale(0.75); }
 
-/* Continuous fluid flow: swarms compact, curve smoothly into the open glass neck from Top, Diagonal, Left & Right */
+/* Continuous fluid flow during 5th second: swarms curve smoothly into the open glass neck from Top, Diagonal, Left & Right */
 .swarm-top.entered {
   z-index: 8;
-  animation: diveIntoMouthTop 0.92s cubic-bezier(0.32, 0.08, 0.45, 1) forwards;
+  animation: diveIntoMouthTop 1s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
 }
 
 .swarm-left.entered {
   z-index: 8;
-  animation: diveIntoMouthLeft 0.92s cubic-bezier(0.32, 0.08, 0.45, 1) forwards;
+  animation: diveIntoMouthLeft 1s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
 }
 
 .swarm-right.entered {
   z-index: 8;
-  animation: diveIntoMouthRight 0.92s cubic-bezier(0.32, 0.08, 0.45, 1) forwards;
+  animation: diveIntoMouthRight 1s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
 }
 
 .swarm.entered .germ {
@@ -1015,10 +1020,10 @@ html, body {
 }
 
 @keyframes diveIntoMouthTop {
-  0%   { opacity: 1; transform: translateX(-50%) translateY(calc(var(--rush) * 1cqh)) scale(1); }
-  45%  { opacity: 1; transform: translateX(-50%) translateY(20cqh) scale(0.64); }
-  80%  { opacity: 1; transform: translateX(-50%) translateY(31cqh) scale(0.38); }
-  100% { opacity: 0; transform: translateX(-50%) translateY(40cqh) scale(0.16); }
+  0%   { opacity: 1; transform: translateX(-50%) translateY(calc(var(--rush) * 4.5cqh)) scale(1); }
+  45%  { opacity: 1; transform: translateX(-50%) translateY(20cqh) scale(0.68); }
+  80%  { opacity: 1; transform: translateX(-50%) translateY(31cqh) scale(0.4); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(40cqh) scale(0.18); }
 }
 
 /* Fill center & side upper gaps (#4) above the open lid without overlapping the lid */
@@ -1032,19 +1037,19 @@ html, body {
 .g-t-7 { left: calc(50% - 5.25cqw); top: 54%; animation-delay: 0.18s; }
 
 @keyframes diveIntoMouthLeft {
-  0%   { opacity: 1; transform: translate(calc(var(--rush) * 1cqw), 0) scale(1); }
-  36%  { opacity: 1; transform: translate(22cqw, -6cqh) scale(0.72); }
-  68%  { opacity: 1; transform: translate(36cqw, -7cqh) scale(0.48); }
-  86%  { opacity: 1; transform: translate(41cqw, 0cqh) scale(0.34); }
-  100% { opacity: 0; transform: translate(41cqw, 10cqh) scale(0.16); }
+  0%   { opacity: 1; transform: translate(calc(var(--rush) * 5.5cqw), calc(var(--rush) * -2.2cqh)) scale(1); }
+  38%  { opacity: 1; transform: translate(23cqw, -6cqh) scale(0.72); }
+  70%  { opacity: 1; transform: translate(36cqw, -7cqh) scale(0.48); }
+  88%  { opacity: 1; transform: translate(41cqw, 0cqh) scale(0.34); }
+  100% { opacity: 0; transform: translate(41cqw, 10cqh) scale(0.18); }
 }
 
 @keyframes diveIntoMouthRight {
-  0%   { opacity: 1; transform: scaleX(-1) translate(calc(var(--rush) * 1cqw), 0) scale(1); }
-  36%  { opacity: 1; transform: scaleX(-1) translate(22cqw, -6cqh) scale(0.72); }
-  68%  { opacity: 1; transform: scaleX(-1) translate(36cqw, -7cqh) scale(0.48); }
-  86%  { opacity: 1; transform: scaleX(-1) translate(41cqw, 0cqh) scale(0.34); }
-  100% { opacity: 0; transform: scaleX(-1) translate(41cqw, 10cqh) scale(0.16); }
+  0%   { opacity: 1; transform: scaleX(-1) translate(calc(var(--rush) * 5.5cqw), calc(var(--rush) * -2.2cqh)) scale(1); }
+  38%  { opacity: 1; transform: scaleX(-1) translate(23cqw, -6cqh) scale(0.72); }
+  70%  { opacity: 1; transform: scaleX(-1) translate(36cqw, -7cqh) scale(0.48); }
+  88%  { opacity: 1; transform: scaleX(-1) translate(41cqw, 0cqh) scale(0.34); }
+  100% { opacity: 0; transform: scaleX(-1) translate(41cqw, 10cqh) scale(0.18); }
 }
 
 /* Glowing moisture trail streaks diving into the open jar mouth */
