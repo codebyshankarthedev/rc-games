@@ -73,7 +73,7 @@
   let session = null;
   let rafId = 0;
   let lastTs = 0;
-  let lastWholeSec = 4;
+  let lastWholeSec = 6;
   let transitionTimeout = 0;
   let sealFxTimeout = 0;
   let enterTimeout = 0;
@@ -167,7 +167,7 @@
     clearTimeout(contaminateTimeout);
     AudioMgr.stopAll();
     session = Core.createSession();
-    lastWholeSec = 4;
+    lastWholeSec = 6;
     showScreen('game');
     renderQuestion();
     startLoop();
@@ -248,8 +248,8 @@
     if (els.sceneFrame) els.sceneFrame.classList.remove('fx-celebrate', 'fx-danger', 'lid-closed-hud');
     if (els.outcomeFxLayer) els.outcomeFxLayer.innerHTML = '';
 
-    // Play Shocked audio synced to 4.0s open-jar waiting phase
-    AudioMgr.playSfx(session.currentIndex % 2 === 0 ? 'shocked1' : 'shocked2', 3950);
+    // Play Shocked audio synced to 6.0s open-jar waiting phase
+    AudioMgr.playSfx(session.currentIndex % 2 === 0 ? 'shocked1' : 'shocked2', 5950);
 
     fitAllGameText();
     requestAnimationFrame(fitAllGameText);

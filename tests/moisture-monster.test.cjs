@@ -26,13 +26,13 @@ test('Asset manifest: all Moisture Monster images, audio files, and rules .md ex
 
   const rulesPath = path.join(ROOT, 'assets/moisture-monster-scripts/moisture-monster-rules.md');
   assert.ok(fs.existsSync(rulesPath));
-  assert.ok(fs.readFileSync(rulesPath, 'utf8').includes('4.0 seconds'));
+  assert.ok(fs.readFileSync(rulesPath, 'utf8').includes('6.0 seconds'));
 });
 
 test('28 filtered hygroscopic questions have valid 2-choice answers', () => {
   assert.equal(Core.DEFAULT_QUESTIONS.length, 28);
   assert.equal(Core.TOTAL_QUESTIONS, 10);
-  assert.equal(Core.QUESTION_TIME_LIMIT, 4.0);
+  assert.equal(Core.QUESTION_TIME_LIMIT, 6.0);
   for (const q of Core.DEFAULT_QUESTIONS) {
     assert.ok(q.question.length > 5);
     assert.ok(q.choices.A && q.choices.B);
@@ -49,10 +49,10 @@ test('28 filtered hygroscopic questions have valid 2-choice answers', () => {
   }
 });
 
-test('Correct answer within 4s seals bottle with lid and advances; timeout/wrong contaminates', () => {
+test('Correct answer within 6s seals bottle with lid and advances; timeout/wrong contaminates', () => {
   const s = Core.createSession();
   assert.equal(s.bottleState, 'open');
-  assert.equal(s.timeLeft, 4.0);
+  assert.equal(s.timeLeft, 6.0);
 
   // Tick 1.5s then answer Q1 correctly
   const t1 = Core.tickTimer(s, 1.5);
@@ -65,13 +65,15 @@ test('Correct answer within 4s seals bottle with lid and advances; timeout/wrong
   assert.equal(s.correctCount, 1);
   assert.ok(s.score > 100);
 
-  // Advance to Q2 and let 4s timer expire -> contaminated
+  // Advance to Q2 and let 6s timer expire -> contaminated
   const adv2 = Core.nextQuestion(s);
   assert.equal(adv2.finished, false);
   assert.equal(s.bottleState, 'open');
-  assert.equal(s.timeLeft, 4.0);
+  assert.equal(s.timeLeft, 6.0);
 
-  const t2 = Core.tickTimer(s, 4.1);
+  const t2mid = Core.tickTimer(s, 4.1);
+  assert.equal(t2mid.expired, false);
+  const t2 = Core.tickTimer(s, 2.0);
   assert.equal(t2.expired, true);
   assert.equal(s.bottleState, 'contaminated');
   assert.equal(s.contaminatedCount, 1);

@@ -10,7 +10,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const QUESTION_TIME_LIMIT = 4.0;
+  const QUESTION_TIME_LIMIT = 6.0;
   const TOTAL_QUESTIONS = 10;
   const SAVE_KEY = 'rc_moisture_monster_save_v1';
 
