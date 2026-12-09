@@ -26,6 +26,7 @@
     qBadgeWrap: document.querySelector('.q-badge-wrap'),
     questionPanelWrap: document.querySelector('.question-panel-wrap'),
     hudQNum: document.getElementById('hud-q-num'),
+    hudQCount: document.getElementById('hud-q-count'),
     questionText: document.getElementById('question-text'),
     bottleStage: document.getElementById('bottle-stage'),
     jarAssembly: document.getElementById('jar-assembly'),
@@ -34,6 +35,7 @@
     jarMood: document.getElementById('jar-mood'),
     jarGermsInside: document.getElementById('jar-germs-inside'),
     greenSmokeFx: document.getElementById('green-smoke-fx'),
+    swarmTop: document.getElementById('swarm-top'),
     swarmLeft: document.getElementById('swarm-left'),
     swarmRight: document.getElementById('swarm-right'),
     germs: Array.from(document.querySelectorAll('#bottle-stage .germ')),
@@ -171,7 +173,11 @@
     const q = Core.getCurrentQuestion(session);
     if (!q) return;
 
-    els.hudQNum.textContent = `${session.currentIndex + 1} / ${session.questions.length}`;
+    if (els.hudQCount) {
+      els.hudQCount.textContent = `${session.currentIndex + 1}/${session.questions.length}`;
+    } else if (els.hudQNum) {
+      els.hudQNum.textContent = `Question ${session.currentIndex + 1}/${session.questions.length}`;
+    }
     els.questionText.textContent = q.question;
 
     [els.qBadgeWrap, els.questionPanelWrap].forEach((el) => {
@@ -247,6 +253,7 @@
         g.src = ASSETS.flyGif;
       }
     });
+    if (els.swarmTop) els.swarmTop.classList.remove('repelled', 'grouping', 'entered');
     els.swarmLeft.classList.remove('repelled', 'grouping', 'entered');
     els.swarmRight.classList.remove('repelled', 'grouping', 'entered');
     els.bottleStage.style.setProperty('--rush', '0');
@@ -341,9 +348,10 @@
   }
 
   function triggerContaminationSequence() {
-    // Beat 1 (0ms): Red screen warning flash + swarms compact & flow continuously into the open glass neck
+    // Beat 1 (0ms): Red screen warning flash + swarms from Top, Left & Right flow into the open glass neck
     triggerOutcomeFx(false);
     els.bottleStage.style.setProperty('--rush', '1');
+    if (els.swarmTop) els.swarmTop.classList.add('entered');
     els.swarmLeft.classList.add('entered');
     els.swarmRight.classList.add('entered');
 
@@ -352,8 +360,13 @@
       spawnEntryTrail();
     }, 320);
 
-    // Beat 2 (920ms): Germs appear shrunken behind eyes & dart randomly inside the jar
+    // Beat 2 (920ms): Germs appear inside the jar & lid closes shut after timer/wrong response
     insideTimeout = setTimeout(() => {
+      if (els.lidDropzone) els.lidDropzone.classList.add('hidden');
+      els.jarLid.src = ASSETS.closedLid;
+      els.jarLid.classList.remove('open');
+      els.jarLid.classList.add('closed');
+
       els.jarGermsInside.querySelectorAll('.inside-germ').forEach((g) => {
         g.style.left = `${Math.round(14 + Math.random() * 54)}%`;
         g.style.top = `${Math.round(14 + Math.random() * 44)}%`;
@@ -433,11 +446,12 @@
     clearTimeout(sealFxTimeout);
 
     if (outcome === 'sealed') {
-      // Beat 1 (0ms): Lid snaps shut & germs repel outward
+      // Beat 1 (0ms): Lid snaps shut & all monster groups repel outward
       if (els.lidDropzone) els.lidDropzone.classList.add('hidden');
       els.jarLid.src = ASSETS.closedLid;
       els.jarLid.classList.remove('open');
       els.jarLid.classList.add('closed');
+      if (els.swarmTop) els.swarmTop.classList.add('repelled');
       els.swarmLeft.classList.add('repelled');
       els.swarmRight.classList.add('repelled');
 

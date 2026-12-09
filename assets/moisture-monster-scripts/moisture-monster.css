@@ -105,6 +105,12 @@ html, body {
 
 .screen.active {
   display: flex;
+  animation: screenFadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes screenFadeIn {
+  0% { opacity: 0; transform: scale(0.985); }
+  100% { opacity: 1; transform: scale(1); }
 }
 
 .landing-bg, .hub-bg {
@@ -118,6 +124,7 @@ html, body {
 
 .landing-bg {
   background-image: url('../moisture-monster-assets/mm-page-1-title-page/mm-page-1-title-page-bg.webp');
+  background-size: 100% 100%;
 }
 
 .hub-bg {
@@ -138,7 +145,7 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  padding: 20px 20px clamp(18px, 5dvh, 42px);
+  padding: 20px 20px 5.5%;
 }
 
 .preloader-card {
@@ -191,23 +198,24 @@ html, body {
   z-index: 0;
 }
 
-/* Top-Left Question Flask Badge */
+/* Top-Center Question Counter Pill */
 .q-badge-wrap {
   position: absolute;
-  top: 1.5%;
-  left: 2.5%;
-  width: 34%;
+  top: 2.2%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36%;
   z-index: 5;
 }
 
 .q-badge-wrap.q-pop {
-  animation: badgePop 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: badgePop 0.62s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes badgePop {
-  0% { transform: scale(1); filter: brightness(1); }
-  35% { transform: scale(1.14); filter: brightness(1.45) drop-shadow(0 0 18px rgba(56, 189, 248, 0.95)); }
-  100% { transform: scale(1); filter: brightness(1); }
+  0% { transform: translateX(-50%) scale(1); filter: brightness(1); }
+  35% { transform: translateX(-50%) scale(1.1); filter: brightness(1.35) drop-shadow(0 0 16px rgba(56, 189, 248, 0.95)); }
+  100% { transform: translateX(-50%) scale(1); filter: brightness(1); }
 }
 
 .q-badge-img {
@@ -218,30 +226,31 @@ html, body {
 
 .q-badge-num {
   position: absolute;
-  left: 28%;
-  top: 44%;
-  width: 56%;
-  height: 32%;
+  inset: 12% 10%;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-size: clamp(0.76rem, 3.2vw, 1.15rem);
+  font-size: clamp(0.72rem, 3vw, 1.05rem);
   font-weight: 900;
   line-height: 1;
   white-space: nowrap;
   overflow: hidden;
   color: #ffffff;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.75);
 }
 
-/* Top-Center Steel Question Banner */
+.q-count {
+  color: #fbbf24;
+}
+
+/* Top-Center Steel Question Banner with Flask */
 .question-panel-wrap {
   position: absolute;
-  top: 10.5%;
+  top: 7.4%;
   left: 50%;
   transform: translateX(-50%);
-  width: 94%;
+  width: 93%;
   z-index: 5;
 }
 
@@ -253,12 +262,12 @@ html, body {
 
 .question-panel-text {
   position: absolute;
-  inset: 17% 9% 23% 9%;
+  inset: 15% 6.5% 20% 21%;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-size: clamp(0.86rem, 3.4vw, 1.32rem);
+  font-size: clamp(0.84rem, 3.3vw, 1.28rem);
   font-weight: 800;
   line-height: 1.18;
   color: #ffffff;
@@ -278,11 +287,11 @@ html, body {
   100% { opacity: 1; transform: translateX(-50%) translateY(0); filter: brightness(1); }
 }
 
-/* 4 Uniform Answer Pills at Bottom (2x2 Portrait Grid) */
+/* 2 Side-by-Side Answer Pills Directly Below Question Banner */
 .answer-btn {
   position: absolute;
   width: 45.5%;
-  height: 9.2%;
+  height: 7.6%;
   background: transparent;
   border: none;
   padding: 0;
@@ -317,28 +326,26 @@ html, body {
   filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.95));
 }
 
-.ans-a { left: 3%; top: auto; bottom: 13.5%; }
-.ans-b { left: 3%; top: auto; bottom: 2.8%; }
-.ans-c { right: 3%; top: auto; bottom: 13.5%; }
-.ans-d { right: 3%; top: auto; bottom: 2.8%; }
+.ans-a { left: 3.5%; top: 22.8%; }
+.ans-b { right: 3.5%; left: auto; top: 22.8%; }
+.ans-c { right: 3.5%; top: 22.8%; }
+.ans-d { right: 3.5%; top: 22.8%; }
 
-/* When a question has only 2 choices: A on Left, B on Right */
+/* Keep 2-choice placement identical */
 .scene-frame.two-choices .ans-a {
-  left: 3%;
+  left: 3.5%;
   right: auto;
-  top: auto;
-  bottom: 6.5%;
+  top: 22.8%;
   width: 45.5%;
-  height: 11%;
+  height: 7.6%;
 }
 
 .scene-frame.two-choices .ans-b {
   left: auto;
-  right: 3%;
-  top: auto;
-  bottom: 6.5%;
+  right: 3.5%;
+  top: 22.8%;
   width: 45.5%;
-  height: 11%;
+  height: 7.6%;
 }
 
 .answer-panel-bg {
@@ -529,8 +536,8 @@ html, body {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  bottom: 26%;
-  width: 46%;
+  bottom: 8.5%;
+  width: 52%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -560,23 +567,23 @@ html, body {
 }
 
 .jar-lid.open {
-  width: 90%;
-  bottom: 74%;
+  width: 78%;
+  bottom: 79%;
 }
 
 .jar-lid.closed {
-  width: 75%;
-  bottom: 65%;
+  width: 66%;
+  bottom: 69%;
 }
 
 /* Dashed Placeholder Slot Inside Open Circular Lid (matches reference) */
 .lid-dropzone {
   position: absolute;
   left: 50%;
-  bottom: 108%;
+  bottom: 104%;
   transform: translateX(-50%);
-  width: 58%;
-  height: 24%;
+  width: 50%;
+  height: 22%;
   z-index: 6;
   border: 2.5px dashed rgba(224, 242, 254, 0.78);
   border-radius: 16px;
@@ -634,8 +641,8 @@ html, body {
 
 .jar-mood {
   position: absolute;
-  bottom: 29%;
-  width: 52%;
+  bottom: 35%;
+  width: 44%;
   height: auto;
   z-index: 4;
 }
@@ -781,30 +788,47 @@ html, body {
   100% { opacity: 0; transform: translate(var(--bx), var(--by)) scale(0.5); }
 }
 
-/* Germ Swarms: 1 King + 9 Medium (Water Fly Only — Smooth Sequence) */
+/* Germ Swarms: Multi-Direction Attacks (Top, Left, Right) */
 .swarm {
   position: absolute;
-  bottom: 28%;
-  width: 29%;
-  height: 19%;
   z-index: 3;
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
 }
 
+.swarm-top {
+  top: 30.2%;
+  left: 50%;
+  width: 46%;
+  height: 13%;
+  transform: translateX(-50%) translateY(calc(var(--rush) * 3dvh));
+}
+
 .swarm-left {
-  left: 2%;
+  left: 1.5%;
+  bottom: 27%;
+  width: 31%;
+  height: 20%;
   transform: translateX(calc(var(--rush) * 3.5vw));
 }
 
 .swarm-right {
-  right: 2%;
+  right: 1.5%;
+  bottom: 27%;
+  width: 31%;
+  height: 20%;
   transform: scaleX(-1) translateX(calc(var(--rush) * 3.5vw));
 }
 
+.swarm-top.repelled { opacity: 0; transform: translateX(-50%) translateY(-28px) scale(0.7); }
 .swarm-left.repelled { opacity: 0; transform: translateX(-5vw) translateY(-16px); }
 .swarm-right.repelled { opacity: 0; transform: scaleX(-1) translateX(-5vw) translateY(-16px); }
 
-/* Continuous fluid flow: swarms compact, curve smoothly to the open glass neck, and stream straight down inside without stopping */
+/* Continuous fluid flow: swarms compact, curve smoothly into the open glass neck from Top, Left & Right */
+.swarm-top.entered {
+  z-index: 6;
+  animation: diveIntoMouthTop 0.96s cubic-bezier(0.38, 0.06, 0.56, 0.94) forwards;
+}
+
 .swarm-left.entered {
   z-index: 6;
   animation: diveIntoMouthLeft 0.96s cubic-bezier(0.38, 0.06, 0.56, 0.94) forwards;
@@ -818,6 +842,19 @@ html, body {
 .swarm.entered .germ {
   filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.85));
 }
+
+@keyframes diveIntoMouthTop {
+  0% { opacity: 1; transform: translateX(-50%) translateY(calc(var(--rush) * 3dvh)) scale(1); }
+  45% { opacity: 1; transform: translateX(-50%) translateY(18dvh) scale(0.66); }
+  78% { opacity: 1; transform: translateX(-50%) translateY(27dvh) scale(0.36); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(35dvh) scale(0.16); }
+}
+
+.g-t-0 { width: 32%; left: 34%; top: 0%; z-index: 2; }
+.g-t-1 { width: 20%; left: 6%; top: 12%; }
+.g-t-2 { width: 20%; right: 6%; top: 12%; }
+.g-t-3 { width: 15%; left: 22%; top: 38%; }
+.g-t-4 { width: 15%; right: 22%; top: 38%; }
 
 @keyframes diveIntoMouthLeft {
   0% { opacity: 1; transform: translateX(calc(var(--rush) * 3.5vw)) translateY(0) scale(1); }

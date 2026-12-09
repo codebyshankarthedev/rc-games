@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#081a38">
   <title>Moisture Monster — Hygroscopic Defense | RC Games</title>
-  <link rel="stylesheet" href="moisture-monster.css?v=20">
+  <link rel="stylesheet" href="moisture-monster.css?v=21">
 </head>
 <body>
   <!-- Blocking Rotate-to-Portrait Overlay (Mobile Landscape Mode) -->
@@ -48,21 +48,23 @@
          PAGE 1: TITLE SCREEN & PRELOADER
          ==================================================================== -->
     <section class="screen active" id="screen-landing" aria-label="Title Screen">
-      <div class="landing-bg"></div>
-      <div class="landing-bottom">
-        <div class="preloader-card" id="preloader-card">
-          <div class="preloader-row">
-            <span>Loading Assets…</span>
-            <span id="preloader-percent">0%</span>
+      <div class="scene-frame landing-frame">
+        <div class="landing-bg"></div>
+        <div class="landing-bottom">
+          <div class="preloader-card" id="preloader-card">
+            <div class="preloader-row">
+              <span>Loading Assets…</span>
+              <span id="preloader-percent">0%</span>
+            </div>
+            <div class="preloader-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+              <div class="preloader-fill" id="preloader-fill"></div>
+            </div>
           </div>
-          <div class="preloader-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
-            <div class="preloader-fill" id="preloader-fill"></div>
-          </div>
-        </div>
 
-        <button type="button" class="btn-next-img hidden" id="btn-start-game" aria-label="Next">
-          <img src="../moisture-monster-assets/mm-next-button.webp" alt="Next">
-        </button>
+          <button type="button" class="btn-next-img hidden" id="btn-start-game" aria-label="Next">
+            <img src="../moisture-monster-assets/mm-next-button.webp" alt="Next">
+          </button>
+        </div>
       </div>
     </section>
 
@@ -73,19 +75,19 @@
       <div class="scene-frame">
         <div class="gameplay-bg"></div>
 
-        <!-- Top-Left: Question Flask Badge -->
+        <!-- Top-Center: Question Counter Pill -->
         <div class="q-badge-wrap">
           <img src="../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-no-of-questions-panel.webp" alt="Question" class="q-badge-img">
-          <span class="q-badge-num" id="hud-q-num">1 / 10</span>
+          <span class="q-badge-num" id="hud-q-num"><span class="q-label">Question</span>&nbsp;<span class="q-count" id="hud-q-count">1/10</span></span>
         </div>
 
-        <!-- Top-Center: Steel Question Banner -->
+        <!-- Top-Center: Steel Question Banner with Flask -->
         <div class="question-panel-wrap">
           <img src="../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-question-panel.webp" alt="Question Banner" class="question-panel-img">
           <p class="question-panel-text" id="question-text">Loading question…</p>
         </div>
 
-        <!-- Left Answer Panels (A, B) -->
+        <!-- 2 Side-by-Side Answer Panels (A Left, B Right) -->
         <button type="button" class="answer-btn ans-a" data-choice="A" id="btn-choice-A">
           <img src="../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-answer-panel-1.webp" alt="" class="answer-panel-bg">
           <span class="answer-content" id="text-choice-A">Option A</span>
@@ -95,18 +97,26 @@
           <span class="answer-content" id="text-choice-B">Option B</span>
         </button>
 
-        <!-- Right Answer Panels (C, D) -->
-        <button type="button" class="answer-btn ans-c" data-choice="C" id="btn-choice-C">
+        <!-- Hidden Legacy Slots (C, D always unused in 2-option mode) -->
+        <button type="button" class="answer-btn ans-c hidden" data-choice="C" id="btn-choice-C" disabled>
           <img src="../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-answer-panel-1.webp" alt="" class="answer-panel-bg">
-          <span class="answer-content" id="text-choice-C">Option C</span>
+          <span class="answer-content" id="text-choice-C"></span>
         </button>
-        <button type="button" class="answer-btn ans-d" data-choice="D" id="btn-choice-D">
+        <button type="button" class="answer-btn ans-d hidden" data-choice="D" id="btn-choice-D" disabled>
           <img src="../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-answer-panel-1.webp" alt="" class="answer-panel-bg">
-          <span class="answer-content" id="text-choice-D">Option D</span>
+          <span class="answer-content" id="text-choice-D"></span>
         </button>
 
-        <!-- Center Jar + Hinged Lid + Mood + Green Smoke + 20 Germs (1 Big + 9 Small each side) -->
+        <!-- Center Jar + Hinged Lid + Mood + Green Smoke + Multi-Direction Monster Swarms -->
         <div class="bottle-stage" id="bottle-stage">
+          <div class="swarm swarm-top" id="swarm-top">
+            <img src="../moisture-monster-assets/gif/bacteria gif/water fly.gif" alt="" class="germ germ-sm g-t-1">
+            <img src="../moisture-monster-assets/gif/bacteria gif/water fly.gif" alt="" class="germ germ-big g-t-0">
+            <img src="../moisture-monster-assets/gif/bacteria gif/water fly.gif" alt="" class="germ germ-sm g-t-2">
+            <img src="../moisture-monster-assets/gif/bacteria gif/water fly.gif" alt="" class="germ germ-sm g-t-3">
+            <img src="../moisture-monster-assets/gif/bacteria gif/water fly.gif" alt="" class="germ germ-sm g-t-4">
+          </div>
+
           <div class="swarm swarm-left" id="swarm-left">
             <img src="../moisture-monster-assets/gif/bacteria gif/water fly.gif" alt="" class="germ germ-big g-l-0">
             <img src="../moisture-monster-assets/gif/bacteria gif/water fly.gif" alt="" class="germ germ-sm g-l-1">
@@ -209,8 +219,8 @@
     </section>
   </main>
 
-  <script src="moisture-monster-core.js?v=6"></script>
-  <script src="moisture-monster-audio.js?v=6"></script>
-  <script src="moisture-monster.js?v=17"></script>
+  <script src="moisture-monster-core.js?v=21"></script>
+  <script src="moisture-monster-audio.js?v=21"></script>
+  <script src="moisture-monster.js?v=21"></script>
 </body>
 </html>

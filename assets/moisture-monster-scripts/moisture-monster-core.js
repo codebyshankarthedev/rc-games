@@ -76,19 +76,38 @@
     { id: 31, question: 'Unexpected FTIR bands appear at 3400 cm⁻¹ and 1640 cm⁻¹. What is the likely cause?', choices: { A: 'Incorrect pellet pressure', B: 'Excess sample quantity', C: 'Moisture contamination', D: 'Incorrect scanning speed' }, answer: 'C' }
   ];
 
+  function toBinaryQuestion(q, deterministic) {
+    const correctText = q.choices[q.answer];
+    const wrongOptions = ['A', 'B', 'C', 'D']
+      .filter((k) => k !== q.answer && q.choices[k])
+      .map((k) => q.choices[k]);
+    const wrongIdx = deterministic ? 0 : Math.floor(Math.random() * wrongOptions.length);
+    const wrongText = wrongOptions[wrongIdx] || '';
+    const putCorrectFirst = deterministic ? (q.answer === 'A') : (Math.random() < 0.5);
+    return {
+      id: q.id,
+      question: q.question,
+      choices: putCorrectFirst
+        ? { A: correctText, B: wrongText, C: '', D: '' }
+        : { A: wrongText, B: correctText, C: '', D: '' },
+      answer: putCorrectFirst ? 'A' : 'B',
+      explanation: q.explanation || ''
+    };
+  }
+
   function createSession(options) {
     const opts = options || {};
     const customQuestions = Array.isArray(opts.questions) && opts.questions.length > 0
       ? opts.questions
       : DEFAULT_QUESTIONS;
 
-    const pool = customQuestions.map((q, idx) => ({
+    const pool = customQuestions.map((q, idx) => toBinaryQuestion({
       id: q.id || idx + 1,
       question: q.question,
       choices: { ...q.choices },
       answer: q.answer,
       explanation: q.explanation || ''
-    }));
+    }, Boolean(opts.deterministic)));
 
     if (!opts.deterministic) {
       for (let i = pool.length - 1; i > 0; i--) {

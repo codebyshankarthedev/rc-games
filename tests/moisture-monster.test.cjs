@@ -39,6 +39,14 @@ test('31 sheet hygroscopic questions have valid choices (2-4) and answer keys', 
     assert.ok(['A', 'B', 'C', 'D'].includes(q.answer));
     assert.ok(q.choices[q.answer], `Missing answer option ${q.answer} for Q${q.id}`);
   }
+  const det = Core.createSession({ deterministic: true });
+  assert.equal(det.questions.length, 10);
+  for (const q of det.questions) {
+    assert.ok(q.choices.A && q.choices.B);
+    assert.equal(q.choices.C, '');
+    assert.equal(q.choices.D, '');
+    assert.ok(['A', 'B'].includes(q.answer));
+  }
 });
 
 test('Correct answer within 4s seals bottle with lid and advances; timeout/wrong contaminates', () => {
