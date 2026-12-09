@@ -22,9 +22,10 @@
     btnGlobalClose: document.getElementById('btn-global-close'),
     btnGlobalMute: document.getElementById('btn-global-mute'),
     btnStartGame: document.getElementById('btn-start-game'),
-    sceneFrame: document.querySelector('.scene-frame'),
+    sceneFrame: document.querySelector('#screen-game .scene-frame'),
     qBadgeWrap: document.querySelector('.q-badge-wrap'),
     questionPanelWrap: document.querySelector('.question-panel-wrap'),
+    answersRow: document.getElementById('answers-row'),
     hudQNum: document.getElementById('hud-q-num'),
     hudQCount: document.getElementById('hud-q-count'),
     questionText: document.getElementById('question-text'),
@@ -193,15 +194,10 @@
     if (els.questionPanelWrap) els.questionPanelWrap.classList.add('q-enter');
 
     const activeChoices = ['A', 'B', 'C', 'D'].filter((k) => Boolean(q.choices[k]));
-    const maxChoiceLen = Math.max(...activeChoices.map((k) => (q.choices[k] || '').length), 0);
-    const isTallAns = maxChoiceLen > 28;
-    const isXTallAns = maxChoiceLen > 48;
     const isQTall = (q.question || '').length > 74;
     if (els.sceneFrame) {
       els.sceneFrame.classList.toggle('two-choices', activeChoices.length === 2);
       els.sceneFrame.classList.toggle('q-tall', isQTall);
-      els.sceneFrame.classList.toggle('ans-xtall', isXTallAns);
-      els.sceneFrame.classList.toggle('ans-tall', isTallAns && !isXTallAns);
     }
 
     ['A', 'B', 'C', 'D'].forEach((k) => {
@@ -212,14 +208,8 @@
         btn.disabled = true;
         return;
       }
-      const bgImg = btn.querySelector('.answer-panel-bg');
-      if (bgImg) {
-        bgImg.src = isTallAns ? ASSETS.ansPanel2 : ASSETS.ansPanel1;
-      }
       const textEl = els.choiceTexts[k];
-      btn.classList.remove('hidden', 'correct', 'wrong', 'ans-enter', 'long-text', 'xlong-text');
-      if (txt.length > 42) btn.classList.add('xlong-text');
-      else if (txt.length > 26) btn.classList.add('long-text');
+      btn.classList.remove('hidden', 'correct', 'wrong', 'ans-enter');
       textEl.style.fontSize = '';
       textEl.textContent = txt;
       btn.disabled = false;
@@ -288,6 +278,7 @@
   function fitAllGameText() {
     if (activeScreen !== 'game' || !els.sceneFrame) return;
     const sceneW = els.sceneFrame.clientWidth || 360;
+    const sceneH = els.sceneFrame.clientHeight || 640;
     if (els.hudQNum) {
       const maxBadge = Math.min(26, Math.max(13, Math.round(sceneW * 0.04)));
       fitTextToContainer(els.hudQNum, 10, maxBadge);
@@ -296,20 +287,18 @@
       const maxQ = Math.min(28, Math.max(14, Math.round(sceneW * 0.044)));
       fitTextToContainer(els.questionText, 11, maxQ);
     }
-    const visibleAnswers = [];
+    // Keep exact uniform CSS font size for ALL answers Q1-Q10; let grid stretch both sides equally
+    const fixedAnsSize = `${Math.min(22, Math.max(13, Math.round(sceneW * 0.0385)))}px`;
     ['A', 'B', 'C', 'D'].forEach((k) => {
       const btn = els.choiceButtons[k];
       const txtEl = els.choiceTexts[k];
       if (!btn || !txtEl || btn.classList.contains('hidden')) return;
-      const maxAns = Math.min(28, Math.max(14, Math.round(sceneW * 0.044)));
-      const fitted = fitTextToContainer(txtEl, 10, maxAns);
-      visibleAnswers.push({ txtEl, fitted });
+      txtEl.style.fontSize = fixedAnsSize;
     });
-    if (visibleAnswers.length > 1) {
-      const uniformSize = Math.min(...visibleAnswers.map((v) => v.fitted));
-      visibleAnswers.forEach(({ txtEl }) => {
-        txtEl.style.fontSize = `${uniformSize}px`;
-      });
+    if (els.answersRow && els.bottleStage) {
+      const bottomPx = els.answersRow.offsetTop + els.answersRow.offsetHeight;
+      const topPct = Math.max(31, Math.min(40, (bottomPx / sceneH) * 100 + 1.2));
+      els.bottleStage.style.setProperty('--swarm-top-y', `${topPct.toFixed(1)}%`);
     }
   }
 
@@ -635,7 +624,7 @@
         const rect = btn.getBoundingClientRect();
         const ghost = btn.cloneNode(true);
         ghost.removeAttribute('id');
-        ghost.className = 'answer-drag-ghost';
+        ghost.className = 'answer-btn answer-drag-ghost';
         ghost.style.width = `${rect.width}px`;
         ghost.style.height = `${rect.height}px`;
         ghost.style.left = `${e.clientX}px`;

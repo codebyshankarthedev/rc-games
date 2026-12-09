@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#081a38">
   <title>Moisture Monster — Hygroscopic Defense | RC Games</title>
-  <link rel="stylesheet" href="moisture-monster.css?v=35">
+  <link rel="stylesheet" href="moisture-monster.css?v=36">
 </head>
 <body>
   <!-- Blocking Rotate-to-Portrait Overlay (Mobile Landscape Mode) -->
@@ -87,23 +87,21 @@
           <p class="question-panel-text" id="question-text">Loading question…</p>
         </div>
 
-        <!-- 2 Side-by-Side Answer Panels (A Left, B Right) -->
-        <button type="button" class="answer-btn ans-a" data-choice="A" id="btn-choice-A">
-          <img src="../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-answer-panel-1.webp" alt="" class="answer-panel-bg">
-          <span class="answer-content" id="text-choice-A">Option A</span>
-        </button>
-        <button type="button" class="answer-btn ans-b" data-choice="B" id="btn-choice-B">
-          <img src="../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-answer-panel-1.webp" alt="" class="answer-panel-bg">
-          <span class="answer-content" id="text-choice-B">Option B</span>
-        </button>
+        <!-- 2 Side-by-Side Pure CSS Answer Panels (A Left, B Right — Equal Dynamic Height) -->
+        <div class="answers-row" id="answers-row">
+          <button type="button" class="answer-btn ans-a" data-choice="A" id="btn-choice-A">
+            <span class="answer-content" id="text-choice-A">Option A</span>
+          </button>
+          <button type="button" class="answer-btn ans-b" data-choice="B" id="btn-choice-B">
+            <span class="answer-content" id="text-choice-B">Option B</span>
+          </button>
+        </div>
 
         <!-- Hidden Legacy Slots (C, D always unused in 2-option mode) -->
         <button type="button" class="answer-btn ans-c hidden" data-choice="C" id="btn-choice-C" aria-label="Option C" aria-hidden="true" tabindex="-1" disabled>
-          <img src="../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-answer-panel-1.webp" alt="" class="answer-panel-bg">
           <span class="answer-content" id="text-choice-C">Option C</span>
         </button>
         <button type="button" class="answer-btn ans-d hidden" data-choice="D" id="btn-choice-D" aria-label="Option D" aria-hidden="true" tabindex="-1" disabled>
-          <img src="../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-answer-panel-1.webp" alt="" class="answer-panel-bg">
           <span class="answer-content" id="text-choice-D">Option D</span>
         </button>
 
@@ -249,8 +247,8 @@
     </section>
   </main>
 
-  <script src="moisture-monster-core.js?v=35"></script>
-  <script src="moisture-monster-audio.js?v=35"></script>
-  <script src="moisture-monster.js?v=35"></script>
+  <script src="moisture-monster-core.js?v=36"></script>
+  <script src="moisture-monster-audio.js?v=36"></script>
+  <script src="moisture-monster.js?v=36"></script>
 </body>
 </html>
