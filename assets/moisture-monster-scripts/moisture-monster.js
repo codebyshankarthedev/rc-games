@@ -29,7 +29,9 @@
     hudQNum: document.getElementById('hud-q-num'),
     hudQCount: document.getElementById('hud-q-count'),
     questionText: document.getElementById('question-text'),
+    levelPill: document.getElementById('level-pill'),
     bottleStage: document.getElementById('bottle-stage'),
+    pedestalBase: document.getElementById('pedestal-base'),
     jarAssembly: document.getElementById('jar-assembly'),
     jarLid: document.getElementById('jar-lid'),
     jarBody: document.getElementById('jar-body'),
@@ -81,14 +83,23 @@
   let hideInsideTimeout = 0;
   let smokeTimeout = 0;
   let contaminateTimeout = 0;
+  let streakBannerTimeout = 0;
+  let levelAdvanceTimeout = 0;
 
   const ASSETS = {
     openLid: '../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-open-lid.webp',
     closedLid: '../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-closed-lid.webp',
+    v2OpenLid: '../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-v2-open-lid.webp',
+    v2ClosedLid: '../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-v2-closed-lid.webp',
     ansPanel1: '../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-answer-panel-1.webp',
     ansPanel2: '../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-answer-panel-2.webp',
     normalJar: '../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-normal-jar.webp',
     contaminatedJar: '../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-contaminated-jar.webp',
+    v2NormalJar: '../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-v2-normal-jar.webp',
+    v2ContaminatedJar: '../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-v2-contaminated-jar.webp',
+    baseBlue: '../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-base-blue.webp',
+    baseGreen: '../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-base-green.webp',
+    baseRed: '../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-base-red.webp',
     shockedGif: '../moisture-monster-assets/gif/container gif/Shocked.gif',
     happyGif: '../moisture-monster-assets/gif/container gif/Happy.gif',
     sadGif: '../moisture-monster-assets/gif/container gif/Sad.gif',
@@ -157,7 +168,48 @@
     });
   }
 
-  function startRun() {
+  function getLevelAssets() {
+    if (session && session.level === 2) {
+      return {
+        openLid: ASSETS.v2OpenLid,
+        closedLid: ASSETS.v2ClosedLid,
+        normalJar: ASSETS.v2NormalJar,
+        contaminatedJar: ASSETS.v2ContaminatedJar
+      };
+    }
+    return {
+      openLid: ASSETS.openLid,
+      closedLid: ASSETS.closedLid,
+      normalJar: ASSETS.normalJar,
+      contaminatedJar: ASSETS.contaminatedJar
+    };
+  }
+
+  function setPedestalState(state) {
+    if (!els.pedestalBase) return;
+    els.pedestalBase.classList.remove('is-green', 'is-red');
+    if (state === 'green') {
+      els.pedestalBase.src = ASSETS.baseGreen;
+      els.pedestalBase.classList.add('is-green');
+    } else if (state === 'red') {
+      els.pedestalBase.src = ASSETS.baseRed;
+      els.pedestalBase.classList.add('is-red');
+    } else {
+      els.pedestalBase.src = ASSETS.baseBlue;
+    }
+  }
+
+  function showFxBanner(text, isGood) {
+    if (!els.outcomeFxLayer) return;
+    const old = els.outcomeFxLayer.querySelector('.fx-banner');
+    if (old) old.remove();
+    const b = document.createElement('div');
+    b.className = `fx-banner ${isGood ? 'is-good' : 'is-bad'}`;
+    b.textContent = text;
+    els.outcomeFxLayer.appendChild(b);
+  }
+
+  function clearAllTimers() {
     clearTimeout(transitionTimeout);
     clearTimeout(sealFxTimeout);
     clearTimeout(enterTimeout);
@@ -165,9 +217,23 @@
     clearTimeout(hideInsideTimeout);
     clearTimeout(smokeTimeout);
     clearTimeout(contaminateTimeout);
+    clearTimeout(streakBannerTimeout);
+    clearTimeout(levelAdvanceTimeout);
+  }
+
+  function startRun(level) {
+    clearAllTimers();
     AudioMgr.stopAll();
-    session = Core.createSession();
+    const targetLevel = level === 2 ? 2 : 1;
+    session = Core.createSession({ level: targetLevel });
     lastWholeSec = 6;
+    if (els.sceneFrame) {
+      els.sceneFrame.classList.toggle('level-2', targetLevel === 2);
+    }
+    if (els.levelPill) {
+      els.levelPill.textContent = `LEVEL ${targetLevel}`;
+    }
+    setPedestalState('blue');
     showScreen('game');
     renderQuestion();
     startLoop();
@@ -217,16 +283,18 @@
       btn.classList.add('ans-enter');
     });
 
-    // State 1: Water fly waiting + jar open & shocked
+    // State 1: Water fly waiting + jar open & shocked + blue pedestal default
     cancelActiveDrag();
+    const lvAssets = getLevelAssets();
+    setPedestalState('blue');
     els.jarAssembly.classList.remove('jar-shake');
-    els.jarLid.src = ASSETS.openLid;
+    els.jarLid.src = lvAssets.openLid;
     els.jarLid.classList.remove('closed');
     els.jarLid.classList.add('open');
     if (els.lidDropzone) {
       els.lidDropzone.classList.remove('hidden', 'is-drag-active', 'is-drag-over');
     }
-    els.jarBody.src = ASSETS.normalJar;
+    els.jarBody.src = lvAssets.normalJar;
     els.jarMood.src = ASSETS.shockedGif;
     els.jarGermsInside.classList.add('hidden');
     els.jarGermsInside.classList.remove('fading');
@@ -390,9 +458,10 @@
     }, 340);
 
     // Beat 2 (1120ms): Germs enter inside jar & lid closes shut cleanly
+    const lvAssets = getLevelAssets();
     insideTimeout = setTimeout(() => {
       if (els.lidDropzone) els.lidDropzone.classList.add('hidden');
-      els.jarLid.src = ASSETS.closedLid;
+      els.jarLid.src = lvAssets.closedLid;
       els.jarLid.classList.remove('open');
       els.jarLid.classList.add('closed');
       if (els.sceneFrame) els.sceneFrame.classList.add('lid-closed-hud');
@@ -425,13 +494,18 @@
     // Beat 6 (2770ms): Smoke clears -> contaminated jar + Sad reaction + Sad audio
     contaminateTimeout = setTimeout(() => {
       els.greenSmokeFx.classList.add('hidden');
-      els.jarBody.src = ASSETS.contaminatedJar;
+      els.jarBody.src = lvAssets.contaminatedJar;
       els.jarMood.src = ASSETS.sadGif;
       els.jarAssembly.classList.remove('jar-shake');
       void els.jarAssembly.offsetWidth;
       els.jarAssembly.classList.add('jar-shake');
       AudioMgr.playSfx('sad', 850);
     }, 2770);
+
+    streakBannerTimeout = setTimeout(() => {
+      const curLv = session ? session.level : 1;
+      showFxBanner(`STREAK BROKEN! RESTARTING LEVEL ${curLv}`, false);
+    }, 2920);
   }
 
   function triggerOutcomeFx(isPositive) {
@@ -476,9 +550,10 @@
     clearTimeout(sealFxTimeout);
 
     if (outcome === 'sealed') {
-      // Beat 1 (0ms): Lid snaps shut, top HUD hides until next open lid, & all monster groups repel outward
+      // Beat 1 (0ms): Pedestal turns green, lid snaps shut, HUD hides, monsters repel outward
+      setPedestalState('green');
       if (els.lidDropzone) els.lidDropzone.classList.add('hidden');
-      els.jarLid.src = ASSETS.closedLid;
+      els.jarLid.src = getLevelAssets().closedLid;
       els.jarLid.classList.remove('open');
       els.jarLid.classList.add('closed');
       if (els.sceneFrame) els.sceneFrame.classList.add('lid-closed-hud');
@@ -495,6 +570,7 @@
         AudioMgr.playSfx('happy', 1100);
       }, 280);
     } else {
+      setPedestalState('red');
       AudioMgr.stopAll();
       triggerContaminationSequence();
     }
@@ -502,13 +578,26 @@
     clearTimeout(transitionTimeout);
     transitionTimeout = setTimeout(() => {
       if (!session) return;
+      if (outcome === 'contaminated') {
+        // Streak break: reset & restart current level cleanly from Question 1/10
+        startRun(session.level);
+        return;
+      }
       const adv = Core.nextQuestion(session);
       if (adv.finished) {
-        showScoreboard();
+        if (session.level === 1 && Core.getNextLevel(session) === 2) {
+          triggerOutcomeFx(true);
+          showFxBanner('LEVEL 1 CLEAR! STARTING LEVEL 2', true);
+          levelAdvanceTimeout = setTimeout(() => {
+            startRun(2);
+          }, 1500);
+        } else {
+          showScoreboard();
+        }
       } else {
         renderQuestion();
       }
-    }, outcome === 'sealed' ? 1850 : 3600);
+    }, outcome === 'sealed' ? 1850 : 4050);
   }
 
   function selectChoice(choiceKey) {
@@ -527,7 +616,9 @@
     saveData = Core.recordRunResult(saveData, session);
     Core.saveGameData(window.localStorage, saveData);
 
-    els.sbTitle.textContent = stars >= 2 ? 'Sample Protected!' : 'Lab Run Complete';
+    els.sbTitle.textContent = session.level === 2
+      ? 'Level 2 Clear! Master Lab Champion'
+      : (stars >= 2 ? 'Sample Protected!' : 'Lab Run Complete');
     els.sbStars.textContent = `${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`;
     els.sbScore.textContent = session.score.toLocaleString();
     els.sbSealed.textContent = `${session.correctCount} / ${session.questions.length}`;
@@ -675,8 +766,8 @@
 
   setupChoiceDrag();
 
-  els.btnStartGame.addEventListener('click', startRun);
-  els.btnPlayAgain.addEventListener('click', startRun);
+  els.btnStartGame.addEventListener('click', () => startRun(1));
+  els.btnPlayAgain.addEventListener('click', () => startRun(1));
   els.btnSbGallery.addEventListener('click', () => { window.location.href = '../../index.html'; });
   els.btnGlobalMute.addEventListener('click', () => {
     saveData.muted = AudioMgr.setMuted(!AudioMgr.muted);
@@ -685,13 +776,7 @@
   });
   els.btnGlobalClose.addEventListener('click', () => {
     cancelActiveDrag();
-    clearTimeout(transitionTimeout);
-    clearTimeout(sealFxTimeout);
-    clearTimeout(enterTimeout);
-    clearTimeout(insideTimeout);
-    clearTimeout(hideInsideTimeout);
-    clearTimeout(smokeTimeout);
-    clearTimeout(contaminateTimeout);
+    clearAllTimers();
     AudioMgr.stopAll();
     if (activeScreen === 'game' || activeScreen === 'scoreboard') {
       showScreen('landing');
@@ -710,7 +795,7 @@
     }
     if (k === 'escape') { els.btnGlobalClose.click(); return; }
     if (activeScreen !== 'game' || !session || session.status !== 'playing') return;
-    if (k === 'r') { startRun(); return; }
+    if (k === 'r') { startRun(session.level); return; }
     const keyMap = { a: 'A', '1': 'A', b: 'B', '2': 'B', c: 'C', '3': 'C', d: 'D', '4': 'D' };
     if (keyMap[k]) selectChoice(keyMap[k]);
   });

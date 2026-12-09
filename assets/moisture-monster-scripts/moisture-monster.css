@@ -212,6 +212,34 @@ html, body {
   z-index: 0;
 }
 
+/* Top-Left Level Pill */
+.level-pill {
+  position: absolute;
+  top: 2.1%;
+  left: 3%;
+  z-index: 6;
+  padding: clamp(4px, 1.1cqw, 7px) clamp(10px, 2.8cqw, 16px);
+  border-radius: 999px;
+  border: 2px solid #7dd3fc;
+  background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 58%, #0c4a6e 100%);
+  color: #ffffff;
+  font-family: var(--font);
+  font-size: clamp(0.68rem, 2.9cqw, 0.95rem);
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.65), 0 4px 10px rgba(0, 0, 0, 0.32);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.scene-frame.level-2 .level-pill {
+  border-color: #fde047;
+  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 55%, #1e3a8a 100%);
+  color: #fef08a;
+  box-shadow: inset 0 1px 2px rgba(254, 240, 138, 0.7), 0 4px 14px rgba(234, 179, 8, 0.45);
+}
+
 /* Top-Center Question Counter Pill */
 .q-badge-wrap {
   position: absolute;
@@ -229,6 +257,11 @@ html, body {
   opacity: 0;
   pointer-events: none;
   transform: translateX(-50%) translateY(-14px);
+}
+
+.scene-frame.lid-closed-hud .level-pill {
+  opacity: 0;
+  transform: translateY(-14px);
 }
 
 .scene-frame.lid-closed-hud .answers-row,
@@ -535,16 +568,19 @@ html, body {
 .fx-banner {
   position: absolute;
   left: 50%;
-  top: 46%;
+  top: 32%;
   transform: translate(-50%, -50%);
-  padding: 6px 20px;
+  max-width: 88%;
+  padding: 8px 18px;
   border-radius: 999px;
-  font-size: clamp(14px, 2.4vw, 26px);
+  font-size: clamp(13px, 4cqw, 21px);
   font-weight: 900;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
+  letter-spacing: 0.04em;
+  text-align: center;
+  line-height: 1.2;
+  white-space: normal;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
-  animation: fxBannerRise 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: fxBannerRise 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .fx-banner.is-good {
@@ -574,6 +610,26 @@ html, body {
   inset: 0;
   pointer-events: none;
   --rush: 0;
+}
+
+.pedestal-base {
+  position: absolute;
+  left: 50%;
+  bottom: -1.6%;
+  transform: translateX(-50%);
+  width: 90%;
+  height: auto;
+  z-index: 2;
+  pointer-events: none;
+  transition: filter 0.22s ease;
+}
+
+.pedestal-base.is-green {
+  filter: drop-shadow(0 0 14px rgba(34, 197, 94, 0.55));
+}
+
+.pedestal-base.is-red {
+  filter: drop-shadow(0 0 16px rgba(239, 68, 68, 0.65));
 }
 
 .jar-assembly {
@@ -698,6 +754,37 @@ html, body {
   z-index: 4;
   pointer-events: none;
   animation: insideAppear 0.22s ease-out forwards;
+}
+
+/* Level 2 (v2) Conical Flask & Gold-Rimmed Blue Lids */
+.scene-frame.level-2 .jar-assembly {
+  width: 55.5%;
+  bottom: 7.4%;
+}
+
+.scene-frame.level-2 .jar-lid.open {
+  width: 74%;
+  bottom: 89%;
+}
+
+.scene-frame.level-2 .jar-lid.closed {
+  width: 64.5%;
+  bottom: 77.5%;
+}
+
+.scene-frame.level-2 .lid-dropzone {
+  bottom: 102%;
+  width: 44%;
+  height: 18%;
+}
+
+.scene-frame.level-2 .jar-mood {
+  bottom: 35%;
+  width: 34%;
+}
+
+.scene-frame.level-2 .jar-germs-inside {
+  inset: 24% 24% 34%;
 }
 
 .jar-germs-inside.fading {

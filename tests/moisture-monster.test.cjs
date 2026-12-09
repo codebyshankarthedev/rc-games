@@ -145,3 +145,38 @@ test('Responsive zero-overlay compliance & RC Games integration', () => {
   assert.ok(indexHtml.includes('assets/moisture-monster-scripts/moisture-monster.html'));
   assert.ok(swJs.includes('/assets/moisture-monster-'));
 });
+
+test('Level 1 base state & Level 2 v2 progression on 10/10 streak', () => {
+  const s1 = Core.createSession({ level: 1, deterministic: true });
+  assert.equal(s1.level, 1);
+  for (let i = 0; i < 10; i++) {
+    const q = Core.getCurrentQuestion(s1);
+    Core.submitAnswer(s1, q.answer);
+    Core.nextQuestion(s1);
+  }
+  assert.equal(s1.correctCount, 10);
+  assert.equal(s1.contaminatedCount, 0);
+  assert.equal(Core.getNextLevel(s1), 2);
+
+  // One wrong answer breaks streak and prevents Level 2 unlock
+  const sFail = Core.createSession({ level: 1, deterministic: true });
+  const q1 = Core.getCurrentQuestion(sFail);
+  Core.submitAnswer(sFail, q1.answer === 'A' ? 'B' : 'A');
+  assert.equal(sFail.streak, 0);
+  assert.equal(Core.getNextLevel(sFail), 1);
+
+  const s2 = Core.createSession({ level: 2, deterministic: true });
+  assert.equal(s2.level, 2);
+
+  const html = fs.readFileSync(path.join(ROOT, 'assets/moisture-monster-scripts/moisture-monster.html'), 'utf8');
+  const css = fs.readFileSync(path.join(ROOT, 'assets/moisture-monster-scripts/moisture-monster.css'), 'utf8');
+  const js = fs.readFileSync(path.join(ROOT, 'assets/moisture-monster-scripts/moisture-monster.js'), 'utf8');
+  assert.ok(html.includes('pedestal-base'));
+  assert.ok(html.includes('level-pill'));
+  assert.ok(css.includes('.scene-frame.level-2'));
+  assert.ok(js.includes('mm-base-blue.webp'));
+  assert.ok(js.includes('mm-base-green.webp'));
+  assert.ok(js.includes('mm-base-red.webp'));
+  assert.ok(js.includes('mm-v2-normal-jar.webp'));
+  assert.ok(js.includes('STREAK BROKEN! RESTARTING LEVEL'));
+});

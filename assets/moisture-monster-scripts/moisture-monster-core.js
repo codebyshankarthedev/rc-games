@@ -27,6 +27,13 @@
       'assets/moisture-monster-assets/mm-page-4-main-gameplay-page/mm-closed-lid.webp',
       'assets/moisture-monster-assets/mm-page-4-main-gameplay-page/mm-normal-jar.webp',
       'assets/moisture-monster-assets/mm-page-4-main-gameplay-page/mm-contaminated-jar.webp',
+      'assets/moisture-monster-assets/mm-page-4-main-gameplay-page/mm-base-blue.webp',
+      'assets/moisture-monster-assets/mm-page-4-main-gameplay-page/mm-base-green.webp',
+      'assets/moisture-monster-assets/mm-page-4-main-gameplay-page/mm-base-red.webp',
+      'assets/moisture-monster-assets/mm-page-4-main-gameplay-page/mm-v2-normal-jar.webp',
+      'assets/moisture-monster-assets/mm-page-4-main-gameplay-page/mm-v2-contaminated-jar.webp',
+      'assets/moisture-monster-assets/mm-page-4-main-gameplay-page/mm-v2-open-lid.webp',
+      'assets/moisture-monster-assets/mm-page-4-main-gameplay-page/mm-v2-closed-lid.webp',
       'assets/moisture-monster-assets/gif/bacteria gif/water fly.gif',
       'assets/moisture-monster-assets/gif/bacteria gif/monster-front.png',
       'assets/moisture-monster-assets/gif/container gif/Happy.gif',
@@ -117,8 +124,10 @@
     }
 
     const questions = pool.slice(0, TOTAL_QUESTIONS);
+    const level = Number(opts.level) === 2 ? 2 : 1;
 
     return {
+      level,
       questions,
       currentIndex: 0,
       timeLeft: QUESTION_TIME_LIMIT,
@@ -275,6 +284,14 @@
     };
   }
 
+  function getNextLevel(state) {
+    if (!state) return 1;
+    if (state.level === 1 && state.correctCount >= state.questions.length && state.contaminatedCount === 0) {
+      return 2;
+    }
+    return state.level || 1;
+  }
+
   return {
     QUESTION_TIME_LIMIT,
     TOTAL_QUESTIONS,
@@ -282,6 +299,7 @@
     ASSET_MANIFEST,
     DEFAULT_QUESTIONS,
     createSession,
+    getNextLevel,
     getCurrentQuestion,
     submitAnswer,
     tickTimer,
