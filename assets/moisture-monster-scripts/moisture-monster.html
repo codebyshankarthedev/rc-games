@@ -5,10 +5,13 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#081a38">
   <title>Moisture Monster — Hygroscopic Defense | RC Games</title>
-  <link rel="stylesheet" href="moisture-monster.css?v=39">
+  <link rel="stylesheet" href="moisture-monster.css?v=64">
 </head>
 <body>
   <!-- Blocking Rotate-to-Portrait Overlay (Mobile Landscape Mode) -->
@@ -41,6 +44,7 @@
       <button type="button" class="corner-pill icon-only" id="btn-global-close" aria-label="Close">✕</button>
       <div class="corner-right">
         <button type="button" class="corner-pill icon-only" id="btn-global-mute" aria-label="Toggle Sound">🔊</button>
+        <button type="button" class="corner-pill icon-only" id="btn-global-fullscreen" aria-label="Toggle Fullscreen" title="Toggle Fullscreen">⛶</button>
       </div>
     </div>
 
@@ -63,6 +67,58 @@
 
           <button type="button" class="btn-next-img hidden" id="btn-start-game" aria-label="Next">
             <img src="../moisture-monster-assets/mm-next-button.webp" alt="Next">
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PAGE 2: DEMO SLIDES (SHOWN ONCE AUTOMATICALLY, REPLAYABLE FROM HOME)
+         ==================================================================== -->
+    <section class="screen" id="screen-demo" aria-label="How to Play Demo">
+      <div class="scene-frame demo-frame">
+        <img src="../moisture-monster-assets/mm-page-2-demo/mm-demo-2-1.webp" alt="Moisture Monster Demo" class="demo-slide-img" id="demo-slide-img">
+        <div class="demo-bottom-bar">
+          <div class="demo-dots" id="demo-dots" aria-label="Slide progress">
+            <span class="demo-dot active"></span>
+            <span class="demo-dot"></span>
+            <span class="demo-dot"></span>
+            <span class="demo-dot"></span>
+            <span class="demo-dot"></span>
+          </div>
+          <div class="demo-nav-row">
+            <button type="button" class="btn-next-img demo-next-btn" id="btn-demo-next" aria-label="Next Slide">
+              <img src="../moisture-monster-assets/mm-next-button.webp" alt="Next">
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PAGE 3: HOME PAGE (LEVEL 1 & LEVEL 2 SELECTOR + DEMO + PLAY)
+         ==================================================================== -->
+    <section class="screen" id="screen-home" aria-label="Level Select Home">
+      <div class="scene-frame home-frame">
+        <div class="home-bg"></div>
+
+        <div class="home-levels">
+          <div class="home-level-card" id="btn-select-level-1" aria-label="Level 1 — 10 Questions">
+            <img src="../moisture-monster-assets/mm-page-3-home-page/mm-level-1-panel.webp" alt="Level 1 — 10 Questions" class="home-level-img">
+          </div>
+
+          <div class="home-level-card is-locked" id="btn-select-level-2" aria-label="Level 2 — 10 Questions">
+            <img src="../moisture-monster-assets/mm-page-3-home-page/mm-level-2-panel.webp" alt="Level 2 — 10 Questions" class="home-level-img">
+            <img src="../moisture-monster-assets/mm-page-3-home-page/mm-lock.webp" alt="Locked" class="home-lock-img" id="home-level-2-lock">
+          </div>
+        </div>
+
+        <div class="home-actions">
+          <button type="button" class="img-action-btn home-demo-btn" id="btn-home-demo" aria-label="Watch Demo">
+            <img src="../moisture-monster-assets/mm-page-3-home-page/mm-demo-button.webp" alt="Demo">
+          </button>
+          <button type="button" class="img-action-btn home-play-btn" id="btn-home-play" aria-label="Play Selected Level">
+            <img src="../moisture-monster-assets/mm-play-button.webp" alt="Play">
           </button>
         </div>
       </div>
@@ -171,9 +227,6 @@
 
           <div class="jar-assembly" id="jar-assembly">
             <img src="../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-open-lid.webp" alt="Jar Lid" class="jar-lid open" id="jar-lid">
-            <div class="lid-dropzone" id="lid-dropzone" aria-label="Drop answer on lid">
-              <span class="lid-dropzone-q" id="lid-dropzone-q">?</span>
-            </div>
             <img src="../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-normal-jar.webp" alt="Sample Jar" class="jar-body" id="jar-body">
             <img src="../moisture-monster-assets/gif/container gif/Shocked.gif" alt="Jar Expression" class="jar-mood" id="jar-mood">
 
@@ -217,6 +270,73 @@
     </section>
 
     <!-- ====================================================================
+         PAGE 5: LEVEL FAILED (WRONG ANSWER OR TIME'S UP)
+         ==================================================================== -->
+    <section class="screen" id="screen-failed" aria-label="Level Failed">
+      <div class="scene-frame failed-frame">
+        <div class="gameplay-bg"></div>
+
+        <img src="../moisture-monster-assets/mm-page-5-pop-ups/mm-level-failed-panel.webp" alt="Level Failed" class="failed-header-img">
+        <img src="../moisture-monster-assets/mm-page-5-pop-ups/mm-page-5-1-wrong-answer-panel.webp" alt="Wrong Answer" class="failed-reason-img" id="failed-reason-img">
+
+        <div class="failed-jar-wrap">
+          <img src="../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-base-red.webp" alt="" class="failed-pedestal-img">
+          <div class="failed-jar-box" id="failed-jar-box">
+            <img src="../moisture-monster-assets/mm-page-4-main-gameplay-page/mm-contaminated-jar.webp" alt="Contaminated Jar" class="failed-jar-img" id="failed-jar-img">
+            <img src="../moisture-monster-assets/gif/container gif/Sad.gif?v=45" alt="Crying Jar" class="failed-mood-img">
+          </div>
+        </div>
+
+        <button type="button" class="img-action-btn failed-restart-btn" id="btn-failed-restart" aria-label="Restart Level">
+          <img src="../moisture-monster-assets/mm-page-5-pop-ups/mm-restart-buttom.webp" alt="Restart">
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PAGE 6-1: LEVEL 1 COMPLETE (JAR UPGRADED!)
+         ==================================================================== -->
+    <section class="screen" id="screen-level1-complete" aria-label="Level 1 Complete">
+      <div class="scene-frame complete-frame">
+        <div class="complete-bg complete-bg-1"></div>
+        <div class="complete-rays" aria-hidden="true"></div>
+        <img src="../moisture-monster-assets/mm-page-6-level-complete/mm-page-6-1-jar.webp" alt="Upgraded Jar" class="complete-jar-img complete-jar-1">
+        <button type="button" class="img-action-btn complete-action-btn" id="btn-l1-play-next" aria-label="Play Level 2">
+          <img src="../moisture-monster-assets/mm-play-button.webp" alt="Play">
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PAGE 6-2: LEVEL 2 COMPLETE (10/10 CORRECT)
+         ==================================================================== -->
+    <section class="screen" id="screen-level2-complete" aria-label="Level 2 Complete">
+      <div class="scene-frame complete-frame">
+        <div class="complete-bg complete-bg-2"></div>
+        <div class="complete-rays" aria-hidden="true"></div>
+        <img src="../moisture-monster-assets/mm-page-6-level-complete/mm-page-6-2-jar.webp" alt="Master Jar" class="complete-jar-img complete-jar-2">
+        <button type="button" class="img-action-btn complete-action-btn" id="btn-l2-next" aria-label="Claim Star">
+          <img src="../moisture-monster-assets/mm-next-button.webp" alt="Next">
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PAGE 6-3: STAR EARNED (OVERALL STARS X/10)
+         ==================================================================== -->
+    <section class="screen" id="screen-star-earned" aria-label="Star Earned">
+      <div class="scene-frame complete-frame">
+        <div class="complete-bg complete-bg-star"></div>
+        <div class="complete-rays is-gold" aria-hidden="true"></div>
+        <span class="star-earned-count" id="star-earned-count">1/10</span>
+        <img src="../moisture-monster-assets/mm-page-6-level-complete/mm-page-6-2-jar.webp" alt="Master Jar" class="complete-jar-img complete-jar-star">
+        <button type="button" class="img-action-btn complete-action-btn" id="btn-star-play-again" aria-label="Play Again">
+          <img src="../moisture-monster-assets/mm-page-6-level-complete/mm-play-again-button.webp" alt="Play Again">
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
          FINAL SCOREBOARD (AFTER 10 QUESTIONS — 2-COLUMN LANDSCAPE DASHBOARD)
          ==================================================================== -->
     <section class="screen" id="screen-scoreboard" aria-label="Final Scoreboard">
@@ -252,8 +372,8 @@
     </section>
   </main>
 
-  <script src="moisture-monster-core.js?v=39"></script>
-  <script src="moisture-monster-audio.js?v=39"></script>
-  <script src="moisture-monster.js?v=39"></script>
+  <script src="moisture-monster-core.js?v=73"></script>
+  <script src="moisture-monster-audio.js?v=70"></script>
+  <script src="moisture-monster.js?v=73"></script>
 </body>
 </html>

@@ -34,10 +34,16 @@
         main: 'assets/moisture-monster-assets/audio/bgm.mp3'
       };
       this.sfxTracks = {
-        happy: 'assets/moisture-monster-assets/audio/happy.mp3',
-        sad: 'assets/moisture-monster-assets/audio/sad.mp3',
-        shocked1: 'assets/moisture-monster-assets/audio/shocked-1.mp3',
-        shocked2: 'assets/moisture-monster-assets/audio/shocked-2.mp3'
+        tickCorrect: 'assets/moisture-monster-assets/audio/happy.mp3',
+        crossWrong: 'assets/moisture-monster-assets/audio/sad.mp3',
+        correctFall: 'assets/moisture-monster-assets/audio/Correct-1-Moisturefall.mp3',
+        correctHappy: 'assets/moisture-monster-assets/audio/Correct-2-Happy.mp3',
+        wrongEnter: 'assets/moisture-monster-assets/audio/Wrong-1-Moisturegetinjar.mp3',
+        wrongReaction: 'assets/moisture-monster-assets/audio/Wrong-2-Moisturereaction.mp3',
+        wrongSmoke: 'assets/moisture-monster-assets/audio/Wrong-3-Smoke.mp3',
+        wrongCry: 'assets/moisture-monster-assets/audio/Wrong-4-Cry.mp3',
+        happy: 'assets/moisture-monster-assets/audio/Correct-2-Happy.mp3',
+        sad: 'assets/moisture-monster-assets/audio/Wrong-4-Cry.mp3'
       };
 
       this.sfxPool = {};
@@ -65,8 +71,31 @@
         if (this.unlocked) return;
         this.unlocked = true;
         if (this.currentBgm && !this.muted && this.currentBgm.paused) {
-          this.currentBgm.play().catch(() => {});
+          this.currentBgm.play().catch(() => { });
         }
+        // Prime SFX elements on first user gesture so iOS Safari plays happy/sad with zero delay
+        Object.values(this.sfxPool).forEach((pool) => {
+          pool.forEach((a) => {
+            try {
+              const prevVol = a.volume;
+              a.volume = 0;
+              const p = a.play();
+              if (p && typeof p.then === 'function') {
+                p.then(() => {
+                  a.pause();
+                  a.currentTime = 0;
+                  a.volume = prevVol;
+                }).catch(() => {
+                  a.volume = prevVol;
+                });
+              } else {
+                a.pause();
+                a.currentTime = 0;
+                a.volume = prevVol;
+              }
+            } catch (e) { }
+          });
+        });
         ['pointerdown', 'touchstart', 'keydown'].forEach((evt) => {
           window.removeEventListener(evt, unlock, { capture: true });
         });
@@ -84,7 +113,7 @@
       if (this.activeAudio) {
         this.activeAudio.volume = this.muted ? 0 : this.sfxVolume;
         if (this.muted) {
-          try { this.activeAudio.pause(); } catch (e) {}
+          try { this.activeAudio.pause(); } catch (e) { }
         }
       }
       return this.muted;
@@ -99,7 +128,7 @@
           try {
             a.pause();
             a.currentTime = 0;
-          } catch (e) {}
+          } catch (e) { }
         });
       });
       this.activeAudio = null;
@@ -115,7 +144,7 @@
         try {
           this.currentBgm.pause();
           this.currentBgm.currentTime = 0;
-        } catch (e) {}
+        } catch (e) { }
       }
 
       try {
@@ -124,8 +153,8 @@
         a.volume = this.muted ? 0 : this.bgmVolume;
         this.currentBgm = a;
         this.currentTrack = name;
-        a.play().catch(() => {});
-      } catch (e) {}
+        a.play().catch(() => { });
+      } catch (e) { }
     }
 
     playSfx(key, maxDurationMs) {
@@ -138,7 +167,7 @@
         a.currentTime = 0;
         a.volume = this.sfxVolume;
         this.activeAudio = a;
-        a.play().catch(() => {});
+        a.play().catch(() => { });
 
         if (typeof maxDurationMs === 'number' && maxDurationMs > 120) {
           this.fadeTimer = setTimeout(() => {
@@ -149,12 +178,12 @@
               try {
                 a.pause();
                 a.currentTime = 0;
-              } catch (e) {}
+              } catch (e) { }
               this.activeAudio = null;
             }
           }, maxDurationMs);
         }
-      } catch (e) {}
+      } catch (e) { }
     }
   }
 

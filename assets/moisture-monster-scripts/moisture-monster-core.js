@@ -1,5 +1,5 @@
 /**
- * Moisture Monster — Core Q&A & 4-Second Contamination Engine (Zero DOM dependencies)
+ * Moisture Monster — Core Q&A & 7-Second Contamination Engine (Zero DOM dependencies)
  */
 (function (root, factory) {
   const api = factory();
@@ -10,15 +10,39 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const QUESTION_TIME_LIMIT = 6.0;
+  const QUESTION_TIME_LIMIT = 7.0;
   const TOTAL_QUESTIONS = 10;
+  const DAILY_STAR_LIMIT = 3;
+  const MAX_OVERALL_STARS = 10;
   const SAVE_KEY = 'rc_moisture_monster_save_v1';
 
   const ASSET_MANIFEST = {
     images: [
       'assets/moisture-monster-assets/mm-page-1-title-page/mm-page-1-title-page-bg.webp',
       'assets/moisture-monster-assets/mm-next-button.webp',
+      'assets/moisture-monster-assets/mm-play-button.webp',
+      'assets/moisture-monster-assets/mm-page-2-demo/mm-demo-2-1.webp',
+      'assets/moisture-monster-assets/mm-page-2-demo/mm-demo-2-2.webp',
+      'assets/moisture-monster-assets/mm-page-2-demo/mm-demo-2-3.webp',
+      'assets/moisture-monster-assets/mm-page-2-demo/mm-demo-2-4.webp',
+      'assets/moisture-monster-assets/mm-page-2-demo/mm-demo-2-5.webp',
+      'assets/moisture-monster-assets/mm-page-3-home-page/mm-page-3-home-page-bg.webp',
+      'assets/moisture-monster-assets/mm-page-3-home-page/mm-level-1-panel.webp',
+      'assets/moisture-monster-assets/mm-page-3-home-page/mm-level-2-panel.webp',
+      'assets/moisture-monster-assets/mm-page-3-home-page/mm-lock.webp',
+      'assets/moisture-monster-assets/mm-page-3-home-page/mm-demo-button.webp',
       'assets/moisture-monster-assets/mm-page-4-main-gameplay-page/mm-page-4-gameplay-bg.webp',
+      'assets/moisture-monster-assets/mm-page-5-pop-ups/mm-level-failed-panel.webp',
+      'assets/moisture-monster-assets/mm-page-5-pop-ups/mm-page-5-1-wrong-answer-panel.webp',
+      'assets/moisture-monster-assets/mm-page-5-pop-ups/mm-page-5-2-time-up-panel.webp',
+      'assets/moisture-monster-assets/mm-page-5-pop-ups/mm-restart-buttom.webp',
+      'assets/moisture-monster-assets/mm-page-6-level-complete/mm-page-6-1-level-1-complete-bg.webp',
+      'assets/moisture-monster-assets/mm-page-6-level-complete/mm-page-6-1-jar.webp',
+      'assets/moisture-monster-assets/mm-page-6-level-complete/mm-page-6-2-level-2-complete-bg.webp',
+      'assets/moisture-monster-assets/mm-page-6-level-complete/mm-page-6-2-jar.webp',
+      'assets/moisture-monster-assets/mm-page-6-level-complete/mm-page-6-3-star-earned-bg.webp',
+      'assets/moisture-monster-assets/mm-page-6-level-complete/mm-page-6-4-star-already-earned-bg.webp',
+      'assets/moisture-monster-assets/mm-page-6-level-complete/mm-play-again-button.webp',
       'assets/moisture-monster-assets/mm-page-4-main-gameplay-page/mm-no-of-questions-panel.webp',
       'assets/moisture-monster-assets/mm-page-4-main-gameplay-page/mm-question-panel.webp',
       'assets/moisture-monster-assets/mm-page-4-main-gameplay-page/mm-answer-panel-1.webp',
@@ -36,16 +60,26 @@
       'assets/moisture-monster-assets/mm-page-4-main-gameplay-page/mm-v2-closed-lid.webp',
       'assets/moisture-monster-assets/gif/bacteria gif/water fly.gif',
       'assets/moisture-monster-assets/gif/bacteria gif/monster-front.png',
-      'assets/moisture-monster-assets/gif/container gif/Happy.gif',
-      'assets/moisture-monster-assets/gif/container gif/Sad.gif',
+      'assets/moisture-monster-assets/gif/bacteria gif/Red-Side.gif',
+      'assets/moisture-monster-assets/gif/bacteria gif/Orange-Side.gif',
+      'assets/moisture-monster-assets/gif/bacteria gif/Yellow-Side.gif',
+      'assets/moisture-monster-assets/gif/bacteria gif/Red-top.gif',
+      'assets/moisture-monster-assets/gif/bacteria gif/Orange-top.gif',
+      'assets/moisture-monster-assets/gif/bacteria gif/Yellow-top.gif',
+      'assets/moisture-monster-assets/gif/container gif/Happy.gif?v=45',
+      'assets/moisture-monster-assets/gif/container gif/Sad.gif?v=45',
       'assets/moisture-monster-assets/gif/container gif/Shocked.gif'
     ],
     audio: [
       'assets/moisture-monster-assets/audio/bgm.mp3',
       'assets/moisture-monster-assets/audio/happy.mp3',
       'assets/moisture-monster-assets/audio/sad.mp3',
-      'assets/moisture-monster-assets/audio/shocked-1.mp3',
-      'assets/moisture-monster-assets/audio/shocked-2.mp3'
+      'assets/moisture-monster-assets/audio/Correct-1-Moisturefall.mp3',
+      'assets/moisture-monster-assets/audio/Correct-2-Happy.mp3',
+      'assets/moisture-monster-assets/audio/Wrong-1-Moisturegetinjar.mp3',
+      'assets/moisture-monster-assets/audio/Wrong-2-Moisturereaction.mp3',
+      'assets/moisture-monster-assets/audio/Wrong-3-Smoke.mp3',
+      'assets/moisture-monster-assets/audio/Wrong-4-Cry.mp3'
     ]
   };
 
@@ -100,37 +134,55 @@
     };
   }
 
+  function getQuestionTimeLimit(index, total) {
+    const len = Math.max(1, Number(total) || TOTAL_QUESTIONS);
+    if (index === len - 1) return 5.0;
+    if (index === len - 2) return 6.0;
+    return QUESTION_TIME_LIMIT;
+  }
+
   function createSession(options) {
     const opts = options || {};
     const customQuestions = Array.isArray(opts.questions) && opts.questions.length > 0
       ? opts.questions
       : DEFAULT_QUESTIONS;
 
-    const pool = customQuestions.map((q, idx) => toBinaryQuestion({
-      id: q.id || idx + 1,
-      question: q.question,
-      choices: { ...q.choices },
-      answer: q.answer,
-      explanation: q.explanation || ''
-    }, Boolean(opts.deterministic)));
+    const excludeSet = new Set(Array.isArray(opts.excludeIds) ? opts.excludeIds : []);
 
-    if (!opts.deterministic) {
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        const tmp = pool[i];
-        pool[i] = pool[j];
-        pool[j] = tmp;
+    const makePool = (list) => {
+      const mapped = list.map((q, idx) => toBinaryQuestion({
+        id: q.id || idx + 1,
+        question: q.question,
+        choices: { ...q.choices },
+        answer: q.answer,
+        explanation: q.explanation || ''
+      }, Boolean(opts.deterministic)));
+
+      if (!opts.deterministic) {
+        for (let i = mapped.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = mapped[i];
+          mapped[i] = mapped[j];
+          mapped[j] = tmp;
+        }
       }
-    }
+      return mapped;
+    };
+
+    const freshList = customQuestions.filter((q) => !excludeSet.has(q.id));
+    const fallbackList = customQuestions.filter((q) => excludeSet.has(q.id));
+    const pool = [...makePool(freshList), ...makePool(fallbackList)];
 
     const questions = pool.slice(0, TOTAL_QUESTIONS);
     const level = Number(opts.level) === 2 ? 2 : 1;
+    const initialLimit = getQuestionTimeLimit(0, questions.length);
 
     return {
       level,
       questions,
       currentIndex: 0,
-      timeLeft: QUESTION_TIME_LIMIT,
+      questionTimeLimit: initialLimit,
+      timeLeft: initialLimit,
       bottleState: 'open', // 'open' | 'sealed' | 'contaminated'
       score: 0,
       correctCount: 0,
@@ -163,7 +215,8 @@
       state.correctCount += 1;
       state.streak += 1;
       state.bestStreak = Math.max(state.bestStreak, state.streak);
-      const speedBonus = Math.round((Math.max(0, state.timeLeft) / QUESTION_TIME_LIMIT) * 100);
+      const activeLimit = state.questionTimeLimit || QUESTION_TIME_LIMIT;
+      const speedBonus = Math.round((Math.max(0, state.timeLeft) / activeLimit) * 100);
       const streakBonus = (state.streak - 1) * 20;
       const points = 100 + speedBonus + streakBonus;
       state.score += points;
@@ -228,7 +281,8 @@
       return { finished: true };
     }
     state.bottleState = 'open';
-    state.timeLeft = QUESTION_TIME_LIMIT;
+    state.questionTimeLimit = getQuestionTimeLimit(state.currentIndex, state.questions.length);
+    state.timeLeft = state.questionTimeLimit;
     return { finished: false, currentIndex: state.currentIndex };
   }
 
@@ -246,7 +300,59 @@
       bestStars: 0,
       bestCorrect: 0,
       gamesPlayed: 0,
-      muted: false
+      muted: false,
+      demoSeen: false,
+      level2Unlocked: false,
+      level1QuestionIds: [],
+      overallStars: 0,
+      dailyStarDate: '',
+      dailyStarsEarned: 0
+    };
+  }
+
+  function getTodayKey(nowDate) {
+    const d = nowDate instanceof Date ? nowDate : new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function awardDailyStar(save, nowDate) {
+    const base = { ...getDefaultSaveData(), ...(save || {}) };
+    const today = getTodayKey(nowDate);
+    const sameDay = base.dailyStarDate === today;
+    const prevDaily = sameDay ? Math.max(0, Number(base.dailyStarsEarned) || 0) : 0;
+    const prevOverall = Math.max(0, Number(base.overallStars) || 0);
+
+    if (prevDaily >= DAILY_STAR_LIMIT || prevOverall >= MAX_OVERALL_STARS) {
+      const updated = {
+        ...base,
+        dailyStarDate: today,
+        dailyStarsEarned: prevDaily,
+        overallStars: Math.min(MAX_OVERALL_STARS, prevOverall)
+      };
+      return {
+        awarded: false,
+        limitReached: true,
+        dailyStarsEarned: updated.dailyStarsEarned,
+        overallStars: updated.overallStars,
+        save: updated
+      };
+    }
+
+    const updated = {
+      ...base,
+      dailyStarDate: today,
+      dailyStarsEarned: prevDaily + 1,
+      overallStars: Math.min(MAX_OVERALL_STARS, prevOverall + 1)
+    };
+    return {
+      awarded: true,
+      limitReached: false,
+      dailyStarsEarned: updated.dailyStarsEarned,
+      overallStars: updated.overallStars,
+      save: updated
     };
   }
 
@@ -295,9 +401,12 @@
   return {
     QUESTION_TIME_LIMIT,
     TOTAL_QUESTIONS,
+    DAILY_STAR_LIMIT,
+    MAX_OVERALL_STARS,
     SAVE_KEY,
     ASSET_MANIFEST,
     DEFAULT_QUESTIONS,
+    getQuestionTimeLimit,
     createSession,
     getNextLevel,
     getCurrentQuestion,
@@ -306,6 +415,8 @@
     nextQuestion,
     calculateStars,
     getDefaultSaveData,
+    getTodayKey,
+    awardDailyStar,
     loadSaveData,
     saveGameData,
     recordRunResult
