@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 96" width="220" height="96">
+  <rect width="220" height="96" rx="12" fill="#210b19" stroke="#f43f5e" stroke-opacity="0.5"/>
+  <path d="M18 68 L42 68 L52 34 L62 68 L80 68" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round"/>
+  <path d="M84 68 L98 22 L112 68" fill="none" stroke="#f43f5e" stroke-width="3" stroke-dasharray="4 3"/>
+  <line x1="88" y1="28" x2="110" y2="52" stroke="#fca5a5" stroke-width="3"/>
+  <line x1="110" y1="28" x2="88" y2="52" stroke="#fca5a5" stroke-width="3"/>
+  <rect x="126" y="22" width="76" height="50" rx="6" fill="#3b0714" stroke="#fb7185" stroke-width="1.5"/>
+  <text x="164" y="43" text-anchor="middle" fill="#fecaca" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="900">483 RISK</text>
+  <text x="164" y="60" text-anchor="middle" fill="#fda4af" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700">PEAK DELETED</text>
+</svg>

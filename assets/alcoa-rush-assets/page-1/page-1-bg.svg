@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#040b1e"/>
+      <stop offset="50%" stop-color="#0b1c3d"/>
+      <stop offset="100%" stop-color="#061229"/>
+    </linearGradient>
+    <radialGradient id="glowCyan" cx="50%" cy="46%" r="55%">
+      <stop offset="0%" stop-color="#00d2d3" stop-opacity="0.34"/>
+      <stop offset="60%" stop-color="#2563eb" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#040b1e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="50%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#38bdf8" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="url(#bgGrad)"/>
+  <rect width="800" height="500" fill="url(#grid)"/>
+  <rect width="800" height="500" fill="url(#glowCyan)"/>
+
+  <!-- Background HPLC Chromatogram Wave -->
+  <path d="M0 350 L110 350 L132 344 L148 255 L162 346 L210 348 L225 322 L240 348 L320 348 L342 185 L358 346 L425 346 L444 265 L462 348 L535 348 L552 210 L570 348 L650 348 L672 285 L688 349 L800 349" fill="none" stroke="#00d2d3" stroke-opacity="0.28" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Conveyor Track Silhouette -->
+  <rect x="60" y="385" width="680" height="36" rx="18" fill="#0f254a" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="2.5"/>
+  <g fill="#38bdf8" fill-opacity="0.65">
+    <circle cx="95" cy="403" r="8"/><circle cx="155" cy="403" r="8"/><circle cx="215" cy="403" r="8"/>
+    <circle cx="275" cy="403" r="8"/><circle cx="335" cy="403" r="8"/><circle cx="395" cy="403" r="8"/>
+    <circle cx="455" cy="403" r="8"/><circle cx="515" cy="403" r="8"/><circle cx="575" cy="403" r="8"/>
+    <circle cx="635" cy="403" r="8"/><circle cx="695" cy="403" r="8"/>
+  </g>
+
+  <!-- Central Lab Record + Stamps -->
+  <g transform="translate(245, 75)">
+    <rect x="0" y="0" width="310" height="250" rx="18" fill="#0f1f40" stroke="#38bdf8" stroke-width="3"/>
+    <rect x="16" y="16" width="278" height="34" rx="8" fill="#173262"/>
+    <text x="32" y="39" fill="#7dd3fc" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="800">BATCH RECORD #409-EU</text>
+    <rect x="20" y="68" width="270" height="16" rx="4" fill="#1e3a6e"/>
+    <rect x="20" y="96" width="220" height="14" rx="4" fill="#1e3a6e"/>
+    <rect x="20" y="122" width="250" height="14" rx="4" fill="#1e3a6e"/>
+    <rect x="20" y="152" width="175" height="28" rx="6" fill="#0c4a6e" stroke="#00d2d3" stroke-width="1.5"/>
+    <text x="34" y="171" fill="#a5f3fc" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="800">ALCOA+ SENTINEL</text>
+
+    <!-- Red Violation Stamp -->
+    <g transform="translate(185, 130) rotate(-14)">
+      <rect x="0" y="0" width="130" height="44" rx="8" fill="#7f1d1d" fill-opacity="0.88" stroke="#f87171" stroke-width="3"/>
+      <text x="65" y="28" text-anchor="middle" fill="#fecaca" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="900">483 HOLD!</text>
+    </g>
+
+    <!-- Green Export Verified Stamp -->
+    <g transform="translate(14, 194) rotate(4)">
+      <rect x="0" y="0" width="142" height="40" rx="8" fill="#064e3b" fill-opacity="0.92" stroke="#34d399" stroke-width="2.5"/>
+      <text x="71" y="26" text-anchor="middle" fill="#a7f3d0" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="900">✓ US / EU OK</text>
+    </g>
+  </g>
+
+  <!-- ALCOA+ Badge Pills -->
+  <g transform="translate(150, 22)" font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-size="18" text-anchor="middle">
+    <circle cx="40" cy="24" r="22" fill="#0e7490" stroke="#22d3ee" stroke-width="2.5"/><text x="40" y="30" fill="#fff">A</text>
+    <circle cx="115" cy="24" r="22" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><text x="115" y="30" fill="#fff">L</text>
+    <circle cx="190" cy="24" r="22" fill="#6d28d9" stroke="#a78bfa" stroke-width="2.5"/><text x="190" y="30" fill="#fff">C</text>
+    <circle cx="265" cy="24" r="22" fill="#be123c" stroke="#fb7185" stroke-width="2.5"/><text x="265" y="30" fill="#fff">O</text>
+    <circle cx="340" cy="24" r="22" fill="#047857" stroke="#34d399" stroke-width="2.5"/><text x="340" y="30" fill="#fff">A</text>
+    <circle cx="425" cy="24" r="24" fill="#b45309" stroke="url(#goldGrad)" stroke-width="3"/><text x="425" y="31" fill="#fef08a" font-size="22">+</text>
+  </g>
+
+  <!-- US / EU Shield Seal -->
+  <path d="M735 30 L775 44 L775 76 C775 102 755 118 735 128 C715 118 695 102 695 76 L695 44 Z" fill="#0c4a6e" stroke="url(#goldGrad)" stroke-width="3"/>
+  <text x="735" y="76" text-anchor="middle" fill="#fde047" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="900">US/EU</text>
+  <text x="735" y="95" text-anchor="middle" fill="#e0f2fe" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="800">GMP</text>
+</svg>

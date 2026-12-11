@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#061024">
+  <title>ALCOA+ Audit Rush — Pharma Data Integrity | RC Games</title>
+  <link rel="stylesheet" href="alcoa-rush.css?v=1">
+</head>
+<body>
+  <div class="global-actions" id="global-actions">
+    <button type="button" class="icon-btn" id="btn-rules" title="ALCOA+ Rules & Principles" aria-label="Open Rules">?</button>
+    <button type="button" class="icon-btn" id="btn-mute" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+    <button type="button" class="icon-btn" id="btn-back" title="Exit to Gallery" aria-label="Exit">✕</button>
+  </div>
+
+  <main class="stage" id="app-stage">
+    <!-- PAGE 1: LANDING & PRELOADER -->
+    <section class="screen active" id="screen-landing" aria-label="Title Screen">
+      <div class="landing-bg"></div>
+      <div class="landing-card">
+        <img src="../alcoa-rush-assets/page-1/emblem.svg" alt="ALCOA+ Sentinel Shield" class="hero-emblem">
+        <span class="pill-tag">US-FDA / EU GMP DATA INTEGRITY</span>
+        <h1 class="hero-title">ALCOA+ AUDIT RUSH</h1>
+        <p class="hero-subtitle">Inspect live pharma unit-operation records on the export belt. Approve clean data, quarantine ALCOA+ breaches before FDA 483s strike!</p>
+
+        <div class="stat-strip">
+          <div class="stat-chip"><span>Best Score</span><strong id="home-best-score">0</strong></div>
+          <div class="stat-chip"><span>Total Stars</span><strong id="home-total-stars">0 / 18 ★</strong></div>
+          <div class="stat-chip"><span>Breaches Caught</span><strong id="home-catches">0</strong></div>
+        </div>
+
+        <div class="preloader-box" id="preloader-box">
+          <div class="preloader-row"><span>Loading GMP Records &amp; Lab Assets</span><span id="preloader-pct">0%</span></div>
+          <div class="preloader-track"><div class="preloader-fill" id="preloader-fill"></div></div>
+        </div>
+
+        <div class="cta-row hidden" id="landing-ctas">
+          <button type="button" class="btn-primary btn-lg" id="btn-launch-shifts">▶ Inspect Shifts</button>
+          <button type="button" class="btn-secondary" id="btn-open-briefing">📋 ALCOA+ Briefing</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: BRIEFING & VIOLATIONS GUIDE -->
+    <section class="screen" id="screen-briefing" aria-label="ALCOA+ Briefing">
+      <div class="panel-shell">
+        <header class="panel-header">
+          <div>
+            <span class="pill-tag">INSPECTOR HANDBOOK</span>
+            <h2>ALCOA+ &amp; Common Data Integrity Breaches</h2>
+          </div>
+          <button type="button" class="btn-secondary" id="btn-brief-back">← Title</button>
+        </header>
+
+        <div class="brief-grid">
+          <article class="brief-card">
+            <img src="../alcoa-rush-assets/page-2/principles-guide.svg" alt="ALCOA+ Principles">
+            <h3>1. Know ALCOA+</h3>
+            <p><strong>A</strong>ttributable · <strong>L</strong>egible · <strong>C</strong>ontemporaneous · <strong>O</strong>riginal · <strong>A</strong>ccurate · <strong>+</strong> Complete, Consistent, Enduring, Available.</p>
+          </article>
+          <article class="brief-card">
+            <img src="../alcoa-rush-assets/page-2/violations-guide.svg" alt="8 Common Violations">
+            <h3>2. Spot the 8 Violations</h3>
+            <p>Delayed memory logs, shared analyst logins, untraceable overwrites, deleted chromatograms, smudges, spec-fitting, missing sign/date, missing raw data.</p>
+          </article>
+          <article class="brief-card">
+            <img src="../alcoa-rush-assets/page-2/swipe-guide.svg" alt="Swipe or Tap Controls">
+            <h3>3. Approve vs Quarantine</h3>
+            <p>Swipe <strong>Right (✅)</strong> or tap Approve for compliant records. Swipe <strong>Left (🚨)</strong> or tap Quarantine on breaches before they hit the US/EU Export Chute!</p>
+          </article>
+          <article class="brief-card">
+            <img src="../alcoa-rush-assets/page-2/capa-guide.svg" alt="CAPA Tag Bonus">
+            <h3>4. Tag CAPA for 2× Surge</h3>
+            <p>After quarantining a breach, tap the matching <strong>ALCOA+ Principle</strong> within 3.2s for <strong>+150 × Combo</strong> and shield/freeze power!</p>
+          </article>
+        </div>
+
+        <footer class="panel-footer">
+          <button type="button" class="btn-primary btn-lg" id="btn-brief-to-shifts">Choose Plant Shift →</button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- PAGE 3: SHIFT & UNIT OPERATION SELECTOR -->
+    <section class="screen" id="screen-shifts" aria-label="Plant Shifts">
+      <div class="panel-shell">
+        <header class="panel-header">
+          <div>
+            <span class="pill-tag">PREMISES UNIT OPERATIONS</span>
+            <h2>Select Audit Shift</h2>
+          </div>
+          <div class="header-btns">
+            <button type="button" class="btn-secondary" id="btn-shifts-briefing">📋 Briefing</button>
+            <button type="button" class="btn-secondary" id="btn-shifts-home">← Title</button>
+          </div>
+        </header>
+
+        <div class="shifts-grid" id="shifts-grid"></div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: LIVE 2D CONVEYOR ARENA -->
+    <section class="screen" id="screen-game" aria-label="Inspection Arena">
+      <div class="game-shell" id="game-shell">
+        <!-- Top Compact HUD -->
+        <header class="game-hud">
+          <div class="hud-left">
+            <span class="shift-badge" id="hud-shift-code">BAL-01</span>
+            <div class="shields-row" id="hud-shields" aria-label="Compliance Shields"></div>
+          </div>
+          <div class="hud-center">
+            <span class="hud-progress" id="hud-progress">1 / 8</span>
+            <span class="surge-pill hidden" id="hud-surge">⚡ 2× AUDIT SURGE</span>
+          </div>
+          <div class="hud-right">
+            <div class="score-box">
+              <span class="score-label">SCORE</span>
+              <strong id="hud-score">0</strong>
+            </div>
+            <span class="combo-pill" id="hud-combo">×1</span>
+            <button type="button" class="hud-btn" id="btn-pause" title="Pause Inspection" aria-label="Pause">⏸</button>
+          </div>
+        </header>
+
+        <!-- Center 2D Conveyor Canvas + Interactive Swipe Card -->
+        <div class="arena-wrap" id="arena-wrap">
+          <canvas id="lab-canvas" aria-label="Conveyor Inspection Belt"></canvas>
+
+          <div class="feedback-toast hidden" id="feedback-toast" role="status" aria-live="polite"></div>
+
+          <!-- Interactive Swipeable Document Card -->
+          <div class="record-card" id="record-card">
+            <div class="drag-tint tint-approve" id="tint-approve">✅ APPROVE EXPORT</div>
+            <div class="drag-tint tint-reject" id="tint-reject">🚨 QUARANTINE!</div>
+            <div class="stamp-overlay hidden" id="stamp-overlay">STAMP</div>
+
+            <div class="rec-header">
+              <span class="rec-code" id="rec-code">BAL-204</span>
+              <span class="rec-unit" id="rec-unit">Dispensing Booth #02</span>
+            </div>
+            <h3 class="rec-title" id="rec-title">API Tare Weight Log</h3>
+
+            <!-- Dynamic Visual Forensic Clue Graphic -->
+            <div class="rec-clue-box" id="rec-clue-box"></div>
+
+            <div class="rec-fields">
+              <div class="rec-field" data-field="operator" id="field-operator">
+                <span class="f-lbl">WHO</span>
+                <span class="f-val" id="val-operator">—</span>
+              </div>
+              <div class="rec-field" data-field="timeInfo" id="field-timeInfo">
+                <span class="f-lbl">WHEN</span>
+                <span class="f-val" id="val-timeInfo">—</span>
+              </div>
+              <div class="rec-field" data-field="observation" id="field-observation">
+                <span class="f-lbl">DATA</span>
+                <span class="f-val" id="val-observation">—</span>
+              </div>
+              <div class="rec-field" data-field="signStatus" id="field-signStatus">
+                <span class="f-lbl">SIGN</span>
+                <span class="f-val" id="val-signStatus">—</span>
+              </div>
+            </div>
+
+            <div class="belt-bar-wrap" title="Time remaining before reaching Export Gate">
+              <div class="belt-bar-fill" id="belt-bar-fill"></div>
+            </div>
+          </div>
+
+          <!-- Pause Screen Overlay (Only when user presses Pause) -->
+          <div class="pause-panel hidden" id="pause-panel">
+            <h3>INSPECTION PAUSED</h3>
+            <p id="pause-shift-label">Shift 1 — Weighing &amp; Dispensing</p>
+            <div class="pause-btns">
+              <button type="button" class="btn-primary" id="btn-resume">▶ Resume</button>
+              <button type="button" class="btn-secondary" id="btn-restart-shift">↻ Restart Shift</button>
+              <button type="button" class="btn-secondary" id="btn-quit-shifts">📋 Shift Map</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Tactile Control Deck -->
+        <footer class="control-deck" id="control-deck">
+          <!-- Mode 1: Inspecting Decision Deck -->
+          <div class="decision-deck" id="decision-deck">
+            <button type="button" class="act-btn act-quarantine" id="btn-quarantine" title="Quarantine Violation (Left Arrow / A)">
+              <span class="act-icon">🚨</span>
+              <span class="act-text"><strong>QUARANTINE</strong><small>Swipe ←</small></span>
+            </button>
+
+            <div class="booster-col">
+              <button type="button" class="boost-btn" id="btn-freeze" title="Freeze Conveyor Belt (F)">
+                <span>❄️</span><strong id="count-freeze">2</strong>
+              </button>
+              <button type="button" class="boost-btn" id="btn-scan" title="Scan & Highlight Anomaly (Q)">
+                <span>🔍</span><strong id="count-scan">2</strong>
+              </button>
+              <div class="power-meter" title="CAPA Charge toward Bonus Freeze / Shield">
+                <div class="power-fill" id="power-fill"></div>
+              </div>
+            </div>
+
+            <button type="button" class="act-btn act-approve" id="btn-approve" title="Approve Compliant Record (Right Arrow / D)">
+              <span class="act-icon">✅</span>
+              <span class="act-text"><strong>APPROVE</strong><small>Swipe →</small></span>
+            </button>
+          </div>
+
+          <!-- Mode 2: CAPA Pinpoint Selector (Pops cleanly for 3.2s when violation caught) -->
+          <div class="capa-deck hidden" id="capa-deck">
+            <div class="capa-head">
+              <span>🎯 PINPOINT VIOLATED ALCOA+ PRINCIPLE (+150 × COMBO)</span>
+              <div class="capa-timer-track"><div class="capa-timer-fill" id="capa-timer-fill"></div></div>
+            </div>
+            <div class="capa-options" id="capa-options"></div>
+          </div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- PAGE 5 (EMBEDDED OVERLAY): SHIFT AUDIT REPORT -->
+    <section class="screen" id="screen-report" aria-label="Audit Report">
+      <div class="report-shell">
+        <div class="report-left">
+          <span class="pill-tag" id="rep-badge">SHIFT AUDIT COMPLETE</span>
+          <h2 id="rep-title">US / EU Export Certified!</h2>
+          <div class="rep-stars" id="rep-stars">★★★</div>
+
+          <div class="rep-metrics">
+            <div class="rep-stat"><span>Audit Score</span><strong id="rep-score">0</strong></div>
+            <div class="rep-stat"><span>Violations Caught</span><strong class="c-green" id="rep-caught">0</strong></div>
+            <div class="rep-stat"><span>CAPA Nailed</span><strong class="c-gold" id="rep-capa">0</strong></div>
+            <div class="rep-stat"><span>483 Breaches</span><strong class="c-red" id="rep-mistakes">0</strong></div>
+          </div>
+
+          <div class="rep-actions">
+            <button type="button" class="btn-primary btn-lg" id="btn-rep-next">Next Shift ▶</button>
+            <button type="button" class="btn-secondary" id="btn-rep-retry">↻ Retry Shift</button>
+            <button type="button" class="btn-secondary" id="btn-rep-shifts">📋 Shift Map</button>
+          </div>
+        </div>
+
+        <div class="report-right">
+          <h3>Inspection Audit Trail</h3>
+          <div class="audit-list" id="audit-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RULES QUICK MODAL -->
+    <div class="rules-modal hidden" id="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rules-modal-title">
+      <div class="rules-card">
+        <header class="rules-head">
+          <h3 id="rules-modal-title">ALCOA+ Quick Inspection Guide</h3>
+          <button type="button" class="icon-btn" id="btn-close-rules" title="Close Rules" aria-label="Close Rules">✕</button>
+        </header>
+        <div class="rules-body">
+          <p><strong>Goal:</strong> Inspect unit-operation records on the conveyor before they exit to the US/EU shipping gate.</p>
+          <ul>
+            <li><strong>A — Attributable:</strong> Own analyst login, signature &amp; date present.</li>
+            <li><strong>L — Legible:</strong> Sharp, clear, readable numbers (no smudges).</li>
+            <li><strong>C — Contemporaneous:</strong> Logged live, never later from memory.</li>
+            <li><strong>O — Original:</strong> Original raw data retained; single-line strike + reason + initials for corrections.</li>
+            <li><strong>A — Accurate:</strong> True observations; never altered to meet spec.</li>
+            <li><strong>+ Complete · Consistent · Enduring · Available:</strong> Keep failed OOS chromatograms, keep timestamps chronological, avoid fading thermal/scrap notes, ensure raw electronic data is retrievable.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="alcoa-rush-core.js?v=1"></script>
+  <script src="alcoa-rush-audio.js?v=1"></script>
+  <script src="alcoa-rush.js?v=1"></script>
+</body>
+</html>

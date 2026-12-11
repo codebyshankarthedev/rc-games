@@ -304,6 +304,12 @@
       border-color: rgba(56, 189, 248, 0.5);
     }
 
+    .poster-badge.badge-alcoa {
+      background: rgba(16, 185, 129, 0.24);
+      color: #a7f3d0;
+      border-color: rgba(16, 185, 129, 0.52);
+    }
+
     .poster-title {
       font-size: 1.12rem;
       font-weight: 800;
@@ -370,7 +376,7 @@
       <div class="header-controls">
         <input type="search" id="game-search" class="search-input" placeholder="Search games..."
           aria-label="Search games">
-        <span class="game-count-pill" id="game-count-pill">9 Games</span>
+        <span class="game-count-pill" id="game-count-pill">10 Games</span>
       </div>
     </div>
   </header>
@@ -387,7 +393,24 @@
        ==================================================================== -->
   <main class="gallery-section active" id="games">
     <div class="game-gallery">
-      <!-- 1. MOISTURE MONSTER -->
+      <!-- 1. ALCOA+ AUDIT RUSH -->
+      <a class="game-poster poster-alcoa-rush playable-poster" data-category="puzzle"
+        data-title="alcoa plus audit rush pharma data integrity gmp us fda eu inspection violations"
+        href="assets/alcoa-rush-scripts/alcoa-rush.html?v=1&amp;from=games"
+        aria-label="Play ALCOA+ Audit Rush">
+        <div class="poster-card-wrap">
+          <img src="assets/alcoa-rush-assets/page-1/page-1-bg.svg"
+            alt="ALCOA+ Audit Rush" class="poster-card-image">
+          <div class="poster-overlay">
+            <span class="poster-badge badge-alcoa">ALCOA+ Data Integrity</span>
+            <div class="poster-title">ALCOA+ Audit Rush</div>
+            <p class="poster-desc">Inspect live pharma unit-op records on the export belt. Quarantine ALCOA+ breaches before FDA 483s strike!</p>
+            <div class="poster-cta"><span>▶</span> Tap to Play</div>
+          </div>
+        </div>
+      </a>
+
+      <!-- 2. MOISTURE MONSTER -->
       <a class="game-poster poster-moisture-monster playable-poster" data-category="puzzle"
         data-title="moisture monster hygroscopic quiz qa bacteria bottle lab defense"
         href="assets/moisture-monster-scripts/moisture-monster.html?v=1&amp;from=games"
@@ -539,6 +562,20 @@
 
   <!-- Hidden RC Game Gallery for compatibility and testing (no duplicates displayed) -->
   <div id="rc-game-gallery" style="display: none !important;" aria-hidden="true">
+    <a class="game-poster poster-alcoa-rush playable-poster"
+      href="assets/alcoa-rush-scripts/alcoa-rush.html?v=1&amp;from=rc-games"
+      aria-label="Play ALCOA+ Audit Rush">
+      <div class="poster-card-wrap">
+        <img src="assets/alcoa-rush-assets/page-1/page-1-bg.svg"
+          alt="ALCOA+ Audit Rush" class="poster-card-image">
+        <div class="poster-overlay">
+          <span class="poster-badge badge-alcoa">ALCOA+ Data Integrity</span>
+          <div class="poster-title">ALCOA+ Audit Rush</div>
+          <div class="poster-cta"><span>▶</span> Tap to Launch</div>
+        </div>
+      </div>
+    </a>
+
     <a class="game-poster poster-moisture-monster playable-poster"
       href="assets/moisture-monster-scripts/moisture-monster.html?v=1&amp;from=rc-games"
       aria-label="Play Moisture Monster">
