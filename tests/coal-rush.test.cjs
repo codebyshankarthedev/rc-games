@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
-const Core = require('../assets/alcoa-rush-scripts/alcoa-rush-core.js');
+const Core = require('../assets/coal-rush-scripts/coal-rush-core.js');
 
 test('Batch Guardian Asset Manifest: all SVGs, WAVs, and rules .md exist on disk', () => {
   for (const rel of Core.ASSET_MANIFEST.images) {
@@ -17,7 +17,7 @@ test('Batch Guardian Asset Manifest: all SVGs, WAVs, and rules .md exist on disk
     assert.ok(fs.existsSync(p), `Missing WAV audio: ${rel}`);
     assert.ok(fs.statSync(p).size > 44, `Empty WAV audio: ${rel}`);
   }
-  assert.ok(fs.existsSync(path.join(ROOT, 'assets/alcoa-rush-scripts/alcoa-rush-rules.md')));
+  assert.ok(fs.existsSync(path.join(ROOT, 'assets/coal-rush-scripts/coal-rush-rules.md')));
 });
 
 test('Coal-to-Diamond stages, 3 Acts, 5 signature operational moments, and all 8 violations covered', () => {
@@ -79,8 +79,8 @@ test('Dual-path Coal Shortcut vs Diamond Standard mechanics, Biometric booster &
 });
 
 test('Zero-overlay compliance, X-Ray UI elements, and RC Games integration', () => {
-  const html = fs.readFileSync(path.join(ROOT, 'assets/alcoa-rush-scripts/alcoa-rush.html'), 'utf8');
-  const css = fs.readFileSync(path.join(ROOT, 'assets/alcoa-rush-scripts/alcoa-rush.css'), 'utf8');
+  const html = fs.readFileSync(path.join(ROOT, 'assets/coal-rush-scripts/coal-rush.html'), 'utf8');
+  const css = fs.readFileSync(path.join(ROOT, 'assets/coal-rush-scripts/coal-rush.css'), 'utf8');
   const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 
   assert.equal(html.includes('rotate-overlay'), false);

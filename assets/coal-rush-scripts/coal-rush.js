@@ -4,8 +4,8 @@
 (function () {
   'use strict';
 
-  const Core = window.AlcoaRushCore;
-  const AudioMgr = new window.AlcoaRushAudio();
+  const Core = window.CoalRushCore;
+  const AudioMgr = new window.CoalRushAudio();
 
   const screens = {
     landing: document.getElementById('screen-landing'),
@@ -294,7 +294,7 @@
       els.leftChoiceTag.textContent = 'QUARANTINE 483 RISK';
       els.leftChoiceLabel.textContent = 'Flag Violation & Hold Lot';
       els.rightChoiceTag.textContent = 'DIAMOND EXPORT PASS';
-      els.rightChoiceLabel.textContent = 'Verify Clean ALCOA+ Release';
+      els.rightChoiceLabel.textContent = 'Verify Clean COAL+ Release';
     }
 
     updateHud();

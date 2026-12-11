@@ -1,16 +1,16 @@
-# Batch Guardian: Diamond Standard — ALCOA+ Coal-to-Diamond Rules & Architecture
+# Batch Guardian: Diamond Standard — COAL+ Coal-to-Diamond Rules & Architecture
 
 ## 1. Core Concept & Overview
-**"Every cleanroom decision is pure pressure: enforce ALCOA+ good practices to crystallize raw, risky batch data into a flawless 'Diamond' export release—or let bad shortcuts crush your facility back into a black-listed 'Coal' Warning Letter."**
+**"Every cleanroom decision is pure pressure: enforce COAL+ good practices to crystallize raw, risky batch data into a flawless 'Diamond' export release—or let bad shortcuts crush your facility back into a black-listed 'Coal' Warning Letter."**
 
-In pharmaceutical manufacturing and QC laboratories, raw batch observations start as raw carbon. Under US FDA and EU GMP scrutiny, disciplined **ALCOA+** practices compress observations into an unbreakable **Export-Grade Diamond**, while shortcuts leave behind dirty, brittle **Coal Records**.
+In pharmaceutical manufacturing and QC laboratories, raw batch observations start as raw carbon. Under US FDA and EU GMP scrutiny, disciplined **COAL+** practices compress observations into an unbreakable **Export-Grade Diamond**, while shortcuts leave behind dirty, brittle **Coal Records**.
 
 ---
 
 ## 2. The Visual & Mechanical Core — The Crystal Meter
 At the top-center of the arena sits a live 2D Carbon Crystal that morphs visibly in real time:
 - **Stage 0 — Raw Coal** (`0–34% Purity`): Dark, dusty, jagged lump representing unverified raw shop-floor data.
-- **Stage 1 — Compressed Graphite** (`35–69% Purity`): Layered metallic plates aligned when Basic **ALCOA** (`Attributable, Legible, Contemporaneous, Original, Accurate`) facets lock in.
+- **Stage 1 — Compressed Graphite** (`35–69% Purity`): Layered metallic plates aligned when Basic **COAL** (`Attributable, Legible, Contemporaneous, Original, Accurate`) facets lock in.
 - **Stage 2 — Cut Prism** (`70–99% Purity`): Translucent sapphire-cyan gem refracting light rays when **`+` Pillars** (`Complete, Consistent, Enduring, Available`) are verified.
 - **Stage 3 — Export-Grade Diamond** (`100% Purity`, zero shortcuts & zero missed violations): Radiant multi-faceted crystal eligible for US/EU export release!
 - **Shatter State — Black Coal 483 Slag**: Approving falsified data, deleting OOS runs, or suffering 3 cracks fractures the gem with an audible shatter into a black **FDA Form 483 Coal Lump**.
@@ -29,7 +29,7 @@ Plus **Falsifying Results to Meet Spec (`Accurate`)**, **Missing Date & Signatur
 ---
 
 ## 4. The "X-Ray Light Test" & Tactile Polish
-- **Draggable UV / Refraction Lens**: Drag your finger or mouse across any workstation record! Clean ALCOA+ fields refract bright cyan/blue light smoothly; hidden Coal flaws (deleted injections, altered timestamps, shared logins, unbacked paths) expose **dark carbon inclusions & glowing red cracks**.
+- **Draggable UV / Refraction Lens**: Drag your finger or mouse across any workstation record! Clean COAL+ fields refract bright cyan/blue light smoothly; hidden Coal flaws (deleted injections, altered timestamps, shared logins, unbacked paths) expose **dark carbon inclusions & glowing red cracks**.
 - **Light Beam Crystallization**: Performing the Diamond Standard fix fires an animated beam of light from the workstation directly into the Crystal Meter with crystalline chimes.
 - **Management Boss Pop-Ups**: Tight export deadlines pop mid-shift tempting you with instant relief—resisting builds Diamond Mastery!
 
@@ -44,7 +44,7 @@ Plus **Falsifying Results to Meet Spec (`Accurate`)**, **Missing Date & Signatur
 ---
 
 ## 6. Controls & Persistence
-- Persistence stored safely in `localStorage` under `rc_alcoa_rush_save_v1`.
+- Persistence stored safely in `localStorage` under `rc_coal_rush_save_v1`.
 - **UV X-Ray Light**: Drag finger/pointer across the document record (or press `X`).
 - **Diamond Standard (Approve/Apply QA Fix)**: Tap **Diamond Standard** button (right side) or press `→` / `D`.
 - **Coal Shortcut / Reject Violation**: Notice! Every dilemma card clearly shows **Option A (Coal Shortcut — Fast `+Time`)** vs **Option B (Diamond Standard — True QA Fix)**, OR for **Audit Inspection Cards** during FDA PAI / Clean Checks: **Accept/Pass** vs **Quarantine Flag**!

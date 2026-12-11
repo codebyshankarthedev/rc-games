@@ -4,7 +4,7 @@
   "description": "RC Games — Unified Mini-Game Arcade (Orbital Slingshot, Tetris, Conveyor Sorter, SST Spider Solitaire, Neon Pinball, SST Hangman)",
   "main": "index.html",
   "scripts": {
-    "test": "node --test tests/orbital-slingshot.test.cjs tests/tetris.test.cjs tests/conveyor-sorter.test.cjs tests/sst-solitaire.test.cjs tests/pinball.test.cjs tests/sst-hangman.test.cjs tests/candy-drop.test.cjs tests/bomberman.test.cjs tests/moisture-monster.test.cjs tests/alcoa-rush.test.cjs",
+    "test": "node --test tests/orbital-slingshot.test.cjs tests/tetris.test.cjs tests/conveyor-sorter.test.cjs tests/sst-solitaire.test.cjs tests/pinball.test.cjs tests/sst-hangman.test.cjs tests/candy-drop.test.cjs tests/bomberman.test.cjs tests/moisture-monster.test.cjs tests/coal-rush.test.cjs",
     "build": "node build.cjs",
     "start": "npx serve ."
   },

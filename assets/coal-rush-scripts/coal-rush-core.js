@@ -1,16 +1,16 @@
 /**
- * Batch Guardian: Diamond Standard — Coal-to-Diamond ALCOA+ Core Engine (Zero DOM dependencies)
+ * Batch Guardian: Diamond Standard — Coal-to-Diamond COAL+ Core Engine (Zero DOM dependencies)
  */
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && typeof module.exports === 'object') {
     module.exports = api;
   }
-  root.AlcoaRushCore = api;
+  root.CoalRushCore = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const SAVE_KEY = 'rc_alcoa_rush_save_v1';
+  const SAVE_KEY = 'rc_coal_rush_save_v1';
   const MAX_CRACKS = 3;
 
   const CRYSTAL_STAGES = {
@@ -42,25 +42,25 @@
 
   const ASSET_MANIFEST = {
     images: [
-      'assets/alcoa-rush-assets/page-1/page-1-bg.svg',
-      'assets/alcoa-rush-assets/page-1/emblem.svg',
-      'assets/alcoa-rush-assets/page-2/principles-guide.svg',
-      'assets/alcoa-rush-assets/page-2/violations-guide.svg',
-      'assets/alcoa-rush-assets/page-2/swipe-guide.svg',
-      'assets/alcoa-rush-assets/page-2/capa-guide.svg',
-      'assets/alcoa-rush-assets/page-4/lab-bg.svg'
+      'assets/coal-rush-assets/page-1/page-1-bg.svg',
+      'assets/coal-rush-assets/page-1/emblem.svg',
+      'assets/coal-rush-assets/page-2/principles-guide.svg',
+      'assets/coal-rush-assets/page-2/violations-guide.svg',
+      'assets/coal-rush-assets/page-2/swipe-guide.svg',
+      'assets/coal-rush-assets/page-2/capa-guide.svg',
+      'assets/coal-rush-assets/page-4/lab-bg.svg'
     ],
     audio: [
-      'assets/alcoa-rush-assets/audio/menu-bgm.wav',
-      'assets/alcoa-rush-assets/audio/game-bgm.wav',
-      'assets/alcoa-rush-assets/audio/crystal-chime.wav',
-      'assets/alcoa-rush-assets/audio/beam-shoot.wav',
-      'assets/alcoa-rush-assets/audio/coal-thud.wav',
-      'assets/alcoa-rush-assets/audio/crystal-shatter.wav',
-      'assets/alcoa-rush-assets/audio/xray-hum.wav',
-      'assets/alcoa-rush-assets/audio/boss-alert.wav',
-      'assets/alcoa-rush-assets/audio/diamond-clear.wav',
-      'assets/alcoa-rush-assets/audio/gameover.wav'
+      'assets/coal-rush-assets/audio/menu-bgm.wav',
+      'assets/coal-rush-assets/audio/game-bgm.wav',
+      'assets/coal-rush-assets/audio/crystal-chime.wav',
+      'assets/coal-rush-assets/audio/beam-shoot.wav',
+      'assets/coal-rush-assets/audio/coal-thud.wav',
+      'assets/coal-rush-assets/audio/crystal-shatter.wav',
+      'assets/coal-rush-assets/audio/xray-hum.wav',
+      'assets/coal-rush-assets/audio/boss-alert.wav',
+      'assets/coal-rush-assets/audio/diamond-clear.wav',
+      'assets/coal-rush-assets/audio/gameover.wav'
     ]
   };
 
@@ -794,7 +794,7 @@
       state.score += pts;
 
       const msg = ws.isCleanRecord
-        ? 'UV Check Confirmed: Clean ALCOA+ Export Release!'
+        ? 'UV Check Confirmed: Clean COAL+ Export Release!'
         : `Carbon Flaw Caught (${ws.violationTag})! Quarantined cleanly.`;
       state.history.push({ docCode: ws.docCode, title: ws.title, kind: 'diamond', summary: msg });
 
@@ -837,7 +837,7 @@
     state.cracks += 1;
     state.purity = Math.max(0, state.purity - 12);
     if (state.cracks >= state.maxCracks) state.shattered = true;
-    const msg = 'False Hold! Record met every ALCOA+ requirement.';
+    const msg = 'False Hold! Record met every COAL+ requirement.';
     state.history.push({ docCode: ws.docCode, title: ws.title, kind: 'coal', summary: msg });
     return {
       valid: true,

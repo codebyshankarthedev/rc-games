@@ -127,7 +127,7 @@ html, body {
 .landing-bg {
   position: absolute;
   inset: 0;
-  background: url('../alcoa-rush-assets/page-1/page-1-bg.svg') center / cover no-repeat;
+  background: url('../coal-rush-assets/page-1/page-1-bg.svg') center / cover no-repeat;
   opacity: 0.28;
   pointer-events: none;
 }
@@ -271,7 +271,7 @@ html, body {
   flex-direction: column;
   padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
   gap: 6px;
-  background: url('../alcoa-rush-assets/page-4/lab-bg.svg') center / cover no-repeat;
+  background: url('../coal-rush-assets/page-4/lab-bg.svg') center / cover no-repeat;
 }
 
 .game-hud {

@@ -6,7 +6,7 @@
   if (typeof module === 'object' && typeof module.exports === 'object') {
     module.exports = api;
   }
-  root.AlcoaRushAudio = api;
+  root.CoalRushAudio = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
@@ -17,7 +17,7 @@
     return url;
   }
 
-  class AlcoaRushAudioManager {
+  class CoalRushAudioManager {
     constructor() {
       this.isBrowser = typeof window !== 'undefined' && typeof Audio !== 'undefined';
       this.muted = false;
@@ -28,19 +28,19 @@
       this.sfxVolume = 0.68;
 
       this.bgmTracks = {
-        menu: 'assets/alcoa-rush-assets/audio/menu-bgm.wav',
-        game: 'assets/alcoa-rush-assets/audio/game-bgm.wav'
+        menu: 'assets/coal-rush-assets/audio/menu-bgm.wav',
+        game: 'assets/coal-rush-assets/audio/game-bgm.wav'
       };
 
       this.sfxTracks = {
-        chime: 'assets/alcoa-rush-assets/audio/crystal-chime.wav',
-        beam: 'assets/alcoa-rush-assets/audio/beam-shoot.wav',
-        coal: 'assets/alcoa-rush-assets/audio/coal-thud.wav',
-        shatter: 'assets/alcoa-rush-assets/audio/crystal-shatter.wav',
-        xray: 'assets/alcoa-rush-assets/audio/xray-hum.wav',
-        boss: 'assets/alcoa-rush-assets/audio/boss-alert.wav',
-        clear: 'assets/alcoa-rush-assets/audio/diamond-clear.wav',
-        gameover: 'assets/alcoa-rush-assets/audio/gameover.wav'
+        chime: 'assets/coal-rush-assets/audio/crystal-chime.wav',
+        beam: 'assets/coal-rush-assets/audio/beam-shoot.wav',
+        coal: 'assets/coal-rush-assets/audio/coal-thud.wav',
+        shatter: 'assets/coal-rush-assets/audio/crystal-shatter.wav',
+        xray: 'assets/coal-rush-assets/audio/xray-hum.wav',
+        boss: 'assets/coal-rush-assets/audio/boss-alert.wav',
+        clear: 'assets/coal-rush-assets/audio/diamond-clear.wav',
+        gameover: 'assets/coal-rush-assets/audio/gameover.wav'
       };
 
       this.sfxPool = {};
@@ -137,5 +137,5 @@
     }
   }
 
-  return AlcoaRushAudioManager;
+  return CoalRushAudioManager;
 });

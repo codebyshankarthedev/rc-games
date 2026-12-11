@@ -14,5 +14,5 @@
   <polygon points="70,18 116,52 96,118 44,118 24,52" fill="url(#gemG)" stroke="#ffffff" stroke-width="2.5"/>
   <polygon points="70,18 93,52 70,118 47,52" fill="#bae6fd" fill-opacity="0.45"/>
   <line x1="24" y1="52" x2="116" y2="52" stroke="#ffffff" stroke-width="2"/>
-  <text x="70" y="92" text-anchor="middle" fill="#041024" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="900">ALCOA+</text>
+  <text x="70" y="92" text-anchor="middle" fill="#041024" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="900">COAL+</text>
 </svg>
