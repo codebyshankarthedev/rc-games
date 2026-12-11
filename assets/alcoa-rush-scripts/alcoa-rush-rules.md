@@ -1,67 +1,51 @@
-# ALCOA+ Audit Rush — Pharma Data Integrity Rules & Architecture
+# Batch Guardian: Diamond Standard — ALCOA+ Coal-to-Diamond Rules & Architecture
 
-## 1. Overview & Export Mission
-**ALCOA+ Audit Rush** is an addictive 2D single-player regulatory inspection & reflex game built for **RC Games**. Pharmaceutical unit operations (Weighing & Dispensing, HPLC Lab, Dissolution, Granulation, Packaging, and QA Archive Vault) continuously stream batch records and analytical outputs along a conveyor belt toward the **US / EU Export Chute**.
+## 1. Core Concept & Overview
+**"Every cleanroom decision is pure pressure: enforce ALCOA+ good practices to crystallize raw, risky batch data into a flawless 'Diamond' export release—or let bad shortcuts crush your facility back into a black-listed 'Coal' Warning Letter."**
 
-As Lead Quality Data Integrity Inspector, you must inspect each incoming record before it reaches the Export Chute:
-- **Swipe Right (`→`) / Tap `APPROVE`**: Let compliant records pass to US/EU Export.
-- **Swipe Left (`←`) / Tap `QUARANTINE`**: Catch any ALCOA+ data integrity breach before it ships and triggers an **FDA Form 483 Warning**!
+In pharmaceutical manufacturing and QC laboratories, raw batch observations start as raw carbon. Under US FDA and EU GMP scrutiny, disciplined **ALCOA+** practices compress observations into an unbreakable **Export-Grade Diamond**, while shortcuts leave behind dirty, brittle **Coal Records**.
 
 ---
 
-## 2. Core ALCOA+ Principles Covered
-Every record maps cleanly to official **ALCOA+** GMP requirements:
-- **A — Attributable**: Who performed the activity and when? (Unique analyst login, verified signature & date).
-- **L — Legible**: Data must be readable, clear, and permanently understandable.
-- **C — Contemporaneous**: Data must be recorded at the exact time the activity is performed (no delayed entry from memory).
-- **O — Original**: The original record or a certified true copy must be retained with full audit traceability.
-- **A — Accurate**: Data must truthfully reflect the actual observation/result without bias or spec-fitting.
-- **`+` Complete**: All data — including failed runs, repeat injections, and attachments — must be preserved.
-- **`+` Consistent**: Dates, timestamps, and chronological audit sequences must align across systems.
-- **`+` Enduring**: Records must be stored on durable, non-fading media or validated electronic systems.
-- **`+` Available**: Raw data and audit trails must remain retrievable throughout the retention period.
+## 2. The Visual & Mechanical Core — The Crystal Meter
+At the top-center of the arena sits a live 2D Carbon Crystal that morphs visibly in real time:
+- **Stage 0 — Raw Coal** (`0–34% Purity`): Dark, dusty, jagged lump representing unverified raw shop-floor data.
+- **Stage 1 — Compressed Graphite** (`35–69% Purity`): Layered metallic plates aligned when Basic **ALCOA** (`Attributable, Legible, Contemporaneous, Original, Accurate`) facets lock in.
+- **Stage 2 — Cut Prism** (`70–99% Purity`): Translucent sapphire-cyan gem refracting light rays when **`+` Pillars** (`Complete, Consistent, Enduring, Available`) are verified.
+- **Stage 3 — Export-Grade Diamond** (`100% Purity`, zero shortcuts & zero missed violations): Radiant multi-faceted crystal eligible for US/EU export release!
+- **Shatter State — Black Coal 483 Slag**: Approving falsified data, deleting OOS runs, or suffering 3 cracks fractures the gem with an audible shatter into a black **FDA Form 483 Coal Lump**.
 
 ---
 
-## 3. Common Real-World Violations Featured
-Players catch realistic anomalies rendered directly on inspectable batch tickets & chromatogram strips:
-1. **Recording the result later from memory** (*Contemporaneous*)
-2. **Using another analyst's login** (*Attributable*)
-3. **Overwriting without traceability** (*Original / Attributable*)
-4. **Deleting failed chromatograms** (*Complete / Original*)
-5. **Making illegible entries** (*Legible*)
-6. **Changing result to meet specification** (*Accurate*)
-7. **Missing date and signature** (*Attributable / Complete*)
-8. **Inability to retrieve raw data** (*Available / Enduring*)
-Plus sequence inconsistencies (*Consistent*), fading thermal balance slips without verified copies (*Enduring*), and **Verified Clean Records** that must be approved quickly without false alarms.
+## 3. Dual-Path Gameplay: Coal Shortcut vs. Diamond Standard
+At each workstation operational moment, management deadline pressure tempts you with a **fast Coal Shortcut** (`+10s to +15s` timer relief) vs. the **disciplined Diamond Standard** QA action:
+1. **Shared Login (`Attributable`)**: *Coal:* Let colleague's HPLC login slide (`+15s`) -> clouds crystal. *Diamond:* Lock terminal & enforce personal login -> sharpens facet & grants **Biometric Auto-Lock** (`+Auto-Seal` boost).
+2. **Missed 10:00 AM Check (`Contemporaneous`)**: *Coal:* Backdate `10:00 AM` quietly -> CCTV mismatch crack forms. *Diamond:* Record **True Late Entry (`13:45`) + reason + countersign** -> lights up Contemporaneous facet.
+3. **OOS Chromatogram (`Complete & Original`)**: *Coal:* Delete `Injection_05` & re-inject (`+15s`) -> **Instant Shatter hazard in Audit!** *Diamond:* Quarantine batch, preserve OOS file, initiate OOS investigation -> highest purity surge!
+4. **Smudged Entry `45.8` vs `48.5` (`Legible & Original`)**: *Coal:* Scribble over or apply correction fluid -> opaque smudge blocks light. *Diamond:* Apply **Single-Line Strike-Through (`45.8`), write `48.5`, initials, date & reason** -> shoots a light beam into the Crystal Meter!
+5. **Local PC Disk Full on Dissolution (`Enduring & Available`)**: *Coal:* Save raw files to `C:\Temp` -> crystal turns brittle; raw data lost later! *Diamond:* Enforce validated server sync + backup checksum -> permanent **Enduring & Available Shield**.
+Plus **Falsifying Results to Meet Spec (`Accurate`)**, **Missing Date & Signature (`Attributable`)**, **Inability to Retrieve Raw Data (`Available`)**, **Recording From Memory (`Contemporaneous`)**, and **Certified Clean Records** verified via the X-Ray Light Test!
 
 ---
 
-## 4. Gameplay Flow, CAPA Bonus & Tactical Boosters
-1. **Conveyor Inspection**: Records travel along a 2D animated conveyor belt (`7.5s` in Shift 1 tightening to `4.5s` in Shift 6). As progress exceeds `75%`, export sirens warn of an imminent ship breach.
-2. **CAPA Root-Cause Tagging (Bonus Multiplier)**: Whenever you successfully **Quarantine** a violation, the belt briefly slows for **3.2 seconds** and displays **3 ALCOA+ Principle Chips**. Tapping the exact violated principle earns **`+150 × Combo`** bonus points and charges **+25% Inspector Power**.
-3. **Compliance Shields (`3` per Shift)**:
-   - Letting a **Violation** slip off the belt or clicking **Approve** triggers an **FDA 483 Breach (`-1 Shield`)** and resets Combo.
-   - Quarantining a **Clean Record** triggers a **False Alarm (`-1 Shield`)**.
-4. **Boosters**:
-   - **❄️ Freeze Belt (`F`)**: Halts conveyor movement for **4.5 seconds** for careful inspection.
-   - **🔍 Forensic Scan (`S`)**: Highlights the suspicious evidence field directly on the active record.
-   - **⚡ Audit Surge (`5× Combo`)**: Doubles all score gains while active!
+## 4. The "X-Ray Light Test" & Tactile Polish
+- **Draggable UV / Refraction Lens**: Drag your finger or mouse across any workstation record! Clean ALCOA+ fields refract bright cyan/blue light smoothly; hidden Coal flaws (deleted injections, altered timestamps, shared logins, unbacked paths) expose **dark carbon inclusions & glowing red cracks**.
+- **Light Beam Crystallization**: Performing the Diamond Standard fix fires an animated beam of light from the workstation directly into the Crystal Meter with crystalline chimes.
+- **Management Boss Pop-Ups**: Tight export deadlines pop mid-shift tempting you with instant relief—resisting builds Diamond Mastery!
 
 ---
 
-## 5. Plant Shifts, Star Ratings & Controls
-- **6 Progressive Unit-Operation Shifts** + **Endless Audit Survival** (unlocks after Shift 3 or 3 total stars).
-- **Stars**: `1★` Shift Cleared (`≥ 60%` clean pass), `2★` ≥ `85%` Accuracy with ≤ 1 mistake, `3★` `100%` Zero-Breach Inspection!
-- Persistence stored in `localStorage` under `rc_alcoa_rush_save_v1` with Private Browsing protection.
+## 5. Campaign Arc — "The Refinery" (3 Acts · 6 Shifts) & Collectible Gem Cards
+- **Act I — The Pit (Domestic Supply)** *(Shifts 1–2)*: Older facility with paper logbooks & shared PCs. Clean up foundational habits to forge **Graphite Tier**.
+- **Act II — High Pressure (EU Annex 11 Audit)** *(Shifts 3–4)*: HPLC/GC audit trails & dissolution systems under urgent management Boss Pop-ups. Reach **Cut Prism Tier**.
+- **Act III — Unannounced US FDA PAI (Diamond Standard)** *(Shifts 5–6)*: An FDA Investigator walks the 2D floor inspecting random workstations. Clean earlier shifts pass brilliantly—while any **hidden Coal Shortcut** accepted in Acts I–III resurfaces as a critical Form 483 observation!
+- **Collectible Batch Gem Cards**: Every completed shift mints a graded card into your **Facility Display Case**: **💎 Flawless Diamond** (`3★`), **🔷 Cut Prism** (`2★`), **🔩 Industrial Graphite** (`1★`), or **🪨 Black Coal 483** (`0★`).
 
-| Input | Action |
-| :--- | :--- |
-| `Swipe Left` / `←` / `A` / **QUARANTINE** | Reject violated record & trigger CAPA tag |
-| `Swipe Right` / `→` / `D` / **APPROVE** | Clear compliant record for US/EU export |
-| `1` `2` `3` / Tap **ALCOA+ Chip** | Pinpoint root-cause principle in CAPA mode |
-| `F` / **❄️ FREEZE** | Freeze conveyor belt for 4.5s |
-| `Q` / **🔍 SCAN** | Highlight key audit field |
-| `P` | Pause / Resume |
-| `M` | Mute / Unmute Audio |
-| `Esc` | Back / Close |
+---
+
+## 6. Controls & Persistence
+- Persistence stored safely in `localStorage` under `rc_alcoa_rush_save_v1`.
+- **UV X-Ray Light**: Drag finger/pointer across the document record (or press `X`).
+- **Diamond Standard (Approve/Apply QA Fix)**: Tap **Diamond Standard** button (right side) or press `→` / `D`.
+- **Coal Shortcut / Reject Violation**: Notice! Every dilemma card clearly shows **Option A (Coal Shortcut — Fast `+Time`)** vs **Option B (Diamond Standard — True QA Fix)**, OR for **Audit Inspection Cards** during FDA PAI / Clean Checks: **Accept/Pass** vs **Quarantine Flag**!
+- Keyboard: `1` / `A` / `←` = Left Action, `2` / `D` / `→` = Right Action, `X` = UV X-Ray Sweep, `B` = Biometric Lock Booster, `P` = Pause, `M` = Mute.

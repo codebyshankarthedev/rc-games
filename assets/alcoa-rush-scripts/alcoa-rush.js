@@ -1,5 +1,5 @@
 /**
- * ALCOA+ Audit Rush — 2D Conveyor Renderer, Touch Swipe & Game Controller
+ * Batch Guardian: Diamond Standard — 2D Crystal Meter, UV X-Ray Lens & Refinery UI Controller
  */
 (function () {
   'use strict';
@@ -10,7 +10,7 @@
   const screens = {
     landing: document.getElementById('screen-landing'),
     briefing: document.getElementById('screen-briefing'),
-    shifts: document.getElementById('screen-shifts'),
+    refinery: document.getElementById('screen-refinery'),
     game: document.getElementById('screen-game'),
     report: document.getElementById('screen-report')
   };
@@ -24,102 +24,107 @@
     btnCloseRules: document.getElementById('btn-close-rules'),
 
     homeBestScore: document.getElementById('home-best-score'),
-    homeTotalStars: document.getElementById('home-total-stars'),
-    homeCatches: document.getElementById('home-catches'),
+    homeDiamonds: document.getElementById('home-diamonds'),
+    homeStars: document.getElementById('home-stars'),
     preloaderBox: document.getElementById('preloader-box'),
     preloaderPct: document.getElementById('preloader-pct'),
     preloaderFill: document.getElementById('preloader-fill'),
     landingCtas: document.getElementById('landing-ctas'),
-    btnLaunchShifts: document.getElementById('btn-launch-shifts'),
+    btnLaunchRefinery: document.getElementById('btn-launch-refinery'),
     btnOpenBriefing: document.getElementById('btn-open-briefing'),
 
     btnBriefBack: document.getElementById('btn-brief-back'),
-    btnBriefToShifts: document.getElementById('btn-brief-to-shifts'),
-    btnShiftsBriefing: document.getElementById('btn-shifts-briefing'),
-    btnShiftsHome: document.getElementById('btn-shifts-home'),
+    btnBriefToRefinery: document.getElementById('btn-brief-to-refinery'),
+    btnRefBriefing: document.getElementById('btn-ref-briefing'),
+    btnRefHome: document.getElementById('btn-ref-home'),
+    vaultSlots: document.getElementById('vault-slots'),
+    debtBanner: document.getElementById('debt-banner'),
     shiftsGrid: document.getElementById('shifts-grid'),
 
     arenaWrap: document.getElementById('arena-wrap'),
-    canvas: document.getElementById('lab-canvas'),
+    canvas: document.getElementById('crystal-canvas'),
+    crystalStageName: document.getElementById('crystal-stage-name'),
+    purityFill: document.getElementById('purity-fill'),
+    bossBanner: document.getElementById('boss-banner'),
     feedbackToast: document.getElementById('feedback-toast'),
+
     hudShiftCode: document.getElementById('hud-shift-code'),
-    hudShields: document.getElementById('hud-shields'),
+    hudTimer: document.getElementById('hud-timer'),
+    hudCracks: document.getElementById('hud-cracks'),
     hudProgress: document.getElementById('hud-progress'),
-    hudSurge: document.getElementById('hud-surge'),
     hudScore: document.getElementById('hud-score'),
-    hudCombo: document.getElementById('hud-combo'),
     btnPause: document.getElementById('btn-pause'),
     pausePanel: document.getElementById('pause-panel'),
     pauseShiftLabel: document.getElementById('pause-shift-label'),
     btnResume: document.getElementById('btn-resume'),
     btnRestartShift: document.getElementById('btn-restart-shift'),
-    btnQuitShifts: document.getElementById('btn-quit-shifts'),
+    btnQuitRefinery: document.getElementById('btn-quit-refinery'),
 
-    recordCard: document.getElementById('record-card'),
-    tintApprove: document.getElementById('tint-approve'),
-    tintReject: document.getElementById('tint-reject'),
-    stampOverlay: document.getElementById('stamp-overlay'),
-    recCode: document.getElementById('rec-code'),
-    recUnit: document.getElementById('rec-unit'),
-    recTitle: document.getElementById('rec-title'),
-    recClueBox: document.getElementById('rec-clue-box'),
-    valOperator: document.getElementById('val-operator'),
-    valTimeInfo: document.getElementById('val-timeInfo'),
-    valObservation: document.getElementById('val-observation'),
-    valSignStatus: document.getElementById('val-signStatus'),
-    fieldEls: {
-      operator: document.getElementById('field-operator'),
-      timeInfo: document.getElementById('field-timeInfo'),
-      observation: document.getElementById('field-observation'),
-      signStatus: document.getElementById('field-signStatus')
+    wsCard: document.getElementById('workstation-card'),
+    xrayLens: document.getElementById('xray-lens'),
+    wsCode: document.getElementById('ws-code'),
+    wsModePill: document.getElementById('ws-mode-pill'),
+    wsUnit: document.getElementById('ws-unit'),
+    wsTitle: document.getElementById('ws-title'),
+    xrayReadout: document.getElementById('xray-readout'),
+    wsOperator: document.getElementById('ws-operator'),
+    wsTimeInfo: document.getElementById('ws-timeInfo'),
+    wsObservation: document.getElementById('ws-observation'),
+    wsSignStatus: document.getElementById('ws-signStatus'),
+    zoneEls: {
+      operator: document.getElementById('zone-operator'),
+      timeInfo: document.getElementById('zone-timeInfo'),
+      observation: document.getElementById('zone-observation'),
+      signStatus: document.getElementById('zone-signStatus')
     },
-    beltBarFill: document.getElementById('belt-bar-fill'),
 
-    decisionDeck: document.getElementById('decision-deck'),
-    btnQuarantine: document.getElementById('btn-quarantine'),
-    btnApprove: document.getElementById('btn-approve'),
-    btnFreeze: document.getElementById('btn-freeze'),
-    btnScan: document.getElementById('btn-scan'),
-    countFreeze: document.getElementById('count-freeze'),
-    countScan: document.getElementById('count-scan'),
-    powerFill: document.getElementById('power-fill'),
+    btnLeftChoice: document.getElementById('btn-left-choice'),
+    leftChoiceTag: document.getElementById('left-choice-tag'),
+    leftChoiceLabel: document.getElementById('left-choice-label'),
+    btnRightChoice: document.getElementById('btn-right-choice'),
+    rightChoiceTag: document.getElementById('right-choice-tag'),
+    rightChoiceLabel: document.getElementById('right-choice-label'),
+    btnXraySweep: document.getElementById('btn-xray-sweep'),
+    btnBiometric: document.getElementById('btn-biometric'),
+    biometricCount: document.getElementById('biometric-count'),
 
-    capaDeck: document.getElementById('capa-deck'),
-    capaTimerFill: document.getElementById('capa-timer-fill'),
-    capaOptions: document.getElementById('capa-options'),
-
-    repBadge: document.getElementById('rep-badge'),
-    repTitle: document.getElementById('rep-title'),
+    repActBadge: document.getElementById('rep-act-badge'),
+    repGemIcon: document.getElementById('rep-gem-icon'),
+    repGemTitle: document.getElementById('rep-gem-title'),
+    repGemGrade: document.getElementById('rep-gem-grade'),
     repStars: document.getElementById('rep-stars'),
+    repPurity: document.getElementById('rep-purity'),
     repScore: document.getElementById('rep-score'),
-    repCaught: document.getElementById('rep-caught'),
-    repCapa: document.getElementById('rep-capa'),
-    repMistakes: document.getElementById('rep-mistakes'),
+    repFixes: document.getElementById('rep-fixes'),
+    repCoal: document.getElementById('rep-coal'),
     auditList: document.getElementById('audit-list'),
     btnRepNext: document.getElementById('btn-rep-next'),
     btnRepRetry: document.getElementById('btn-rep-retry'),
-    btnRepShifts: document.getElementById('btn-rep-shifts')
+    btnRepRefinery: document.getElementById('btn-rep-refinery')
   };
 
   let saveData = Core.loadSaveData(window.localStorage);
   let activeScreen = 'landing';
   let session = null;
   let paused = false;
-  let cardLocked = false;
+  let locked = false;
   let rafId = 0;
   let lastTs = 0;
   let toastTimeout = 0;
-  let nextRecordTimeout = 0;
+  let advanceTimeout = 0;
 
-  // 2D Canvas visuals
+  // 2D Crystal Canvas & Juice FX State
   const ctx = els.canvas ? els.canvas.getContext('2d') : null;
   let canvasW = 640;
   let canvasH = 420;
-  let beltOffset = 0;
-  let scanLineY = 0;
-  const particles = [];
-  const floatTexts = [];
-  let flashRedAlpha = 0;
+  let crystalAngle = 0;
+  let inspectorX = 0.12;
+  let inspectorDir = 1;
+  const beams = [];
+  const sparkles = [];
+  const popups = [];
+  let flashColor = null;
+  let flashAlpha = 0;
 
   AudioMgr.setMuted(!!saveData.muted);
   updateMuteUi();
@@ -129,10 +134,10 @@
   }
 
   function refreshHomeStats() {
-    const totalStars = Object.values(saveData.starsByShift || {}).reduce((acc, s) => acc + (s || 0), 0);
+    const stars = Object.values(saveData.starsByShift || {}).reduce((acc, s) => acc + (s || 0), 0);
     els.homeBestScore.textContent = (saveData.bestScore || 0).toLocaleString();
-    els.homeTotalStars.textContent = `${totalStars} / 18 ★`;
-    els.homeCatches.textContent = String(saveData.totalAuditCatches || 0);
+    els.homeDiamonds.textContent = `${saveData.diamondsForged || 0} 💎`;
+    els.homeStars.textContent = `${stars} / 18 ★`;
   }
 
   function showScreen(name) {
@@ -148,51 +153,54 @@
       AudioMgr.playBgm('menu');
     }
     if (name === 'landing') refreshHomeStats();
-    if (name === 'shifts') renderShiftsHub();
-  }
-
-  function resolveUrl(rel) {
-    return '../../' + rel;
+    if (name === 'refinery') renderRefineryHub();
   }
 
   function runPreloader() {
     const imgs = Core.ASSET_MANIFEST.images;
     let done = 0;
-    const total = imgs.length;
-
     const finishOne = () => {
       done += 1;
-      const pct = Math.min(100, Math.round((done / total) * 100));
+      const pct = Math.min(100, Math.round((done / imgs.length) * 100));
       els.preloaderPct.textContent = `${pct}%`;
       els.preloaderFill.style.width = `${pct}%`;
-      if (done >= total) {
+      if (done >= imgs.length) {
         els.preloaderBox.classList.add('hidden');
         els.landingCtas.classList.remove('hidden');
       }
     };
-
     imgs.forEach((rel) => {
       const img = new Image();
       let settled = false;
-      const doneCb = () => {
-        if (settled) return;
-        settled = true;
-        finishOne();
-      };
+      const doneCb = () => { if (!settled) { settled = true; finishOne(); } };
       const t = setTimeout(doneCb, 1800);
       img.onload = () => { clearTimeout(t); doneCb(); };
       img.onerror = () => { clearTimeout(t); doneCb(); };
-      img.src = resolveUrl(rel);
+      img.src = '../../' + rel;
     });
   }
 
-  function renderShiftsHub() {
+  function renderRefineryHub() {
+    // Facility Gem Display Case
+    els.vaultSlots.innerHTML = '';
+    Core.REFINERY_SHIFTS.forEach((sh) => {
+      const cardKey = saveData.gemCardsByShift && saveData.gemCardsByShift[sh.id];
+      const gem = cardKey ? Core.GEM_CARDS[cardKey] : null;
+      const chip = document.createElement('span');
+      chip.className = 'vault-slot';
+      chip.textContent = gem ? `${sh.code}: ${gem.icon} ${gem.title}` : `${sh.code}: 🔒 Empty`;
+      els.vaultSlots.appendChild(chip);
+    });
+
+    els.debtBanner.classList.toggle('hidden', !(saveData.coalDebt && saveData.coalDebt.length > 0));
+
     els.shiftsGrid.innerHTML = '';
     const unlocked = saveData.unlockedShift || 1;
-
-    Core.SHIFTS.forEach((sh) => {
+    Core.REFINERY_SHIFTS.forEach((sh) => {
       const isLocked = sh.id > unlocked;
       const stars = (saveData.starsByShift && saveData.starsByShift[sh.id]) || 0;
+      const cardKey = saveData.gemCardsByShift && saveData.gemCardsByShift[sh.id];
+      const gem = cardKey ? Core.GEM_CARDS[cardKey] : null;
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'shift-card';
@@ -200,320 +208,293 @@
       card.innerHTML = `
         <div class="shift-top">
           <span class="shift-code">${sh.code}</span>
-          <span class="shift-stars">${isLocked ? '🔒 Locked' : `${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`}</span>
+          <span class="shift-act">${sh.actTitle.split(':')[0]}</span>
         </div>
-        <h3>Shift ${sh.id}: ${sh.name}</h3>
+        <h3>${sh.name}</h3>
         <p>${sh.desc}</p>
-        <span class="shift-meta">${sh.recordCount} Records · ${sh.beltSeconds.toFixed(1)}s Belt Speed</span>
+        <div class="shift-foot">
+          <span>Target: ${sh.targetStage}</span>
+          <span>${isLocked ? '🔒 Locked' : (gem ? `${gem.icon} ${'★'.repeat(stars)}` : `${sh.count} Stations`)}</span>
+        </div>
       `;
-      card.addEventListener('click', () => startShift(sh.id, false));
+      card.addEventListener('click', () => startShift(sh.id));
       els.shiftsGrid.appendChild(card);
     });
-
-    const endlessUnlocked = Core.isEndlessUnlocked(saveData);
-    const endCard = document.createElement('button');
-    endCard.type = 'button';
-    endCard.className = 'shift-card is-endless';
-    endCard.disabled = !endlessUnlocked;
-    endCard.innerHTML = `
-      <div class="shift-top">
-        <span class="shift-code">ENDLESS</span>
-        <span class="shift-stars">${endlessUnlocked ? `Best: ${(saveData.endlessBestScore || 0).toLocaleString()}` : '🔒 Clear Shift 3'}</span>
-      </div>
-      <h3>∞ Endless EU/US Audit Blitz</h3>
-      <p>Continuous accelerating audit stream until 3 FDA 483 breaches occur.</p>
-      <span class="shift-meta">Escalating Velocity · All Unit Operations</span>
-    `;
-    endCard.addEventListener('click', () => startShift(0, true));
-    els.shiftsGrid.appendChild(endCard);
   }
 
   function showToast(msg, kind) {
     clearTimeout(toastTimeout);
     els.feedbackToast.textContent = msg;
     els.feedbackToast.className = `feedback-toast is-${kind || 'info'}`;
-    toastTimeout = setTimeout(() => {
-      els.feedbackToast.classList.add('hidden');
-    }, 2400);
-  }
-
-  function renderVisualClue(rec) {
-    const cue = rec.visualCue || 'normal';
-    const colors = {
-      normal: '#34d399',
-      peak_deleted: '#f43f5e',
-      overwrite: '#fb923c',
-      smudge: '#a78bfa',
-      login_mismatch: '#fb7185',
-      late_entry: '#fbbf24',
-      blank_sign: '#f43f5e',
-      archive_404: '#ef4444',
-      timestamp_skew: '#fbbf24',
-      thermal_fade: '#94a3b8'
-    };
-    const labelMap = {
-      normal: 'AUDIT TRACE: INTEGRITY PASS ✓',
-      peak_deleted: 'CHROMATOGRAM: INJ #2 MISSING!',
-      overwrite: 'INK EDIT: NO INITIALS / REASON',
-      smudge: 'SCAN CLARITY: BLURRED / UNREADABLE',
-      login_mismatch: 'USER ID CLASH DETECTED',
-      late_entry: 'TIME DELTA: RECORDED LATER!',
-      blank_sign: 'SIGN-OFF: EMPTY SIGNATURE / DATE',
-      archive_404: 'RAW FILE: ERROR 404 UNRETRIEVABLE',
-      timestamp_skew: 'SEQUENCE SKEW: OUT OF ORDER!',
-      thermal_fade: 'MEDIA CHECK: FADING / UNVERIFIED'
-    };
-    const svgIcon = cue === 'peak_deleted'
-      ? `<svg width="92" height="26" viewBox="0 0 92 26"><path d="M2 22 L18 22 L24 6 L30 22 L42 22" stroke="#34d399" stroke-width="2" fill="none"/><path d="M44 22 L52 4 L60 22" stroke="#f43f5e" stroke-width="2" stroke-dasharray="3 2" fill="none"/><path d="M62 22 L72 10 L82 22 L90 22" stroke="#38bdf8" stroke-width="2" fill="none"/></svg>`
-      : `<svg width="92" height="26" viewBox="0 0 92 26"><path d="M2 20 L18 20 L25 7 L32 20 L48 20 L56 4 L64 20 L74 13 L82 20 L90 20" stroke="${colors[cue] || '#38bdf8'}" stroke-width="2" fill="none"/></svg>`;
-    els.recClueBox.innerHTML = `
-      ${svgIcon}
-      <span style="color:${colors[cue] || '#7dd3fc'}; font-size:0.72rem; font-weight:900; letter-spacing:0.04em;">${labelMap[cue] || 'INSPECT LOG'}</span>
-    `;
+    toastTimeout = setTimeout(() => els.feedbackToast.classList.add('hidden'), 2600);
   }
 
   function updateHud() {
     if (!session) return;
-    els.hudShiftCode.textContent = session.shiftCode;
-    els.hudShields.textContent = `${'🛡️'.repeat(session.shields)}${'💔'.repeat(Math.max(0, session.maxShields - session.shields))}`;
-    els.hudProgress.textContent = session.endless
-      ? `Record #${session.currentIndex + 1}`
-      : `${Math.min(session.currentIndex + 1, session.records.length)} / ${session.records.length}`;
-    els.hudScore.textContent = session.score.toLocaleString();
-    els.hudCombo.textContent = `×${Math.max(1, session.streak)}`;
-    els.hudSurge.classList.toggle('hidden', session.streak < 5);
+    const stage = Core.getCrystalStage(session.purity, session.shattered);
+    els.hudShiftCode.textContent = session.code;
+    els.hudTimer.textContent = `${session.timeLeft.toFixed(1)}s`;
+    els.hudTimer.classList.toggle('is-urgent', session.timeLeft <= 12);
+    els.hudCracks.textContent = session.shattered ? '🪨 483!' : `💎 ${session.cracks}/${session.maxCracks} Cracks`;
+    els.hudProgress.textContent = `Station ${Math.min(session.currentIndex + 1, session.workstations.length)} / ${session.workstations.length}`;
+    els.hudScore.textContent = `${session.purity}% · ${session.score}`;
 
-    els.countFreeze.textContent = String(session.freezesLeft);
-    els.countScan.textContent = String(session.scansLeft);
-    els.btnFreeze.disabled = session.freezesLeft <= 0 || session.freezeTimeLeft > 0 || session.phase !== 'inspecting';
-    els.btnScan.disabled = session.scansLeft <= 0 || session.scanHighlighted || session.phase !== 'inspecting';
-    els.powerFill.style.width = `${Math.min(100, session.powerCharge)}%`;
+    els.crystalStageName.textContent = stage.stage === 'SHATTERED'
+      ? stage.name
+      : `Stage ${stage.stage} · ${stage.name} (${session.purity}%)`;
+    els.purityFill.style.width = `${Math.max(4, session.purity)}%`;
+
+    els.biometricCount.textContent = String(session.biometricBoosters);
+    els.btnBiometric.disabled = session.biometricBoosters <= 0 || locked;
   }
 
-  function renderCurrentRecord() {
+  function renderWorkstation() {
     if (!session) return;
-    const rec = Core.getCurrentRecord(session);
-    if (!rec) return;
+    const ws = Core.getCurrentWorkstation(session);
+    if (!ws) return;
 
-    cardLocked = false;
-    els.recordCard.style.transform = '';
-    els.recordCard.style.opacity = '1';
-    els.recordCard.className = `record-card cue-${rec.visualCue}`;
-    els.tintApprove.style.opacity = '0';
-    els.tintReject.style.opacity = '0';
-    els.stampOverlay.classList.add('hidden');
+    locked = false;
+    els.wsCard.className = `workstation-card${ws.isDebtCallback ? ' is-debt' : ''}`;
+    els.wsCode.textContent = ws.docCode;
+    els.wsModePill.textContent = ws.isDebtCallback
+      ? 'PAI DEBT AUDIT!'
+      : (ws.mode === 'audit' ? 'UV X-RAY AUDIT' : 'CLEANROOM DECISION');
+    els.wsUnit.textContent = ws.unitOp;
+    els.wsTitle.textContent = ws.title;
 
-    els.recCode.textContent = rec.docCode;
-    els.recUnit.textContent = rec.unitOp;
-    els.recTitle.textContent = rec.title;
-    renderVisualClue(rec);
+    els.wsOperator.textContent = ws.fields.operator;
+    els.wsTimeInfo.textContent = ws.fields.timeInfo;
+    els.wsObservation.textContent = ws.fields.observation;
+    els.wsSignStatus.textContent = ws.fields.signStatus;
 
-    els.valOperator.textContent = rec.fields.operator;
-    els.valTimeInfo.textContent = rec.fields.timeInfo;
-    els.valObservation.textContent = rec.fields.observation;
-    els.valSignStatus.textContent = rec.fields.signStatus;
-
-    Object.keys(els.fieldEls).forEach((k) => {
-      els.fieldEls[k].classList.remove('is-scanned');
+    Object.keys(els.zoneEls).forEach((k) => {
+      els.zoneEls[k].classList.remove('xray-clean-hit', 'xray-flaw-hit');
     });
 
-    els.beltBarFill.style.width = '0%';
-    els.decisionDeck.classList.remove('hidden');
-    els.capaDeck.classList.add('hidden');
-    updateHud();
-  }
+    els.xrayReadout.className = 'xray-readout';
+    els.xrayReadout.innerHTML = '🔦 Drag the glowing <strong>UV Lens</strong> over fields (or tap X-Ray) to refract light';
+    els.xrayLens.style.left = '';
+    els.xrayLens.style.right = '12px';
+    els.xrayLens.style.top = '46px';
 
-  function spawnParticles(color, count) {
-    const cx = canvasW * 0.5;
-    const cy = canvasH * 0.5;
-    for (let i = 0; i < count; i++) {
-      const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-      const spd = 80 + Math.random() * 190;
-      particles.push({
-        x: cx + (Math.random() - 0.5) * 80,
-        y: cy + (Math.random() - 0.5) * 40,
-        vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd - 40,
-        life: 0.75 + Math.random() * 0.25,
-        maxLife: 1,
-        color,
-        r: 3 + Math.random() * 4
-      });
-    }
-  }
-
-  function spawnFloatText(text, color) {
-    floatTexts.push({
-      x: canvasW * 0.5,
-      y: canvasH * 0.42,
-      text,
-      color,
-      life: 1.0
-    });
-  }
-
-  function showStamp(text, isOk) {
-    els.stampOverlay.textContent = text;
-    els.stampOverlay.className = `stamp-overlay ${isOk ? 'stamp-ok' : 'stamp-bad'}`;
-  }
-
-  function proceedNext(delayMs) {
-    clearTimeout(nextRecordTimeout);
-    nextRecordTimeout = setTimeout(() => {
-      if (!session) return;
-      const adv = Core.finishOrContinue(session);
-      if (adv.finished) {
-        showReport();
-      } else {
-        renderCurrentRecord();
-      }
-    }, delayMs);
-  }
-
-  function handleDecision(action) {
-    if (!session || paused || cardLocked || session.phase !== 'inspecting') return;
-    const res = Core.inspectDecision(session, action);
-    if (!res.valid) return;
-
-    if (res.outcome === 'approved_clean') {
-      cardLocked = true;
-      AudioMgr.playSfx('approve');
-      showStamp('✓ EXPORT OK', true);
-      spawnParticles('#34d399', 20);
-      spawnFloatText(`+${res.points}${res.reward ? ' (+BONUS!)' : ''}`, '#34d399');
-      els.recordCard.style.transition = 'transform 0.28s ease, opacity 0.28s ease';
-      els.recordCard.style.transform = 'translateX(130%) rotate(12deg)';
-      els.recordCard.style.opacity = '0';
-      showToast(res.reward === 'shield' ? 'Shield Restored! +1 🛡️' : res.reward === 'freeze' ? 'Freeze Earned! +1 ❄️' : 'Compliant Record Cleared!', 'good');
-      updateHud();
-      proceedNext(320);
-      return;
-    }
-
-    if (res.outcome === 'violation_caught') {
-      AudioMgr.playSfx('reject');
-      showStamp('🚨 483 HOLD!', false);
-      spawnParticles('#fbbf24', 18);
-      spawnFloatText(`CAUGHT +${res.points}`, '#fde047');
-      showToast('Breach Quarantined! Tag the ALCOA+ principle below:', 'info');
-
-      els.decisionDeck.classList.add('hidden');
-      els.capaDeck.classList.remove('hidden');
-      els.capaOptions.innerHTML = '';
-      res.capaOptions.forEach((pKey, idx) => {
-        const p = Core.PRINCIPLES[pKey];
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'capa-chip';
-        btn.style.borderColor = p.color;
-        btn.innerHTML = `[${idx + 1}] ${p.short}`;
-        btn.addEventListener('click', () => handleCapaPick(pKey));
-        els.capaOptions.appendChild(btn);
-      });
-      updateHud();
-      return;
-    }
-
-    // Mistake: FDA 483 or False Alarm
-    cardLocked = true;
-    AudioMgr.playSfx('alarm483');
-    flashRedAlpha = 0.65;
-    showStamp(res.outcome === 'fda_483' ? '⚠️ FDA 483!' : 'FALSE HOLD!', false);
-    spawnParticles('#f43f5e', 24);
-    spawnFloatText('-1 SHIELD!', '#fb7185');
-    showToast(`${res.note} ${res.reason}`, 'bad');
-    updateHud();
-    proceedNext(1300);
-  }
-
-  function handleCapaPick(pKey) {
-    if (!session || paused || session.phase !== 'capa') return;
-    const res = Core.submitCapaTag(session, pKey);
-    if (!res.valid) return;
-    cardLocked = true;
-
-    if (res.nailed) {
-      AudioMgr.playSfx('capaTag');
-      spawnParticles('#fbbf24', 24);
-      spawnFloatText(`🎯 CAPA +${res.bonus}!`, '#fde047');
-      showToast(`Root Cause Nailed: ${res.expected.short}! ${res.reward ? `(+1 ${res.reward})` : ''}`, 'good');
+    if (ws.bossPopup && session.bossPressure) {
+      els.bossBanner.textContent = ws.bossPopup;
+      els.bossBanner.classList.remove('hidden');
+      AudioMgr.playSfx('boss');
     } else {
-      AudioMgr.playSfx('approve');
-      showToast(`Captured! Note: ${res.expected.short} — ${res.reason}`, 'info');
+      els.bossBanner.classList.add('hidden');
     }
 
-    els.recordCard.style.transition = 'transform 0.28s ease, opacity 0.28s ease';
-    els.recordCard.style.transform = 'translateX(-130%) rotate(-12deg)';
-    els.recordCard.style.opacity = '0';
+    if (ws.mode === 'dilemma') {
+      els.leftChoiceTag.textContent = `${ws.coalChoice.shortTag} (+${ws.coalChoice.timerBonus}s)`;
+      els.leftChoiceLabel.textContent = ws.coalChoice.label;
+      els.rightChoiceTag.textContent = ws.diamondChoice.shortTag;
+      els.rightChoiceLabel.textContent = ws.diamondChoice.label;
+    } else {
+      els.leftChoiceTag.textContent = 'QUARANTINE 483 RISK';
+      els.leftChoiceLabel.textContent = 'Flag Violation & Hold Lot';
+      els.rightChoiceTag.textContent = 'DIAMOND EXPORT PASS';
+      els.rightChoiceLabel.textContent = 'Verify Clean ALCOA+ Release';
+    }
+
     updateHud();
-    proceedNext(650);
   }
 
-  function useFreeze() {
-    if (!session || paused || cardLocked) return;
-    if (Core.activateFreeze(session)) {
-      AudioMgr.playSfx('freeze');
-      els.recordCard.classList.add('is-frozen');
-      showToast(`❄️ Conveyor Frozen for ${Core.FREEZE_DURATION}s!`, 'info');
-      updateHud();
+  function revealXrayResult() {
+    if (!session || locked) return;
+    const ws = Core.getCurrentWorkstation(session);
+    if (!ws) return;
+    if (!session.xrayUsedOnCurrent) {
+      session.xrayUsedOnCurrent = true;
+      AudioMgr.playSfx('xray');
+    }
+
+    const zoneEl = els.zoneEls[ws.xrayZone];
+    if (ws.xrayClean) {
+      if (zoneEl) zoneEl.classList.add('xray-clean-hit');
+      els.xrayReadout.className = 'xray-readout is-clean';
+      els.xrayReadout.textContent = `💎 ${ws.xrayNote}`;
+    } else {
+      if (zoneEl) zoneEl.classList.add('xray-flaw-hit');
+      els.xrayReadout.className = 'xray-readout is-flaw';
+      els.xrayReadout.textContent = `🪨 ${ws.xrayNote}`;
     }
   }
 
-  function useScan() {
-    if (!session || paused || cardLocked) return;
-    const rec = Core.getCurrentRecord(session);
-    if (rec && Core.activateScan(session)) {
-      AudioMgr.playSfx('scan');
-      const target = els.fieldEls[rec.highlightField];
-      if (target) target.classList.add('is-scanned');
-      showToast('🔍 Suspicious audit field highlighted!', 'info');
-      updateHud();
+  function triggerLightBeam(isDiamond) {
+    const startX = canvasW * 0.5;
+    const startY = canvasH * 0.68;
+    const endX = canvasW * 0.5;
+    const endY = canvasH * 0.25;
+    beams.push({ startX, startY, endX, endY, progress: 0, color: isDiamond ? '#38bdf8' : '#ef4444' });
+
+    const count = isDiamond ? 22 : 18;
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+      const spd = 70 + Math.random() * 140;
+      sparkles.push({
+        x: endX,
+        y: endY,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 0.75,
+        color: isDiamond ? (i % 2 === 0 ? '#7dd3fc' : '#fef08a') : '#fb7185',
+        r: 2.5 + Math.random() * 3.5
+      });
     }
   }
 
-  function startShift(shiftId, endless) {
+  function addPopup(text, color) {
+    popups.push({ x: canvasW * 0.5, y: canvasH * 0.34, text, color, life: 1.0 });
+  }
+
+  function handleLeftButton() {
+    if (!session || paused || locked) return;
+    const ws = Core.getCurrentWorkstation(session);
+    if (!ws) return;
+    locked = true;
+
+    if (ws.mode === 'dilemma') {
+      const res = Core.resolveDilemma(session, 'coal');
+      AudioMgr.playSfx(res.shattered ? 'shatter' : 'coal');
+      flashColor = '239, 68, 68';
+      flashAlpha = 0.52;
+      triggerLightBeam(false);
+      addPopup(res.shattered ? '483 SHATTER!' : '+TIME / COAL CRACK!', '#fb7185');
+      showToast(res.feedback, 'bad');
+    } else {
+      const res = Core.resolveAuditCheck(session, 'quarantine');
+      if (res.correct) {
+        AudioMgr.playSfx('chime');
+        AudioMgr.playSfx('beam');
+        flashColor = '56, 189, 248';
+        flashAlpha = 0.32;
+        triggerLightBeam(true);
+        addPopup(`+${res.points} FLAW CAUGHT!`, '#7dd3fc');
+        showToast(res.feedback, 'good');
+      } else {
+        AudioMgr.playSfx(res.shattered ? 'shatter' : 'coal');
+        flashColor = '239, 68, 68';
+        flashAlpha = 0.48;
+        triggerLightBeam(false);
+        addPopup('FALSE HOLD · CRACK!', '#fb7185');
+        showToast(res.feedback, 'bad');
+      }
+    }
+
+    updateHud();
+    clearTimeout(advanceTimeout);
+    advanceTimeout = setTimeout(() => {
+      const adv = Core.advanceStation(session);
+      if (adv.finished) showReport(adv.gemCard);
+      else renderWorkstation();
+    }, 950);
+  }
+
+  function handleRightButton() {
+    if (!session || paused || locked) return;
+    const ws = Core.getCurrentWorkstation(session);
+    if (!ws) return;
+    locked = true;
+
+    if (ws.mode === 'dilemma') {
+      const res = Core.resolveDilemma(session, 'diamond');
+      AudioMgr.playSfx('chime');
+      AudioMgr.playSfx('beam');
+      flashColor = '56, 189, 248';
+      flashAlpha = 0.35;
+      triggerLightBeam(true);
+      els.wsTitle.textContent = `✓ ${res.fixConfirmText}`;
+      addPopup(`💎 +${res.purity - (res.purity > 20 ? 0 : 0)}% PURE`, '#e0f2fe');
+      showToast(res.feedback, 'good');
+    } else {
+      const res = Core.resolveAuditCheck(session, 'pass');
+      if (res.correct) {
+        AudioMgr.playSfx('chime');
+        AudioMgr.playSfx('beam');
+        flashColor = '16, 185, 129';
+        flashAlpha = 0.32;
+        triggerLightBeam(true);
+        addPopup(`+${res.points} CLEAN RELEASE!`, '#a7f3d0');
+        showToast(res.feedback, 'good');
+      } else {
+        AudioMgr.playSfx(res.shattered ? 'shatter' : 'coal');
+        flashColor = '239, 68, 68';
+        flashAlpha = 0.6;
+        triggerLightBeam(false);
+        addPopup(res.shattered ? '483 SHATTERED!' : 'MISSED 483 FLAW!', '#fb7185');
+        showToast(res.feedback, 'bad');
+      }
+    }
+
+    updateHud();
+    clearTimeout(advanceTimeout);
+    advanceTimeout = setTimeout(() => {
+      const adv = Core.advanceStation(session);
+      if (adv.finished) showReport(adv.gemCard);
+      else renderWorkstation();
+    }, 950);
+  }
+
+  function handleBiometric() {
+    if (!session || paused || locked) return;
+    const out = Core.useBiometricBooster(session);
+    if (!out.valid) return;
+    locked = true;
+    AudioMgr.playSfx('chime');
+    AudioMgr.playSfx('beam');
+    triggerLightBeam(true);
+    addPopup('🔐 BIOMETRIC LOCK!', '#fde047');
+    showToast(`Biometric Auto-Seal: ${out.res.feedback}`, 'good');
+    updateHud();
+    clearTimeout(advanceTimeout);
+    advanceTimeout = setTimeout(() => {
+      const adv = Core.advanceStation(session);
+      if (adv.finished) showReport(adv.gemCard);
+      else renderWorkstation();
+    }, 900);
+  }
+
+  function startShift(shiftId) {
     clearTimeout(toastTimeout);
-    clearTimeout(nextRecordTimeout);
+    clearTimeout(advanceTimeout);
     paused = false;
     els.pausePanel.classList.add('hidden');
-    session = Core.createShiftSession({ shiftId, endless });
-    els.pauseShiftLabel.textContent = `${session.shiftCode} — ${session.shiftName}`;
+    session = Core.createRefinerySession({ shiftId, coalDebt: saveData.coalDebt });
+    els.pauseShiftLabel.textContent = `${session.actTitle} — ${session.name}`;
     showScreen('game');
-    renderCurrentRecord();
+    renderWorkstation();
     startLoop();
   }
 
-  function showReport() {
+  function showReport(gemCard) {
     cancelAnimationFrame(rafId);
     rafId = 0;
     const won = session.status === 'won';
+    const card = gemCard || Core.evaluateGemCard(session);
     AudioMgr.playSfx(won ? 'clear' : 'gameover');
 
-    saveData = Core.recordShiftResult(saveData, session);
+    saveData = Core.recordShiftOutcome(saveData, session);
     Core.saveGameData(window.localStorage, saveData);
 
-    const stars = Core.calculateStars(session);
-    els.repBadge.textContent = session.endless ? 'ENDLESS BLITZ REPORT' : `SHIFT ${session.shiftId} AUDIT`;
-    els.repTitle.textContent = won
-      ? (stars === 3 ? 'Zero-483 EU/US Export Certified!' : 'Shift Cleared — Export Approved')
-      : 'FDA Form 483 Audit Halt!';
-    els.repStars.textContent = won ? `${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}` : '☆☆☆';
+    els.repActBadge.textContent = `${session.actTitle.split(':')[0].toUpperCase()} · ${session.code}`;
+    els.repGemIcon.textContent = card.icon;
+    els.repGemTitle.textContent = card.title;
+    els.repGemGrade.textContent = card.grade;
+    els.repStars.textContent = `${'★'.repeat(card.stars)}${'☆'.repeat(3 - card.stars)}`;
+    els.repPurity.textContent = session.shattered ? 'SHATTERED' : `${session.purity}%`;
     els.repScore.textContent = session.score.toLocaleString();
-    els.repCaught.textContent = String(session.violationsCaughtCount);
-    els.repCapa.textContent = String(session.capaNailedCount);
-    els.repMistakes.textContent = String(session.mistakesCount);
+    els.repFixes.textContent = String(session.diamondFixesCount);
+    els.repCoal.textContent = String(session.coalShortcutsCount + session.missedBreachesCount);
 
-    const hasNext = won && !session.endless && session.shiftId < Core.SHIFTS.length;
+    const hasNext = won && session.shiftId < Core.REFINERY_SHIFTS.length;
     els.btnRepNext.classList.toggle('hidden', !hasNext);
 
     els.auditList.innerHTML = '';
     session.history.forEach((h) => {
       const row = document.createElement('div');
-      row.className = `audit-row is-${h.status}`;
-      row.innerHTML = `
-        <span><strong>${h.docCode}</strong> · ${h.title}</span>
-        <span>${h.note}</span>
-      `;
+      row.className = `audit-row is-${h.kind}`;
+      row.innerHTML = `<span><strong>${h.docCode}</strong> · ${h.title}</span><span>${h.summary}</span>`;
       els.auditList.appendChild(row);
     });
 
@@ -524,162 +505,231 @@
     if (!els.arenaWrap || !els.canvas) return;
     const rect = els.arenaWrap.getBoundingClientRect();
     canvasW = Math.max(320, Math.round(rect.width));
-    canvasH = Math.max(220, Math.round(rect.height));
+    canvasH = Math.max(240, Math.round(rect.height));
     els.canvas.width = canvasW;
     els.canvas.height = canvasH;
   }
 
-  function drawArena(dt) {
+  // Draw Morphing 2D Carbon Chunk -> Graphite -> Cut Prism -> Export Diamond (or Cracked Slag)
+  function drawCrystal(dt) {
     if (!ctx) return;
     ctx.clearRect(0, 0, canvasW, canvasH);
+    crystalAngle += dt * 0.9;
 
-    // Metallic Lab Conveyor Band across middle-bottom
-    const trackY = canvasH * 0.62;
-    const trackH = canvasH * 0.24;
-    const isFrozen = session && session.freezeTimeLeft > 0;
-    const progress = session ? Math.min(1, session.beltElapsed / session.beltDuration) : 0;
+    const cx = canvasW * 0.5;
+    const cy = Math.min(canvasH * 0.25, 118);
+    const radius = Math.min(44, canvasH * 0.11);
+    const stageInfo = session ? Core.getCrystalStage(session.purity, session.shattered) : Core.CRYSTAL_STAGES[0];
+    const cracks = session ? session.cracks : 0;
 
-    if (!paused && session && session.status === 'playing' && !isFrozen) {
-      const speedScale = session.phase === 'capa' ? 18 : 95;
-      beltOffset = (beltOffset + speedScale * dt) % 48;
+    // Aura glow around crystal
+    const glowR = radius * 1.95;
+    const g = ctx.createRadialGradient(cx, cy, radius * 0.2, cx, cy, glowR);
+    if (stageInfo.stage === 'SHATTERED') {
+      g.addColorStop(0, 'rgba(239, 68, 68, 0.45)');
+      g.addColorStop(1, 'rgba(239, 68, 68, 0)');
+    } else if (stageInfo.stage === 3) {
+      g.addColorStop(0, 'rgba(224, 242, 254, 0.72)');
+      g.addColorStop(0.5, 'rgba(56, 189, 248, 0.35)');
+      g.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    } else if (stageInfo.stage === 2) {
+      g.addColorStop(0, 'rgba(56, 189, 248, 0.45)');
+      g.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    } else {
+      g.addColorStop(0, 'rgba(148, 163, 184, 0.22)');
+      g.addColorStop(1, 'rgba(15, 23, 42, 0)');
     }
-    scanLineY = (scanLineY + 110 * dt) % canvasH;
-
-    // Conveyor Base
-    ctx.fillStyle = isFrozen ? 'rgba(14, 116, 144, 0.45)' : 'rgba(15, 23, 42, 0.85)';
-    ctx.fillRect(0, trackY, canvasW, trackH);
-    ctx.strokeStyle = isFrozen ? '#67e8f9' : (progress > 0.75 ? '#f43f5e' : '#0ea5e9');
-    ctx.lineWidth = 2;
+    ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.moveTo(0, trackY);
-    ctx.lineTo(canvasW, trackY);
-    ctx.moveTo(0, trackY + trackH);
-    ctx.lineTo(canvasW, trackY + trackH);
-    ctx.stroke();
+    ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
+    ctx.fill();
 
-    // Animated Chevrons moving right toward US/EU Export Gate
-    ctx.strokeStyle = isFrozen ? 'rgba(165, 243, 252, 0.35)' : (progress > 0.75 ? 'rgba(251, 113, 133, 0.45)' : 'rgba(56, 189, 248, 0.32)');
-    ctx.lineWidth = 3;
-    for (let x = beltOffset - 48; x < canvasW + 48; x += 48) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    const pulse = 1 + Math.sin(crystalAngle * 2) * 0.04;
+    ctx.scale(pulse, pulse);
+
+    if (stageInfo.stage === 0 || stageInfo.stage === 'SHATTERED') {
+      // Jagged Raw Coal / Black Slag Chunk
       ctx.beginPath();
-      ctx.moveTo(x, trackY + 10);
-      ctx.lineTo(x + 14, trackY + trackH / 2);
-      ctx.lineTo(x, trackY + trackH - 10);
+      const pts = [[-0.9, -0.3], [-0.35, -0.95], [0.55, -0.82], [0.95, -0.15], [0.75, 0.75], [-0.15, 0.95], [-0.85, 0.55]];
+      pts.forEach(([px, py], i) => {
+        if (i === 0) ctx.moveTo(px * radius, py * radius);
+        else ctx.lineTo(px * radius, py * radius);
+      });
+      ctx.closePath();
+      ctx.fillStyle = stageInfo.stage === 'SHATTERED' ? '#18181b' : '#1e293b';
+      ctx.fill();
+      ctx.strokeStyle = stageInfo.stage === 'SHATTERED' ? '#ef4444' : '#64748b';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    } else if (stageInfo.stage === 1) {
+      // Stage 1: Layered Metallic Compressed Graphite Hexagon
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI / 3) * i - Math.PI / 6;
+        const x = Math.cos(a) * radius;
+        const y = Math.sin(a) * radius;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = '#475569';
+      ctx.fill();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-radius * 0.65, -radius * 0.2);
+      ctx.lineTo(radius * 0.65, -radius * 0.2);
+      ctx.moveTo(-radius * 0.7, radius * 0.22);
+      ctx.lineTo(radius * 0.7, radius * 0.22);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    } else {
+      // Stage 2 (Cut Prism) & Stage 3 (Export-Grade Diamond)
+      const w = radius * 1.05;
+      const h = radius * 1.05;
+      ctx.beginPath();
+      ctx.moveTo(0, -h * 0.92);
+      ctx.lineTo(w * 0.95, -h * 0.22);
+      ctx.lineTo(0, h);
+      ctx.lineTo(-w * 0.95, -h * 0.22);
+      ctx.closePath();
+      const dGrad = ctx.createLinearGradient(-w, -h, w, h);
+      if (stageInfo.stage === 3) {
+        dGrad.addColorStop(0, '#f0f9ff');
+        dGrad.addColorStop(0.5, '#38bdf8');
+        dGrad.addColorStop(1, '#1d4ed8');
+      } else {
+        dGrad.addColorStop(0, '#7dd3fc');
+        dGrad.addColorStop(1, '#0369a1');
+      }
+      ctx.fillStyle = dGrad;
+      ctx.fill();
+      ctx.strokeStyle = stageInfo.stage === 3 ? '#fef08a' : '#bae6fd';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Internal Diamond Facet Lines
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.95, -h * 0.22);
+      ctx.lineTo(w * 0.95, -h * 0.22);
+      ctx.moveTo(0, -h * 0.92);
+      ctx.lineTo(w * 0.42, -h * 0.22);
+      ctx.lineTo(0, h);
+      ctx.moveTo(0, -h * 0.92);
+      ctx.lineTo(-w * 0.42, -h * 0.22);
+      ctx.lineTo(0, h);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.lineWidth = 1.6;
       ctx.stroke();
     }
 
-    // Left Chute & Right Export Gate
-    ctx.fillStyle = 'rgba(12, 74, 110, 0.6)';
-    ctx.fillRect(0, trackY - 6, 22, trackH + 12);
-    ctx.fillStyle = progress > 0.75 ? 'rgba(225, 29, 72, 0.72)' : 'rgba(5, 150, 105, 0.58)';
-    ctx.fillRect(canvasW - 26, trackY - 8, 26, trackH + 16);
-
-    ctx.save();
-    ctx.translate(canvasW - 13, trackY + trackH / 2);
-    ctx.rotate(-Math.PI / 2);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 10px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('US/EU EXPORT', 0, 4);
+    // Draw Carbon Fracture Cracks on Crystal if Cracks > 0
+    if (cracks > 0) {
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-radius * 0.45, -radius * 0.4);
+      ctx.lineTo(-radius * 0.05, 0);
+      ctx.lineTo(radius * 0.48, radius * 0.35);
+      if (cracks >= 2) {
+        ctx.moveTo(radius * 0.3, -radius * 0.45);
+        ctx.lineTo(-radius * 0.2, radius * 0.42);
+      }
+      ctx.stroke();
+    }
     ctx.restore();
 
-    // Laser inspection scanline
-    const grad = ctx.createLinearGradient(0, scanLineY - 12, 0, scanLineY + 12);
-    grad.addColorStop(0, 'rgba(0, 210, 211, 0)');
-    grad.addColorStop(0.5, isFrozen ? 'rgba(165, 243, 252, 0.35)' : 'rgba(0, 210, 211, 0.25)');
-    grad.addColorStop(1, 'rgba(0, 210, 211, 0)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, scanLineY - 12, canvasW, 24);
-
-    // Particles
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.vy += 260 * dt;
-      p.life -= dt;
-      if (p.life <= 0) {
-        particles.splice(i, 1);
-        continue;
+    // Act III FDA Investigator Floor Walker beneath crystal
+    if (session && session.fdaWalk) {
+      if (!paused) {
+        inspectorX += inspectorDir * dt * 0.14;
+        if (inspectorX > 0.86) { inspectorX = 0.86; inspectorDir = -1; }
+        if (inspectorX < 0.14) { inspectorX = 0.14; inspectorDir = 1; }
       }
-      ctx.globalAlpha = Math.max(0, p.life);
-      ctx.fillStyle = p.color;
+      const ix = canvasW * inspectorX;
+      const iy = cy + radius + 24;
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
+      ctx.fillRect(canvasW * 0.12, iy - 6, canvasW * 0.76, 12);
+      ctx.fillStyle = '#fef08a';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🕵️ US-FDA PAI AUDITOR', ix, iy + 4);
+    }
+
+    // Light Beams Shooting From Workstation Into Crystal
+    for (let i = beams.length - 1; i >= 0; i--) {
+      const b = beams[i];
+      b.progress += dt * 3.8;
+      if (b.progress >= 1) { beams.splice(i, 1); continue; }
+      ctx.strokeStyle = b.color;
+      ctx.globalAlpha = 1 - b.progress;
+      ctx.lineWidth = 6 * (1 - b.progress * 0.5);
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.moveTo(b.startX, b.startY);
+      ctx.lineTo(b.endX, b.endY);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // Sparkles
+    for (let i = sparkles.length - 1; i >= 0; i--) {
+      const sp = sparkles[i];
+      sp.x += sp.vx * dt;
+      sp.y += sp.vy * dt;
+      sp.life -= dt;
+      if (sp.life <= 0) { sparkles.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(0, sp.life);
+      ctx.fillStyle = sp.color;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
 
-    // Floating Popups
-    for (let i = floatTexts.length - 1; i >= 0; i--) {
-      const f = floatTexts[i];
-      f.y -= 48 * dt;
-      f.life -= dt;
-      if (f.life <= 0) {
-        floatTexts.splice(i, 1);
-        continue;
-      }
-      ctx.globalAlpha = Math.max(0, f.life);
-      ctx.fillStyle = f.color;
-      ctx.font = '900 18px sans-serif';
+    // Popups
+    for (let i = popups.length - 1; i >= 0; i--) {
+      const p = popups[i];
+      p.y -= 42 * dt;
+      p.life -= dt;
+      if (p.life <= 0) { popups.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.font = '900 17px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(f.text, f.x, f.y);
+      ctx.fillText(p.text, p.x, p.y);
     }
     ctx.globalAlpha = 1;
 
-    // FDA 483 Warning Red Flash
-    if (flashRedAlpha > 0) {
-      ctx.fillStyle = `rgba(225, 29, 72, ${flashRedAlpha.toFixed(2)})`;
+    if (flashAlpha > 0 && flashColor) {
+      ctx.fillStyle = `rgba(${flashColor}, ${flashAlpha.toFixed(2)})`;
       ctx.fillRect(0, 0, canvasW, canvasH);
-      flashRedAlpha = Math.max(0, flashRedAlpha - dt * 1.6);
+      flashAlpha = Math.max(0, flashAlpha - dt * 1.4);
     }
   }
 
   function tickLoop(ts) {
-    if (activeScreen !== 'game' || !session) {
-      rafId = 0;
-      return;
-    }
+    if (activeScreen !== 'game' || !session) { rafId = 0; return; }
     const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
     lastTs = ts;
 
-    if (!paused && session.status === 'playing' && !cardLocked) {
-      const ev = Core.tickBelt(session, dt);
-      if (ev.event === 'moving') {
-        els.beltBarFill.style.width = `${Math.round(ev.progress * 100)}%`;
-        els.recordCard.classList.toggle('is-danger', ev.progress > 0.75);
-      } else if (ev.event === 'frozen') {
-        els.recordCard.classList.toggle('is-frozen', ev.freezeTimeLeft > 0);
-      } else if (ev.event === 'capa_wait') {
-        els.capaTimerFill.style.width = `${Math.round((session.capaTimeLeft / Core.CAPA_WINDOW) * 100)}%`;
-      } else if (ev.event === 'capa_timeout') {
-        cardLocked = true;
-        showToast(`Saved! Principle was ${ev.expected.short}`, 'info');
-        proceedNext(700);
-      } else if (ev.event === 'belt_breach') {
-        cardLocked = true;
-        AudioMgr.playSfx('alarm483');
-        flashRedAlpha = 0.7;
-        showStamp('EXPORT 483!', false);
-        spawnFloatText('-1 SHIELD!', '#fb7185');
-        showToast(`${ev.note} ${ev.reason}`, 'bad');
-        updateHud();
-        proceedNext(1300);
-      } else if (ev.event === 'belt_clean_pass') {
-        cardLocked = true;
-        AudioMgr.playSfx('approve');
-        showStamp('AUTO PASS ✓', true);
-        spawnFloatText(`+${ev.points}`, '#34d399');
-        updateHud();
-        proceedNext(400);
+    if (!paused && session.status === 'playing' && !locked) {
+      const tEv = Core.tickShiftTimer(session, dt);
+      updateHud();
+      if (tEv.expired) {
+        locked = true;
+        AudioMgr.playSfx('shatter');
+        flashColor = '239, 68, 68';
+        flashAlpha = 0.65;
+        showToast('TIME EXPIRED! Batch deadline missed -> Black Coal 483!', 'bad');
+        advanceTimeout = setTimeout(() => showReport(Core.GEM_CARDS.BLACK_COAL_483), 1050);
       }
-      if (session.freezeTimeLeft <= 0) {
-        els.recordCard.classList.remove('is-frozen');
-      }
-      els.btnFreeze.disabled = session.freezesLeft <= 0 || session.freezeTimeLeft > 0 || session.phase !== 'inspecting';
     }
 
-    drawArena(dt);
+    drawCrystal(dt);
     rafId = requestAnimationFrame(tickLoop);
   }
 
@@ -689,86 +739,58 @@
     rafId = requestAnimationFrame(tickLoop);
   }
 
-  // ==================== DIRECT TOUCH / POINTER SWIPE ON CARD ====================
-  let swipe = null;
-
-  els.recordCard.addEventListener('pointerdown', (e) => {
-    if (!session || paused || cardLocked || session.phase !== 'inspecting') return;
-    if (e.button !== undefined && e.button !== 0) return;
-    swipe = { id: e.pointerId, startX: e.clientX, dx: 0 };
-    els.recordCard.classList.add('is-dragging');
-    try { els.recordCard.setPointerCapture(e.pointerId); } catch (err) {}
+  // Draggable UV X-Ray Light Test
+  let draggingLens = null;
+  els.xrayLens.addEventListener('pointerdown', (e) => {
+    if (!session || paused || locked) return;
+    draggingLens = { id: e.pointerId };
+    els.xrayLens.classList.add('is-active');
+    try { els.xrayLens.setPointerCapture(e.pointerId); } catch (err) {}
+    revealXrayResult();
   });
 
-  els.recordCard.addEventListener('pointermove', (e) => {
-    if (!swipe || e.pointerId !== swipe.id) return;
-    swipe.dx = e.clientX - swipe.startX;
-    const rot = Math.max(-14, Math.min(14, swipe.dx * 0.08));
-    els.recordCard.style.transform = `translateX(${swipe.dx}px) rotate(${rot}deg)`;
-    const ratio = Math.min(1, Math.abs(swipe.dx) / 70);
-    els.tintApprove.style.opacity = swipe.dx > 12 ? String(ratio) : '0';
-    els.tintReject.style.opacity = swipe.dx < -12 ? String(ratio) : '0';
+  els.xrayLens.addEventListener('pointermove', (e) => {
+    if (!draggingLens || e.pointerId !== draggingLens.id) return;
+    const cardRect = els.wsCard.getBoundingClientRect();
+    const x = Math.max(4, Math.min(cardRect.width - 60, e.clientX - cardRect.left - 28));
+    const y = Math.max(24, Math.min(cardRect.height - 60, e.clientY - cardRect.top - 28));
+    els.xrayLens.style.right = 'auto';
+    els.xrayLens.style.left = `${x}px`;
+    els.xrayLens.style.top = `${y}px`;
   });
 
-  function endSwipe(e) {
-    if (!swipe || e.pointerId !== swipe.id) return;
-    const dx = swipe.dx;
-    swipe = null;
-    els.recordCard.classList.remove('is-dragging');
-    els.tintApprove.style.opacity = '0';
-    els.tintReject.style.opacity = '0';
-    if (dx > 64) {
-      handleDecision('approve');
-    } else if (dx < -64) {
-      handleDecision('quarantine');
-    } else {
-      els.recordCard.style.transition = 'transform 0.16s ease';
-      els.recordCard.style.transform = '';
-      setTimeout(() => { els.recordCard.style.transition = ''; }, 170);
-    }
+  function stopLens(e) {
+    if (!draggingLens || e.pointerId !== draggingLens.id) return;
+    draggingLens = null;
+    els.xrayLens.classList.remove('is-active');
   }
+  els.xrayLens.addEventListener('pointerup', stopLens);
+  els.xrayLens.addEventListener('pointercancel', stopLens);
 
-  els.recordCard.addEventListener('pointerup', endSwipe);
-  els.recordCard.addEventListener('pointercancel', endSwipe);
+  // Wiring Buttons & Keyboard
+  els.btnLeftChoice.addEventListener('click', handleLeftButton);
+  els.btnRightChoice.addEventListener('click', handleRightButton);
+  els.btnXraySweep.addEventListener('click', revealXrayResult);
+  els.btnBiometric.addEventListener('click', handleBiometric);
 
-  // ==================== BUTTON & KEYBOARD WIRING ====================
-  els.btnApprove.addEventListener('click', () => handleDecision('approve'));
-  els.btnQuarantine.addEventListener('click', () => handleDecision('quarantine'));
-  els.btnFreeze.addEventListener('click', useFreeze);
-  els.btnScan.addEventListener('click', useScan);
-
-  els.btnLaunchShifts.addEventListener('click', () => showScreen('shifts'));
+  els.btnLaunchRefinery.addEventListener('click', () => showScreen('refinery'));
   els.btnOpenBriefing.addEventListener('click', () => showScreen('briefing'));
   els.btnBriefBack.addEventListener('click', () => showScreen('landing'));
-  els.btnBriefToShifts.addEventListener('click', () => showScreen('shifts'));
-  els.btnShiftsBriefing.addEventListener('click', () => showScreen('briefing'));
-  els.btnShiftsHome.addEventListener('click', () => showScreen('landing'));
+  els.btnBriefToRefinery.addEventListener('click', () => showScreen('refinery'));
+  els.btnRefBriefing.addEventListener('click', () => showScreen('briefing'));
+  els.btnRefHome.addEventListener('click', () => showScreen('landing'));
 
   els.btnPause.addEventListener('click', () => {
     paused = !paused;
     els.pausePanel.classList.toggle('hidden', !paused);
   });
-  els.btnResume.addEventListener('click', () => {
-    paused = false;
-    els.pausePanel.classList.add('hidden');
-  });
-  els.btnRestartShift.addEventListener('click', () => {
-    if (session) startShift(session.shiftId, session.endless);
-  });
-  els.btnQuitShifts.addEventListener('click', () => {
-    cancelAnimationFrame(rafId);
-    showScreen('shifts');
-  });
+  els.btnResume.addEventListener('click', () => { paused = false; els.pausePanel.classList.add('hidden'); });
+  els.btnRestartShift.addEventListener('click', () => { if (session) startShift(session.shiftId); });
+  els.btnQuitRefinery.addEventListener('click', () => { cancelAnimationFrame(rafId); showScreen('refinery'); });
 
-  els.btnRepNext.addEventListener('click', () => {
-    if (session && session.shiftId < Core.SHIFTS.length) {
-      startShift(session.shiftId + 1, false);
-    }
-  });
-  els.btnRepRetry.addEventListener('click', () => {
-    if (session) startShift(session.shiftId, session.endless);
-  });
-  els.btnRepShifts.addEventListener('click', () => showScreen('shifts'));
+  els.btnRepNext.addEventListener('click', () => { if (session && session.shiftId < Core.REFINERY_SHIFTS.length) startShift(session.shiftId + 1); });
+  els.btnRepRetry.addEventListener('click', () => { if (session) startShift(session.shiftId); });
+  els.btnRepRefinery.addEventListener('click', () => showScreen('refinery'));
 
   els.btnRules.addEventListener('click', () => els.rulesModal.classList.remove('hidden'));
   els.btnCloseRules.addEventListener('click', () => els.rulesModal.classList.add('hidden'));
@@ -778,46 +800,29 @@
     updateMuteUi();
   });
   els.btnBack.addEventListener('click', () => {
-    if (activeScreen === 'game' || activeScreen === 'report') {
-      cancelAnimationFrame(rafId);
-      showScreen('shifts');
-    } else if (activeScreen === 'shifts' || activeScreen === 'briefing') {
-      showScreen('landing');
-    } else {
-      window.location.href = '../../index.html';
-    }
+    if (activeScreen === 'game' || activeScreen === 'report') { cancelAnimationFrame(rafId); showScreen('refinery'); }
+    else if (activeScreen === 'refinery' || activeScreen === 'briefing') showScreen('landing');
+    else window.location.href = '../../index.html';
   });
 
   window.addEventListener('keydown', (e) => {
     const k = e.key.toLowerCase();
     if (k === 'm') { els.btnMute.click(); return; }
     if (k === 'escape') {
-      if (!els.rulesModal.classList.contains('hidden')) {
-        els.rulesModal.classList.add('hidden');
-      } else {
-        els.btnBack.click();
-      }
+      if (!els.rulesModal.classList.contains('hidden')) els.rulesModal.classList.add('hidden');
+      else els.btnBack.click();
       return;
     }
     if (activeScreen !== 'game' || !session) return;
     if (k === 'p') { els.btnPause.click(); return; }
     if (paused) return;
-    if (session.phase === 'inspecting') {
-      if (e.key === 'ArrowRight' || k === 'd') handleDecision('approve');
-      else if (e.key === 'ArrowLeft' || k === 'a') handleDecision('quarantine');
-      else if (k === 'f') useFreeze();
-      else if (k === 'q') useScan();
-    } else if (session.phase === 'capa') {
-      const idx = ({ '1': 0, '2': 1, '3': 2 })[k];
-      if (idx !== undefined) {
-        const chips = els.capaOptions.querySelectorAll('.capa-chip');
-        if (chips[idx]) chips[idx].click();
-      }
-    }
+    if (e.key === 'ArrowLeft' || k === 'a' || k === '1') handleLeftButton();
+    else if (e.key === 'ArrowRight' || k === 'd' || k === '2') handleRightButton();
+    else if (k === 'x') revealXrayResult();
+    else if (k === 'b') handleBiometric();
   });
 
   window.addEventListener('resize', resizeCanvas);
-
   refreshHomeStats();
   runPreloader();
 })();

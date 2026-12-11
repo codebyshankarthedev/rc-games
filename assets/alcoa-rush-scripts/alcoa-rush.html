@@ -6,13 +6,13 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#061024">
-  <title>ALCOA+ Audit Rush — Pharma Data Integrity | RC Games</title>
-  <link rel="stylesheet" href="alcoa-rush.css?v=1">
+  <meta name="theme-color" content="#040817">
+  <title>Batch Guardian: Diamond Standard — ALCOA+ | RC Games</title>
+  <link rel="stylesheet" href="alcoa-rush.css?v=2">
 </head>
 <body>
   <div class="global-actions" id="global-actions">
-    <button type="button" class="icon-btn" id="btn-rules" title="ALCOA+ Rules & Principles" aria-label="Open Rules">?</button>
+    <button type="button" class="icon-btn" id="btn-rules" title="Coal to Diamond Rules" aria-label="Open Rules">?</button>
     <button type="button" class="icon-btn" id="btn-mute" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
     <button type="button" class="icon-btn" id="btn-back" title="Exit to Gallery" aria-label="Exit">✕</button>
   </div>
@@ -22,230 +22,233 @@
     <section class="screen active" id="screen-landing" aria-label="Title Screen">
       <div class="landing-bg"></div>
       <div class="landing-card">
-        <img src="../alcoa-rush-assets/page-1/emblem.svg" alt="ALCOA+ Sentinel Shield" class="hero-emblem">
-        <span class="pill-tag">US-FDA / EU GMP DATA INTEGRITY</span>
-        <h1 class="hero-title">ALCOA+ AUDIT RUSH</h1>
-        <p class="hero-subtitle">Inspect live pharma unit-operation records on the export belt. Approve clean data, quarantine ALCOA+ breaches before FDA 483s strike!</p>
+        <img src="../alcoa-rush-assets/page-1/emblem.svg" alt="Batch Guardian Diamond Crest" class="hero-emblem">
+        <span class="pill-tag">ALCOA+ · COAL TO DIAMOND</span>
+        <h1 class="hero-title">BATCH GUARDIAN</h1>
+        <p class="hero-subtitle">Under US-FDA &amp; EU GMP pressure, enforce ALCOA+ discipline to crystallize risky batch data into an Export Diamond—or let shortcuts crush your plant into Black Coal 483.</p>
 
         <div class="stat-strip">
           <div class="stat-chip"><span>Best Score</span><strong id="home-best-score">0</strong></div>
-          <div class="stat-chip"><span>Total Stars</span><strong id="home-total-stars">0 / 18 ★</strong></div>
-          <div class="stat-chip"><span>Breaches Caught</span><strong id="home-catches">0</strong></div>
+          <div class="stat-chip"><span>Diamonds Forged</span><strong id="home-diamonds">0 💎</strong></div>
+          <div class="stat-chip"><span>Refinery Stars</span><strong id="home-stars">0 / 18 ★</strong></div>
         </div>
 
         <div class="preloader-box" id="preloader-box">
-          <div class="preloader-row"><span>Loading GMP Records &amp; Lab Assets</span><span id="preloader-pct">0%</span></div>
+          <div class="preloader-row"><span>Pressurizing Lab &amp; Crystal Assets</span><span id="preloader-pct">0%</span></div>
           <div class="preloader-track"><div class="preloader-fill" id="preloader-fill"></div></div>
         </div>
 
         <div class="cta-row hidden" id="landing-ctas">
-          <button type="button" class="btn-primary btn-lg" id="btn-launch-shifts">▶ Inspect Shifts</button>
-          <button type="button" class="btn-secondary" id="btn-open-briefing">📋 ALCOA+ Briefing</button>
+          <button type="button" class="btn-primary btn-lg" id="btn-launch-refinery">💎 Enter The Refinery</button>
+          <button type="button" class="btn-secondary" id="btn-open-briefing">🔦 How Crystal Works</button>
         </div>
       </div>
     </section>
 
-    <!-- PAGE 2: BRIEFING & VIOLATIONS GUIDE -->
-    <section class="screen" id="screen-briefing" aria-label="ALCOA+ Briefing">
+    <!-- PAGE 2: COAL TO DIAMOND BRIEFING -->
+    <section class="screen" id="screen-briefing" aria-label="Diamond Standard Briefing">
       <div class="panel-shell">
         <header class="panel-header">
           <div>
-            <span class="pill-tag">INSPECTOR HANDBOOK</span>
-            <h2>ALCOA+ &amp; Common Data Integrity Breaches</h2>
+            <span class="pill-tag">CLEANROOM DOCTRINE</span>
+            <h2>From Raw Coal to Export Diamond</h2>
           </div>
           <button type="button" class="btn-secondary" id="btn-brief-back">← Title</button>
         </header>
 
         <div class="brief-grid">
           <article class="brief-card">
-            <img src="../alcoa-rush-assets/page-2/principles-guide.svg" alt="ALCOA+ Principles">
-            <h3>1. Know ALCOA+</h3>
-            <p><strong>A</strong>ttributable · <strong>L</strong>egible · <strong>C</strong>ontemporaneous · <strong>O</strong>riginal · <strong>A</strong>ccurate · <strong>+</strong> Complete, Consistent, Enduring, Available.</p>
+            <img src="../alcoa-rush-assets/page-2/principles-guide.svg" alt="Crystal Meter Transformation">
+            <h3>1. Morph The Crystal</h3>
+            <p>Start as <strong>Raw Coal</strong>. Lock in Basic ALCOA to forge <strong>Graphite</strong>, verify <strong>+ Pillars</strong> to cut a <strong>Prism</strong>, and finish flawless to mint an <strong>Export Diamond</strong>.</p>
           </article>
           <article class="brief-card">
-            <img src="../alcoa-rush-assets/page-2/violations-guide.svg" alt="8 Common Violations">
-            <h3>2. Spot the 8 Violations</h3>
-            <p>Delayed memory logs, shared analyst logins, untraceable overwrites, deleted chromatograms, smudges, spec-fitting, missing sign/date, missing raw data.</p>
+            <img src="../alcoa-rush-assets/page-2/violations-guide.svg" alt="Coal Shortcut vs Diamond Standard">
+            <h3>2. Resist Shortcuts</h3>
+            <p><strong>Coal Shortcuts</strong> offer quick timer bonuses (`+15s`), but leave carbon cracks that shatter in <strong>Act III US-FDA PAI</strong>. Choose <strong>Diamond Standard</strong> fixes!</p>
           </article>
           <article class="brief-card">
-            <img src="../alcoa-rush-assets/page-2/swipe-guide.svg" alt="Swipe or Tap Controls">
-            <h3>3. Approve vs Quarantine</h3>
-            <p>Swipe <strong>Right (✅)</strong> or tap Approve for compliant records. Swipe <strong>Left (🚨)</strong> or tap Quarantine on breaches before they hit the US/EU Export Chute!</p>
+            <img src="../alcoa-rush-assets/page-2/swipe-guide.svg" alt="X-Ray Light Test">
+            <h3>3. UV X-Ray Light Test</h3>
+            <p>Drag the glowing <strong>UV Lens</strong> across any record: clean ALCOA+ entries refract bright blue light; deleted OOS runs &amp; late entries expose dark inclusions.</p>
           </article>
           <article class="brief-card">
-            <img src="../alcoa-rush-assets/page-2/capa-guide.svg" alt="CAPA Tag Bonus">
-            <h3>4. Tag CAPA for 2× Surge</h3>
-            <p>After quarantining a breach, tap the matching <strong>ALCOA+ Principle</strong> within 3.2s for <strong>+150 × Combo</strong> and shield/freeze power!</p>
+            <img src="../alcoa-rush-assets/page-2/capa-guide.svg" alt="3-Act Refinery and Gem Cards">
+            <h3>4. Collect Batch Gems</h3>
+            <p>Clear <strong>Act I: The Pit</strong>, <strong>Act II: EU Annex 11</strong>, and <strong>Act III: FDA PAI</strong> to fill your Facility Display Case with collectible 💎 Gem Cards!</p>
           </article>
         </div>
 
         <footer class="panel-footer">
-          <button type="button" class="btn-primary btn-lg" id="btn-brief-to-shifts">Choose Plant Shift →</button>
+          <button type="button" class="btn-primary btn-lg" id="btn-brief-to-refinery">Enter The Refinery →</button>
         </footer>
       </div>
     </section>
 
-    <!-- PAGE 3: SHIFT & UNIT OPERATION SELECTOR -->
-    <section class="screen" id="screen-shifts" aria-label="Plant Shifts">
+    <!-- PAGE 3: THE REFINERY (3 ACTS + GEM DISPLAY CASE) -->
+    <section class="screen" id="screen-refinery" aria-label="The Refinery Campaign">
       <div class="panel-shell">
         <header class="panel-header">
           <div>
-            <span class="pill-tag">PREMISES UNIT OPERATIONS</span>
-            <h2>Select Audit Shift</h2>
+            <span class="pill-tag">3-ACT CAMPAIGN · FACILITY DISPLAY CASE</span>
+            <h2>The Refinery &amp; Batch Gem Vault</h2>
           </div>
           <div class="header-btns">
-            <button type="button" class="btn-secondary" id="btn-shifts-briefing">📋 Briefing</button>
-            <button type="button" class="btn-secondary" id="btn-shifts-home">← Title</button>
+            <button type="button" class="btn-secondary" id="btn-ref-briefing">🔦 Guide</button>
+            <button type="button" class="btn-secondary" id="btn-ref-home">← Title</button>
           </div>
         </header>
+
+        <div class="gem-vault-bar" id="gem-vault-bar">
+          <div class="vault-title">Facility Display Case:</div>
+          <div class="vault-slots" id="vault-slots"></div>
+        </div>
+
+        <div class="debt-banner hidden" id="debt-banner">
+          ⚠️ <strong>Coal Inclusions Detected:</strong> Earlier Coal shortcuts will resurface during Act III US-FDA PAI! Replay Act I/II with Diamond Standard to clear flaws.
+        </div>
 
         <div class="shifts-grid" id="shifts-grid"></div>
       </div>
     </section>
 
-    <!-- PAGE 4: LIVE 2D CONVEYOR ARENA -->
-    <section class="screen" id="screen-game" aria-label="Inspection Arena">
+    <!-- PAGE 4: LIVE CRYSTAL ARENA -->
+    <section class="screen" id="screen-game" aria-label="Crystal Inspection Floor">
       <div class="game-shell" id="game-shell">
-        <!-- Top Compact HUD -->
+        <!-- Top Shift Timer & Score Strip -->
         <header class="game-hud">
           <div class="hud-left">
-            <span class="shift-badge" id="hud-shift-code">BAL-01</span>
-            <div class="shields-row" id="hud-shields" aria-label="Compliance Shields"></div>
+            <span class="shift-badge" id="hud-shift-code">PIT-01</span>
+            <span class="timer-pill" id="hud-timer">50.0s</span>
+            <span class="cracks-pill" id="hud-cracks" title="Crystal Cracks">💎 0/3</span>
           </div>
           <div class="hud-center">
-            <span class="hud-progress" id="hud-progress">1 / 8</span>
-            <span class="surge-pill hidden" id="hud-surge">⚡ 2× AUDIT SURGE</span>
+            <span class="hud-progress" id="hud-progress">Station 1 / 5</span>
           </div>
           <div class="hud-right">
             <div class="score-box">
-              <span class="score-label">SCORE</span>
-              <strong id="hud-score">0</strong>
+              <span class="score-label">PURITY · PTS</span>
+              <strong id="hud-score">15% · 0</strong>
             </div>
-            <span class="combo-pill" id="hud-combo">×1</span>
             <button type="button" class="hud-btn" id="btn-pause" title="Pause Inspection" aria-label="Pause">⏸</button>
           </div>
         </header>
 
-        <!-- Center 2D Conveyor Canvas + Interactive Swipe Card -->
+        <!-- Center Stage: Top Crystal Meter Canvas + Interactive X-Ray Record -->
         <div class="arena-wrap" id="arena-wrap">
-          <canvas id="lab-canvas" aria-label="Conveyor Inspection Belt"></canvas>
+          <canvas id="crystal-canvas" aria-label="Live Crystal Meter and Light Beam"></canvas>
 
+          <!-- Live Morph Stage Readout -->
+          <div class="crystal-badge-bar" id="crystal-badge-bar">
+            <span class="stage-name" id="crystal-stage-name">Stage 0 · Raw Coal</span>
+            <div class="purity-track"><div class="purity-fill" id="purity-fill"></div></div>
+          </div>
+
+          <!-- Management Boss Pressure Popup (Act II & Act III) -->
+          <div class="boss-banner hidden" id="boss-banner" role="alert"></div>
+
+          <!-- Action Feedback Toast -->
           <div class="feedback-toast hidden" id="feedback-toast" role="status" aria-live="polite"></div>
 
-          <!-- Interactive Swipeable Document Card -->
-          <div class="record-card" id="record-card">
-            <div class="drag-tint tint-approve" id="tint-approve">✅ APPROVE EXPORT</div>
-            <div class="drag-tint tint-reject" id="tint-reject">🚨 QUARANTINE!</div>
-            <div class="stamp-overlay hidden" id="stamp-overlay">STAMP</div>
-
-            <div class="rec-header">
-              <span class="rec-code" id="rec-code">BAL-204</span>
-              <span class="rec-unit" id="rec-unit">Dispensing Booth #02</span>
+          <!-- Interactive Workstation Card with Draggable UV X-Ray Light -->
+          <div class="workstation-card" id="workstation-card">
+            <!-- Draggable UV / Refraction Light Lens -->
+            <div class="xray-lens" id="xray-lens" title="Drag across record to perform X-Ray Light Test">
+              <span class="xray-dot"></span>
             </div>
-            <h3 class="rec-title" id="rec-title">API Tare Weight Log</h3>
 
-            <!-- Dynamic Visual Forensic Clue Graphic -->
-            <div class="rec-clue-box" id="rec-clue-box"></div>
+            <div class="ws-header">
+              <span class="ws-code" id="ws-code">HPLC-04</span>
+              <span class="ws-mode-pill" id="ws-mode-pill">DECISION POINT</span>
+              <span class="ws-unit" id="ws-unit">HPLC Workstation</span>
+            </div>
+            <h3 class="ws-title" id="ws-title">Analyst Logged In as Colleague</h3>
 
-            <div class="rec-fields">
-              <div class="rec-field" data-field="operator" id="field-operator">
+            <!-- X-Ray Reveal Readout Strip -->
+            <div class="xray-readout" id="xray-readout">
+              🔦 Drag the glowing <strong>UV Lens</strong> across the log (or tap Scan) to test crystal refraction
+            </div>
+
+            <div class="ws-fields">
+              <div class="ws-field" data-zone="operator" id="zone-operator">
                 <span class="f-lbl">WHO</span>
-                <span class="f-val" id="val-operator">—</span>
+                <span class="f-val" id="ws-operator">—</span>
               </div>
-              <div class="rec-field" data-field="timeInfo" id="field-timeInfo">
+              <div class="ws-field" data-zone="timeInfo" id="zone-timeInfo">
                 <span class="f-lbl">WHEN</span>
-                <span class="f-val" id="val-timeInfo">—</span>
+                <span class="f-val" id="ws-timeInfo">—</span>
               </div>
-              <div class="rec-field" data-field="observation" id="field-observation">
+              <div class="ws-field" data-zone="observation" id="zone-observation">
                 <span class="f-lbl">DATA</span>
-                <span class="f-val" id="val-observation">—</span>
+                <span class="f-val" id="ws-observation">—</span>
               </div>
-              <div class="rec-field" data-field="signStatus" id="field-signStatus">
+              <div class="ws-field" data-zone="signStatus" id="zone-signStatus">
                 <span class="f-lbl">SIGN</span>
-                <span class="f-val" id="val-signStatus">—</span>
+                <span class="f-val" id="ws-signStatus">—</span>
               </div>
-            </div>
-
-            <div class="belt-bar-wrap" title="Time remaining before reaching Export Gate">
-              <div class="belt-bar-fill" id="belt-bar-fill"></div>
             </div>
           </div>
 
-          <!-- Pause Screen Overlay (Only when user presses Pause) -->
+          <!-- Pause Panel -->
           <div class="pause-panel hidden" id="pause-panel">
-            <h3>INSPECTION PAUSED</h3>
-            <p id="pause-shift-label">Shift 1 — Weighing &amp; Dispensing</p>
+            <h3>REFINERY PAUSED</h3>
+            <p id="pause-shift-label">Act I — Domestic Paper Floor</p>
             <div class="pause-btns">
               <button type="button" class="btn-primary" id="btn-resume">▶ Resume</button>
               <button type="button" class="btn-secondary" id="btn-restart-shift">↻ Restart Shift</button>
-              <button type="button" class="btn-secondary" id="btn-quit-shifts">📋 Shift Map</button>
+              <button type="button" class="btn-secondary" id="btn-quit-refinery">💎 Refinery Map</button>
             </div>
           </div>
         </div>
 
-        <!-- Bottom Tactile Control Deck -->
+        <!-- Bottom Tactile Dual-Path Deck -->
         <footer class="control-deck" id="control-deck">
-          <!-- Mode 1: Inspecting Decision Deck -->
-          <div class="decision-deck" id="decision-deck">
-            <button type="button" class="act-btn act-quarantine" id="btn-quarantine" title="Quarantine Violation (Left Arrow / A)">
-              <span class="act-icon">🚨</span>
-              <span class="act-text"><strong>QUARANTINE</strong><small>Swipe ←</small></span>
+          <div class="dual-deck">
+            <button type="button" class="choice-btn btn-left" id="btn-left-choice" title="Left Action (A / 1)">
+              <span class="choice-tag" id="left-choice-tag">COAL SHORTCUT</span>
+              <strong class="choice-label" id="left-choice-label">Let it slide (+15s)</strong>
             </button>
 
-            <div class="booster-col">
-              <button type="button" class="boost-btn" id="btn-freeze" title="Freeze Conveyor Belt (F)">
-                <span>❄️</span><strong id="count-freeze">2</strong>
-              </button>
-              <button type="button" class="boost-btn" id="btn-scan" title="Scan & Highlight Anomaly (Q)">
-                <span>🔍</span><strong id="count-scan">2</strong>
-              </button>
-              <div class="power-meter" title="CAPA Charge toward Bonus Freeze / Shield">
-                <div class="power-fill" id="power-fill"></div>
-              </div>
+            <div class="tool-col">
+              <button type="button" class="tool-btn" id="btn-xray-sweep" title="Sweep UV X-Ray Light (X)">🔦 X-Ray</button>
+              <button type="button" class="tool-btn" id="btn-biometric" title="Biometric Auto-Seal (B)">🔐 <span id="biometric-count">1</span></button>
             </div>
 
-            <button type="button" class="act-btn act-approve" id="btn-approve" title="Approve Compliant Record (Right Arrow / D)">
-              <span class="act-icon">✅</span>
-              <span class="act-text"><strong>APPROVE</strong><small>Swipe →</small></span>
+            <button type="button" class="choice-btn btn-right" id="btn-right-choice" title="Diamond Standard Fix (D / 2)">
+              <span class="choice-tag" id="right-choice-tag">DIAMOND STANDARD</span>
+              <strong class="choice-label" id="right-choice-label">Lock Terminal &amp; ID</strong>
             </button>
-          </div>
-
-          <!-- Mode 2: CAPA Pinpoint Selector (Pops cleanly for 3.2s when violation caught) -->
-          <div class="capa-deck hidden" id="capa-deck">
-            <div class="capa-head">
-              <span>🎯 PINPOINT VIOLATED ALCOA+ PRINCIPLE (+150 × COMBO)</span>
-              <div class="capa-timer-track"><div class="capa-timer-fill" id="capa-timer-fill"></div></div>
-            </div>
-            <div class="capa-options" id="capa-options"></div>
           </div>
         </footer>
       </div>
     </section>
 
-    <!-- PAGE 5 (EMBEDDED OVERLAY): SHIFT AUDIT REPORT -->
-    <section class="screen" id="screen-report" aria-label="Audit Report">
+    <!-- PAGE 5: COLLECTIBLE BATCH GEM GRADE CARD & DEBRIEF -->
+    <section class="screen" id="screen-report" aria-label="Batch Gem Grade Card">
       <div class="report-shell">
-        <div class="report-left">
-          <span class="pill-tag" id="rep-badge">SHIFT AUDIT COMPLETE</span>
-          <h2 id="rep-title">US / EU Export Certified!</h2>
+        <div class="gem-card-showcase" id="gem-card-showcase">
+          <span class="pill-tag" id="rep-act-badge">ACT I · PIT-01</span>
+          <div class="gem-icon-big" id="rep-gem-icon">💎</div>
+          <h2 id="rep-gem-title">Flawless Diamond</h2>
+          <p class="gem-grade-sub" id="rep-gem-grade">Export Grade · US-FDA &amp; EU Clean</p>
           <div class="rep-stars" id="rep-stars">★★★</div>
 
           <div class="rep-metrics">
-            <div class="rep-stat"><span>Audit Score</span><strong id="rep-score">0</strong></div>
-            <div class="rep-stat"><span>Violations Caught</span><strong class="c-green" id="rep-caught">0</strong></div>
-            <div class="rep-stat"><span>CAPA Nailed</span><strong class="c-gold" id="rep-capa">0</strong></div>
-            <div class="rep-stat"><span>483 Breaches</span><strong class="c-red" id="rep-mistakes">0</strong></div>
+            <div class="rep-stat"><span>Crystal Purity</span><strong id="rep-purity">100%</strong></div>
+            <div class="rep-stat"><span>Score</span><strong id="rep-score">0</strong></div>
+            <div class="rep-stat"><span>Diamond Fixes</span><strong class="c-green" id="rep-fixes">0</strong></div>
+            <div class="rep-stat"><span>Coal Shortcuts / Miss</span><strong class="c-red" id="rep-coal">0</strong></div>
           </div>
 
           <div class="rep-actions">
             <button type="button" class="btn-primary btn-lg" id="btn-rep-next">Next Shift ▶</button>
-            <button type="button" class="btn-secondary" id="btn-rep-retry">↻ Retry Shift</button>
-            <button type="button" class="btn-secondary" id="btn-rep-shifts">📋 Shift Map</button>
+            <button type="button" class="btn-secondary" id="btn-rep-retry">↻ Refine Again</button>
+            <button type="button" class="btn-secondary" id="btn-rep-refinery">💎 Gem Vault</button>
           </div>
         </div>
 
         <div class="report-right">
-          <h3>Inspection Audit Trail</h3>
+          <h3>Shift Decision Ledger</h3>
           <div class="audit-list" id="audit-list"></div>
         </div>
       </div>
@@ -255,26 +258,23 @@
     <div class="rules-modal hidden" id="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rules-modal-title">
       <div class="rules-card">
         <header class="rules-head">
-          <h3 id="rules-modal-title">ALCOA+ Quick Inspection Guide</h3>
+          <h3 id="rules-modal-title">Batch Guardian: Diamond Standard Guide</h3>
           <button type="button" class="icon-btn" id="btn-close-rules" title="Close Rules" aria-label="Close Rules">✕</button>
         </header>
         <div class="rules-body">
-          <p><strong>Goal:</strong> Inspect unit-operation records on the conveyor before they exit to the US/EU shipping gate.</p>
+          <p><strong>Crystal Progression:</strong> Raw Coal (0%) → Graphite (35%) → Cut Prism (70%) → Export Diamond (100% with 0 shortcuts).</p>
           <ul>
-            <li><strong>A — Attributable:</strong> Own analyst login, signature &amp; date present.</li>
-            <li><strong>L — Legible:</strong> Sharp, clear, readable numbers (no smudges).</li>
-            <li><strong>C — Contemporaneous:</strong> Logged live, never later from memory.</li>
-            <li><strong>O — Original:</strong> Original raw data retained; single-line strike + reason + initials for corrections.</li>
-            <li><strong>A — Accurate:</strong> True observations; never altered to meet spec.</li>
-            <li><strong>+ Complete · Consistent · Enduring · Available:</strong> Keep failed OOS chromatograms, keep timestamps chronological, avoid fading thermal/scrap notes, ensure raw electronic data is retrievable.</li>
+            <li><strong>UV X-Ray Light:</strong> Drag the glowing lens over fields to reveal clean blue refraction vs. dark carbon inclusions (deleted OOS injections, shared logins, C:\Temp files, smudged ink, backdated timestamps).</li>
+            <li><strong>Coal Shortcuts vs Diamond Standard:</strong> Reject quick Coal shortcuts (`+15s`) — past shortcuts resurface during <strong>Act III US-FDA PAI Walkthrough</strong>!</li>
+            <li><strong>Shortcuts:</strong> `1`/`A`/`←` = Left Button · `2`/`D`/`→` = Right Button · `X` = UV X-Ray Scan · `B` = Biometric Lock Booster.</li>
           </ul>
         </div>
       </div>
     </div>
   </main>
 
-  <script src="alcoa-rush-core.js?v=1"></script>
-  <script src="alcoa-rush-audio.js?v=1"></script>
-  <script src="alcoa-rush.js?v=1"></script>
+  <script src="alcoa-rush-core.js?v=2"></script>
+  <script src="alcoa-rush-audio.js?v=2"></script>
+  <script src="alcoa-rush.js?v=2"></script>
 </body>
 </html>

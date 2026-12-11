@@ -1,5 +1,5 @@
 /**
- * ALCOA+ Audit Rush — Core Inspection Engine (Zero DOM dependencies)
+ * Batch Guardian: Diamond Standard — Coal-to-Diamond ALCOA+ Core Engine (Zero DOM dependencies)
  */
 (function (root, factory) {
   const api = factory();
@@ -11,20 +11,33 @@
   'use strict';
 
   const SAVE_KEY = 'rc_alcoa_rush_save_v1';
-  const MAX_SHIELDS = 3;
-  const CAPA_WINDOW = 3.2;
-  const FREEZE_DURATION = 4.5;
+  const MAX_CRACKS = 3;
+
+  const CRYSTAL_STAGES = {
+    0: { stage: 0, key: 'RAW_COAL', name: 'Raw Coal', minPurity: 0, color: '#475569' },
+    1: { stage: 1, key: 'GRAPHITE', name: 'Compressed Graphite', minPurity: 35, color: '#94a3b8' },
+    2: { stage: 2, key: 'PRISM', name: 'Cut Prism', minPurity: 70, color: '#38bdf8' },
+    3: { stage: 3, key: 'DIAMOND', name: 'Export-Grade Diamond', minPurity: 100, color: '#e0f2fe' },
+    SHATTERED: { stage: 'SHATTERED', key: 'BLACK_COAL_483', name: 'Cracked Slag · FDA 483', minPurity: -1, color: '#ef4444' }
+  };
+
+  const GEM_CARDS = {
+    FLAWLESS_DIAMOND: { key: 'FLAWLESS_DIAMOND', title: 'Flawless Diamond', icon: '💎', stars: 3, grade: 'Export Grade · US-FDA & EU Clean' },
+    CUT_PRISM: { key: 'CUT_PRISM', title: 'Cut Prism', icon: '🔷', stars: 2, grade: 'Annex 11 Compliant (Minor Inclusions)' },
+    INDUSTRIAL_QUARTZ: { key: 'INDUSTRIAL_QUARTZ', title: 'Industrial Quartz', icon: '🔩', stars: 1, grade: 'Domestic Release Only' },
+    BLACK_COAL_483: { key: 'BLACK_COAL_483', title: 'Black Coal 483', icon: '🪨', stars: 0, grade: 'Warning Letter · Batch Rejected' }
+  };
 
   const PRINCIPLES = {
     ATTR: { key: 'ATTR', letter: 'A', name: 'Attributable', short: 'A · Attributable', color: '#0ea5e9', desc: 'Who performed the action & when?' },
-    LEGI: { key: 'LEGI', letter: 'L', name: 'Legible', short: 'L · Legible', color: '#3b82f6', desc: 'Readable, clear, permanent entries' },
-    CONT: { key: 'CONT', letter: 'C', name: 'Contemporaneous', short: 'C · Contemporaneous', color: '#8b5cf6', desc: 'Recorded live at the time of activity' },
-    ORIG: { key: 'ORIG', letter: 'O', name: 'Original', short: 'O · Original', color: '#ec4899', desc: 'First capture or certified true copy' },
-    ACCU: { key: 'ACCU', letter: 'A', name: 'Accurate', short: 'A · Accurate', color: '#10b981', desc: 'Reflects true observation & raw data' },
-    COMP: { key: 'COMP', letter: '+', name: 'Complete', short: '+ · Complete', color: '#f59e0b', desc: 'All runs & failed repeats preserved' },
-    CONS: { key: 'CONS', letter: '+', name: 'Consistent', short: '+ · Consistent', color: '#06b6d4', desc: 'Chronological sequence across logs' },
-    ENDU: { key: 'ENDU', letter: '+', name: 'Enduring', short: '+ · Enduring', color: '#f97316', desc: 'Durable media that will not fade' },
-    AVAI: { key: 'AVAI', letter: '+', name: 'Available', short: '+ · Available', color: '#14b8a6', desc: 'Retrievable across retention period' }
+    LEGI: { key: 'LEGI', letter: 'L', name: 'Legible', short: 'L · Legible', color: '#3b82f6', desc: 'Readable, permanent ink or system entry' },
+    CONT: { key: 'CONT', letter: 'C', name: 'Contemporaneous', short: 'C · Contemporaneous', color: '#8b5cf6', desc: 'Recorded live (or true late entry with reason)' },
+    ORIG: { key: 'ORIG', letter: 'O', name: 'Original', short: 'O · Original', color: '#ec4899', desc: 'First capture kept visible with traceability' },
+    ACCU: { key: 'ACCU', letter: 'A', name: 'Accurate', short: 'A · Accurate', color: '#10b981', desc: 'True observation — zero spec-fitting' },
+    COMP: { key: 'COMP', letter: '+', name: 'Complete', short: '+ · Complete', color: '#f59e0b', desc: 'All runs including failed/OOS injections retained' },
+    CONS: { key: 'CONS', letter: '+', name: 'Consistent', short: '+ · Consistent', color: '#06b6d4', desc: 'Chronological timestamps aligned across systems' },
+    ENDU: { key: 'ENDU', letter: '+', name: 'Enduring', short: '+ · Enduring', color: '#f97316', desc: 'Validated server media — never temporary local files' },
+    AVAI: { key: 'AVAI', letter: '+', name: 'Available', short: '+ · Available', color: '#14b8a6', desc: 'Retrievable raw data & audit trails for audit' }
   };
 
   const ASSET_MANIFEST = {
@@ -40,1051 +53,870 @@
     audio: [
       'assets/alcoa-rush-assets/audio/menu-bgm.wav',
       'assets/alcoa-rush-assets/audio/game-bgm.wav',
-      'assets/alcoa-rush-assets/audio/approve.wav',
-      'assets/alcoa-rush-assets/audio/reject.wav',
-      'assets/alcoa-rush-assets/audio/capa-tag.wav',
-      'assets/alcoa-rush-assets/audio/alarm-483.wav',
-      'assets/alcoa-rush-assets/audio/freeze.wav',
-      'assets/alcoa-rush-assets/audio/scan.wav',
-      'assets/alcoa-rush-assets/audio/clear.wav',
+      'assets/alcoa-rush-assets/audio/crystal-chime.wav',
+      'assets/alcoa-rush-assets/audio/beam-shoot.wav',
+      'assets/alcoa-rush-assets/audio/coal-thud.wav',
+      'assets/alcoa-rush-assets/audio/crystal-shatter.wav',
+      'assets/alcoa-rush-assets/audio/xray-hum.wav',
+      'assets/alcoa-rush-assets/audio/boss-alert.wav',
+      'assets/alcoa-rush-assets/audio/diamond-clear.wav',
       'assets/alcoa-rush-assets/audio/gameover.wav'
     ]
   };
 
-  const SHIFTS = [
-    { id: 1, code: 'BAL-01', name: 'Weighing & Dispensing', recordCount: 8, beltSeconds: 7.5, tags: ['dispensing', 'common'], desc: 'Verify balance slips, signatures & live weigh-in timestamps.' },
-    { id: 2, code: 'HPLC-04', name: 'HPLC Chromatography Lab', recordCount: 10, beltSeconds: 6.8, tags: ['hplc', 'common'], desc: 'Inspect peak integrations, logins & failed chromatogram trails.' },
-    { id: 3, code: 'DISS-03', name: 'Dissolution & Wet Chem', recordCount: 10, beltSeconds: 6.2, tags: ['dissolution', 'common'], desc: 'Catch overwritten values, spec-fitting & unreadable entries.' },
-    { id: 4, code: 'MFG-02', name: 'Granulation & Compression', recordCount: 12, beltSeconds: 5.6, tags: ['granulation', 'dispensing', 'common'], desc: 'Monitor shop-floor logs, thermal slips & contemporaneous entries.' },
-    { id: 5, code: 'VAULT-09', name: 'Stability & QA Archive', recordCount: 12, beltSeconds: 5.1, tags: ['archive', 'hplc', 'common'], desc: 'Audit raw data retrieval, sequence consistency & durable copies.' },
-    { id: 6, code: 'EXPORT-HQ', name: 'US-FDA / EU Audit Blitz', recordCount: 14, beltSeconds: 4.5, tags: ['dispensing', 'hplc', 'dissolution', 'granulation', 'archive', 'common'], desc: 'High-speed pre-approval inspection across all facility unit operations!' }
+  // 3 Acts ("The Refinery") × 2 Shifts = 6 Campaign Shifts + Endless Audit Mode
+  const REFINERY_SHIFTS = [
+    {
+      id: 1, act: 1, actTitle: 'Act I: The Pit (Raw Coal)', code: 'PIT-01',
+      name: 'Domestic Paper Floor', timerSeconds: 50, count: 5,
+      targetStage: 'Compressed Graphite', bossPressure: false, fdaWalk: false,
+      desc: 'Clean up missing signatures, smudged entries & personal balance logins to forge Graphite.'
+    },
+    {
+      id: 2, act: 1, actTitle: 'Act I: The Pit (Raw Coal)', code: 'PIT-02',
+      name: 'Dispensing & Manual PCs', timerSeconds: 52, count: 6,
+      targetStage: 'Compressed Graphite', bossPressure: false, fdaWalk: false,
+      desc: 'Enforce single-line corrections, contemporaneous checks & eliminate shared logins.'
+    },
+    {
+      id: 3, act: 2, actTitle: 'Act II: High Pressure (EU Annex 11)', code: 'EU-03',
+      name: 'HPLC Chromatogram Suite', timerSeconds: 54, count: 6,
+      targetStage: 'Cut Prism', bossPressure: true, fdaWalk: false,
+      desc: 'Management demands rapid release. Reject OOS deletion & audit-trail shortcuts!'
+    },
+    {
+      id: 4, act: 2, actTitle: 'Act II: High Pressure (EU Annex 11)', code: 'EU-04',
+      name: 'Dissolution & Storage Vault', timerSeconds: 56, count: 7,
+      targetStage: 'Cut Prism', bossPressure: true, fdaWalk: false,
+      desc: 'Stop C:\\Temp local saves & spec-fitting under tight shipping deadlines.'
+    },
+    {
+      id: 5, act: 3, actTitle: 'Act III: US FDA PAI (Diamond Standard)', code: 'PAI-05',
+      name: 'Day-1 Walkthrough Audit', timerSeconds: 55, count: 7,
+      targetStage: 'Export-Grade Diamond', bossPressure: true, fdaWalk: true,
+      desc: 'FDA Inspector walks the floor! Past Coal shortcuts resurface as carbon flaws.'
+    },
+    {
+      id: 6, act: 3, actTitle: 'Act III: US FDA PAI (Diamond Standard)', code: 'PAI-06',
+      name: 'Final Export Certification', timerSeconds: 58, count: 8,
+      targetStage: 'Export-Grade Diamond', bossPressure: true, fdaWalk: true,
+      desc: 'Zero compromises allowed. X-Ray every station to lock in a Flawless Diamond Release!'
+    }
   ];
 
-  // 36 Rich Inspectable Records covering all 8 listed common violations + all ALCOA+ principles + Compliant passes
-  const RECORD_BANK = [
-    // --- 1. RECORDING RESULT LATER FROM MEMORY (Contemporaneous) ---
+  // Rich Workstations implementing all 5 Core Scenarios + all 8 Common Violations + Clean Audits
+  const WORKSTATION_BANK = [
+    // 1. ANALYST LOGGED IN AS COLLEAGUE (Attributable)
     {
-      id: 'R01',
-      shiftTag: 'dispensing',
-      unitOp: 'Dispensing Booth #02',
-      docCode: 'BAL-204',
-      title: 'API Tare Weight Log',
-      visualCue: 'late_entry',
-      isCompliant: false,
-      principle: 'CONT',
-      violationCategory: 'Recording the result later from memory',
-      highlightField: 'timeInfo',
-      fields: {
-        operator: 'Analyst: M. Reddy (Login: MREDDY)',
-        timeInfo: 'Weighed: 09:10 AM  |  Logged: 04:40 PM ("from memory")',
-        observation: 'Net API Weight: 250.4 mg (Target: 250.0 mg)',
-        signStatus: 'Signed: M. Reddy  |  Date: Today'
-      },
-      capaReason: 'Data written hours later from memory violates Contemporaneous (C).'
-    },
-    {
-      id: 'R02',
-      shiftTag: 'granulation',
-      unitOp: 'Fluid Bed Dryer #01',
-      docCode: 'MFG-318',
-      title: 'Inlet Temp & LOD Check',
-      visualCue: 'late_entry',
-      isCompliant: false,
-      principle: 'CONT',
-      violationCategory: 'Recording the result later from memory',
-      highlightField: 'timeInfo',
-      fields: {
-        operator: 'Operator: S. Kapoor (Login: SKAPOOR)',
-        timeInfo: 'Dried: 11:00 AM  |  Entry Backfilled After Lunch',
-        observation: 'LOD Moisture: 1.4% w/w (Limit ≤ 2.0%)',
-        signStatus: 'Signed: S. Kapoor  |  Shift A'
-      },
-      capaReason: 'Backfilling IPC checks after lunch breaks Contemporaneous (C) recording.'
-    },
-
-    // --- 2. USING ANOTHER ANALYST'S LOGIN (Attributable) ---
-    {
-      id: 'R03',
-      shiftTag: 'hplc',
+      id: 'W01',
+      actMin: 1,
+      mode: 'dilemma',
       unitOp: 'HPLC Workstation #04',
-      docCode: 'HPLC-812',
-      title: 'Empower Run Sequence',
-      visualCue: 'login_mismatch',
-      isCompliant: false,
+      docCode: 'HPLC-04',
+      title: 'Analyst Logged In as Colleague',
       principle: 'ATTR',
-      violationCategory: "Using another analyst's login",
-      highlightField: 'operator',
+      violationTag: "Using another analyst's login",
+      bossPopup: '🚚 Truck is idling at Gate 2! Finish this HPLC run NOW for +15s!',
+      xrayZone: 'operator',
+      xrayClean: false,
+      xrayNote: 'CARBON INCLUSION: Sample Prep = K. Das, Active PC Session = R. Verma (Shared Login)!',
       fields: {
-        operator: 'Sample Prep: K. Das  |  PC Login: R. Verma (Active!)',
-        timeInfo: 'Injected: 10:24 AM Live',
-        observation: 'SST %RSD: 0.42% (Spec ≤ 2.0%) — Original Peak File',
-        signStatus: 'Logbook Signed: K. Das'
+        operator: 'Sample: K. Das | PC Session: R. VERMA (Colleague)',
+        timeInfo: 'Run Progress: 92% Complete',
+        observation: 'Assay Peak Trace Ready — No System Crash',
+        signStatus: 'Pending Electronic Sign-off'
       },
-      capaReason: "Operating chromatography under another analyst's login breaks Attributable (A)."
-    },
-    {
-      id: 'R04',
-      shiftTag: 'dissolution',
-      unitOp: 'FTIR / UV Bench #02',
-      docCode: 'UV-509',
-      title: 'Dissolution Scan Terminal',
-      visualCue: 'login_mismatch',
-      isCompliant: false,
-      principle: 'ATTR',
-      violationCategory: "Using another analyst's login",
-      highlightField: 'operator',
-      fields: {
-        operator: 'Performed By: P. Joshi  |  Shared Admin Account',
-        timeInfo: 'Scanned Live: 02:18 PM',
-        observation: 'Absorbance: 0.614 AU @ 272 nm',
-        signStatus: 'Initialed: P. Joshi'
+      coalChoice: {
+        label: 'Let it slide (+15s Speed Bonus)',
+        shortTag: 'COAL SHORTCUT',
+        timerBonus: 15,
+        purityDelta: -18,
+        cracks: 1,
+        inclusionId: 'shared_login_hplc',
+        feedback: 'Crystal clouded with Attribution impurity! +15s gained, but risk saved for FDA PAI.'
       },
-      capaReason: 'Shared or borrowed system logins prevent tracing who performed the test (Attributable).'
+      diamondChoice: {
+        label: 'Lock Terminal & Enforce Personal ID',
+        shortTag: 'DIAMOND STANDARD',
+        fixStyle: 'biometric_lock',
+        fixConfirmText: 'Terminal Locked · Personal Biometric Login Verified',
+        purityDelta: 22,
+        reward: 'biometric',
+        feedback: 'Attributable Facet sharpened! Biometric Auto-Lock Booster unlocked!'
+      }
     },
 
-    // --- 3. OVERWRITING WITHOUT TRACEABILITY (Original) ---
+    // 2. OPERATOR FORGOT 10:00 AM pH CHECK (Contemporaneous)
     {
-      id: 'R05',
-      shiftTag: 'dissolution',
-      unitOp: 'Wet Chemistry Lab',
-      docCode: 'TITR-112',
-      title: 'Karl Fischer Water Log',
-      visualCue: 'overwrite',
-      isCompliant: false,
-      principle: 'ORIG',
-      violationCategory: 'Overwriting without traceability',
-      highlightField: 'observation',
+      id: 'W02',
+      actMin: 1,
+      mode: 'dilemma',
+      unitOp: 'Granulation Wet Lab',
+      docCode: 'BMR-102',
+      title: 'Operator Forgot 10:00 AM pH Check',
+      principle: 'CONT',
+      violationTag: 'Recording the result later from memory',
+      bossPopup: '📋 Batch Review starts in 2 mins — clean up this gap fast!',
+      xrayZone: 'timeInfo',
+      xrayClean: false,
+      xrayNote: 'CARBON FLAW: CCTV shows operator entered lab at 13:45 — NOT 10:00 AM!',
       fields: {
-        operator: 'Analyst: D. Menon (Own Login)',
-        timeInfo: 'Recorded Live: 01:05 PM',
-        observation: 'Result: [0.94% scratched/overwritten] -> 0.89% (No reason!)',
-        signStatus: 'Signed: D. Menon  |  No Correction Initials'
+        operator: 'Operator: S. Kapoor (Own Login)',
+        timeInfo: 'Scheduled Check: 10:00 AM | Actual Time Now: 13:45 PM',
+        observation: 'pH Measured at 13:45 = 6.84 (Target 6.5–7.0)',
+        signStatus: '10:00 AM Slot Currently Blank'
       },
-      capaReason: 'Overwriting original figures without single-line strike, reason & initials violates Original (O).'
-    },
-    {
-      id: 'R06',
-      shiftTag: 'granulation',
-      unitOp: 'Compression Room #03',
-      docCode: 'CMP-741',
-      title: 'Tablet Hardness Check',
-      visualCue: 'overwrite',
-      isCompliant: false,
-      principle: 'ORIG',
-      violationCategory: 'Overwriting without traceability',
-      highlightField: 'observation',
-      fields: {
-        operator: 'Tech: V. Kulkarni',
-        timeInfo: 'Checked Live: 03:30 PM',
-        observation: 'Hardness: Whiteout tape applied -> rewritten 11.2 kp',
-        signStatus: 'Verified: V. Kulkarni'
+      coalChoice: {
+        label: 'Backdate "10:00 AM" Quietly (+12s)',
+        shortTag: 'COAL SHORTCUT',
+        timerBonus: 12,
+        purityDelta: -20,
+        cracks: 1,
+        inclusionId: 'backdated_ph_log',
+        feedback: 'CCTV clock mismatch cracks the crystal! Backdating breaks Contemporaneous (C).'
       },
-      capaReason: 'Using correction fluid / obscuring the original record destroys audit traceability (Original).'
+      diamondChoice: {
+        label: 'Record True Late Entry (13:45 + Reason)',
+        shortTag: 'DIAMOND STANDARD',
+        fixStyle: 'true_late_entry',
+        fixConfirmText: 'True Late Entry 13:45 Logged + Delay Reason + Countersign',
+        purityDelta: 22,
+        reward: null,
+        feedback: 'Contemporaneous Facet illuminated! Honest delayed timestamp protects export integrity.'
+      }
     },
 
-    // --- 4. DELETING FAILED CHROMATOGRAMS (Complete) ---
+    // 3. OOS CHROMATOGRAM APPEARS (Complete & Original)
     {
-      id: 'R07',
-      shiftTag: 'hplc',
-      unitOp: 'HPLC Lab #01',
-      docCode: 'HPLC-903',
-      title: 'Related Substances Impurity',
-      visualCue: 'peak_deleted',
-      isCompliant: false,
+      id: 'W03',
+      actMin: 2,
+      mode: 'dilemma',
+      unitOp: 'HPLC QC Lab #01',
+      docCode: 'CHR-005',
+      title: 'OOS Chromatogram on Injection_05',
       principle: 'COMP',
-      violationCategory: 'Deleting failed chromatograms',
-      highlightField: 'observation',
+      violationTag: 'Deleting failed chromatograms',
+      bossPopup: '💼 VP Export: "We lose €200k if this lot stalls — delete Inj_05 & re-inject!"',
+      xrayZone: 'observation',
+      xrayClean: false,
+      xrayNote: 'CRITICAL RISK: Hidden peak deletion gap visible in Empower Audit Trail!',
       fields: {
         operator: 'Analyst: T. Rao (Own Login)',
-        timeInfo: 'Inj #1–#4: 09:00–09:45 AM',
-        observation: 'Audit Trail: Failed Inj #2 (OOS peak) DELETED before save',
-        signStatus: 'Signed: T. Rao  |  Only Pass Reported'
+        timeInfo: 'Sequence: Inj_01..05 Live',
+        observation: 'Injection_05 Impurity Spike = 0.28% (OOS! Limit ≤ 0.15%)',
+        signStatus: 'Unsaved Draft in Raw Folder'
       },
-      capaReason: 'Deleting failed runs hides true data & violates Complete (+ Complete / Original).'
-    },
-    {
-      id: 'R08',
-      shiftTag: 'hplc',
-      unitOp: 'GC Residual Solvents',
-      docCode: 'GC-441',
-      title: 'Methanol Limit Test',
-      visualCue: 'peak_deleted',
-      isCompliant: false,
-      principle: 'COMP',
-      violationCategory: 'Deleting failed chromatograms',
-      highlightField: 'observation',
-      fields: {
-        operator: 'Analyst: N. Bose',
-        timeInfo: 'Sequence Run: 01:15 PM',
-        observation: 'Test Injection #1 purged from folder; "Trial Run" omitted',
-        signStatus: 'Signed: N. Bose'
+      coalChoice: {
+        label: 'Delete Injection_05 & Re-Inject (+15s)',
+        shortTag: 'COAL SHORTCUT',
+        timerBonus: 15,
+        purityDelta: -35,
+        cracks: 2,
+        lethalAudit: true,
+        inclusionId: 'deleted_inj_05',
+        feedback: 'SEVERE VIOLATION! Deleting OOS runs causes critical fracture in crystal!'
       },
-      capaReason: 'Treating failed/OOS injections as "trial runs" and purging them breaches Complete (+).'
+      diamondChoice: {
+        label: 'Quarantine Batch · Keep OOS · Start Inv.',
+        shortTag: 'DIAMOND STANDARD',
+        fixStyle: 'oos_quarantine',
+        fixConfirmText: 'OOS-2026 Investigation Initiated · Original Inj_05 Locked',
+        purityDelta: 28,
+        reward: 'enduring_shield',
+        feedback: 'Maximum Purity Boost! Complete & Original OOS protection shields the Diamond.'
+      }
     },
 
-    // --- 5. MAKING ILLEGIBLE ENTRIES (Legible) ---
+    // 4. SMUDGED WEIGHT ENTRY 45.8 vs 48.5 (Legible & Original)
     {
-      id: 'R09',
-      shiftTag: 'dispensing',
-      unitOp: 'Dispensing Bay #01',
-      docCode: 'BMR-109',
-      title: 'Excipient Batch Weight',
-      visualCue: 'smudge',
-      isCompliant: false,
+      id: 'W04',
+      actMin: 1,
+      mode: 'dilemma',
+      unitOp: 'Dispensing Balance Room #01',
+      docCode: 'BAL-458',
+      title: 'Smudged Weight Entry (45.8 vs 48.5)',
       principle: 'LEGI',
-      violationCategory: 'Making illegible entries',
-      highlightField: 'observation',
+      violationTag: 'Making illegible entries & overwriting',
+      bossPopup: null,
+      xrayZone: 'observation',
+      xrayClean: false,
+      xrayNote: 'CARBON INCLUSION: Blurred ink + whiteout residue detected over 45.8 mg!',
       fields: {
         operator: 'Operator: R. Singh',
-        timeInfo: 'Logged Live: 08:50 AM',
-        observation: 'Mass Recorded: "1█.█5 kg" (Heavy ink smudge unreadable)',
-        signStatus: 'Signed: R. Singh'
+        timeInfo: 'Recorded Live: 09:20 AM',
+        observation: 'Balance Display: 48.5 mg | Paper Log reads blurred "45.8"',
+        signStatus: 'Correction Required Before Seal'
       },
-      capaReason: 'Unreadable numbers leave dose accuracy uncertain — violates Legible (L).'
-    },
-    {
-      id: 'R10',
-      shiftTag: 'dissolution',
-      unitOp: 'Microbiology Media Prep',
-      docCode: 'MIC-220',
-      title: 'Autoclave Cycle Chart',
-      visualCue: 'smudge',
-      isCompliant: false,
-      principle: 'LEGI',
-      violationCategory: 'Making illegible entries',
-      highlightField: 'observation',
-      fields: {
-        operator: 'Analyst: H. Khan',
-        timeInfo: 'Cycle End: 11:40 AM',
-        observation: 'Hold Temp: Scribbled faint pencil, unclear "121" or "127 °C"',
-        signStatus: 'Signed: H. Khan'
+      coalChoice: {
+        label: 'Scribble Over / Apply Correction Fluid (+10s)',
+        shortTag: 'COAL SHORTCUT',
+        timerBonus: 10,
+        purityDelta: -18,
+        cracks: 1,
+        inclusionId: 'whiteout_smudge',
+        feedback: 'Opaque smudge blocks light inside the crystal! Correction fluid violates Legible & Original.'
       },
-      capaReason: 'Ambiguous faint handwriting breaks Legible (L) permanence.'
+      diamondChoice: {
+        label: 'Strike-Through (~~45.8~~) -> 48.5 + Initials',
+        shortTag: 'DIAMOND STANDARD',
+        fixStyle: 'strike_through',
+        fixConfirmText: 'Single-Line Strike ~~45.8~~ → 48.5 · Initials, Date & Transposition Reason',
+        purityDelta: 22,
+        reward: null,
+        feedback: 'Transparent Facet unlocked! Single-line strike-through beams pure clarity into crystal!'
+      }
     },
 
-    // --- 6. CHANGING RESULT TO MEET SPECIFICATION (Accurate) ---
+    // 5. LOCAL PC STORAGE FULL ON DISSOLUTION TESTER (Enduring & Available)
     {
-      id: 'R11',
-      shiftTag: 'dissolution',
-      unitOp: 'Assay Titration Bench',
-      docCode: 'ASSY-615',
-      title: 'Finished Tablet Potency',
-      visualCue: 'overwrite',
-      isCompliant: false,
+      id: 'W05',
+      actMin: 2,
+      mode: 'dilemma',
+      unitOp: 'Dissolution Tester #03',
+      docCode: 'DIS-309',
+      title: 'Local PC Storage Full on Instrument',
+      principle: 'ENDU',
+      violationTag: 'Inability to retrieve raw data',
+      bossPopup: '⚡ Shift ending in 5 minutes — clear PC warning fast!',
+      xrayZone: 'signStatus',
+      xrayClean: false,
+      xrayNote: 'BRITTLE CARBON: C:\\Temp is unbacked local storage — zero audit trail protection!',
+      fields: {
+        operator: 'Analyst: P. Joshi',
+        timeInfo: 'End of 6-Vessel Dissolution Run',
+        observation: 'Storage Prompt: Local Drive C:\\ Nearly Full',
+        signStatus: 'Awaiting Data Archive Destination'
+      },
+      coalChoice: {
+        label: 'Save Raw Files on C:\\Temp & Clear Later (+15s)',
+        shortTag: 'COAL SHORTCUT',
+        timerBonus: 15,
+        purityDelta: -22,
+        cracks: 1,
+        inclusionId: 'temp_folder_data',
+        feedback: 'Crystal turned brittle! Unbacked C:\\Temp raw files vanish before Audit!'
+      },
+      diamondChoice: {
+        label: 'Enforce Validated Server Sync + Checksum',
+        shortTag: 'DIAMOND STANDARD',
+        fixStyle: 'server_checksum',
+        fixConfirmText: 'SHA-256 Backup Checksum Verified on Validated GMP Server',
+        purityDelta: 24,
+        reward: 'enduring_shield',
+        feedback: 'Permanent Enduring & Available Shield forged into your Crystal!'
+      }
+    },
+
+    // 6. CHANGING RESULT TO MEET SPEC (Accurate)
+    {
+      id: 'W06',
+      actMin: 2,
+      mode: 'dilemma',
+      unitOp: 'Assay Titration Bench #02',
+      docCode: 'ASY-615',
+      title: 'Borderline Tablet Potency 89.4%',
       principle: 'ACCU',
-      violationCategory: 'Changing result to meet specification',
-      highlightField: 'observation',
+      violationTag: 'Changing result to meet specification',
+      bossPopup: '📉 Manager: "It is just 0.6% below 90.0%! Adjust moisture factor & pass it!"',
+      xrayZone: 'observation',
+      xrayClean: false,
+      xrayNote: 'FRACTURE HAZARD: Arbitrary factor tweak artificially pulls FAIL 89.4% to PASS 90.3%!',
       fields: {
         operator: 'Analyst: A. Pillai',
-        timeInfo: 'Calculated: 03:12 PM',
-        observation: 'Actual: 88.2% (FAIL) -> Adjusted factor manually to 90.4% (PASS)',
-        signStatus: 'Signed: A. Pillai'
+        timeInfo: 'Tested Live: 03:12 PM',
+        observation: 'True Assay Result: 89.4% (USP Spec: 90.0% – 110.0%)',
+        signStatus: 'OOS Borderline Prompt'
       },
-      capaReason: 'Falsifying or nudging factors to meet spec violates Accurate (A).'
-    },
-    {
-      id: 'R12',
-      shiftTag: 'hplc',
-      unitOp: 'HPLC Integration Desk',
-      docCode: 'HPLC-778',
-      title: 'Peak Area Integration',
-      visualCue: 'peak_deleted',
-      isCompliant: false,
-      principle: 'ACCU',
-      violationCategory: 'Changing result to meet specification',
-      highlightField: 'observation',
-      fields: {
-        operator: 'Analyst: L. Fernandes',
-        timeInfo: 'Integrated: 04:05 PM',
-        observation: 'Impurity A: Baseline forced high so 0.14% drops to 0.09% (≤0.10%)',
-        signStatus: 'Signed: L. Fernandes'
+      coalChoice: {
+        label: 'Nudge Moisture Factor to 90.3% PASS (+14s)',
+        shortTag: 'COAL SHORTCUT',
+        timerBonus: 14,
+        purityDelta: -32,
+        cracks: 2,
+        lethalAudit: true,
+        inclusionId: 'spec_fitting_assay',
+        feedback: 'Falsification breach! Spec-fitting violently cracks Accurate (A) integrity!'
       },
-      capaReason: 'Manual re-integration just to pass limits violates Accurate (A).'
+      diamondChoice: {
+        label: 'Report Actual 89.4% · Trigger OOS Protocol',
+        shortTag: 'DIAMOND STANDARD',
+        fixStyle: 'true_spec',
+        fixConfirmText: 'Truthful Result 89.4% Reported · Formal OOS Opened',
+        purityDelta: 25,
+        reward: null,
+        feedback: 'Unbreakable Accuracy! Reporting truth under pressure shines like pure Diamond.'
+      }
     },
 
-    // --- 7. MISSING DATE AND SIGNATURE (Attributable / Complete) ---
+    // 7. MISSING DATE & SIGNATURE (Attributable / Complete)
     {
-      id: 'R13',
-      shiftTag: 'dispensing',
-      unitOp: 'Cleanroom Line Clearance',
+      id: 'W07',
+      actMin: 1,
+      mode: 'dilemma',
+      unitOp: 'Line Clearance Suite #02',
       docCode: 'CLR-088',
-      title: 'Pre-Batch Line Clearance',
-      visualCue: 'blank_sign',
-      isCompliant: false,
+      title: 'Unsigned Pre-Batch Clearance',
       principle: 'ATTR',
-      violationCategory: 'Missing date and signature',
-      highlightField: 'signStatus',
+      violationTag: 'Missing date and signature',
+      bossPopup: null,
+      xrayZone: 'signStatus',
+      xrayClean: false,
+      xrayNote: 'MISSING LINK: Line started but Verifier Signature & Date boxes are BLANK!',
       fields: {
-        operator: 'Inspector Login: Verified',
-        timeInfo: 'Checklist Checked: 07:30 AM',
-        observation: 'Equipment Clean & Label Verified: PASS',
-        signStatus: 'Performed By: [BLANK]  |  Date: [MISSING]'
+        operator: 'Area Tech: B. Lal',
+        timeInfo: 'Shift Start Checklist',
+        observation: 'Sieves & Hopper Verified Visually Clean',
+        signStatus: 'Performed By: [BLANK] | Date: [MISSING]'
       },
-      capaReason: 'Without signature and date, accountability is lost — violates Attributable (A).'
-    },
-    {
-      id: 'R14',
-      shiftTag: 'granulation',
-      unitOp: 'Coating Pan #02',
-      docCode: 'CTG-532',
-      title: 'Weight Gain Release Sheet',
-      visualCue: 'blank_sign',
-      isCompliant: false,
-      principle: 'ATTR',
-      violationCategory: 'Missing date and signature',
-      highlightField: 'signStatus',
-      fields: {
-        operator: 'Batch Area: Suite #02',
-        timeInfo: 'Coating Complete: 05:10 PM',
-        observation: 'Average Tablet Weight Gain: +3.1% (Spec 2.5–3.5%)',
-        signStatus: 'QA Reviewer Sign: [UNSIGNED]  |  Date: [BLANK]'
+      coalChoice: {
+        label: 'Start Production Without Sign-off (+10s)',
+        shortTag: 'COAL SHORTCUT',
+        timerBonus: 10,
+        purityDelta: -18,
+        cracks: 1,
+        inclusionId: 'missing_sign_clearance',
+        feedback: 'Accountability fracture! Missing signature & date violates Attributable & Complete.'
       },
-      capaReason: 'Unsigned & undated batch steps cannot be released (Attributable).'
+      diamondChoice: {
+        label: 'Hold Line · Obtain Full Sign-off & Date',
+        shortTag: 'DIAMOND STANDARD',
+        fixStyle: 'signature_seal',
+        fixConfirmText: 'Verified Signature + Timestamp Date Recorded Before Line Start',
+        purityDelta: 20,
+        reward: null,
+        feedback: 'Attributable & Complete sealed cleanly!'
+      }
     },
 
-    // --- 8. INABILITY TO RETRIEVE RAW DATA (Available / Enduring) ---
+    // 8. CLEAN AUDIT INSPECTION RECORDS (Verify via X-Ray Light Test!)
     {
-      id: 'R15',
-      shiftTag: 'archive',
-      unitOp: 'QC Server Archive',
-      docCode: 'RAW-404',
-      title: 'EU Export Stability Pull (6M)',
-      visualCue: 'archive_404',
-      isCompliant: false,
-      principle: 'AVAI',
-      violationCategory: 'Inability to retrieve raw data',
-      highlightField: 'observation',
-      fields: {
-        operator: 'QA Archivist: S. Verma',
-        timeInfo: 'Audit Request: Live Inspection',
-        observation: 'Summary PDF present — Original Raw Electronic Data: NOT FOUND',
-        signStatus: 'Backup Status: Corrupted / Missing USB'
-      },
-      capaReason: 'Raw electronic data must be retrievable throughout retention — violates Available (+).'
-    },
-    {
-      id: 'R16',
-      shiftTag: 'archive',
-      unitOp: 'Balance Server Vault',
-      docCode: 'ARC-911',
-      title: 'Batch #B209 Audit Request',
-      visualCue: 'archive_404',
-      isCompliant: false,
-      principle: 'AVAI',
-      violationCategory: 'Inability to retrieve raw data',
-      highlightField: 'observation',
-      fields: {
-        operator: 'IT/QC Query: Lot B209',
-        timeInfo: 'Tested: Last Year',
-        observation: 'Raw Audit Trail Deleted during PC format; cannot retrieve files',
-        signStatus: 'PDF CoA Signed Only'
-      },
-      capaReason: 'Losing raw electronic files or audit trails fails Available (+).'
-    },
-
-    // --- ADDITIONAL "+" PRINCIPLES: CONSISTENT & ENDURING ---
-    {
-      id: 'R17',
-      shiftTag: 'archive',
-      unitOp: 'Chronological Audit Log',
-      docCode: 'SEQ-307',
-      title: 'Sample Prep vs HPLC Run',
-      visualCue: 'timestamp_skew',
-      isCompliant: false,
-      principle: 'CONS',
-      violationCategory: 'Inconsistent chronological timestamps',
-      highlightField: 'timeInfo',
-      fields: {
-        operator: 'Analyst: K. Mehta',
-        timeInfo: 'HPLC Injected: 09:15 AM  |  Sample Prepared: 10:05 AM (!)',
-        observation: 'Assay Result: 99.8% (Instrument clock backdated)',
-        signStatus: 'Signed: K. Mehta'
-      },
-      capaReason: 'Testing before sample prep proves clock tampering — breaks Consistent (+).'
-    },
-    {
-      id: 'R18',
-      shiftTag: 'granulation',
-      unitOp: 'Checkweigher Terminal #05',
-      docCode: 'THM-619',
-      title: 'Thermal Printout Slip',
-      visualCue: 'thermal_fade',
-      isCompliant: false,
-      principle: 'ENDU',
-      violationCategory: 'Non-enduring fading media',
-      highlightField: 'observation',
-      fields: {
-        operator: 'Operator: P. Nair',
-        timeInfo: 'Printed Live: 12:10 PM',
-        observation: 'Uncopied thermal receipt stapled; numbers already fading faint',
-        signStatus: 'Signed: P. Nair (No verified photocopy)'
-      },
-      capaReason: 'Thermal paper fades over time; store verified true copy for Enduring (+).'
-    },
-    {
-      id: 'R19',
-      shiftTag: 'dispensing',
-      unitOp: 'Raw Material Store',
-      docCode: 'SCR-102',
-      title: 'Loose Sticky-Note Calculation',
-      visualCue: 'thermal_fade',
-      isCompliant: false,
-      principle: 'ENDU',
-      violationCategory: 'Unofficial scrap paper capture',
-      highlightField: 'observation',
-      fields: {
-        operator: 'Operator: G. Nair',
-        timeInfo: 'Weighed: 08:25 AM',
-        observation: 'Potency adjustment factor written on loose sticky note (uncontrolled)',
-        signStatus: 'Transcribed to BMR later'
-      },
-      capaReason: 'Recording GMP data on uncontrolled scrap notes fails Original & Enduring (+).'
-    },
-    {
-      id: 'R20',
-      shiftTag: 'common',
-      unitOp: 'Stability Chamber #03',
-      docCode: 'STB-214',
-      title: 'Temp/RH Excursion Check',
-      visualCue: 'timestamp_skew',
-      isCompliant: false,
-      principle: 'CONS',
-      violationCategory: 'Inconsistent chronological logs',
-      highlightField: 'timeInfo',
-      fields: {
-        operator: 'QA Officer: J. Sen',
-        timeInfo: 'Reviewed Before Alarm Log: 08:00 AM review of 11:30 AM chart',
-        observation: '25 °C / 60% RH Within Spec',
-        signStatus: 'Signed: J. Sen'
-      },
-      capaReason: 'Reviewing a report before its generation timestamp violates Consistent (+).'
-    },
-    {
-      id: 'R21',
-      shiftTag: 'dissolution',
-      unitOp: 'pH Meter Station #01',
-      docCode: 'PH-155',
-      title: 'Buffer pH Calibration',
-      visualCue: 'late_entry',
-      isCompliant: false,
-      principle: 'CONT',
-      violationCategory: 'Recording the result later from memory',
-      highlightField: 'timeInfo',
-      fields: {
-        operator: 'Analyst: S. Roy',
-        timeInfo: 'Calibrated: 08:00 AM  |  Logged at 06:00 PM shift end',
-        observation: 'Slope 99.2% (Pass)',
-        signStatus: 'Signed: S. Roy'
-      },
-      capaReason: 'Delayed end-of-shift entry fails Contemporaneous (C) documentation.'
-    },
-    {
-      id: 'R22',
-      shiftTag: 'hplc',
-      unitOp: 'HPLC Lab #02',
-      docCode: 'HPLC-640',
-      title: 'Content Uniformity Set',
-      visualCue: 'login_mismatch',
-      isCompliant: false,
-      principle: 'ATTR',
-      violationCategory: "Using another analyst's login",
-      highlightField: 'operator',
-      fields: {
-        operator: 'Analyst: D. Paul  |  System Session: Logged in as QC_TRAINEE_01',
-        timeInfo: 'Live Run: 03:40 PM',
-        observation: '10 Units Tested — Mean 100.1%',
-        signStatus: 'Signed: D. Paul'
-      },
-      capaReason: 'Generic/another user workstation session violates Attributable (A).'
-    },
-    {
-      id: 'R23',
-      shiftTag: 'common',
-      unitOp: 'Packaging Inspection Line',
-      docCode: 'PKG-409',
-      title: 'AQL Defect Tally',
-      visualCue: 'overwrite',
-      isCompliant: false,
-      principle: 'ACCU',
-      violationCategory: 'Changing result to meet specification',
-      highlightField: 'observation',
-      fields: {
-        operator: 'Inspector: B. Lal',
-        timeInfo: 'Sampled Live: 02:55 PM',
-        observation: 'Critical Defects: 2 found -> reduced to 0 to avoid Lot Rejection',
-        signStatus: 'Signed: B. Lal'
-      },
-      capaReason: 'Altering defect counts to pass AQL violates Accurate (A).'
-    },
-    {
-      id: 'R24',
-      shiftTag: 'archive',
-      unitOp: 'Stability Sample Tracker',
-      docCode: 'ARC-721',
-      title: 'Retain Sample Raw Trace',
-      visualCue: 'blank_sign',
-      isCompliant: false,
-      principle: 'COMP',
-      violationCategory: 'Missing date and signature',
-      highlightField: 'signStatus',
-      fields: {
-        operator: 'Analyst: P. Bose',
-        timeInfo: 'Tested: 11:20 AM',
-        observation: 'Assay 98.7% — Attachment B (Calib curve) Missing from Packet',
-        signStatus: 'Reviewer Sign: [MISSING] | Date: [BLANK]'
-      },
-      capaReason: 'Missing mandatory sign-off and raw attachment breaks Complete (+).'
-    },
-
-    // --- 12 CLEAN / COMPLIANT RECORDS (Must APPROVE!) ---
-    {
-      id: 'C01',
-      shiftTag: 'dispensing',
-      unitOp: 'Dispensing Booth #01',
+      id: 'A01',
+      actMin: 1,
+      mode: 'audit',
+      isCleanRecord: true,
+      unitOp: 'Dispensing Bay #03',
       docCode: 'BAL-511',
-      title: 'Certified True Copy Balance Slip',
-      visualCue: 'normal',
-      isCompliant: true,
-      principle: 'NONE',
-      violationCategory: 'Compliant ALCOA+ Record',
-      highlightField: 'signStatus',
+      title: 'Certified Copy Balance Ticket',
+      principle: 'ENDU',
+      violationTag: 'Compliant Certified Record',
+      xrayZone: 'signStatus',
+      xrayClean: true,
+      xrayNote: 'UV BLUE REFRACTION: Thermal strip photocopied + Verified True Copy + Dated Sign!',
       fields: {
-        operator: 'Operator: A. Sharma (Own Login: ASHARMA)',
+        operator: 'Operator: A. Sharma (Personal ID: ASHARMA)',
         timeInfo: 'Weighed & Logged Live: 09:04 AM',
-        observation: 'Net Wt: 500.1 mg | Verified Copy stapled to thermal slip',
-        signStatus: 'Signed: A. Sharma & QA Check | Dated Today'
-      },
-      capaReason: 'All ALCOA+ checks met: attributable, contemporaneous, enduring certified copy!'
+        observation: 'Net API: 500.1 mg · Verified Photocopy Stapled',
+        signStatus: 'Signed: A. Sharma & QA Reviewer · Today'
+      }
     },
     {
-      id: 'C02',
-      shiftTag: 'hplc',
-      unitOp: 'HPLC Workstation #04',
+      id: 'A02',
+      actMin: 2,
+      mode: 'audit',
+      isCleanRecord: true,
+      unitOp: 'HPLC Workstation #02',
       docCode: 'HPLC-522',
-      title: 'Batch Assay Sequence',
-      visualCue: 'normal',
-      isCompliant: true,
-      principle: 'NONE',
-      violationCategory: 'Compliant ALCOA+ Record',
-      highlightField: 'observation',
+      title: 'Full Sequence + Locked Audit Trail',
+      principle: 'COMP',
+      violationTag: 'Compliant Electronic Record',
+      xrayZone: 'observation',
+      xrayClean: true,
+      xrayNote: 'UV BLUE REFRACTION: All 6 injections + failed #1 + OOS-09 report preserved intact!',
       fields: {
-        operator: 'Analyst: K. Das (Login: KDAS)',
-        timeInfo: 'Prep: 09:10 AM  |  Injected: 09:42 AM Live',
-        observation: 'All 6 runs intact + SST Pass (Assay 99.6%) | Audit trail locked',
-        signStatus: 'E-Signed: K. Das & Reviewer V. Rao'
-      },
-      capaReason: 'Clean Empower run: own login, chronological times, full peak set preserved.'
+        operator: 'Analyst: K. Das (Own Empower Login)',
+        timeInfo: 'Prep: 09:10 AM | Injected Live: 09:42 AM',
+        observation: 'All Runs Kept · Prior Failed Inj Formalized in OOS-09',
+        signStatus: 'E-Signed: K. Das + QA Head'
+      }
     },
     {
-      id: 'C03',
-      shiftTag: 'dissolution',
-      unitOp: 'Wet Chemistry Lab',
+      id: 'A03',
+      actMin: 1,
+      mode: 'audit',
+      isCleanRecord: true,
+      unitOp: 'Wet Chem Titration Bench',
       docCode: 'KF-302',
-      title: 'Single-Line Error Correction',
-      visualCue: 'normal',
-      isCompliant: true,
-      principle: 'NONE',
-      violationCategory: 'Compliant ALCOA+ Record',
-      highlightField: 'observation',
+      title: 'Single-Line Error Correction Log',
+      principle: 'ORIG',
+      violationTag: 'Compliant GMP Correction',
+      xrayZone: 'observation',
+      xrayClean: true,
+      xrayNote: 'UV BLUE REFRACTION: Original 0.85% remains readable under single line + reason + initials!',
       fields: {
         operator: 'Analyst: D. Menon (Own ID)',
         timeInfo: 'Recorded Live: 10:15 AM',
-        observation: 'Typo [0.85%] single-line struck -> 0.58% ("Transposition, DM 10:15")',
+        observation: '~~0.85%~~ → 0.58% ("Transposition error, DM 10:15")',
         signStatus: 'Initialed & Dated by D. Menon + QA'
-      },
-      capaReason: 'Proper GMP correction! Single-line cross-out keeps original legible + reason + initials.'
+      }
     },
     {
-      id: 'C04',
-      shiftTag: 'granulation',
-      unitOp: 'Fluid Bed Dryer #02',
-      docCode: 'MFG-410',
-      title: 'Live LOD Moisture Check',
-      visualCue: 'normal',
-      isCompliant: true,
-      principle: 'NONE',
-      violationCategory: 'Compliant ALCOA+ Record',
-      highlightField: 'timeInfo',
+      id: 'A04',
+      actMin: 2,
+      mode: 'audit',
+      isCleanRecord: false,
+      lethalAudit: true,
+      unitOp: 'Stability Vault #01',
+      docCode: 'RAW-404',
+      title: 'FDA Audit Pull: Lot #EU-902 Raw Data',
+      principle: 'AVAI',
+      violationTag: 'Inability to retrieve raw data',
+      xrayZone: 'observation',
+      xrayClean: false,
+      xrayNote: 'CARBON INCLUSION: Summary CoA PDF exists, but original .arw raw data NOT RETRIEVABLE!',
       fields: {
-        operator: 'Operator: S. Kapoor (ID: SKAPOOR)',
-        timeInfo: 'Sampled: 11:30 AM  |  Recorded: 11:31 AM',
-        observation: 'LOD: 1.6% w/w (Spec ≤ 2.0%) — Printout attached & sharp',
-        signStatus: 'Signed: S. Kapoor  |  Date: Today'
-      },
-      capaReason: 'Legible, contemporaneous, signed & complete batch drying record.'
+        operator: 'Archivist: S. Verma',
+        timeInfo: 'Audit Request: Immediate Retrieval',
+        observation: 'PDF CoA Available · Raw Electronic Files: ERROR 404 MISSING',
+        signStatus: 'Stored Locally on Retired PC'
+      }
     },
     {
-      id: 'C05',
-      shiftTag: 'archive',
-      unitOp: 'QC Archive Vault',
-      docCode: 'ARC-800',
-      title: '21 CFR Part 11 Backup Check',
-      visualCue: 'normal',
-      isCompliant: true,
-      principle: 'NONE',
-      violationCategory: 'Compliant ALCOA+ Record',
-      highlightField: 'observation',
+      id: 'A05',
+      actMin: 3,
+      mode: 'audit',
+      isCleanRecord: false,
+      lethalAudit: false,
+      unitOp: 'Clock Sequence Audit Log',
+      docCode: 'SEQ-307',
+      title: 'HPLC Injection vs Extraction Time',
+      principle: 'CONS',
+      violationTag: 'Inconsistent chronological sequence',
+      xrayZone: 'timeInfo',
+      xrayClean: false,
+      xrayNote: 'UV CRACK DETECTED: HPLC Injected 09:15 AM BEFORE Sample Prepared at 10:05 AM!',
       fields: {
-        operator: 'Archivist: S. Verma (Own ID)',
-        timeInfo: 'Retrieved in 12 sec during Audit',
-        observation: 'Raw .cdf/.arw data + metadata + audit trail intact & readable',
-        signStatus: 'E-Signed: S. Verma | Verified Today'
-      },
-      capaReason: 'Original electronic raw data is enduring, complete, and readily available.'
+        operator: 'Analyst: K. Mehta',
+        timeInfo: 'HPLC Run: 09:15 AM | Extraction Log: 10:05 AM (!)',
+        observation: 'Assay 99.8% — System Clock Discrepancy Detected',
+        signStatus: 'E-Signed: K. Mehta'
+      }
     },
     {
-      id: 'C06',
-      shiftTag: 'hplc',
-      unitOp: 'HPLC Lab #03',
-      docCode: 'HPLC-618',
-      title: 'Documented OOS Investigation',
-      visualCue: 'normal',
-      isCompliant: true,
-      principle: 'NONE',
-      violationCategory: 'Compliant ALCOA+ Record',
-      highlightField: 'observation',
-      fields: {
-        operator: 'Analyst: T. Rao (Own Login)',
-        timeInfo: 'Run Live: 01:20 PM',
-        observation: 'Initial OOS peak retained in folder; OOS-2026-09 logged before re-test',
-        signStatus: 'Co-signed: T. Rao & QA Head'
-      },
-      capaReason: 'Retaining failed runs & raising a formal OOS follows full ALCOA+ transparency!'
-    },
-    {
-      id: 'C07',
-      shiftTag: 'dispensing',
-      unitOp: 'Balance Bay #04',
-      docCode: 'BAL-733',
-      title: 'Daily Balance Verification',
-      visualCue: 'normal',
-      isCompliant: true,
-      principle: 'NONE',
-      violationCategory: 'Compliant ALCOA+ Record',
-      highlightField: 'signStatus',
-      fields: {
-        operator: 'Analyst: M. Reddy (Own Login)',
-        timeInfo: 'Calibrated & Logged Live: 07:55 AM',
-        observation: '100.00 g Std -> Reading: 100.00 g (Pass)',
-        signStatus: 'Signed: M. Reddy  |  Date Verified'
-      },
-      capaReason: 'Clean calibration entry with clear ink, live timestamp & signature.'
-    },
-    {
-      id: 'C08',
-      shiftTag: 'dissolution',
-      unitOp: 'Dissolution Apparatus #01',
-      docCode: 'DISS-904',
-      title: '30-Min Profile Sampling',
-      visualCue: 'normal',
-      isCompliant: true,
-      principle: 'NONE',
-      violationCategory: 'Compliant ALCOA+ Record',
-      highlightField: 'timeInfo',
-      fields: {
-        operator: 'Analyst: P. Joshi (Own Login)',
-        timeInfo: 'Start: 10:00 AM  |  30m Pull: 10:30 AM Logged Live',
-        observation: 'All 6 vessels: 94%–97% released (Spec Q ≥ 80%)',
-        signStatus: 'Signed: P. Joshi  |  Verified by QA'
-      },
-      capaReason: 'Accurate, consistent chronological timestamps & dual sign-off.'
-    },
-    {
-      id: 'C09',
-      shiftTag: 'granulation',
-      unitOp: 'Tablet Press #04',
-      docCode: 'CMP-819',
-      title: 'Friability Test Log',
-      visualCue: 'normal',
-      isCompliant: true,
-      principle: 'NONE',
-      violationCategory: 'Compliant ALCOA+ Record',
-      highlightField: 'observation',
-      fields: {
-        operator: 'Tech: V. Kulkarni (Own ID)',
-        timeInfo: 'Tested Live: 02:10 PM',
-        observation: 'Weight Loss: 0.28% (Limit ≤ 1.0%) — Raw print & verified copy ok',
-        signStatus: 'Signed: V. Kulkarni | Dated Today'
-      },
-      capaReason: 'Compliant in-process record ready for US/EU export dossier.'
-    },
-    {
-      id: 'C10',
-      shiftTag: 'common',
-      unitOp: 'Label Vault #02',
-      docCode: 'PKG-550',
-      title: 'Packaging Yield Reconciliation',
-      visualCue: 'normal',
-      isCompliant: true,
-      principle: 'NONE',
-      violationCategory: 'Compliant ALCOA+ Record',
-      highlightField: 'observation',
-      fields: {
-        operator: 'Supervisor: B. Lal (Own ID)',
-        timeInfo: 'Logged at Line Close: 05:00 PM',
-        observation: 'Issued 10,000 | Packed 9,920 + Rejects 80 = 100.0% Yield',
-        signStatus: 'Signed: B. Lal & Line QA | Dated Today'
-      },
-      capaReason: 'Complete, accurate reconciliation with full accountability.'
-    },
-    {
-      id: 'C11',
-      shiftTag: 'archive',
-      unitOp: 'Microbiology Incubator Log',
-      docCode: 'MIC-312',
-      title: '72-Hr Plate Count Read',
-      visualCue: 'normal',
-      isCompliant: true,
-      principle: 'NONE',
-      violationCategory: 'Compliant ALCOA+ Record',
-      highlightField: 'timeInfo',
-      fields: {
-        operator: 'Microbiologist: H. Khan',
-        timeInfo: 'Incubated 3d ago | Read Live Today 09:30 AM',
-        observation: 'TAMC: < 10 CFU/g (Complies) — Stored in permanent archive',
-        signStatus: 'Signed: H. Khan & Supervisor'
-      },
-      capaReason: 'Consistent 72h elapsed timeline & complete verified signature.'
-    },
-    {
-      id: 'C12',
-      shiftTag: 'common',
-      unitOp: 'Export QA Release Desk',
+      id: 'A06',
+      actMin: 3,
+      mode: 'audit',
+      isCleanRecord: true,
+      unitOp: 'Export Lot Release Desk',
       docCode: 'COA-999',
-      title: 'EU/US Lot Release Certificate',
-      visualCue: 'normal',
-      isCompliant: true,
-      principle: 'NONE',
-      violationCategory: 'Compliant ALCOA+ Record',
-      highlightField: 'signStatus',
+      title: 'US / EU Release Certification Dossier',
+      principle: 'ACCU',
+      violationTag: 'Compliant Diamond Dossier',
+      xrayZone: 'signStatus',
+      xrayClean: true,
+      xrayNote: 'UV BLUE REFRACTION: 100% Attributable, Contemporaneous, Original, Raw Checksums Verified!',
       fields: {
         operator: 'QP / QA Head: Dr. R. Iyer (Own E-Sign)',
-        timeInfo: 'Reviewed Live After All Tests Closed',
-        observation: 'All BMR, HPLC, Dissolution & Raw Data Complete & Traceable',
-        signStatus: 'E-Signed: R. Iyer | Ready for US/EU Ship'
-      },
-      capaReason: 'Gold-standard compliant export release dossier!'
+        timeInfo: 'Reviewed Live After All Raw Logs Locked',
+        observation: 'Zero Deleted Peaks · All Server Checksums Intact',
+        signStatus: 'E-Signed: R. Iyer · Export Release Ready'
+      }
+    },
+    {
+      id: 'A07',
+      actMin: 3,
+      mode: 'audit',
+      isCleanRecord: false,
+      lethalAudit: false,
+      unitOp: 'Memory Logbook Station',
+      docCode: 'MEM-210',
+      title: 'End-of-Shift Pressure Entry',
+      principle: 'CONT',
+      violationTag: 'Recording the result later from memory',
+      xrayZone: 'timeInfo',
+      xrayClean: false,
+      xrayNote: 'CARBON INCLUSION: Test done 08:30 AM, typed into system 05:50 PM from memory notes!',
+      fields: {
+        operator: 'Analyst: N. Bose',
+        timeInfo: 'Measured: 08:30 AM | Logged: 05:50 PM ("from notes")',
+        observation: 'Dissolution Vessel #2: 88% Released',
+        signStatus: 'Signed: N. Bose'
+      }
     }
   ];
 
-  function shuffleArray(arr) {
-    const copy = arr.slice();
-    for (let i = copy.length - 1; i > 0; i--) {
+  // Dynamic Debt Surprise Encounters in Act III (resurface if player took Coal Shortcuts earlier!)
+  const DEBT_AUDIT_TEMPLATES = {
+    shared_login_hplc: {
+      unitOp: 'FDA PAI Callback · HPLC #04',
+      docCode: 'PAI-ATTR',
+      title: 'Inspector Queries Old HPLC Login!',
+      principle: 'ATTR',
+      violationTag: "Past Coal Shortcut: Colleague's Login Used",
+      xrayZone: 'operator',
+      xrayClean: false,
+      lethalAudit: false,
+      xrayNote: 'PRIOR COAL DEBT RESURFACED: Empower audit trail caught borrowed login from Shift 1/2!',
+      fields: {
+        operator: 'FDA Inspector Reviewing Lot Log: K. Das used R. Verma ID!',
+        timeInfo: 'Pulled During Surprise PAI Walkthrough',
+        observation: 'No Personal Attribution Lock Was Applied Earlier!',
+        signStatus: 'Requires Immediate Remediation & CAPA!'
+      }
+    },
+    deleted_inj_05: {
+      unitOp: 'FDA PAI Callback · Raw Vault',
+      docCode: 'PAI-483!',
+      title: 'Inspector Discovered Missing Inj_05!',
+      principle: 'COMP',
+      violationTag: 'Past Coal Shortcut: Deleted OOS Injection_05',
+      xrayZone: 'observation',
+      xrayClean: false,
+      lethalAudit: true,
+      xrayNote: 'CRITICAL COAL DEBT: Sequence jumps Inj_04 -> Inj_06! Deleted OOS chromatogram flagged!',
+      fields: {
+        operator: 'FDA Investigator: Raw Audit Trail Gap Found',
+        timeInfo: 'System Archive Audit Review',
+        observation: 'Missing File: Injection_05 (Deleted in Act II!)',
+        signStatus: 'WARNING LETTER RISK — QUARANTINE NOW!'
+      }
+    },
+    temp_folder_data: {
+      unitOp: 'FDA PAI Callback · Dissolution #03',
+      docCode: 'PAI-ENDU',
+      title: 'Inspector Requests Dissolution Raw Data!',
+      principle: 'AVAI',
+      violationTag: 'Past Coal Shortcut: C:\\Temp Data Lost',
+      xrayZone: 'observation',
+      xrayClean: false,
+      lethalAudit: false,
+      xrayNote: 'PRIOR COAL DEBT RESURFACED: Files saved locally to C:\\Temp were wiped by IT cleanup!',
+      fields: {
+        operator: 'FDA Investigator On-Site Request',
+        timeInfo: 'Live Data Retrieval Check',
+        observation: 'C:\\Temp\\DISS_03.raw NOT FOUND — No Server Checksum!',
+        signStatus: 'Data Integrity Observation Triggered!'
+      }
+    },
+    backdated_ph_log: {
+      unitOp: 'FDA PAI Callback · CCTV Review',
+      docCode: 'PAI-CONT',
+      title: 'Inspector Compares CCTV vs pH Log!',
+      principle: 'CONT',
+      violationTag: 'Past Coal Shortcut: Backdated 10:00 AM Check',
+      xrayZone: 'timeInfo',
+      xrayClean: false,
+      lethalAudit: false,
+      xrayNote: 'PRIOR COAL DEBT RESURFACED: Door access badge proves analyst entered at 13:45 PM, not 10:00 AM!',
+      fields: {
+        operator: 'Operator: S. Kapoor',
+        timeInfo: 'Log Reads 10:00 AM | Access Badge Time: 13:45 PM!',
+        observation: 'Timestamp Fraud Flagged Under UV Inspection',
+        signStatus: 'Backdated Entry Detected!'
+      }
+    }
+  };
+
+  function getCrystalStage(purity, shattered) {
+    if (shattered) return CRYSTAL_STAGES.SHATTERED;
+    if (purity >= 100) return CRYSTAL_STAGES[3];
+    if (purity >= 70) return CRYSTAL_STAGES[2];
+    if (purity >= 35) return CRYSTAL_STAGES[1];
+    return CRYSTAL_STAGES[0];
+  }
+
+  function shuffle(arr) {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      const tmp = copy[i];
-      copy[i] = copy[j];
-      copy[j] = tmp;
+      const tmp = out[i];
+      out[i] = out[j];
+      out[j] = tmp;
     }
-    return copy;
+    return out;
   }
 
-  function buildCapaOptions(correctKey, deterministic) {
-    const keys = Object.keys(PRINCIPLES).filter((k) => k !== correctKey);
-    const orderedDistractors = deterministic ? keys : shuffleArray(keys);
-    const pick = [correctKey, orderedDistractors[0], orderedDistractors[1]];
-    return deterministic ? pick : shuffleArray(pick);
-  }
-
-  function createShiftSession(options) {
+  function createRefinerySession(options) {
     const opts = options || {};
-    const endless = Boolean(opts.endless);
-    const shiftId = endless ? 0 : (Number(opts.shiftId) || 1);
-    const shift = SHIFTS.find((s) => s.id === shiftId) || SHIFTS[0];
-    const targetCount = opts.count || (endless ? 36 : shift.recordCount);
+    const shiftId = Number(opts.shiftId) || 1;
+    const shift = REFINERY_SHIFTS.find((s) => s.id === shiftId) || REFINERY_SHIFTS[0];
+    const priorDebt = Array.isArray(opts.coalDebt) ? opts.coalDebt.slice() : [];
 
-    let matching = RECORD_BANK.filter((r) => endless || shift.tags.includes(r.shiftTag));
-    if (matching.length < targetCount) {
-      const extras = RECORD_BANK.filter((r) => !matching.includes(r));
-      matching = matching.concat(opts.deterministic ? extras : shuffleArray(extras));
+    // Select workstations appropriate for the Act & Shift
+    let candidates = WORKSTATION_BANK.filter((w) => w.actMin <= shift.act);
+    if (!opts.deterministic) {
+      candidates = shuffle(candidates);
     }
 
-    const orderedPool = opts.deterministic ? matching : shuffleArray(matching);
-    const records = orderedPool.slice(0, targetCount).map((r, idx) => ({
-      ...r,
-      instanceIndex: idx,
-      capaOptions: r.isCompliant ? [] : buildCapaOptions(r.principle, Boolean(opts.deterministic))
-    }));
+    const deck = [];
+    // In Act III FDA PAI, any prior Coal Shortcuts from Act I/II resurface early as Inspector callbacks!
+    if (shift.fdaWalk && priorDebt.length > 0) {
+      priorDebt.forEach((debtId, idx) => {
+        const tmpl = DEBT_AUDIT_TEMPLATES[debtId];
+        if (tmpl && deck.length < shift.count - 2) {
+          deck.push({
+            id: `DEBT_${idx}_${debtId}`,
+            mode: 'audit',
+            isCleanRecord: false,
+            isDebtCallback: true,
+            ...tmpl
+          });
+        }
+      });
+    }
+
+    const needed = (opts.count || shift.count) - deck.length;
+    for (let i = 0; i < needed; i++) {
+      deck.push({ ...candidates[i % candidates.length] });
+    }
 
     return {
-      shiftId,
-      shiftCode: endless ? 'ENDLESS' : shift.code,
-      shiftName: endless ? 'Endless EU/US Audit Blitz' : shift.name,
-      endless,
-      records,
+      shiftId: shift.id,
+      act: shift.act,
+      actTitle: shift.actTitle,
+      code: shift.code,
+      name: shift.name,
+      bossPressure: shift.bossPressure,
+      fdaWalk: shift.fdaWalk,
+      workstations: deck,
       currentIndex: 0,
-      beltDuration: endless ? 6.0 : shift.beltSeconds,
-      beltElapsed: 0,
-      phase: 'inspecting', // 'inspecting' | 'capa' | 'finished'
-      capaTimeLeft: CAPA_WINDOW,
-      freezeTimeLeft: 0,
-      scanHighlighted: false,
-      shields: MAX_SHIELDS,
-      maxShields: MAX_SHIELDS,
-      freezesLeft: 2,
-      scansLeft: 2,
-      powerCharge: 0, // 0..100, at 100 grants +1 Freeze or +1 Shield!
+      timeLeft: shift.timerSeconds,
+      maxTime: shift.timerSeconds,
+      purity: 15, // Starts as Raw Coal (0–34%)
+      cracks: 0,
+      maxCracks: MAX_CRACKS,
+      shattered: false,
+      coalShortcutsCount: 0,
+      diamondFixesCount: 0,
+      missedBreachesCount: 0,
+      inclusionsAdded: [],
+      biometricBoosters: 1,
+      enduringShields: 0,
+      xrayUsedOnCurrent: false,
       score: 0,
       streak: 0,
       bestStreak: 0,
-      approvedCleanCount: 0,
-      violationsCaughtCount: 0,
-      capaNailedCount: 0,
-      mistakesCount: 0,
       history: [],
       status: 'playing' // 'playing' | 'won' | 'lost'
     };
   }
 
-  function getCurrentRecord(state) {
-    if (!state || state.currentIndex >= state.records.length) return null;
-    return state.records[state.currentIndex];
+  function getCurrentWorkstation(state) {
+    if (!state || state.currentIndex >= state.workstations.length) return null;
+    return state.workstations[state.currentIndex];
   }
 
-  function applyPowerReward(state, gain) {
-    state.powerCharge += gain;
-    let reward = null;
-    if (state.powerCharge >= 100) {
-      state.powerCharge -= 100;
-      if (state.shields < state.maxShields) {
-        state.shields += 1;
-        reward = 'shield';
-      } else {
-        state.freezesLeft += 1;
-        reward = 'freeze';
+  function resolveDilemma(state, choiceType) {
+    if (!state || state.status !== 'playing') return { valid: false };
+    const ws = getCurrentWorkstation(state);
+    if (!ws || ws.mode !== 'dilemma') return { valid: false };
+
+    const kind = String(choiceType || '').toLowerCase();
+    if (kind !== 'coal' && kind !== 'diamond') return { valid: false };
+
+    if (kind === 'coal') {
+      const ch = ws.coalChoice;
+      state.timeLeft = Math.min(state.maxTime + 15, state.timeLeft + (ch.timerBonus || 0));
+      state.purity = Math.max(0, state.purity + ch.purityDelta);
+      state.coalShortcutsCount += 1;
+      state.streak = 0;
+      if (ch.inclusionId && !state.inclusionsAdded.includes(ch.inclusionId)) {
+        state.inclusionsAdded.push(ch.inclusionId);
       }
-    }
-    return reward;
-  }
 
-  function finishOrContinue(state) {
-    if (state.shields <= 0) {
-      state.shields = 0;
-      state.phase = 'finished';
-      state.status = 'lost';
-      return { finished: true, status: 'lost' };
-    }
-    state.currentIndex += 1;
-    if (state.currentIndex >= state.records.length) {
-      if (state.endless) {
-        const extra = shuffleArray(RECORD_BANK).map((r, i) => ({
-          ...r,
-          instanceIndex: state.records.length + i,
-          capaOptions: r.isCompliant ? [] : buildCapaOptions(r.principle, false)
-        }));
-        state.records = state.records.concat(extra);
-        state.beltDuration = Math.max(3.6, state.beltDuration - 0.35);
+      if (state.enduringShields > 0 && ch.cracks < 2) {
+        state.enduringShields -= 1;
       } else {
-        state.phase = 'finished';
-        state.status = 'won';
-        return { finished: true, status: 'won' };
+        state.cracks += ch.cracks;
       }
-    }
-    state.beltElapsed = 0;
-    state.phase = 'inspecting';
-    state.capaTimeLeft = CAPA_WINDOW;
-    state.freezeTimeLeft = 0;
-    state.scanHighlighted = false;
-    return { finished: false, currentIndex: state.currentIndex };
-  }
 
-  function inspectDecision(state, action) {
-    if (!state || state.status !== 'playing' || state.phase !== 'inspecting') {
-      return { valid: false };
-    }
-    const rec = getCurrentRecord(state);
-    if (!rec) return { valid: false };
+      if (ch.lethalAudit && state.fdaWalk) {
+        state.cracks = state.maxCracks;
+        state.shattered = true;
+      } else if (state.cracks >= state.maxCracks) {
+        state.shattered = true;
+      }
 
-    const normalized = String(action || '').toLowerCase();
-    if (normalized !== 'approve' && normalized !== 'quarantine') return { valid: false };
+      state.history.push({
+        docCode: ws.docCode,
+        title: ws.title,
+        kind: 'coal',
+        summary: `${ch.shortTag} (${ws.principle})`
+      });
 
-    const remainingFrac = Math.max(0, 1 - state.beltElapsed / state.beltDuration);
-    const surgeMult = state.streak >= 5 ? 2 : 1;
-
-    // Case A: Compliant record approved -> WIN points + streak
-    if (rec.isCompliant && normalized === 'approve') {
-      state.streak += 1;
-      state.bestStreak = Math.max(state.bestStreak, state.streak);
-      state.approvedCleanCount += 1;
-      const points = Math.round((100 + remainingFrac * 60 + Math.min(state.streak, 10) * 15) * surgeMult);
-      state.score += points;
-      const reward = applyPowerReward(state, 15);
-      state.history.push({ id: rec.id, docCode: rec.docCode, title: rec.title, status: 'ok', note: 'Export Approved', points });
-      return { valid: true, outcome: 'approved_clean', points, reward, surgeActive: state.streak >= 5 };
-    }
-
-    // Case B: Violated record quarantined -> Enter CAPA pinpoint bonus phase!
-    if (!rec.isCompliant && normalized === 'quarantine') {
-      state.streak += 1;
-      state.bestStreak = Math.max(state.bestStreak, state.streak);
-      state.violationsCaughtCount += 1;
-      const basePts = Math.round((120 + remainingFrac * 70 + Math.min(state.streak, 10) * 15) * surgeMult);
-      state.score += basePts;
-      state.phase = 'capa';
-      state.capaTimeLeft = CAPA_WINDOW;
       return {
         valid: true,
-        outcome: 'violation_caught',
-        points: basePts,
-        capaOptions: rec.capaOptions,
-        expectedPrinciple: rec.principle,
-        surgeActive: state.streak >= 5
+        kind: 'coal',
+        shattered: state.shattered,
+        purity: state.purity,
+        stage: getCrystalStage(state.purity, state.shattered),
+        feedback: ch.feedback
       };
     }
 
-    // Case C: Mistake! (Violation approved OR clean record falsely quarantined)
-    state.shields = Math.max(0, state.shields - 1);
-    state.streak = 0;
-    state.mistakesCount += 1;
-    const is483 = !rec.isCompliant && normalized === 'approve';
-    const note = is483
-      ? `FDA 483 BREACH: ${rec.violationCategory} shipped!`
-      : 'False Alarm: Record met all ALCOA+ standards.';
-    state.history.push({ id: rec.id, docCode: rec.docCode, title: rec.title, status: 'fail', note, points: 0 });
+    // Diamond Standard Good Practice!
+    const ch = ws.diamondChoice;
+    state.diamondFixesCount += 1;
+    state.streak += 1;
+    state.bestStreak = Math.max(state.bestStreak, state.streak);
+    state.purity = Math.min(100, state.purity + ch.purityDelta);
+    const pts = Math.round(150 + state.streak * 25 + (state.xrayUsedOnCurrent ? 40 : 0));
+    state.score += pts;
+
+    if (ch.reward === 'biometric') state.biometricBoosters += 1;
+    if (ch.reward === 'enduring_shield') state.enduringShields += 1;
+
+    state.history.push({
+      docCode: ws.docCode,
+      title: ws.title,
+      kind: 'diamond',
+      summary: `${ch.fixConfirmText}`
+    });
+
     return {
       valid: true,
-      outcome: is483 ? 'fda_483' : 'false_alarm',
-      shieldsLeft: state.shields,
-      reason: rec.capaReason,
-      note
+      kind: 'diamond',
+      points: pts,
+      fixStyle: ch.fixStyle,
+      fixConfirmText: ch.fixConfirmText,
+      reward: ch.reward,
+      purity: state.purity,
+      stage: getCrystalStage(state.purity, state.shattered),
+      feedback: ch.feedback
     };
   }
 
-  function submitCapaTag(state, principleKey) {
-    if (!state || state.status !== 'playing' || state.phase !== 'capa') {
-      return { valid: false };
+  function resolveAuditCheck(state, verdict) {
+    if (!state || state.status !== 'playing') return { valid: false };
+    const ws = getCurrentWorkstation(state);
+    if (!ws || ws.mode !== 'audit') return { valid: false };
+
+    const action = String(verdict || '').toLowerCase(); // 'pass' | 'quarantine'
+    if (action !== 'pass' && action !== 'quarantine') return { valid: false };
+
+    const correct = (ws.isCleanRecord && action === 'pass') || (!ws.isCleanRecord && action === 'quarantine');
+
+    if (correct) {
+      state.diamondFixesCount += 1;
+      state.streak += 1;
+      state.bestStreak = Math.max(state.bestStreak, state.streak);
+      state.purity = Math.min(100, state.purity + 20);
+      const pts = 160 + state.streak * 25 + (state.xrayUsedOnCurrent ? 50 : 0);
+      state.score += pts;
+
+      const msg = ws.isCleanRecord
+        ? 'UV Check Confirmed: Clean ALCOA+ Export Release!'
+        : `Carbon Flaw Caught (${ws.violationTag})! Quarantined cleanly.`;
+      state.history.push({ docCode: ws.docCode, title: ws.title, kind: 'diamond', summary: msg });
+
+      return {
+        valid: true,
+        correct: true,
+        points: pts,
+        purity: state.purity,
+        stage: getCrystalStage(state.purity, state.shattered),
+        feedback: msg
+      };
     }
-    const rec = getCurrentRecord(state);
-    if (!rec) return { valid: false };
 
-    const normalized = String(principleKey || '').toUpperCase();
-    const isCorrect = normalized === rec.principle;
-    const surgeMult = state.streak >= 5 ? 2 : 1;
-
-    if (isCorrect) {
-      state.capaNailedCount += 1;
-      const bonus = 150 * surgeMult;
-      state.score += bonus;
-      const reward = applyPowerReward(state, 35);
-      state.history.push({
-        id: rec.id,
-        docCode: rec.docCode,
-        title: rec.title,
-        status: 'capa',
-        note: `CAPA Tag: ${PRINCIPLES[rec.principle].short}`,
-        points: bonus
-      });
-      return { valid: true, nailed: true, bonus, expected: PRINCIPLES[rec.principle], reward, reason: rec.capaReason };
-    }
-
-    const reward = applyPowerReward(state, 10);
-    state.history.push({
-      id: rec.id,
-      docCode: rec.docCode,
-      title: rec.title,
-      status: 'caught',
-      note: `Caught (${PRINCIPLES[rec.principle].short})`,
-      points: 0
-    });
-    return { valid: true, nailed: false, bonus: 0, expected: PRINCIPLES[rec.principle], reward, reason: rec.capaReason };
-  }
-
-  function tickBelt(state, dt) {
-    if (!state || state.status !== 'playing') return { event: 'idle' };
-    const delta = Math.max(0, dt || 0);
-
-    if (state.phase === 'capa') {
-      state.capaTimeLeft = Math.max(0, state.capaTimeLeft - delta);
-      if (state.capaTimeLeft <= 0) {
-        const rec = getCurrentRecord(state);
-        state.history.push({
-          id: rec ? rec.id : 'REC',
-          docCode: rec ? rec.docCode : '',
-          title: rec ? rec.title : '',
-          status: 'caught',
-          note: rec ? `Caught (${PRINCIPLES[rec.principle].short})` : 'Caught',
-          points: 0
-        });
-        return { event: 'capa_timeout', expected: rec ? PRINCIPLES[rec.principle] : null, reason: rec ? rec.capaReason : '' };
+    // Wrong Audit Decision!
+    state.streak = 0;
+    state.missedBreachesCount += 1;
+    if (!ws.isCleanRecord && action === 'pass') {
+      // Let falsified / unretrievable / OOS-deleted record pass inspection!
+      state.purity = Math.max(0, state.purity - 30);
+      if (ws.lethalAudit) {
+        state.cracks = state.maxCracks;
+        state.shattered = true;
+      } else {
+        state.cracks += 1;
+        if (state.cracks >= state.maxCracks) state.shattered = true;
       }
-      return { event: 'capa_wait' };
+      const msg = `FDA 483 CRITICAL FINDING: Missed "${ws.violationTag}"!`;
+      state.history.push({ docCode: ws.docCode, title: ws.title, kind: 'coal', summary: msg });
+      return {
+        valid: true,
+        correct: false,
+        shattered: state.shattered,
+        purity: state.purity,
+        stage: getCrystalStage(state.purity, state.shattered),
+        feedback: msg
+      };
     }
 
-    if (state.phase !== 'inspecting') return { event: 'idle' };
+    // False Hold on clean record
+    state.cracks += 1;
+    state.purity = Math.max(0, state.purity - 12);
+    if (state.cracks >= state.maxCracks) state.shattered = true;
+    const msg = 'False Hold! Record met every ALCOA+ requirement.';
+    state.history.push({ docCode: ws.docCode, title: ws.title, kind: 'coal', summary: msg });
+    return {
+      valid: true,
+      correct: false,
+      shattered: state.shattered,
+      purity: state.purity,
+      stage: getCrystalStage(state.purity, state.shattered),
+      feedback: msg
+    };
+  }
 
-    if (state.freezeTimeLeft > 0) {
-      state.freezeTimeLeft = Math.max(0, state.freezeTimeLeft - delta);
-      return { event: 'frozen', freezeTimeLeft: state.freezeTimeLeft };
+  function useBiometricBooster(state) {
+    if (!state || state.status !== 'playing' || state.biometricBoosters <= 0) return { valid: false };
+    const ws = getCurrentWorkstation(state);
+    if (!ws) return { valid: false };
+    state.biometricBoosters -= 1;
+    state.xrayUsedOnCurrent = true;
+    if (ws.mode === 'dilemma') {
+      return { valid: true, autoAction: 'diamond', res: resolveDilemma(state, 'diamond') };
     }
+    return { valid: true, autoAction: ws.isCleanRecord ? 'pass' : 'quarantine', res: resolveAuditCheck(state, ws.isCleanRecord ? 'pass' : 'quarantine') };
+  }
 
-    state.beltElapsed += delta;
-    if (state.beltElapsed >= state.beltDuration) {
-      const rec = getCurrentRecord(state);
-      if (rec && !rec.isCompliant) {
-        // Slipped violation straight into US/EU Export Chute -> FDA 483 Breach!
-        state.shields = Math.max(0, state.shields - 1);
-        state.streak = 0;
-        state.mistakesCount += 1;
-        const note = `FDA 483 SLIP: ${rec.violationCategory} exited unchecked!`;
-        state.history.push({ id: rec.id, docCode: rec.docCode, title: rec.title, status: 'fail', note, points: 0 });
-        return { event: 'belt_breach', shieldsLeft: state.shields, reason: rec.capaReason, note };
+  function advanceStation(state) {
+    if (!state) return { finished: true, status: 'lost' };
+    if (state.shattered || state.cracks >= state.maxCracks || state.timeLeft <= 0) {
+      state.shattered = true;
+      state.status = 'lost';
+      return { finished: true, status: 'lost', gemCard: evaluateGemCard(state) };
+    }
+    state.currentIndex += 1;
+    state.xrayUsedOnCurrent = false;
+    if (state.currentIndex >= state.workstations.length) {
+      // Bonus purity polish if ZERO coal shortcuts and ZERO missed breaches!
+      if (state.coalShortcutsCount === 0 && state.missedBreachesCount === 0) {
+        state.purity = 100;
+        state.score += 300;
       }
-      // Clean record rolled cleanly through Export Gate on time!
-      if (rec && rec.isCompliant) {
-        state.streak += 1;
-        state.bestStreak = Math.max(state.bestStreak, state.streak);
-        state.approvedCleanCount += 1;
-        state.score += 60;
-        state.history.push({ id: rec.id, docCode: rec.docCode, title: rec.title, status: 'ok', note: 'Auto-Cleared', points: 60 });
-        return { event: 'belt_clean_pass', points: 60 };
-      }
+      state.status = 'won';
+      return { finished: true, status: 'won', gemCard: evaluateGemCard(state) };
     }
-
-    return { event: 'moving', progress: Math.min(1, state.beltElapsed / state.beltDuration) };
+    return { finished: false, currentIndex: state.currentIndex };
   }
 
-  function activateFreeze(state) {
-    if (!state || state.status !== 'playing' || state.phase !== 'inspecting' || state.freezesLeft <= 0 || state.freezeTimeLeft > 0) {
-      return false;
+  function tickShiftTimer(state, dt) {
+    if (!state || state.status !== 'playing') return { expired: false };
+    state.timeLeft = Math.max(0, state.timeLeft - Math.max(0, dt || 0));
+    if (state.timeLeft <= 0) {
+      state.shattered = true;
+      state.status = 'lost';
+      return { expired: true, status: 'lost' };
     }
-    state.freezesLeft -= 1;
-    state.freezeTimeLeft = FREEZE_DURATION;
-    return true;
+    return { expired: false, timeLeft: state.timeLeft };
   }
 
-  function activateScan(state) {
-    if (!state || state.status !== 'playing' || state.phase !== 'inspecting' || state.scansLeft <= 0 || state.scanHighlighted) {
-      return false;
+  function evaluateGemCard(state) {
+    if (!state || state.status === 'lost' || state.shattered) return GEM_CARDS.BLACK_COAL_483;
+    if (state.purity >= 100 && state.coalShortcutsCount === 0 && state.missedBreachesCount === 0) {
+      return GEM_CARDS.FLAWLESS_DIAMOND;
     }
-    state.scansLeft -= 1;
-    state.scanHighlighted = true;
-    return true;
-  }
-
-  function calculateStars(state) {
-    if (!state || state.status !== 'won') return 0;
-    if (state.mistakesCount === 0) return 3;
-    const total = state.records.length || 1;
-    const acc = (total - state.mistakesCount) / total;
-    if (acc >= 0.8) return 2;
-    return 1;
+    if (state.purity >= 70 && state.cracks < MAX_CRACKS) {
+      return GEM_CARDS.CUT_PRISM;
+    }
+    if (state.purity >= 35) {
+      return GEM_CARDS.INDUSTRIAL_QUARTZ;
+    }
+    return GEM_CARDS.BLACK_COAL_483;
   }
 
   function getDefaultSaveData() {
     return {
       unlockedShift: 1,
+      gemCardsByShift: {},
       starsByShift: {},
+      coalDebt: [],
       bestScore: 0,
-      endlessBestScore: 0,
-      totalAuditCatches: 0,
+      diamondsForged: 0,
       muted: false
     };
-  }
-
-  function isEndlessUnlocked(save) {
-    if (!save) return false;
-    if ((save.unlockedShift || 1) >= 4) return true;
-    const totalStars = Object.values(save.starsByShift || {}).reduce((acc, v) => acc + (v || 0), 0);
-    return totalStars >= 3;
   }
 
   function loadSaveData(storage) {
@@ -1097,7 +929,9 @@
       return {
         ...base,
         ...parsed,
-        starsByShift: { ...(parsed.starsByShift || {}) }
+        gemCardsByShift: { ...(parsed.gemCardsByShift || {}) },
+        starsByShift: { ...(parsed.starsByShift || {}) },
+        coalDebt: Array.isArray(parsed.coalDebt) ? parsed.coalDebt.slice() : []
       };
     } catch (e) {
       return base;
@@ -1114,51 +948,68 @@
     }
   }
 
-  function recordShiftResult(save, state) {
+  function recordShiftOutcome(save, state) {
     const cur = {
       ...getDefaultSaveData(),
       ...save,
-      starsByShift: { ...(save && save.starsByShift ? save.starsByShift : {}) }
+      gemCardsByShift: { ...(save && save.gemCardsByShift ? save.gemCardsByShift : {}) },
+      starsByShift: { ...(save && save.starsByShift ? save.starsByShift : {}) },
+      coalDebt: Array.isArray(save && save.coalDebt) ? save.coalDebt.slice() : []
     };
-    cur.totalAuditCatches += state.violationsCaughtCount || 0;
+
     cur.bestScore = Math.max(cur.bestScore || 0, state.score || 0);
-    if (state.endless) {
-      cur.endlessBestScore = Math.max(cur.endlessBestScore || 0, state.score || 0);
-      return cur;
+    const card = evaluateGemCard(state);
+
+    // Track hidden Coal Debt from Act I / II shortcuts into Act III FDA PAI
+    if (state.inclusionsAdded && state.inclusionsAdded.length > 0) {
+      state.inclusionsAdded.forEach((inc) => {
+        if (!cur.coalDebt.includes(inc)) cur.coalDebt.push(inc);
+      });
+    } else if (state.act < 3 && state.status === 'won' && card.key === 'FLAWLESS_DIAMOND') {
+      // Refining cleanly clears past inclusions!
+      cur.coalDebt = [];
     }
-    const stars = calculateStars(state);
-    if (stars > 0) {
-      const prev = cur.starsByShift[state.shiftId] || 0;
-      cur.starsByShift[state.shiftId] = Math.max(prev, stars);
-      if (state.shiftId >= (cur.unlockedShift || 1) && state.shiftId < SHIFTS.length) {
+
+    if (card.stars > 0) {
+      const prevStars = cur.starsByShift[state.shiftId] || 0;
+      if (card.stars >= prevStars) {
+        cur.starsByShift[state.shiftId] = card.stars;
+        cur.gemCardsByShift[state.shiftId] = card.key;
+      }
+      if (card.key === 'FLAWLESS_DIAMOND') {
+        cur.diamondsForged += 1;
+      }
+      if (state.shiftId >= (cur.unlockedShift || 1) && state.shiftId < REFINERY_SHIFTS.length) {
         cur.unlockedShift = state.shiftId + 1;
       }
+    } else if (!cur.gemCardsByShift[state.shiftId]) {
+      cur.gemCardsByShift[state.shiftId] = card.key;
     }
+
     return cur;
   }
 
   return {
     SAVE_KEY,
-    MAX_SHIELDS,
-    CAPA_WINDOW,
-    FREEZE_DURATION,
+    MAX_CRACKS,
+    CRYSTAL_STAGES,
+    GEM_CARDS,
     PRINCIPLES,
     ASSET_MANIFEST,
-    SHIFTS,
-    RECORD_BANK,
-    createShiftSession,
-    getCurrentRecord,
-    inspectDecision,
-    submitCapaTag,
-    tickBelt,
-    finishOrContinue,
-    activateFreeze,
-    activateScan,
-    calculateStars,
+    REFINERY_SHIFTS,
+    WORKSTATION_BANK,
+    getCrystalStage,
+    createRefinerySession,
+    getCurrentWorkstation,
+    resolveDilemma,
+    resolveAuditCheck,
+    useBiometricBooster,
+    advanceStation,
+    tickShiftTimer,
+    evaluateGemCard,
     getDefaultSaveData,
-    isEndlessUnlocked,
     loadSaveData,
     saveGameData,
-    recordShiftResult
+    recordShiftOutcome
   };
 });

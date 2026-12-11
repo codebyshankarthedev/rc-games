@@ -1,5 +1,5 @@
 /**
- * ALCOA+ Audit Rush — Pooled Web Audio & BGM Manager
+ * Batch Guardian: Diamond Standard — Crystalline & Shatter Audio Manager
  */
 (function (root, factory) {
   const api = factory();
@@ -24,7 +24,7 @@
       this.unlocked = false;
       this.currentBgm = null;
       this.currentTrack = null;
-      this.bgmVolume = 0.25;
+      this.bgmVolume = 0.24;
       this.sfxVolume = 0.68;
 
       this.bgmTracks = {
@@ -33,13 +33,13 @@
       };
 
       this.sfxTracks = {
-        approve: 'assets/alcoa-rush-assets/audio/approve.wav',
-        reject: 'assets/alcoa-rush-assets/audio/reject.wav',
-        capaTag: 'assets/alcoa-rush-assets/audio/capa-tag.wav',
-        alarm483: 'assets/alcoa-rush-assets/audio/alarm-483.wav',
-        freeze: 'assets/alcoa-rush-assets/audio/freeze.wav',
-        scan: 'assets/alcoa-rush-assets/audio/scan.wav',
-        clear: 'assets/alcoa-rush-assets/audio/clear.wav',
+        chime: 'assets/alcoa-rush-assets/audio/crystal-chime.wav',
+        beam: 'assets/alcoa-rush-assets/audio/beam-shoot.wav',
+        coal: 'assets/alcoa-rush-assets/audio/coal-thud.wav',
+        shatter: 'assets/alcoa-rush-assets/audio/crystal-shatter.wav',
+        xray: 'assets/alcoa-rush-assets/audio/xray-hum.wav',
+        boss: 'assets/alcoa-rush-assets/audio/boss-alert.wav',
+        clear: 'assets/alcoa-rush-assets/audio/diamond-clear.wav',
         gameover: 'assets/alcoa-rush-assets/audio/gameover.wav'
       };
 

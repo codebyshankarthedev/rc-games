@@ -1,76 +1,62 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
   <defs>
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#040b1e"/>
-      <stop offset="50%" stop-color="#0b1c3d"/>
-      <stop offset="100%" stop-color="#061229"/>
+    <linearGradient id="bgG" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#040817"/>
+      <stop offset="50%" stop-color="#0c1b3a"/>
+      <stop offset="100%" stop-color="#050b1c"/>
     </linearGradient>
-    <radialGradient id="glowCyan" cx="50%" cy="46%" r="55%">
-      <stop offset="0%" stop-color="#00d2d3" stop-opacity="0.34"/>
-      <stop offset="60%" stop-color="#2563eb" stop-opacity="0.12"/>
-      <stop offset="100%" stop-color="#040b1e" stop-opacity="0"/>
+    <radialGradient id="diaGlow" cx="55%" cy="46%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45"/>
+      <stop offset="55%" stop-color="#a855f7" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#040817" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#fde047"/>
+    <linearGradient id="diaFacet" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="45%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="goldRim" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fef08a"/>
       <stop offset="50%" stop-color="#fbbf24"/>
       <stop offset="100%" stop-color="#f59e0b"/>
     </linearGradient>
-    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#38bdf8" stroke-opacity="0.08" stroke-width="1"/>
-    </pattern>
   </defs>
-  <rect width="800" height="500" fill="url(#bgGrad)"/>
-  <rect width="800" height="500" fill="url(#grid)"/>
-  <rect width="800" height="500" fill="url(#glowCyan)"/>
+  <rect width="800" height="500" fill="url(#bgG)"/>
+  <rect width="800" height="500" fill="url(#diaGlow)"/>
 
-  <!-- Background HPLC Chromatogram Wave -->
-  <path d="M0 350 L110 350 L132 344 L148 255 L162 346 L210 348 L225 322 L240 348 L320 348 L342 185 L358 346 L425 346 L444 265 L462 348 L535 348 L552 210 L570 348 L650 348 L672 285 L688 349 L800 349" fill="none" stroke="#00d2d3" stroke-opacity="0.28" stroke-width="3" stroke-linecap="round"/>
+  <!-- Transformation Arrow: Raw Coal -> Graphite -> Cut Prism -> Export Diamond -->
+  <path d="M90 365 L710 365" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="4" stroke-dasharray="10 8"/>
 
-  <!-- Conveyor Track Silhouette -->
-  <rect x="60" y="385" width="680" height="36" rx="18" fill="#0f254a" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="2.5"/>
-  <g fill="#38bdf8" fill-opacity="0.65">
-    <circle cx="95" cy="403" r="8"/><circle cx="155" cy="403" r="8"/><circle cx="215" cy="403" r="8"/>
-    <circle cx="275" cy="403" r="8"/><circle cx="335" cy="403" r="8"/><circle cx="395" cy="403" r="8"/>
-    <circle cx="455" cy="403" r="8"/><circle cx="515" cy="403" r="8"/><circle cx="575" cy="403" r="8"/>
-    <circle cx="635" cy="403" r="8"/><circle cx="695" cy="403" r="8"/>
+  <!-- Raw Coal Chunk (Left) -->
+  <g transform="translate(80, 290)">
+    <polygon points="35,10 80,0 108,30 96,74 42,84 8,58 14,24" fill="#1e293b" stroke="#475569" stroke-width="2.5"/>
+    <polyline points="35,10 56,42 96,74" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-opacity="0.7"/>
+    <text x="56" y="106" text-anchor="middle" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="800">RAW COAL 483</text>
   </g>
 
-  <!-- Central Lab Record + Stamps -->
-  <g transform="translate(245, 75)">
-    <rect x="0" y="0" width="310" height="250" rx="18" fill="#0f1f40" stroke="#38bdf8" stroke-width="3"/>
-    <rect x="16" y="16" width="278" height="34" rx="8" fill="#173262"/>
-    <text x="32" y="39" fill="#7dd3fc" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="800">BATCH RECORD #409-EU</text>
-    <rect x="20" y="68" width="270" height="16" rx="4" fill="#1e3a6e"/>
-    <rect x="20" y="96" width="220" height="14" rx="4" fill="#1e3a6e"/>
-    <rect x="20" y="122" width="250" height="14" rx="4" fill="#1e3a6e"/>
-    <rect x="20" y="152" width="175" height="28" rx="6" fill="#0c4a6e" stroke="#00d2d3" stroke-width="1.5"/>
-    <text x="34" y="171" fill="#a5f3fc" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="800">ALCOA+ SENTINEL</text>
-
-    <!-- Red Violation Stamp -->
-    <g transform="translate(185, 130) rotate(-14)">
-      <rect x="0" y="0" width="130" height="44" rx="8" fill="#7f1d1d" fill-opacity="0.88" stroke="#f87171" stroke-width="3"/>
-      <text x="65" y="28" text-anchor="middle" fill="#fecaca" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="900">483 HOLD!</text>
-    </g>
-
-    <!-- Green Export Verified Stamp -->
-    <g transform="translate(14, 194) rotate(4)">
-      <rect x="0" y="0" width="142" height="40" rx="8" fill="#064e3b" fill-opacity="0.92" stroke="#34d399" stroke-width="2.5"/>
-      <text x="71" y="26" text-anchor="middle" fill="#a7f3d0" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="900">✓ US / EU OK</text>
-    </g>
+  <!-- Central Radiant Export-Grade Diamond -->
+  <g transform="translate(300, 62)">
+    <polygon points="100,12 195,95 152,250 48,250 5,95" fill="url(#diaFacet)" stroke="#e0f2fe" stroke-width="3.5"/>
+    <polygon points="100,12 150,95 100,250 50,95" fill="#7dd3fc" fill-opacity="0.38" stroke="#bae6fd" stroke-width="1.5"/>
+    <polygon points="5,95 195,95 150,95 100,12 50,95" fill="#e0f2fe" fill-opacity="0.45"/>
+    <line x1="5" y1="95" x2="195" y2="95" stroke="#ffffff" stroke-opacity="0.75" stroke-width="2"/>
+    <line x1="50" y1="95" x2="48" y2="250" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1.5"/>
+    <line x1="150" y1="95" x2="152" y2="250" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1.5"/>
+    <!-- Light Flare -->
+    <path d="M188 30 L194 46 L210 52 L194 58 L188 74 L182 58 L166 52 L182 46 Z" fill="#fef08a"/>
+    <path d="M22 44 L26 54 L36 58 L26 62 L22 72 L18 62 L8 58 L18 54 Z" fill="#a5f3fc"/>
   </g>
 
-  <!-- ALCOA+ Badge Pills -->
-  <g transform="translate(150, 22)" font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-size="18" text-anchor="middle">
-    <circle cx="40" cy="24" r="22" fill="#0e7490" stroke="#22d3ee" stroke-width="2.5"/><text x="40" y="30" fill="#fff">A</text>
-    <circle cx="115" cy="24" r="22" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><text x="115" y="30" fill="#fff">L</text>
-    <circle cx="190" cy="24" r="22" fill="#6d28d9" stroke="#a78bfa" stroke-width="2.5"/><text x="190" y="30" fill="#fff">C</text>
-    <circle cx="265" cy="24" r="22" fill="#be123c" stroke="#fb7185" stroke-width="2.5"/><text x="265" y="30" fill="#fff">O</text>
-    <circle cx="340" cy="24" r="22" fill="#047857" stroke="#34d399" stroke-width="2.5"/><text x="340" y="30" fill="#fff">A</text>
-    <circle cx="425" cy="24" r="24" fill="#b45309" stroke="url(#goldGrad)" stroke-width="3"/><text x="425" y="31" fill="#fef08a" font-size="22">+</text>
-  </g>
+  <!-- UV X-Ray Inspection Beam -->
+  <polygon points="540,80 710,205 630,270 505,155" fill="#38bdf8" fill-opacity="0.14"/>
+  <rect x="560" y="210" width="165" height="122" rx="12" fill="#0f1f40" stroke="#38bdf8" stroke-width="2.5"/>
+  <text x="642" y="238" text-anchor="middle" fill="#67e8f9" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="900">X-RAY LIGHT TEST</text>
+  <rect x="576" y="254" width="132" height="14" rx="4" fill="#064e3b" stroke="#34d399"/>
+  <rect x="576" y="278" width="102" height="14" rx="4" fill="#7f1d1d" stroke="#fb7185"/>
+  <text x="642" y="314" text-anchor="middle" fill="#fde047" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="800">US-FDA / EU GMP</text>
 
-  <!-- US / EU Shield Seal -->
-  <path d="M735 30 L775 44 L775 76 C775 102 755 118 735 128 C715 118 695 102 695 76 L695 44 Z" fill="#0c4a6e" stroke="url(#goldGrad)" stroke-width="3"/>
-  <text x="735" y="76" text-anchor="middle" fill="#fde047" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="900">US/EU</text>
-  <text x="735" y="95" text-anchor="middle" fill="#e0f2fe" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="800">GMP</text>
+  <!-- Title Banner -->
+  <rect x="190" y="404" width="420" height="58" rx="16" fill="#09152e" stroke="url(#goldRim)" stroke-width="2.5"/>
+  <text x="400" y="432" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="900">BATCH GUARDIAN</text>
+  <text x="400" y="452" text-anchor="middle" fill="#7dd3fc" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="800">DIAMOND STANDARD · ALCOA+ REFINERY</text>
 </svg>
