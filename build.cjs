@@ -48,7 +48,11 @@ const criticalFiles = [
   'assets/coal-rush-scripts/coal-rush.html',
   'assets/coal-rush-scripts/coal-rush.js',
   'assets/coal-rush-scripts/coal-rush-core.js',
-  'assets/coal-rush-scripts/coal-rush-audio.js'
+  'assets/coal-rush-scripts/coal-rush-audio.js',
+  'assets/jet-set-go-scripts/jet-set-go.html',
+  'assets/jet-set-go-scripts/jet-set-go.js',
+  'assets/jet-set-go-scripts/jet-set-go-core.js',
+  'assets/jet-set-go-scripts/jet-set-go-audio.js'
 ];
 
 for (const relPath of criticalFiles) {
@@ -86,7 +90,10 @@ const jsFilesToCheck = [
   'assets/moisture-monster-scripts/moisture-monster.js',
   'assets/coal-rush-scripts/coal-rush-core.js',
   'assets/coal-rush-scripts/coal-rush-audio.js',
-  'assets/coal-rush-scripts/coal-rush.js'
+  'assets/coal-rush-scripts/coal-rush.js',
+  'assets/jet-set-go-scripts/jet-set-go-core.js',
+  'assets/jet-set-go-scripts/jet-set-go-audio.js',
+  'assets/jet-set-go-scripts/jet-set-go.js'
 ];
 
 for (const f of jsFilesToCheck) {
@@ -95,7 +102,7 @@ for (const f of jsFilesToCheck) {
 console.log('JavaScript syntax valid for all game scripts.');
 
 execSync(
-  'node --test tests/orbital-slingshot.test.cjs tests/tetris.test.cjs tests/conveyor-sorter.test.cjs tests/sst-solitaire.test.cjs tests/pinball.test.cjs tests/sst-hangman.test.cjs tests/candy-drop.test.cjs tests/bomberman.test.cjs tests/moisture-monster.test.cjs tests/coal-rush.test.cjs',
+  'node --test tests/orbital-slingshot.test.cjs tests/tetris.test.cjs tests/conveyor-sorter.test.cjs tests/sst-solitaire.test.cjs tests/pinball.test.cjs tests/sst-hangman.test.cjs tests/candy-drop.test.cjs tests/bomberman.test.cjs tests/moisture-monster.test.cjs tests/coal-rush.test.cjs tests/jet-set-go.test.cjs',
   { stdio: 'inherit' }
 );
 console.log('All unit tests passed successfully.');

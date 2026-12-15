@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#082f6b">
+  <title>Jet Set Go — Flight Quiz Adventure | RC Games</title>
+  <link rel="stylesheet" href="jet-set-go.css?v=1">
+</head>
+<body>
+  <div class="global-corners" id="global-corners">
+    <button type="button" class="corner-btn" id="btn-close" title="Exit to Gallery" aria-label="Exit">✕</button>
+    <button type="button" class="corner-btn" id="btn-mute" title="Toggle Audio" aria-label="Toggle Audio">🔊</button>
+  </div>
+
+  <main class="stage" id="app-stage">
+    <!-- PAGE 1: TITLE SCREEN -->
+    <section class="screen active" id="screen-title" aria-label="Title Screen">
+      <div class="scene-frame">
+        <img src="../jet-set-go-assets/jsg-page-1-title-page/jsg-page-1-title-page-bg.webp" alt="Jet Set Go Title" class="bg-full">
+        <div class="preloader-card" id="preloader-card">
+          <div class="preloader-row"><span>Preloading Flight Assets</span><span id="preloader-pct">0%</span></div>
+          <div class="preloader-track"><div class="preloader-fill" id="preloader-fill"></div></div>
+        </div>
+        <button type="button" class="img-btn btn-bottom-cta hidden" id="btn-title-next" title="Next" aria-label="Next">
+          <img src="../jet-set-go-assets/jsg-next-button.webp" alt="Next">
+        </button>
+      </div>
+    </section>
+
+    <!-- PAGE 2: 7-STEP INTERACTIVE DEMO -->
+    <section class="screen" id="screen-demo" aria-label="How to Play Demo">
+      <div class="scene-frame">
+        <img src="../jet-set-go-assets/jsg-page-2-demo/jsg-page-2-1-demo.webp" alt="Demo Step" class="bg-full" id="demo-img">
+        <button type="button" class="skip-pill" id="btn-demo-skip" title="Skip Demo">Skip Demo ›</button>
+        <button type="button" class="img-btn btn-bottom-cta" id="btn-demo-next" title="Next Demo Step" aria-label="Next">
+          <img src="../jet-set-go-assets/jsg-next-button.webp" alt="Next" id="demo-btn-img">
+        </button>
+      </div>
+    </section>
+
+    <!-- PAGE 3: FLIGHT PLAN (HYD -> VIZG · 545 KM) -->
+    <section class="screen" id="screen-home" aria-label="Flight Plan">
+      <div class="scene-frame">
+        <img src="../jet-set-go-assets/jsg-page-3-home-page/jsg-page-3-home-page-bg.webp" alt="Flight Plan HYD to VIZG" class="bg-full">
+        <button type="button" class="img-btn btn-bottom-cta" id="btn-begin-flight" title="Begin Flight" aria-label="Play">
+          <img src="../jet-set-go-assets/jsg-page-3-home-page/jsg-play-button.webp" alt="Play">
+        </button>
+      </div>
+    </section>
+
+    <!-- PAGE 4: MAIN GAMEPLAY -->
+    <section class="screen" id="screen-game" aria-label="Flight Gameplay">
+      <div class="scene-frame" id="game-frame">
+        <img src="../jet-set-go-assets/jsg-page-4-gameplay-page/jsg-page-4-game-play-bg.webp" alt="Sky Background" class="bg-full">
+
+        <!-- Scrolling Parallax Clouds -->
+        <div class="clouds-layer" aria-hidden="true">
+          <img src="../jet-set-go-assets/jsg-page-4-gameplay-page/jsg-cloud-1.webp" alt="" class="cloud c1">
+          <img src="../jet-set-go-assets/jsg-page-4-gameplay-page/jsg-cloud-2.webp" alt="" class="cloud c2">
+          <img src="../jet-set-go-assets/jsg-page-4-gameplay-page/jsg-cloud-3.webp" alt="" class="cloud c3">
+          <img src="../jet-set-go-assets/jsg-page-4-gameplay-page/jsg-cloud-4.webp" alt="" class="cloud c4">
+          <img src="../jet-set-go-assets/jsg-page-4-gameplay-page/jsg-cloud-5.webp" alt="" class="cloud c5">
+          <img src="../jet-set-go-assets/jsg-page-4-gameplay-page/jsg-cloud-6.webp" alt="" class="cloud c6">
+        </div>
+
+        <!-- Top Journey Progress Bar (HYD -> VIZG) -->
+        <div class="journey-wrap">
+          <img src="../jet-set-go-assets/jsg-page-4-gameplay-page/jsg-journey-progress-panel.webp" alt="Journey Progress" class="journey-bg">
+          <div class="journey-from"><strong>HYD</strong><span>Hyderabad</span></div>
+          <div class="journey-to"><strong>VIZG</strong><span>Visakhapatnam</span></div>
+          <div class="journey-track">
+            <div class="journey-fill" id="journey-fill"></div>
+            <img src="../jet-set-go-assets/jsg-page-4-gameplay-page/jsg-journey-progress-flight.webp" alt="Plane Progress" class="journey-plane" id="journey-plane">
+          </div>
+          <div class="journey-km" id="journey-km">0 / 545 km</div>
+        </div>
+
+        <!-- Timer Pill (00:15) -->
+        <div class="timer-wrap">
+          <img src="../jet-set-go-assets/jsg-page-4-gameplay-page/jsg-page-4-timer-panel.webp" alt="Timer" class="timer-bg">
+          <div class="timer-text">
+            <span class="timer-lbl">TIMER</span>
+            <strong id="hud-timer">00:15</strong>
+          </div>
+        </div>
+
+        <!-- Right Altitude Meter (30,000 ft) -->
+        <div class="altitude-wrap">
+          <img src="../jet-set-go-assets/jsg-page-4-gameplay-page/jsg-page-4-altitude-meter.webp" alt="Altitude Meter" class="altitude-bg">
+          <span class="alt-val" id="hud-alt">30,000 ft</span>
+          <img src="../jet-set-go-assets/jsg-page-4-gameplay-page/jsg-page-4-altitude-meter-arrow.webp" alt="Altitude Arrow" class="alt-arrow" id="alt-arrow">
+        </div>
+
+        <!-- Animated Jet Plane -->
+        <div class="plane-stage" id="plane-stage">
+          <img src="../jet-set-go-assets/jsg-page-4-gameplay-page/jsg-flight.webp" alt="Jet Plane" class="jet-sprite" id="jet-sprite">
+        </div>
+
+        <!-- Bottom Question & 2-Option Controls -->
+        <div class="question-dock">
+          <img src="../jet-set-go-assets/jsg-page-4-gameplay-page/jsg-page-4-question-base panel.webp" alt="" class="q-base-bg">
+          <div class="q-card-wrap">
+            <img src="../jet-set-go-assets/jsg-page-4-gameplay-page/jsg-question-panel.webp" alt="Question" class="q-panel-img">
+            <div class="q-num-tag" id="hud-q-num">Q 1 / 10</div>
+            <p class="q-text" id="q-text">Loading question…</p>
+          </div>
+          <div class="options-col">
+            <button type="button" class="opt-btn" id="btn-opt-A" data-choice="A">
+              <img src="../jet-set-go-assets/jsg-page-4-gameplay-page/jsg-option-panel.webp" alt="" class="opt-bg">
+              <span class="opt-text" id="text-opt-A">Option A</span>
+            </button>
+            <button type="button" class="opt-btn" id="btn-opt-B" data-choice="B">
+              <img src="../jet-set-go-assets/jsg-page-4-gameplay-page/jsg-option-panel.webp" alt="" class="opt-bg">
+              <span class="opt-text" id="text-opt-B">Option B</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- PAGE 5: OUTCOME POP-UPS -->
+        <div class="popup-overlay hidden" id="popup-overlay" role="dialog" aria-modal="true">
+          <div class="popup-box">
+            <img src="../jet-set-go-assets/jsg-page-5-pop-ups/jsg-page-5-1-correct-answer-pop-up.webp" alt="Outcome" class="popup-img" id="popup-img">
+            <div class="popup-info" id="popup-info"></div>
+            <button type="button" class="img-btn popup-cta hidden" id="btn-popup-action" title="Continue">
+              <img src="../jet-set-go-assets/jsg-page-5-pop-ups/jsg-continue-button.webp" alt="Continue" id="popup-cta-img">
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 6: STAR EARNED / DAILY LIMIT -->
+    <section class="screen" id="screen-star" aria-label="Flight Reward">
+      <div class="scene-frame">
+        <img src="../jet-set-go-assets/jsg-page-6-star-earned/jsg-page-6-1-star-earned-page-bg.webp" alt="Reward Screen" class="bg-full" id="star-bg-img">
+        <img src="../jet-set-go-assets/jsg-page-6-star-earned/jsg-star.webp" alt="Star" class="star-emblem" id="star-emblem">
+        <div class="star-msg-card">
+          <h2 id="star-title">You earned a star!</h2>
+          <p id="star-sub">HYD → VIZG (545 km) Safe Landing!</p>
+        </div>
+        <button type="button" class="img-btn btn-bottom-cta" id="btn-play-again" title="Play Again">
+          <img src="../jet-set-go-assets/jsg-page-6-star-earned/jsg-play-again-button.webp" alt="Play Again">
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script src="jet-set-go-core.js?v=1"></script>
+  <script src="jet-set-go-audio.js?v=1"></script>
+  <script src="jet-set-go.js?v=1"></script>
+</body>
+</html>

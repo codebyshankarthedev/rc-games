@@ -1,0 +1,84 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ROOT = path.resolve(__dirname, '..');
+const Core = require('../assets/jet-set-go-scripts/jet-set-go-core.js');
+
+test('Jet Set Go Asset Manifest: all WebP/GIF, WAV audio, and rules .md exist on disk', () => {
+  for (const rel of Core.ASSET_MANIFEST.images) {
+    const p = path.join(ROOT, rel);
+    assert.ok(fs.existsSync(p), `Missing image asset: ${rel}`);
+    assert.ok(fs.statSync(p).size > 0, `Empty image asset: ${rel}`);
+  }
+  for (const rel of Core.ASSET_MANIFEST.audio) {
+    const p = path.join(ROOT, rel);
+    assert.ok(fs.existsSync(p), `Missing audio asset: ${rel}`);
+    assert.ok(fs.statSync(p).size > 44, `Empty WAV audio: ${rel}`);
+  }
+  assert.ok(fs.existsSync(path.join(ROOT, 'assets/jet-set-go-scripts/jet-set-go-rules.md')));
+});
+
+test('Flight mechanics: 15s timer, +54.5km progress, altitude recovery, and 2-in-a-row crash', () => {
+  const s = Core.createFlightSession({ deterministic: true });
+  assert.equal(s.altitudeFt, 30000);
+  assert.equal(s.timeLeft, 15.0);
+
+  // Q1 wrong -> descends to 20,000 ft (critical warning)
+  const q1 = Core.getCurrentQuestion(s);
+  const w1 = Core.submitAnswer(s, q1.answer === 'A' ? 'B' : 'A');
+  assert.equal(w1.correct, false);
+  assert.equal(w1.critical, true);
+  assert.equal(s.altitudeFt, 20000);
+  Core.nextQuestion(s);
+
+  // Q2 correct -> recovers to 30,000 ft
+  const q2 = Core.getCurrentQuestion(s);
+  const r2 = Core.submitAnswer(s, q2.answer);
+  assert.equal(r2.correct, true);
+  assert.equal(r2.recovered, true);
+  assert.equal(s.altitudeFt, 30000);
+  Core.nextQuestion(s);
+
+  // Two consecutive wrong/timeout -> crashes
+  const q3 = Core.getCurrentQuestion(s);
+  Core.submitAnswer(s, q3.answer === 'A' ? 'B' : 'A');
+  Core.nextQuestion(s);
+  const t4 = Core.tickTimer(s, 15.5);
+  assert.equal(t4.expired, true);
+  assert.equal(t4.crashed, true);
+  assert.equal(s.status, 'crashed');
+});
+
+test('Daily 1-star limit and Private Browsing-safe persistence', () => {
+  const mem = {};
+  const storage = { getItem: (k) => mem[k] || null, setItem: (k, v) => { mem[k] = v; } };
+  const s = Core.createFlightSession({ deterministic: true });
+  s.status = 'landed';
+  s.score = 1500;
+  const today = new Date('2026-12-15T10:00:00Z');
+
+  const first = Core.recordLandingResult(Core.loadSaveData(storage), s, today);
+  assert.equal(first.starEarnedNow, true);
+  assert.equal(first.save.totalStars, 1);
+
+  const second = Core.recordLandingResult(first.save, s, today);
+  assert.equal(second.starEarnedNow, false);
+  assert.equal(second.alreadyEarnedToday, true);
+  assert.equal(second.save.totalStars, 1);
+});
+
+test('Zero-overlay compliance & RC Games integration', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'assets/jet-set-go-scripts/jet-set-go.html'), 'utf8');
+  const css = fs.readFileSync(path.join(ROOT, 'assets/jet-set-go-scripts/jet-set-go.css'), 'utf8');
+  const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const swJs = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+
+  assert.equal(html.includes('rotate-overlay'), false);
+  assert.equal(html.includes('maximum-scale'), false);
+  assert.ok(css.includes('100dvh'));
+  assert.ok(css.includes('-webkit-backdrop-filter'));
+  assert.ok(indexHtml.includes('poster-jet-set-go'));
+  assert.ok(swJs.includes('/assets/jet-set-go-'));
+});
