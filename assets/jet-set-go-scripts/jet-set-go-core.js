@@ -65,14 +65,11 @@
       'assets/jet-set-go-assets/jsg-page-6-star-earned/jsg-star.webp'
     ],
     audio: [
-      'assets/jet-set-go-assets/audio/menu-bgm.wav',
-      'assets/jet-set-go-assets/audio/game-bgm.wav',
-      'assets/jet-set-go-assets/audio/correct.wav',
-      'assets/jet-set-go-assets/audio/wrong.wav',
-      'assets/jet-set-go-assets/audio/timeout.wav',
-      'assets/jet-set-go-assets/audio/crash.wav',
-      'assets/jet-set-go-assets/audio/takeoff.wav',
-      'assets/jet-set-go-assets/audio/star.wav'
+      'assets/jet-set-go-assets/audio/menu-bgm.mp3',
+      'assets/jet-set-go-assets/audio/game-bgm.mp3',
+      'assets/jet-set-go-assets/audio/correct.mp3',
+      'assets/jet-set-go-assets/audio/wrong.mp3',
+      'assets/jet-set-go-assets/audio/star-earned.mp3'
     ]
   };
 

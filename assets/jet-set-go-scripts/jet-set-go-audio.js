@@ -28,17 +28,17 @@
       this.sfxVolume = 0.68;
 
       this.bgmTracks = {
-        menu: 'assets/jet-set-go-assets/audio/menu-bgm.wav',
-        game: 'assets/jet-set-go-assets/audio/game-bgm.wav'
+        menu: 'assets/jet-set-go-assets/audio/menu-bgm.mp3',
+        game: 'assets/jet-set-go-assets/audio/game-bgm.mp3'
       };
 
       this.sfxTracks = {
-        correct: 'assets/jet-set-go-assets/audio/correct.wav',
-        wrong: 'assets/jet-set-go-assets/audio/wrong.wav',
-        timeout: 'assets/jet-set-go-assets/audio/timeout.wav',
-        crash: 'assets/jet-set-go-assets/audio/crash.wav',
-        takeoff: 'assets/jet-set-go-assets/audio/takeoff.wav',
-        star: 'assets/jet-set-go-assets/audio/star.wav'
+        correct: 'assets/jet-set-go-assets/audio/correct.mp3',
+        wrong: 'assets/jet-set-go-assets/audio/wrong.mp3',
+        timeout: 'assets/jet-set-go-assets/audio/wrong.mp3',
+        crash: 'assets/jet-set-go-assets/audio/wrong.mp3',
+        takeoff: 'assets/jet-set-go-assets/audio/correct.mp3',
+        star: 'assets/jet-set-go-assets/audio/star-earned.mp3'
       };
 
       this.sfxPool = {};

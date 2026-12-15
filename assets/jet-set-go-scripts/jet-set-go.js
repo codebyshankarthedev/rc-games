@@ -57,7 +57,7 @@
     altArrow: document.getElementById('alt-arrow'),
     planeStage: document.getElementById('plane-stage'),
     kmFloat: document.getElementById('km-float'),
-    statusPill: document.getElementById('status-pill'),
+    statusBadgeImg: document.getElementById('status-badge-img'),
     hudQNum: document.getElementById('hud-q-num'),
     qText: document.getElementById('q-text'),
     btnOptA: document.getElementById('btn-opt-A'),
@@ -67,14 +67,14 @@
 
     popupOverlay: document.getElementById('popup-overlay'),
     popupImg: document.getElementById('popup-img'),
-    popupInfo: document.getElementById('popup-info'),
+    popupSlot1: document.getElementById('popup-slot-1'),
+    popupSlot2: document.getElementById('popup-slot-2'),
+    popupSlot3: document.getElementById('popup-slot-3'),
     btnPopupAction: document.getElementById('btn-popup-action'),
     popupCtaImg: document.getElementById('popup-cta-img'),
 
     starBgImg: document.getElementById('star-bg-img'),
     starEmblem: document.getElementById('star-emblem'),
-    starTitle: document.getElementById('star-title'),
-    starSub: document.getElementById('star-sub'),
     btnPlayAgain: document.getElementById('btn-play-again')
   };
 
@@ -145,7 +145,7 @@
     els.planeStage.classList.remove('climb', 'descend');
     els.popupOverlay.classList.add('hidden');
     if (els.kmFloat) els.kmFloat.classList.add('hidden');
-    if (els.statusPill) els.statusPill.classList.add('hidden');
+    if (els.statusBadgeImg) els.statusBadgeImg.classList.add('hidden');
     [els.btnOptA, els.btnOptB].forEach((b) => {
       b.classList.remove('is-correct', 'is-wrong');
       const bdg = b.querySelector('.opt-badge');
@@ -181,44 +181,38 @@
     if (res.starEarnedNow) {
       els.starBgImg.src = '../jet-set-go-assets/jsg-page-6-star-earned/jsg-page-6-1-star-earned-page-bg.webp';
       els.starEmblem.classList.remove('hidden');
-      els.starTitle.textContent = 'You earned a star!';
-      els.starSub.textContent = `HYD → VIZG (545 km) Safe Landing! Total Stars: ${saveData.totalStars}`;
     } else {
       els.starBgImg.src = '../jet-set-go-assets/jsg-page-6-star-earned/jsg-page-6-2-star-already-earned-page-bg.webp';
       els.starEmblem.classList.add('hidden');
-      els.starTitle.textContent = 'Daily star limit reached.';
-      els.starSub.textContent = `You already earned today's star! Total Stars: ${saveData.totalStars}`;
     }
     showScreen('star');
   }
 
-  function showOutcomePopup(imgPath, infoText, ctaMode) {
-    els.popupImg.src = imgPath;
-    els.popupInfo.textContent = infoText || '';
-    els.popupOverlay.classList.remove('hidden');
+  function showOutcomePopup(mode, slots, ctaMode) {
+    const map = { complete: POPUPS.complete, failed: POPUPS.failed, timeout: POPUPS.timeout };
+    els.popupImg.src = map[mode] || POPUPS.complete;
+    els.popupOverlay.className = `popup-overlay ${mode === 'timeout' ? 'is-timeout' : `is-fullscreen is-${mode}`}`;
+    const slotEls = [els.popupSlot1, els.popupSlot2, els.popupSlot3];
+    slotEls.forEach((el, idx) => {
+      if (!el) return;
+      if (slots && slots[idx] !== undefined) {
+        el.textContent = slots[idx];
+        el.classList.remove('hidden');
+      } else {
+        el.classList.add('hidden');
+      }
+    });
+    els.btnPopupAction.classList.remove('hidden');
+    els.popupCtaImg.src = ctaMode === 'retry'
+      ? '../jet-set-go-assets/jsg-page-5-pop-ups/jsg-retry-button.webp'
+      : '../jet-set-go-assets/jsg-page-5-pop-ups/jsg-continue-button.webp';
+    els.btnPopupAction.onclick = ctaMode === 'retry' ? startFlight : showStarScreen;
+  }
 
-    if (ctaMode) {
-      els.btnPopupAction.classList.remove('hidden');
-      els.popupCtaImg.src = ctaMode === 'retry'
-        ? '../jet-set-go-assets/jsg-page-5-pop-ups/jsg-retry-button.webp'
-        : '../jet-set-go-assets/jsg-page-5-pop-ups/jsg-continue-button.webp';
-      els.btnPopupAction.onclick = ctaMode === 'retry' ? startFlight : showStarScreen;
-    } else {
-      els.btnPopupAction.classList.add('hidden');
-      clearTimeout(outcomeTimeout);
-      outcomeTimeout = setTimeout(() => {
-        const adv = Core.nextQuestion(session);
-        if (adv.finished) {
-          if (adv.status === 'landed') {
-            showOutcomePopup(POPUPS.complete, `545 / 545 km · ${session.correctCount}/10 Correct`, 'continue');
-          } else {
-            showOutcomePopup(POPUPS.failed, `Distance: ${session.distanceKm} / 545 km · ${session.correctCount}/10`, 'retry');
-          }
-        } else {
-          renderQuestion();
-        }
-      }, 1350);
-    }
+  function showInlineStatus(imgPath) {
+    if (!els.statusBadgeImg) return;
+    els.statusBadgeImg.src = imgPath;
+    els.statusBadgeImg.classList.remove('hidden');
   }
 
   function handleAnswer(choiceKey) {
@@ -236,7 +230,20 @@
       chosenBtn.classList.add('is-correct');
       const bdg = chosenBtn.querySelector('.opt-badge');
       if (bdg) { bdg.textContent = '✓'; bdg.classList.remove('hidden'); }
-      showOutcomePopup(res.recovered ? POPUPS.recovered : POPUPS.correct, '');
+      if (els.kmFloat) {
+        els.kmFloat.textContent = `+${Math.round(Core.TOTAL_DISTANCE_KM / session.questions.length)} km`;
+        els.kmFloat.classList.remove('hidden');
+      }
+      showInlineStatus(res.recovered ? POPUPS.recovered : POPUPS.correct);
+      clearTimeout(outcomeTimeout);
+      outcomeTimeout = setTimeout(() => {
+        const adv = Core.nextQuestion(session);
+        if (adv.finished) {
+          showOutcomePopup('complete', [`${Core.TOTAL_DISTANCE_KM} km`, `${session.correctCount} / 10`], 'continue');
+        } else {
+          renderQuestion();
+        }
+      }, 1250);
     } else if (res.crashed) {
       AudioMgr.playSfx('crash');
       els.planeStage.classList.add('descend');
@@ -245,7 +252,7 @@
       const bdg = chosenBtn.querySelector('.opt-badge');
       if (bdg) { bdg.textContent = '✕'; bdg.classList.remove('hidden'); }
       const rem = Math.max(0, Core.TOTAL_DISTANCE_KM - session.distanceKm);
-      showOutcomePopup(POPUPS.failed, `Covered: ${session.distanceKm} km · Remaining: ${rem} km · Correct: ${session.correctCount}/10`, 'retry');
+      showOutcomePopup('failed', [`${session.distanceKm} km`, `${rem} km`, `${session.correctCount} / 10`], 'retry');
     } else {
       AudioMgr.playSfx('wrong');
       els.planeStage.classList.add('descend');
@@ -257,7 +264,16 @@
       rightBtn.classList.add('is-correct');
       const rBdg = rightBtn.querySelector('.opt-badge');
       if (rBdg) { rBdg.textContent = '✓'; rBdg.classList.remove('hidden'); }
-      showOutcomePopup(res.critical ? POPUPS.critical : POPUPS.wrong, '');
+      showInlineStatus(res.critical ? POPUPS.critical : POPUPS.wrong);
+      clearTimeout(outcomeTimeout);
+      outcomeTimeout = setTimeout(() => {
+        const adv = Core.nextQuestion(session);
+        if (adv.finished) {
+          showOutcomePopup('complete', [`${Core.TOTAL_DISTANCE_KM} km`, `${session.correctCount} / 10`], 'continue');
+        } else {
+          renderQuestion();
+        }
+      }, 1350);
     }
   }
 
@@ -273,7 +289,7 @@
         els.btnOptB.disabled = true;
         els.planeStage.classList.add('descend');
         AudioMgr.playSfx('timeout');
-        showOutcomePopup(POPUPS.timeout, '', 'retry');
+        showOutcomePopup('timeout', [`${session.distanceKm} km`, `${session.correctCount} / 10`], 'retry');
       }
     }
     rafId = requestAnimationFrame(tickLoop);

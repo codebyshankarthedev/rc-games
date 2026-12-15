@@ -106,8 +106,8 @@
           <div class="km-float hidden" id="km-float">+55 km</div>
         </div>
 
-        <!-- Inline Status Pill Above Question Dock (like Image 1) -->
-        <div class="status-pill hidden" id="status-pill"></div>
+        <!-- Exact Status Pill Image Above Question Dock -->
+        <img src="../jet-set-go-assets/jsg-page-5-pop-ups/jsg-page-5-1-correct-answer-pop-up.webp" alt="Flight Status" class="status-badge-img hidden" id="status-badge-img">
 
         <!-- Bottom Question & 2-Option Controls -->
         <div class="question-dock">
@@ -131,11 +131,13 @@
           </div>
         </div>
 
-        <!-- PAGE 5: OUTCOME POP-UPS -->
+        <!-- PAGE 5: OUTCOME POP-UPS (Full-Screen 5-6/5-7 or Modal 5-3) -->
         <div class="popup-overlay hidden" id="popup-overlay" role="dialog" aria-modal="true">
-          <div class="popup-box">
-            <img src="../jet-set-go-assets/jsg-page-5-pop-ups/jsg-page-5-1-correct-answer-pop-up.webp" alt="Outcome" class="popup-img" id="popup-img">
-            <div class="popup-info" id="popup-info"></div>
+          <div class="popup-box" id="popup-box">
+            <img src="../jet-set-go-assets/jsg-page-5-pop-ups/jsg-page-5-7-level-complete-panel.webp" alt="Outcome" class="popup-img" id="popup-img">
+            <div class="popup-slot slot-1 hidden" id="popup-slot-1">545 km</div>
+            <div class="popup-slot slot-2 hidden" id="popup-slot-2">10 / 10</div>
+            <div class="popup-slot slot-3 hidden" id="popup-slot-3">10 / 10</div>
             <button type="button" class="img-btn popup-cta hidden" id="btn-popup-action" title="Continue">
               <img src="../jet-set-go-assets/jsg-page-5-pop-ups/jsg-continue-button.webp" alt="Continue" id="popup-cta-img">
             </button>
@@ -149,11 +151,7 @@
       <div class="scene-frame">
         <img src="../jet-set-go-assets/jsg-page-6-star-earned/jsg-page-6-1-star-earned-page-bg.webp" alt="Reward Screen" class="bg-full" id="star-bg-img">
         <img src="../jet-set-go-assets/jsg-page-6-star-earned/jsg-star.webp" alt="Star" class="star-emblem" id="star-emblem">
-        <div class="star-msg-card">
-          <h2 id="star-title">You earned a star!</h2>
-          <p id="star-sub">HYD → VIZG (545 km) Safe Landing!</p>
-        </div>
-        <button type="button" class="img-btn btn-bottom-cta" id="btn-play-again" title="Play Again">
+        <button type="button" class="img-btn star-play-again-btn" id="btn-play-again" title="Play Again">
           <img src="../jet-set-go-assets/jsg-page-6-star-earned/jsg-play-again-button.webp" alt="Play Again">
         </button>
       </div>
