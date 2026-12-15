@@ -148,8 +148,8 @@
     if (els.statusPill) els.statusPill.classList.add('hidden');
     [els.btnOptA, els.btnOptB].forEach((b) => {
       b.classList.remove('is-correct', 'is-wrong');
-      const chk = b.querySelector('.opt-check');
-      if (chk) chk.classList.add('hidden');
+      const bdg = b.querySelector('.opt-badge');
+      if (bdg) bdg.classList.add('hidden');
       b.disabled = false;
     });
     els.hudQNum.textContent = `Q ${session.currentIndex + 1} / ${session.questions.length}`;
@@ -234,14 +234,14 @@
       els.planeStage.classList.add('climb');
       const chosenBtn = choiceKey === 'A' ? els.btnOptA : els.btnOptB;
       chosenBtn.classList.add('is-correct');
-      const chk = chosenBtn.querySelector('.opt-check');
-      if (chk) chk.classList.remove('hidden');
+      const bdg = chosenBtn.querySelector('.opt-badge');
+      if (bdg) { bdg.textContent = '✓'; bdg.classList.remove('hidden'); }
       if (els.kmFloat) {
         els.kmFloat.textContent = `+${Math.round(Core.TOTAL_DISTANCE_KM / session.questions.length)} km`;
         els.kmFloat.classList.remove('hidden');
       }
       if (els.statusPill) {
-        els.statusPill.textContent = res.recovered ? '✓ ALTITUDE RECOVERED' : '✓ CORRECT!';
+        els.statusPill.textContent = res.recovered ? '✓ ALTITUDE RECOVERED' : '✓ SAFE ALTITUDE';
         els.statusPill.className = 'status-pill is-good';
       }
       clearTimeout(outcomeTimeout);
@@ -258,14 +258,34 @@
       els.planeStage.classList.add('descend');
       const chosenBtn = choiceKey === 'A' ? els.btnOptA : els.btnOptB;
       chosenBtn.classList.add('is-wrong');
+      const bdg = chosenBtn.querySelector('.opt-badge');
+      if (bdg) { bdg.textContent = '✕'; bdg.classList.remove('hidden'); }
       const rem = Math.max(0, Core.TOTAL_DISTANCE_KM - session.distanceKm);
       showOutcomePopup(POPUPS.failed, `Covered: ${session.distanceKm} km · Remaining: ${rem} km · Correct: ${session.correctCount}/10`, 'retry');
     } else {
       AudioMgr.playSfx('wrong');
       els.planeStage.classList.add('descend');
       const chosenBtn = choiceKey === 'A' ? els.btnOptA : els.btnOptB;
+      const rightBtn = res.correctAnswer === 'A' ? els.btnOptA : els.btnOptB;
       chosenBtn.classList.add('is-wrong');
-      showOutcomePopup(res.critical ? POPUPS.critical : POPUPS.wrong, '');
+      const wBdg = chosenBtn.querySelector('.opt-badge');
+      if (wBdg) { wBdg.textContent = '✕'; wBdg.classList.remove('hidden'); }
+      rightBtn.classList.add('is-correct');
+      const rBdg = rightBtn.querySelector('.opt-badge');
+      if (rBdg) { rBdg.textContent = '✓'; rBdg.classList.remove('hidden'); }
+      if (els.statusPill) {
+        els.statusPill.textContent = res.critical ? '⚠ CRITICAL ALTITUDE' : '⚠ LOSING ALTITUDE';
+        els.statusPill.className = 'status-pill is-bad';
+      }
+      clearTimeout(outcomeTimeout);
+      outcomeTimeout = setTimeout(() => {
+        const adv = Core.nextQuestion(session);
+        if (adv.finished) {
+          showOutcomePopup(POPUPS.complete, `545 / 545 km · ${session.correctCount}/10 Correct`, 'continue');
+        } else {
+          renderQuestion();
+        }
+      }, 1350);
     }
   }
 

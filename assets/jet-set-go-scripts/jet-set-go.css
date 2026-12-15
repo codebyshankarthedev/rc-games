@@ -95,17 +95,17 @@ html, body {
   text-align: center;
   z-index: 4;
 }
-.fp-from { left: 13.5%; top: 43%; width: 23%; }
-.fp-to { right: 5%; top: 31%; width: 23%; }
-.fp-from strong, .fp-to strong { display: block; font-size: clamp(0.9rem, 4.4cqw, 1.35rem); font-weight: 900; }
-.fp-from span, .fp-to span { font-size: clamp(0.5rem, 2.2cqw, 0.72rem); color: #bae6fd; font-weight: 700; }
+.fp-from { left: 16%; top: 41.2%; width: 22%; }
+.fp-to { right: 9%; top: 29.2%; width: 22%; }
+.fp-from strong, .fp-to strong { display: block; font-size: clamp(0.85rem, 4.2cqw, 1.3rem); font-weight: 900; }
+.fp-from span, .fp-to span { font-size: clamp(0.48rem, 2cqw, 0.68rem); color: #bae6fd; font-weight: 700; }
 .fp-dist {
   position: absolute;
-  left: 43%;
-  right: 17%;
-  top: 64.5%;
+  left: 42%;
+  right: 19%;
+  top: 69.2%;
   text-align: center;
-  font-size: clamp(1rem, 4.8cqw, 1.4rem);
+  font-size: clamp(0.95rem, 4.4cqw, 1.35rem);
   font-weight: 900;
   color: #0c2461;
   z-index: 4;
@@ -113,7 +113,7 @@ html, body {
 .fp-play-btn {
   position: absolute;
   left: 50%;
-  bottom: 11.5%;
+  bottom: 12.8%;
   transform: translateX(-50%);
   width: 52%;
   z-index: 10;
@@ -122,7 +122,7 @@ html, body {
 .fp-demo-btn {
   position: absolute;
   left: 50%;
-  bottom: 3.5%;
+  bottom: 5.2%;
   transform: translateX(-50%);
   width: 32%;
   z-index: 10;
@@ -393,15 +393,14 @@ html, body {
 .opt-btn.is-wrong .opt-bg { opacity: 0; }
 .opt-btn.is-wrong .opt-text { color: #7f1d1d; }
 
-.opt-check {
+.opt-badge {
   position: absolute;
-  right: 4%;
+  left: 4%;
   top: 50%;
   transform: translateY(-50%);
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: #16a34a;
   color: #fff;
   font-size: 1rem;
   font-weight: 900;
@@ -410,6 +409,8 @@ html, body {
   justify-content: center;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
 }
+.opt-btn.is-correct .opt-badge { background: #16a34a; }
+.opt-btn.is-wrong .opt-badge { background: #dc2626; }
 
 .km-float {
   position: absolute;
