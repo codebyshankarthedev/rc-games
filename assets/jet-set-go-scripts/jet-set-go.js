@@ -47,6 +47,7 @@
     demoBtnImg: document.getElementById('demo-btn-img'),
     btnDemoNext: document.getElementById('btn-demo-next'),
     btnBeginFlight: document.getElementById('btn-begin-flight'),
+    btnReplayDemo: document.getElementById('btn-replay-demo'),
 
     journeyFill: document.getElementById('journey-fill'),
     journeyPlane: document.getElementById('journey-plane'),
@@ -255,13 +256,16 @@
     } else if (res.crashed) {
       AudioMgr.playSfx('crash');
       els.planeStage.classList.add('descend');
-      showOutcomePopup(POPUPS.failed, `Distance: ${session.distanceKm} / 545 km · ${session.correctCount}/10`, 'retry');
+      const chosenBtn = choiceKey === 'A' ? els.btnOptA : els.btnOptB;
+      chosenBtn.classList.add('is-wrong');
+      const rem = Math.max(0, Core.TOTAL_DISTANCE_KM - session.distanceKm);
+      showOutcomePopup(POPUPS.failed, `Covered: ${session.distanceKm} km · Remaining: ${rem} km · Correct: ${session.correctCount}/10`, 'retry');
     } else {
       AudioMgr.playSfx('wrong');
       els.planeStage.classList.add('descend');
       const chosenBtn = choiceKey === 'A' ? els.btnOptA : els.btnOptB;
       chosenBtn.classList.add('is-wrong');
-      showOutcomePopup(res.critical ? POPUPS.critical : POPUPS.wrong, `Correct: ${res.correctText}`);
+      showOutcomePopup(res.critical ? POPUPS.critical : POPUPS.wrong, '');
     }
   }
 
@@ -276,23 +280,39 @@
         els.btnOptA.disabled = true;
         els.btnOptB.disabled = true;
         els.planeStage.classList.add('descend');
-        if (tRes.crashed) {
-          AudioMgr.playSfx('crash');
-          showOutcomePopup(POPUPS.failed, `Distance: ${session.distanceKm} / 545 km · ${session.correctCount}/10`, 'retry');
-        } else {
-          AudioMgr.playSfx('timeout');
-          showOutcomePopup(POPUPS.timeout, `Correct: ${tRes.correctText}`);
-        }
+        AudioMgr.playSfx('timeout');
+        showOutcomePopup(POPUPS.timeout, '', 'retry');
       }
     }
     rafId = requestAnimationFrame(tickLoop);
   }
 
-  els.btnTitleNext.addEventListener('click', () => { demoIndex = 0; updateDemoSlide(); showScreen('demo'); });
-  els.btnDemoNext.addEventListener('click', () => {
-    if (demoIndex < DEMO_SLIDES.length - 1) { demoIndex += 1; updateDemoSlide(); }
-    else showScreen('home');
+  els.btnTitleNext.addEventListener('click', () => {
+    if (!saveData.demoSeen) {
+      demoIndex = 0;
+      updateDemoSlide();
+      showScreen('demo');
+    } else {
+      showScreen('home');
+    }
   });
+  els.btnDemoNext.addEventListener('click', () => {
+    if (demoIndex < DEMO_SLIDES.length - 1) {
+      demoIndex += 1;
+      updateDemoSlide();
+    } else {
+      saveData.demoSeen = true;
+      Core.saveGameData(window.localStorage, saveData);
+      showScreen('home');
+    }
+  });
+  if (els.btnReplayDemo) {
+    els.btnReplayDemo.addEventListener('click', () => {
+      demoIndex = 0;
+      updateDemoSlide();
+      showScreen('demo');
+    });
+  }
   els.btnBeginFlight.addEventListener('click', startFlight);
   els.btnOptA.addEventListener('click', () => handleAnswer('A'));
   els.btnOptB.addEventListener('click', () => handleAnswer('B'));

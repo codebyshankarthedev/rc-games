@@ -39,6 +39,7 @@
       'assets/jet-set-go-assets/jsg-page-2-demo/jsg-page-2-7-demo.webp',
       'assets/jet-set-go-assets/jsg-page-3-home-page/jsg-page-3-home-page-bg.webp',
       'assets/jet-set-go-assets/jsg-page-3-home-page/jsg-play-button.webp',
+      'assets/jet-set-go-assets/jsg-page-3-home-page/jsg-demo-button.webp',
       'assets/jet-set-go-assets/jsg-page-4-gameplay-page/jsg-page-4-game-play-bg.webp',
       'assets/jet-set-go-assets/jsg-page-4-gameplay-page/jsg-flight.webp',
       'assets/jet-set-go-assets/jsg-page-4-gameplay-page/jsg-journey-progress-panel.webp',
@@ -162,7 +163,7 @@
     state.consecutiveMistakes += 1;
     state.wrongCount += 1;
     state.altitudeFt = Math.max(0, state.altitudeFt - ALTITUDE_STEP_FT);
-    const crashed = state.consecutiveMistakes >= 2 || state.altitudeFt <= 0;
+    const crashed = state.consecutiveMistakes >= 3 || state.altitudeFt <= 0;
     if (crashed) {
       state.altitudeFt = 0;
       state.status = 'crashed';
@@ -171,7 +172,8 @@
       valid: true,
       correct: false,
       timedOut: false,
-      critical: state.consecutiveMistakes === 1 && !crashed,
+      mistakeStage: state.consecutiveMistakes,
+      critical: state.consecutiveMistakes === 2 && !crashed,
       crashed,
       altitudeFt: state.altitudeFt,
       correctAnswer: q.answer,
@@ -233,6 +235,7 @@
       lastStarDate: null,
       bestScore: 0,
       flightsCompleted: 0,
+      demoSeen: false,
       muted: false
     };
   }
