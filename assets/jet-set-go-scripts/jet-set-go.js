@@ -236,23 +236,7 @@
       chosenBtn.classList.add('is-correct');
       const bdg = chosenBtn.querySelector('.opt-badge');
       if (bdg) { bdg.textContent = '✓'; bdg.classList.remove('hidden'); }
-      if (els.kmFloat) {
-        els.kmFloat.textContent = `+${Math.round(Core.TOTAL_DISTANCE_KM / session.questions.length)} km`;
-        els.kmFloat.classList.remove('hidden');
-      }
-      if (els.statusPill) {
-        els.statusPill.textContent = res.recovered ? '✓ ALTITUDE RECOVERED' : '✓ SAFE ALTITUDE';
-        els.statusPill.className = 'status-pill is-good';
-      }
-      clearTimeout(outcomeTimeout);
-      outcomeTimeout = setTimeout(() => {
-        const adv = Core.nextQuestion(session);
-        if (adv.finished) {
-          showOutcomePopup(POPUPS.complete, `545 / 545 km · ${session.correctCount}/10 Correct`, 'continue');
-        } else {
-          renderQuestion();
-        }
-      }, 1250);
+      showOutcomePopup(res.recovered ? POPUPS.recovered : POPUPS.correct, '');
     } else if (res.crashed) {
       AudioMgr.playSfx('crash');
       els.planeStage.classList.add('descend');
@@ -273,19 +257,7 @@
       rightBtn.classList.add('is-correct');
       const rBdg = rightBtn.querySelector('.opt-badge');
       if (rBdg) { rBdg.textContent = '✓'; rBdg.classList.remove('hidden'); }
-      if (els.statusPill) {
-        els.statusPill.textContent = res.critical ? '⚠ CRITICAL ALTITUDE' : '⚠ LOSING ALTITUDE';
-        els.statusPill.className = 'status-pill is-bad';
-      }
-      clearTimeout(outcomeTimeout);
-      outcomeTimeout = setTimeout(() => {
-        const adv = Core.nextQuestion(session);
-        if (adv.finished) {
-          showOutcomePopup(POPUPS.complete, `545 / 545 km · ${session.correctCount}/10 Correct`, 'continue');
-        } else {
-          renderQuestion();
-        }
-      }, 1350);
+      showOutcomePopup(res.critical ? POPUPS.critical : POPUPS.wrong, '');
     }
   }
 
