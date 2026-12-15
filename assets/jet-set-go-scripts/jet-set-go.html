@@ -35,7 +35,6 @@
     <section class="screen" id="screen-demo" aria-label="How to Play Demo">
       <div class="scene-frame">
         <img src="../jet-set-go-assets/jsg-page-2-demo/jsg-page-2-1-demo.webp" alt="Demo Step" class="bg-full" id="demo-img">
-        <button type="button" class="skip-pill" id="btn-demo-skip" title="Skip Demo">Skip Demo ›</button>
         <button type="button" class="img-btn btn-bottom-cta" id="btn-demo-next" title="Next Demo Step" aria-label="Next">
           <img src="../jet-set-go-assets/jsg-next-button.webp" alt="Next" id="demo-btn-img">
         </button>
@@ -95,10 +94,14 @@
           <img src="../jet-set-go-assets/jsg-page-4-gameplay-page/jsg-page-4-altitude-meter-arrow.webp" alt="Altitude Arrow" class="alt-arrow" id="alt-arrow">
         </div>
 
-        <!-- Animated Jet Plane -->
+        <!-- Animated Jet Plane + +km Floating Badge -->
         <div class="plane-stage" id="plane-stage">
           <img src="../jet-set-go-assets/jsg-page-4-gameplay-page/jsg-flight.webp" alt="Jet Plane" class="jet-sprite" id="jet-sprite">
+          <div class="km-float hidden" id="km-float">+55 km</div>
         </div>
+
+        <!-- Inline Status Pill Above Question Dock (like Image 1) -->
+        <div class="status-pill hidden" id="status-pill"></div>
 
         <!-- Bottom Question & 2-Option Controls -->
         <div class="question-dock">
@@ -112,10 +115,12 @@
             <button type="button" class="opt-btn" id="btn-opt-A" data-choice="A">
               <img src="../jet-set-go-assets/jsg-page-4-gameplay-page/jsg-option-panel.webp" alt="" class="opt-bg">
               <span class="opt-text" id="text-opt-A">Option A</span>
+              <span class="opt-check hidden" aria-hidden="true">✓</span>
             </button>
             <button type="button" class="opt-btn" id="btn-opt-B" data-choice="B">
               <img src="../jet-set-go-assets/jsg-page-4-gameplay-page/jsg-option-panel.webp" alt="" class="opt-bg">
               <span class="opt-text" id="text-opt-B">Option B</span>
+              <span class="opt-check hidden" aria-hidden="true">✓</span>
             </button>
           </div>
         </div>

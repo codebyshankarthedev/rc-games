@@ -36,6 +36,7 @@
   };
 
   const els = {
+    globalCorners: document.getElementById('global-corners'),
     btnClose: document.getElementById('btn-close'),
     btnMute: document.getElementById('btn-mute'),
     preloaderCard: document.getElementById('preloader-card'),
@@ -45,7 +46,6 @@
     demoImg: document.getElementById('demo-img'),
     demoBtnImg: document.getElementById('demo-btn-img'),
     btnDemoNext: document.getElementById('btn-demo-next'),
-    btnDemoSkip: document.getElementById('btn-demo-skip'),
     btnBeginFlight: document.getElementById('btn-begin-flight'),
 
     journeyFill: document.getElementById('journey-fill'),
@@ -55,6 +55,8 @@
     hudAlt: document.getElementById('hud-alt'),
     altArrow: document.getElementById('alt-arrow'),
     planeStage: document.getElementById('plane-stage'),
+    kmFloat: document.getElementById('km-float'),
+    statusPill: document.getElementById('status-pill'),
     hudQNum: document.getElementById('hud-q-num'),
     qText: document.getElementById('q-text'),
     btnOptA: document.getElementById('btn-opt-A'),
@@ -89,6 +91,7 @@
   function showScreen(name) {
     activeScreen = name;
     Object.keys(screens).forEach((k) => screens[k].classList.toggle('active', k === name));
+    if (els.globalCorners) els.globalCorners.classList.toggle('in-game', name === 'game');
     AudioMgr.playBgm(name === 'game' ? 'game' : 'menu');
   }
 
@@ -140,12 +143,18 @@
     if (!q) return;
     els.planeStage.classList.remove('climb', 'descend');
     els.popupOverlay.classList.add('hidden');
+    if (els.kmFloat) els.kmFloat.classList.add('hidden');
+    if (els.statusPill) els.statusPill.classList.add('hidden');
+    [els.btnOptA, els.btnOptB].forEach((b) => {
+      b.classList.remove('is-correct', 'is-wrong');
+      const chk = b.querySelector('.opt-check');
+      if (chk) chk.classList.add('hidden');
+      b.disabled = false;
+    });
     els.hudQNum.textContent = `Q ${session.currentIndex + 1} / ${session.questions.length}`;
     els.qText.textContent = q.question;
     els.textOptA.textContent = q.A;
     els.textOptB.textContent = q.B;
-    els.btnOptA.disabled = false;
-    els.btnOptB.disabled = false;
     updateFlightHud();
   }
 
@@ -222,7 +231,27 @@
     if (res.correct) {
       AudioMgr.playSfx('correct');
       els.planeStage.classList.add('climb');
-      showOutcomePopup(res.recovered ? POPUPS.recovered : POPUPS.correct, '');
+      const chosenBtn = choiceKey === 'A' ? els.btnOptA : els.btnOptB;
+      chosenBtn.classList.add('is-correct');
+      const chk = chosenBtn.querySelector('.opt-check');
+      if (chk) chk.classList.remove('hidden');
+      if (els.kmFloat) {
+        els.kmFloat.textContent = `+${Math.round(Core.TOTAL_DISTANCE_KM / session.questions.length)} km`;
+        els.kmFloat.classList.remove('hidden');
+      }
+      if (els.statusPill) {
+        els.statusPill.textContent = res.recovered ? '✓ ALTITUDE RECOVERED' : '✓ CORRECT!';
+        els.statusPill.className = 'status-pill is-good';
+      }
+      clearTimeout(outcomeTimeout);
+      outcomeTimeout = setTimeout(() => {
+        const adv = Core.nextQuestion(session);
+        if (adv.finished) {
+          showOutcomePopup(POPUPS.complete, `545 / 545 km · ${session.correctCount}/10 Correct`, 'continue');
+        } else {
+          renderQuestion();
+        }
+      }, 1250);
     } else if (res.crashed) {
       AudioMgr.playSfx('crash');
       els.planeStage.classList.add('descend');
@@ -230,6 +259,8 @@
     } else {
       AudioMgr.playSfx('wrong');
       els.planeStage.classList.add('descend');
+      const chosenBtn = choiceKey === 'A' ? els.btnOptA : els.btnOptB;
+      chosenBtn.classList.add('is-wrong');
       showOutcomePopup(res.critical ? POPUPS.critical : POPUPS.wrong, `Correct: ${res.correctText}`);
     }
   }
@@ -262,7 +293,6 @@
     if (demoIndex < DEMO_SLIDES.length - 1) { demoIndex += 1; updateDemoSlide(); }
     else showScreen('home');
   });
-  els.btnDemoSkip.addEventListener('click', () => showScreen('home'));
   els.btnBeginFlight.addEventListener('click', startFlight);
   els.btnOptA.addEventListener('click', () => handleAnswer('A'));
   els.btnOptB.addEventListener('click', () => handleAnswer('B'));
