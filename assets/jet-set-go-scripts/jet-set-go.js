@@ -86,6 +86,13 @@
   let lastTs = 0;
   let outcomeTimeout = 0;
 
+  const cloudEls = Array.from(document.querySelectorAll('.clouds-layer .cloud'));
+  const cloudStates = cloudEls.map((el, i) => ({
+    el,
+    xPct: [10, 55, 82, 24, 95, -12][i % 6],
+    baseSpeed: [12, 16, 20, 14, 18, 15][i % 6]
+  }));
+
   AudioMgr.setMuted(!!saveData.muted);
   els.btnMute.textContent = AudioMgr.muted ? '🔇' : '🔊';
 
@@ -277,10 +284,21 @@
     }
   }
 
+  function updateClouds(dt) {
+    if (!cloudStates.length) return;
+    const speedBoost = 1 + (session ? session.correctCount * 0.55 : 0);
+    cloudStates.forEach((c) => {
+      c.xPct -= c.baseSpeed * speedBoost * dt;
+      if (c.xPct < -45) c.xPct = 115;
+      c.el.style.left = `${c.xPct.toFixed(2)}%`;
+    });
+  }
+
   function tickLoop(ts) {
     if (activeScreen !== 'game' || !session || session.status !== 'playing') { rafId = 0; return; }
     const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
     lastTs = ts;
+    updateClouds(dt);
     if (!session.awaitingNext) {
       const tRes = Core.tickTimer(session, dt);
       updateFlightHud();

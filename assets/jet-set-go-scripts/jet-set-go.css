@@ -87,29 +87,27 @@ html, body {
   z-index: 0;
 }
 
-/* Page 3 Flight Plan Dynamic Pin Cards (auto-expand for big readable city fonts) */
+/* Page 3 Flight Plan Dynamic Pin Cards (covers static painted box seamlessly & auto-expands cleanly) */
 .fp-pin-card {
   position: absolute;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 8px;
   width: fit-content;
-  min-width: 34%;
-  max-width: 56%;
-  padding: clamp(6px, 1.8cqw, 10px) clamp(10px, 2.8cqw, 16px);
+  padding: clamp(6px, 2cqw, 11px) clamp(12px, 3cqw, 18px);
   border-radius: 18px;
   border: 2.5px solid #e0f2fe;
   background: linear-gradient(180deg, #0d3a7a 0%, #07224d 100%);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.38), inset 0 1px 3px rgba(125, 211, 252, 0.45);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.32), inset 0 1px 3px rgba(125, 211, 252, 0.45);
   color: #ffffff;
   text-align: center;
   z-index: 5;
 }
-.fp-from { left: 4.5%; top: 38.8%; }
-.fp-to { right: 2.5%; top: 24.5%; }
+.fp-from { left: 4.6%; top: 39.2%; min-width: 40.4%; min-height: 11.4%; }
+.fp-to { right: 1.8%; top: 24.2%; min-width: 38.4%; min-height: 11.8%; }
 .fp-pin-svg {
-  width: clamp(18px, 5.2cqw, 26px);
+  width: clamp(20px, 6.2cqw, 30px);
   height: auto;
   flex-shrink: 0;
 }
@@ -118,33 +116,34 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  line-height: 1.08;
+  line-height: 1.04;
 }
 .fp-pin-txt strong {
   display: block;
-  font-size: clamp(1rem, 4.8cqw, 1.45rem);
+  font-size: clamp(1.15rem, 5.6cqw, 1.65rem);
   font-weight: 900;
   color: #ffffff;
 }
 .fp-pin-txt span {
   display: block;
-  font-size: clamp(0.72rem, 3.2cqw, 1rem);
-  color: #e0f2fe;
+  font-size: clamp(0.75rem, 3.3cqw, 1.05rem);
+  color: #ffffff;
   font-weight: 800;
   white-space: nowrap;
 }
 .fp-dist {
   position: absolute;
-  left: 42.0%;
-  top: 68.0%;
-  width: 41.0%;
-  height: 3.6%;
+  left: 41.5%;
+  top: 66.8%;
+  width: 41.5%;
+  height: 5.5%;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-size: clamp(0.95rem, 4.5cqw, 1.38rem);
+  font-size: clamp(1.28rem, 6.4cqw, 1.92rem);
   font-weight: 900;
+  font-style: italic;
   color: #0c2461;
   white-space: nowrap;
   z-index: 4;
@@ -172,9 +171,9 @@ html, body {
   background: transparent;
   padding: 0;
   cursor: pointer;
-  transition: transform 0.13s ease;
+  transition: filter 0.12s ease;
 }
-.img-btn:active { transform: scale(0.95); }
+.img-btn:active { filter: brightness(0.94); }
 
 .btn-bottom-cta {
   position: absolute;
@@ -184,7 +183,9 @@ html, body {
   width: 54%;
   z-index: 10;
 }
-.btn-bottom-cta:active { transform: translateX(-50%) scale(0.95); }
+.btn-bottom-cta:active, .fp-play-btn:active, .fp-demo-btn:active, .popup-cta:active {
+  transform: translateX(-50%) scale(0.97);
+}
 .btn-bottom-cta img { width: 100%; height: auto; display: block; }
 
 .preloader-card {
@@ -219,20 +220,15 @@ html, body {
   cursor: pointer;
 }
 
-/* Clouds Parallax */
+/* Clouds Parallax (JS-driven smooth dynamic acceleration per correct answer) */
 .clouds-layer { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
-.cloud { position: absolute; width: 32%; height: auto; opacity: 0.88; animation: cloudDrift 14s linear infinite; }
-.c1 { top: 18%; left: 100%; animation-duration: 13s; }
-.c2 { top: 28%; left: 115%; animation-duration: 17s; animation-delay: -5s; width: 26%; }
-.c3 { top: 42%; left: 105%; animation-duration: 11s; animation-delay: -3s; width: 36%; }
-.c4 { top: 50%; left: 120%; animation-duration: 15s; animation-delay: -9s; width: 24%; }
-.c5 { top: 22%; left: 110%; animation-duration: 19s; animation-delay: -11s; width: 28%; }
-.c6 { top: 36%; left: 100%; animation-duration: 14s; animation-delay: -7s; width: 30%; }
-
-@keyframes cloudDrift {
-  from { transform: translateX(0); }
-  to { transform: translateX(-160cqw); }
-}
+.cloud { position: absolute; width: 34%; height: auto; opacity: 0.92; will-change: transform; }
+.c1 { top: 17%; left: 10%; }
+.c2 { top: 27%; left: 55%; width: 27%; }
+.c3 { top: 39%; left: 82%; width: 38%; }
+.c4 { top: 47%; left: 24%; width: 26%; }
+.c5 { top: 22%; left: 95%; width: 30%; }
+.c6 { top: 35%; left: -12%; width: 32%; }
 
 /* Top Journey Progress (calibrated to visible 23.9%..73.5% pill inside jsg-journey-progress-panel) */
 .journey-wrap {
@@ -247,23 +243,23 @@ html, body {
 .journey-bg { width: 100%; height: 100%; object-fit: fill; display: block; }
 .journey-from, .journey-to {
   position: absolute;
-  top: 29%;
+  top: 28%;
   color: #fff;
   line-height: 1.02;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
 }
-.journey-from { left: 12%; text-align: left; }
-.journey-to { right: 12%; text-align: right; }
-.journey-from strong, .journey-to strong { display: block; font-size: clamp(0.85rem, 4.2cqw, 1.2rem); font-weight: 900; }
-.journey-from span, .journey-to span { font-size: clamp(0.5rem, 2.2cqw, 0.72rem); color: #fde047; font-weight: 700; }
+.journey-from { left: 11.5%; text-align: left; }
+.journey-to { right: 11.5%; text-align: right; }
+.journey-from strong, .journey-to strong { display: block; font-size: clamp(0.95rem, 4.8cqw, 1.35rem); font-weight: 900; }
+.journey-from span, .fp-to-sub, .journey-to span { font-size: clamp(0.56rem, 2.4cqw, 0.78rem); color: #fde047; font-weight: 700; }
 
 .journey-track {
   position: absolute;
-  left: 12%;
-  right: 12%;
+  left: 11.5%;
+  right: 11.5%;
   top: 52.5%;
-  height: 5px;
-  background: repeating-linear-gradient(to right, rgba(255, 255, 255, 0.92) 0 8px, transparent 8px 15px);
+  height: 3px;
+  background: repeating-linear-gradient(to right, rgba(255, 255, 255, 0.92) 0 5px, transparent 5px 10px);
   border-radius: 999px;
 }
 .journey-fill { height: 100%; width: 0%; background: #4ade80; border-radius: 999px; transition: width 0.4s ease; }
@@ -272,17 +268,17 @@ html, body {
   top: 40%;
   left: 0%;
   transform: translate(-50%, -50%);
-  width: 17%;
+  width: 14%;
   height: auto;
   transition: left 0.4s ease;
 }
 .journey-km {
   position: absolute;
-  top: 64.5%;
+  top: 64.8%;
   left: 50%;
   transform: translate(-50%, -50%);
   color: #fff;
-  font-size: clamp(0.7rem, 3.2cqw, 0.92rem);
+  font-size: clamp(0.84rem, 4cqw, 1.12rem);
   font-weight: 900;
   white-space: nowrap;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
@@ -366,28 +362,17 @@ html, body {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 47.5%;
+  height: 49.5%;
   z-index: 7;
 }
 .q-base-bg { width: 100%; height: 100%; object-fit: fill; display: block; }
 .q-card-wrap {
   position: absolute;
-  top: 16%;
-  left: 3.5%;
-  right: 3.5%;
+  top: 15.5%;
+  left: 2%;
+  right: 2%;
 }
 .q-panel-img { width: 100%; height: auto; display: block; }
-.q-num-tag {
-  position: absolute;
-  top: 6%;
-  right: 5%;
-  background: #0f172a;
-  color: #fbbf24;
-  font-size: clamp(0.58rem, 2.3cqw, 0.74rem);
-  font-weight: 900;
-  padding: 2px 8px;
-  border-radius: 999px;
-}
 .q-text {
   position: absolute;
   inset: 14% 7% 12%;
@@ -395,22 +380,22 @@ html, body {
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-size: clamp(0.84rem, 3.8cqw, 1.15rem);
+  font-size: clamp(0.95rem, 4.4cqw, 1.3rem);
   font-weight: 800;
   color: #0c2461;
-  line-height: 1.2;
+  line-height: 1.22;
 }
 
 .options-col {
   position: absolute;
-  left: 3.5%;
-  right: 3.5%;
-  top: 53.5%;
-  bottom: 13.5%;
+  left: 2%;
+  right: 2%;
+  top: 52.5%;
+  bottom: 12.5%;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 6px;
+  gap: 4px;
 }
 .opt-btn {
   position: relative;
