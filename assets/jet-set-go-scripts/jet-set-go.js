@@ -276,10 +276,11 @@
 
     if (res.starEarnedNow) {
       els.starBgImg.src = '../jet-set-go-assets/jsg-page-6-star-earned/jsg-page-6-1-star-earned-page-bg.webp';
-      els.starEmblem.classList.remove('hidden');
+      els.starEmblem.classList.remove('hidden', 'is-greyed');
     } else {
       els.starBgImg.src = '../jet-set-go-assets/jsg-page-6-star-earned/jsg-page-6-2-star-already-earned-page-bg.webp';
-      els.starEmblem.classList.add('hidden');
+      els.starEmblem.classList.remove('hidden');
+      els.starEmblem.classList.add('is-greyed');
     }
     showScreen('star');
   }
@@ -483,7 +484,10 @@
     cancelTakeoff();
     if (activeScreen === 'game' || activeScreen === 'star' || activeScreen === 'takeoff') showScreen('home');
     else if (activeScreen === 'home' || activeScreen === 'demo') showScreen('title');
-    else window.location.href = '../../index.html';
+    else {
+      const fromParam = new URLSearchParams(window.location.search).get('from') || 'rc-games';
+      window.location.href = '../../index.html?view=' + encodeURIComponent(fromParam);
+    }
   });
 
   window.addEventListener('keydown', (e) => {

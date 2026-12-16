@@ -2,16 +2,79 @@
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
 
 html, body {
   width: 100%;
+  height: 100vh;
+  height: 100svh;
   height: 100dvh;
   overflow: hidden;
   background: #061b40;
   font-family: var(--font);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  touch-action: manipulation;
+  overscroll-behavior: none;
   user-select: none;
   -webkit-user-select: none;
+}
+
+/* Portrait-Only Orientation Blocker (Mobile / Tablet Landscape) */
+.rotate-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(circle at 50% 35%, #0d3a7a 0%, #061b40 100%);
+  color: #ffffff;
+  text-align: center;
+}
+
+.rotate-card {
+  max-width: 340px;
+  padding: 24px 22px;
+  border-radius: 20px;
+  background: rgba(8, 35, 84, 0.92);
+  border: 2px solid rgba(125, 211, 252, 0.7);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+}
+
+.rotate-phone-icon {
+  font-size: 42px;
+  line-height: 1;
+  margin-bottom: 10px;
+  animation: rotateHintTilt 1.6s ease-in-out infinite;
+}
+
+.rotate-card h2 {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #fde047;
+  margin-bottom: 8px;
+}
+
+.rotate-card p {
+  font-size: 0.92rem;
+  line-height: 1.4;
+  color: #e0f2fe;
+}
+
+@keyframes rotateHintTilt {
+  0%, 100% { transform: rotate(90deg); }
+  50% { transform: rotate(0deg); }
+}
+
+@media (orientation: landscape) and (pointer: coarse), (orientation: landscape) and (max-height: 520px) {
+  .rotate-overlay { display: flex; }
 }
 
 .hidden { display: none !important; }
@@ -49,6 +112,8 @@ html, body {
 .stage {
   position: relative;
   width: 100%;
+  height: 100vh;
+  height: 100svh;
   height: 100dvh;
   display: flex;
   align-items: center;
@@ -82,15 +147,18 @@ html, body {
 
 .scene-frame {
   position: relative;
+  width: min(100vw, calc(100vh * 9 / 16));
   width: min(100vw, calc(100dvh * 9 / 16));
-  height: 100dvh;
+  height: min(100vh, calc(100vw * 16 / 9));
+  height: min(100dvh, calc(100vw * 16 / 9));
+  aspect-ratio: 9 / 16;
   container-type: size;
   overflow: hidden;
   box-shadow: 0 0 36px rgba(0, 0, 0, 0.7);
 }
 
-@media (orientation: portrait) {
-  .scene-frame { width: 100%; height: 100dvh; box-shadow: none; }
+@media (orientation: portrait) and (max-aspect-ratio: 9/16) {
+  .scene-frame { box-shadow: none; }
 }
 
 .bg-full {
@@ -613,26 +681,39 @@ html, body {
 
 .popup-slot {
   position: absolute;
-  left: 51%;
-  width: 34.5%;
+  left: 60.2%;
+  width: 24.3%;
   transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   text-align: center;
-  font-size: clamp(0.8rem, 3.6cqw, 1.08rem);
+  font-size: clamp(0.95rem, 4.3cqw, 1.32rem);
   font-weight: 900;
+  line-height: 1;
   color: #0c2461;
   white-space: nowrap;
   z-index: 4;
+  pointer-events: none;
 }
-/* 5-7 Destination Reached slots */
-.popup-overlay.is-complete .slot-1 { top: 44.8%; }
-.popup-overlay.is-complete .slot-2 { top: 51.6%; }
+/* 5-7 Destination Reached slots (exact center of blue rounded pills) */
+.popup-overlay.is-complete .slot-1 { top: 45.35%; }
+.popup-overlay.is-complete .slot-2 { top: 52.3%; }
 /* 5-6 Flight Failed slots */
-.popup-overlay.is-failed .slot-1 { top: 46.5%; }
-.popup-overlay.is-failed .slot-2 { top: 51.4%; }
-.popup-overlay.is-failed .slot-3 { top: 56.5%; }
+.popup-overlay.is-failed .popup-slot {
+  font-size: clamp(0.84rem, 3.8cqw, 1.16rem);
+}
+.popup-overlay.is-failed .slot-1 { top: 46.8%; }
+.popup-overlay.is-failed .slot-2 { top: 51.8%; }
+.popup-overlay.is-failed .slot-3 { top: 56.9%; }
 /* 5-3 Time's Up modal slots */
-.popup-overlay.is-timeout .slot-1 { left: 56%; width: 30%; top: 62%; }
-.popup-overlay.is-timeout .slot-2 { left: 56%; width: 30%; top: 70%; }
+.popup-overlay.is-timeout .popup-slot {
+  left: 60.8%;
+  width: 24.5%;
+  font-size: clamp(0.84rem, 3.8cqw, 1.16rem);
+}
+.popup-overlay.is-timeout .slot-1 { top: 69.8%; }
+.popup-overlay.is-timeout .slot-2 { top: 79.2%; }
 
 .popup-cta {
   position: absolute;
@@ -649,24 +730,30 @@ html, body {
 /* Star Screen (Page 6) */
 .star-emblem {
   position: absolute;
-  top: 22.8%;
+  top: 20.5%;
   left: 50%;
   transform: translate(-50%, 0);
-  width: 76%;
+  width: 61%;
+  height: auto;
   z-index: 5;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.28));
   animation: starFloat 2.2s ease-in-out infinite;
+}
+.star-emblem.is-greyed {
+  filter: grayscale(1) brightness(1.06) contrast(1.04) drop-shadow(0 6px 14px rgba(15, 23, 42, 0.35));
 }
 @keyframes starFloat {
   0%, 100% { transform: translate(-50%, 0); }
-  50% { transform: translate(-50%, -8px); }
+  50% { transform: translate(-50%, -6px); }
 }
 .star-play-again-btn {
   position: absolute;
-  top: 56.5%;
+  top: 60.4%;
   left: 50%;
-  transform: translateX(-50%);
-  width: 56%;
+  transform: translate(-50%, -50%);
+  width: 58%;
   z-index: 10;
 }
-.star-play-again-btn:active { transform: translateX(-50%) scale(0.95); }
+.star-play-again-btn:active { transform: translate(-50%, -50%) scale(0.95); }
 .star-play-again-btn img { width: 100%; height: auto; display: block; }
