@@ -352,12 +352,13 @@ html, body {
 /* Right Altitude Meter */
 .altitude-wrap {
   position: absolute;
-  top: 14.5%;
-  right: 2.0%;
-  width: 22.0%;
+  top: 14.8%;
+  right: 1.8%;
+  width: 17.8%;
+  height: 26.0%;
   z-index: 6;
 }
-.altitude-bg { width: 100%; height: auto; display: block; }
+.altitude-bg { width: 100%; height: 100%; object-fit: fill; display: block; }
 .alt-val {
   position: absolute;
   top: 21.8%;
@@ -365,7 +366,7 @@ html, body {
   right: 8%;
   transform: translateY(-50%);
   text-align: center;
-  font-size: clamp(0.64rem, 2.85cqw, 0.88rem);
+  font-size: clamp(0.56rem, 2.55cqw, 0.78rem);
   font-weight: 900;
   color: #0c2461;
   white-space: nowrap;
@@ -386,10 +387,10 @@ html, body {
 /* Jet Plane Stage */
 .plane-stage {
   position: absolute;
-  left: 39.5%;
+  left: 40.0%;
   top: 38.5%;
   transform: translate(-50%, -50%);
-  width: 76%;
+  width: 82%;
   z-index: 5;
   transition: top 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
 }
