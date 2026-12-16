@@ -233,16 +233,17 @@ html, body {
 
 .speed-lines-layer {
   position: absolute;
-  left: 0;
-  right: 0;
+  left: -5%;
+  right: -5%;
   top: 16%;
   height: 36%;
   z-index: 2;
   pointer-events: none;
   overflow: hidden;
   opacity: 0.25;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.35s ease, transform 0.55s ease;
 }
+.speed-lines-layer.is-descending { transform: rotate(-10deg); }
 .wind-streak {
   position: absolute;
   height: 2.5px;
@@ -284,9 +285,9 @@ html, body {
 
 .journey-track {
   position: absolute;
-  left: 13.5%;
-  right: 13.5%;
-  top: 53.5%;
+  left: 14.5%;
+  right: 14.5%;
+  top: 50.8%;
   height: 3px;
   background: repeating-linear-gradient(to right, rgba(255, 255, 255, 0.92) 0 6px, transparent 6px 12px);
   border-radius: 999px;
@@ -304,17 +305,17 @@ html, body {
 }
 .journey-plane {
   position: absolute;
-  top: 50%;
-  left: 4%;
+  top: 38%;
+  left: 6%;
   transform: translate(-50%, -50%);
-  width: 11%;
-  min-width: 28px;
+  width: 17.5%;
+  min-width: 44px;
   height: auto;
   transition: left 0.4s ease;
 }
 .journey-km {
   position: absolute;
-  top: 66.4%;
+  top: 62.2%;
   left: 50%;
   transform: translate(-50%, -50%);
   color: #fff;
@@ -385,22 +386,32 @@ html, body {
 /* Jet Plane Stage */
 .plane-stage {
   position: absolute;
-  left: 41%;
+  left: 38.5%;
   top: 38.5%;
   transform: translate(-50%, -50%);
-  width: 72%;
+  width: 69%;
   z-index: 5;
-  transition: top 0.5s ease, transform 0.4s ease;
+  transition: top 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.jet-sprite { width: 100%; height: auto; display: block; animation: hoverBob 2.4s ease-in-out infinite; transition: filter 0.3s ease; }
+.jet-sprite { width: 100%; height: auto; display: block; animation: hoverBob 2.4s ease-in-out infinite; transition: filter 0.35s ease; }
 .plane-stage.climb { transform: translate(-50%, -58%) rotate(-8deg); }
 .plane-stage.turbo { transform: translate(-44%, -58%) rotate(-7deg) scale(1.04); }
 .plane-stage.turbo .jet-sprite { filter: drop-shadow(-14px 4px 10px rgba(186, 230, 253, 0.95)); }
-.plane-stage.descend { transform: translate(-50%, -42%) rotate(11deg); }
+.plane-stage.descend { transform: translate(-50%, -26%) rotate(13deg) scale(0.98); }
+.plane-stage.descend .jet-sprite {
+  animation: descendShake 0.48s ease-in-out infinite;
+  filter: drop-shadow(-10px -4px 8px rgba(148, 163, 184, 0.55));
+}
 
 @keyframes hoverBob {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-6px); }
+}
+
+@keyframes descendShake {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  35% { transform: translateY(2.5px) rotate(1.1deg); }
+  70% { transform: translateY(-1.5px) rotate(-0.7deg); }
 }
 
 /* Bottom Question Dock (100% matched to jsg-page-4-game-play-reference & jsg-page-5-2-wrong-answer-reference) */

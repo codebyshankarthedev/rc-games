@@ -90,7 +90,8 @@
   const cloudStates = cloudEls.map((el, i) => ({
     el,
     xPct: [10, 55, 82, 24, 95, -12][i % 6],
-    baseSpeed: [18, 25, 32, 21, 28, 23][i % 6]
+    baseSpeed: [18, 25, 32, 21, 28, 23][i % 6],
+    yOffset: 0
   }));
   const speedLinesLayer = document.getElementById('speed-lines-layer');
   const windEls = Array.from(document.querySelectorAll('#speed-lines-layer .wind-streak'));
@@ -101,6 +102,7 @@
   }));
   let visualSpeedMult = 1;
   let turboBoost = 0;
+  let descendFactor = 0;
 
   AudioMgr.setMuted(!!saveData.muted);
   els.btnMute.textContent = AudioMgr.muted ? '🔇' : '🔊';
@@ -146,7 +148,7 @@
   function updateFlightHud() {
     if (!session) return;
     const pct = Math.min(100, Math.round((session.distanceKm / Core.TOTAL_DISTANCE_KM) * 100));
-    const planeLeft = session.distanceKm <= 0 ? 4 : Math.min(97, pct);
+    const planeLeft = session.distanceKm <= 0 ? 6 : Math.min(96, pct);
     els.journeyFill.style.width = `${pct}%`;
     els.journeyPlane.style.left = `${planeLeft}%`;
     els.journeyKm.textContent = `${session.distanceKm} / ${Core.TOTAL_DISTANCE_KM} km`;
@@ -160,12 +162,16 @@
     els.altArrow.style.top = `${arrowTop.toFixed(1)}%`;
     els.altArrow.classList.toggle('is-warn', isWarn);
     els.altArrow.classList.toggle('is-crit', isCrit);
+    const stageTop = 38.5 + (1 - altNorm) * 4.5 + (els.planeStage.classList.contains('descend') ? 2.5 : 0);
+    els.planeStage.style.top = `${stageTop.toFixed(1)}%`;
   }
 
   function renderQuestion() {
     const q = Core.getCurrentQuestion(session);
     if (!q) return;
     els.planeStage.classList.remove('climb', 'descend', 'turbo');
+    if (speedLinesLayer) speedLinesLayer.classList.remove('is-descending');
+    descendFactor = 0;
     els.popupOverlay.classList.add('hidden');
     if (els.kmFloat) els.kmFloat.classList.add('hidden');
     if (els.statusBadgeImg) els.statusBadgeImg.classList.add('hidden');
@@ -186,6 +192,9 @@
     clearTimeout(outcomeTimeout);
     visualSpeedMult = 1;
     turboBoost = 0;
+    descendFactor = 0;
+    cloudStates.forEach((c) => { c.yOffset = 0; c.el.style.transform = ''; });
+    if (speedLinesLayer) speedLinesLayer.classList.remove('is-descending');
     AudioMgr.playSfx('takeoff');
     session = Core.createFlightSession();
     showScreen('game');
@@ -250,8 +259,11 @@
 
     if (res.correct) {
       AudioMgr.playSfx('correct');
+      descendFactor = 0;
+      if (speedLinesLayer) speedLinesLayer.classList.remove('is-descending');
       turboBoost = 3.2;
       els.planeStage.classList.add('climb', 'turbo');
+      updateFlightHud();
       const chosenBtn = choiceKey === 'A' ? els.btnOptA : els.btnOptB;
       chosenBtn.classList.add('is-correct');
       const bdg = chosenBtn.querySelector('.opt-badge');
@@ -272,7 +284,11 @@
       }, 1250);
     } else if (res.crashed) {
       AudioMgr.playSfx('crash');
+      turboBoost = 0;
+      descendFactor = 1;
+      if (speedLinesLayer) speedLinesLayer.classList.add('is-descending');
       els.planeStage.classList.add('descend');
+      updateFlightHud();
       const chosenBtn = choiceKey === 'A' ? els.btnOptA : els.btnOptB;
       chosenBtn.classList.add('is-wrong');
       const bdg = chosenBtn.querySelector('.opt-badge');
@@ -281,7 +297,11 @@
       showOutcomePopup('failed', [`${session.distanceKm} km`, `${rem} km`, `${session.correctCount} / 10`], 'retry');
     } else {
       AudioMgr.playSfx('wrong');
+      turboBoost = 0;
+      descendFactor = 1;
+      if (speedLinesLayer) speedLinesLayer.classList.add('is-descending');
       els.planeStage.classList.add('descend');
+      updateFlightHud();
       const chosenBtn = choiceKey === 'A' ? els.btnOptA : els.btnOptB;
       const rightBtn = res.correctAnswer === 'A' ? els.btnOptA : els.btnOptB;
       chosenBtn.classList.add('is-wrong');
@@ -306,21 +326,30 @@
   function updateClouds(dt) {
     const correctCount = session ? session.correctCount : 0;
     if (turboBoost > 0) turboBoost = Math.max(0, turboBoost - dt * 2.8);
-    const targetMult = 1 + correctCount * 1.15 + turboBoost;
-    visualSpeedMult += (targetMult - visualSpeedMult) * Math.min(1, dt * 6);
+    const cruiseMult = 1 + correctCount * 1.15 + turboBoost;
+    const targetMult = descendFactor > 0 ? Math.max(0.45, cruiseMult * 0.42) : cruiseMult;
+    visualSpeedMult += (targetMult - visualSpeedMult) * Math.min(1, dt * 5.5);
 
     cloudStates.forEach((c) => {
       c.xPct -= c.baseSpeed * visualSpeedMult * dt;
       if (c.xPct < -45) c.xPct = 115;
       c.el.style.left = `${c.xPct.toFixed(2)}%`;
+
+      // While descending, clouds drift gently upward relative to the plane to show altitude loss
+      const targetY = descendFactor > 0 ? -42 : 0;
+      c.yOffset += (targetY - c.yOffset) * Math.min(1, dt * (descendFactor > 0 ? 1.8 : 2.6));
+      c.el.style.transform = Math.abs(c.yOffset) > 0.2 ? `translateY(${c.yOffset.toFixed(1)}px)` : '';
     });
 
     if (speedLinesLayer) {
-      const windOpacity = Math.min(0.92, 0.22 + correctCount * 0.08 + turboBoost * 0.16);
+      const windOpacity = descendFactor > 0
+        ? 0.26
+        : Math.min(0.92, 0.22 + correctCount * 0.08 + turboBoost * 0.16);
       speedLinesLayer.style.opacity = windOpacity.toFixed(2);
     }
+    const streakMult = descendFactor > 0 ? Math.max(0.55, visualSpeedMult * 0.8) : visualSpeedMult;
     windStates.forEach((w) => {
-      w.xPct -= w.baseSpeed * visualSpeedMult * dt;
+      w.xPct -= w.baseSpeed * streakMult * dt;
       if (w.xPct < -42) w.xPct = 112;
       w.el.style.left = `${w.xPct.toFixed(2)}%`;
     });
