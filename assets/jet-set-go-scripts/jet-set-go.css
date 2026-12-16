@@ -234,35 +234,36 @@ html, body {
   to { transform: translateX(-160cqw); }
 }
 
-/* Top Journey Progress (exact match to Page 4 reference) */
+/* Top Journey Progress (calibrated to visible 23.9%..73.5% pill inside jsg-journey-progress-panel) */
 .journey-wrap {
   position: absolute;
-  top: 1.6%;
+  top: -1.8%;
   left: 50%;
   transform: translateX(-50%);
-  width: 94%;
+  width: 97%;
+  height: 18%;
   z-index: 6;
 }
-.journey-bg { width: 100%; height: auto; display: block; }
+.journey-bg { width: 100%; height: 100%; object-fit: fill; display: block; }
 .journey-from, .journey-to {
   position: absolute;
-  top: 13%;
+  top: 29%;
   color: #fff;
   line-height: 1.02;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
 }
-.journey-from { left: 11.5%; text-align: left; }
-.journey-to { right: 11.5%; text-align: right; }
-.journey-from strong, .journey-to strong { display: block; font-size: clamp(0.82rem, 4cqw, 1.15rem); font-weight: 900; }
-.journey-from span, .fp-to-sub, .journey-to span { font-size: clamp(0.5rem, 2.2cqw, 0.7rem); color: #fde047; font-weight: 700; }
+.journey-from { left: 12%; text-align: left; }
+.journey-to { right: 12%; text-align: right; }
+.journey-from strong, .journey-to strong { display: block; font-size: clamp(0.85rem, 4.2cqw, 1.2rem); font-weight: 900; }
+.journey-from span, .journey-to span { font-size: clamp(0.5rem, 2.2cqw, 0.72rem); color: #fde047; font-weight: 700; }
 
 .journey-track {
   position: absolute;
-  left: 11.5%;
-  right: 11.5%;
-  top: 56%;
+  left: 12%;
+  right: 12%;
+  top: 52.5%;
   height: 5px;
-  background: repeating-linear-gradient(to right, rgba(255, 255, 255, 0.9) 0 8px, transparent 8px 15px);
+  background: repeating-linear-gradient(to right, rgba(255, 255, 255, 0.92) 0 8px, transparent 8px 15px);
   border-radius: 999px;
 }
 .journey-fill { height: 100%; width: 0%; background: #4ade80; border-radius: 999px; transition: width 0.4s ease; }
@@ -271,29 +272,29 @@ html, body {
   top: 40%;
   left: 0%;
   transform: translate(-50%, -50%);
-  width: 14%;
+  width: 17%;
   height: auto;
   transition: left 0.4s ease;
 }
 .journey-km {
   position: absolute;
-  bottom: 9%;
+  top: 64.5%;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
   color: #fff;
-  font-size: clamp(0.68rem, 3.1cqw, 0.88rem);
+  font-size: clamp(0.7rem, 3.2cqw, 0.92rem);
   font-weight: 900;
   white-space: nowrap;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
 }
 
 /* Timer Pill */
 .timer-wrap {
   position: absolute;
-  top: 13.5%;
+  top: 13.8%;
   left: 50%;
   transform: translateX(-50%);
-  width: 34%;
+  width: 35%;
   z-index: 6;
 }
 .timer-bg { width: 100%; height: auto; display: block; }
@@ -313,26 +314,28 @@ html, body {
 /* Right Altitude Meter */
 .altitude-wrap {
   position: absolute;
-  top: 16%;
+  top: 15.5%;
   right: 2.5%;
-  width: 22%;
+  width: 22.5%;
   z-index: 6;
 }
 .altitude-bg { width: 100%; height: auto; display: block; }
 .alt-val {
   position: absolute;
-  top: 14.5%;
-  left: 10%;
-  right: 10%;
+  top: 18.2%;
+  left: 8%;
+  right: 8%;
+  transform: translateY(-50%);
   text-align: center;
   font-size: clamp(0.55rem, 2.5cqw, 0.78rem);
   font-weight: 900;
-  color: #0f172a;
+  color: #0c2461;
+  white-space: nowrap;
 }
 .alt-arrow {
   position: absolute;
   left: 10%;
-  top: 28%;
+  top: 29%;
   width: 22%;
   height: auto;
   transition: top 0.45s cubic-bezier(0.22, 1, 0.36, 1);
@@ -341,10 +344,10 @@ html, body {
 /* Jet Plane Stage */
 .plane-stage {
   position: absolute;
-  left: 42%;
-  top: 39%;
+  left: 41%;
+  top: 38.5%;
   transform: translate(-50%, -50%);
-  width: 58%;
+  width: 72%;
   z-index: 5;
   transition: top 0.5s ease, transform 0.4s ease;
 }
@@ -357,18 +360,19 @@ html, body {
   50% { transform: translateY(-6px); }
 }
 
-/* Bottom Question Dock (matches Reference Image 1) */
+/* Bottom Question Dock (matches Reference Image 1 proportions & cockpit rivets) */
 .question-dock {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
+  height: 47.5%;
   z-index: 7;
 }
-.q-base-bg { width: 100%; height: auto; display: block; }
+.q-base-bg { width: 100%; height: 100%; object-fit: fill; display: block; }
 .q-card-wrap {
   position: absolute;
-  top: 10.5%;
+  top: 16%;
   left: 3.5%;
   right: 3.5%;
 }
@@ -401,10 +405,12 @@ html, body {
   position: absolute;
   left: 3.5%;
   right: 3.5%;
+  top: 53.5%;
   bottom: 13.5%;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  justify-content: space-between;
+  gap: 6px;
 }
 .opt-btn {
   position: relative;
