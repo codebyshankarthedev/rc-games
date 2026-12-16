@@ -146,13 +146,20 @@
   function updateFlightHud() {
     if (!session) return;
     const pct = Math.min(100, Math.round((session.distanceKm / Core.TOTAL_DISTANCE_KM) * 100));
+    const planeLeft = session.distanceKm <= 0 ? 4 : Math.min(97, pct);
     els.journeyFill.style.width = `${pct}%`;
-    els.journeyPlane.style.left = `${pct}%`;
+    els.journeyPlane.style.left = `${planeLeft}%`;
     els.journeyKm.textContent = `${session.distanceKm} / ${Core.TOTAL_DISTANCE_KM} km`;
     els.hudTimer.textContent = `00:${String(Math.ceil(session.timeLeft)).padStart(2, '0')}`;
     els.hudAlt.textContent = `${session.altitudeFt.toLocaleString()} ft`;
-    const arrowTop = 28 + (1 - session.altitudeFt / Core.MAX_ALTITUDE_FT) * 52;
+    const isWarn = session.altitudeFt === 20000;
+    const isCrit = session.altitudeFt <= 10000;
+    els.hudAlt.classList.toggle('is-crit', isCrit);
+    const altNorm = Math.max(0, Math.min(1, session.altitudeFt / Core.MAX_ALTITUDE_FT));
+    const arrowTop = 38 + (1 - altNorm) * 51;
     els.altArrow.style.top = `${arrowTop.toFixed(1)}%`;
+    els.altArrow.classList.toggle('is-warn', isWarn);
+    els.altArrow.classList.toggle('is-crit', isCrit);
   }
 
   function renderQuestion() {
@@ -250,7 +257,7 @@
       const bdg = chosenBtn.querySelector('.opt-badge');
       if (bdg) { bdg.textContent = '✓'; bdg.classList.remove('hidden'); }
       if (els.kmFloat) {
-        els.kmFloat.textContent = `+${Math.round(Core.TOTAL_DISTANCE_KM / session.questions.length)} km`;
+        els.kmFloat.textContent = `+ ${Math.round(Core.TOTAL_DISTANCE_KM / session.questions.length)} km`;
         els.kmFloat.classList.remove('hidden');
       }
       showInlineStatus(res.recovered ? POPUPS.recovered : POPUPS.correct);

@@ -284,16 +284,18 @@ html, body {
 
 .journey-track {
   position: absolute;
-  left: 11.4%;
-  right: 11.4%;
-  top: 54.0%;
-  height: 5px;
-  background: repeating-linear-gradient(to right, rgba(255, 255, 255, 0.95) 0 8px, transparent 8px 15px);
+  left: 13.5%;
+  right: 13.5%;
+  top: 53.5%;
+  height: 3px;
+  background: repeating-linear-gradient(to right, rgba(255, 255, 255, 0.92) 0 6px, transparent 6px 12px);
   border-radius: 999px;
   z-index: 3;
 }
 .journey-fill {
-  height: 100%;
+  position: relative;
+  top: -1px;
+  height: 5px;
   width: 0%;
   background: linear-gradient(180deg, #86efac 0%, #22c55e 100%);
   box-shadow: 0 0 6px #4ade80;
@@ -303,20 +305,20 @@ html, body {
 .journey-plane {
   position: absolute;
   top: 50%;
-  left: 0%;
+  left: 4%;
   transform: translate(-50%, -50%);
-  width: 12.5%;
-  min-width: 30px;
+  width: 11%;
+  min-width: 28px;
   height: auto;
   transition: left 0.4s ease;
 }
 .journey-km {
   position: absolute;
-  top: 65.5%;
+  top: 66.4%;
   left: 50%;
   transform: translate(-50%, -50%);
   color: #fff;
-  font-size: clamp(0.8rem, 3.8cqw, 1.08rem);
+  font-size: clamp(0.76rem, 3.5cqw, 1.0rem);
   font-weight: 900;
   white-space: nowrap;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
@@ -326,55 +328,59 @@ html, body {
 /* Timer Pill */
 .timer-wrap {
   position: absolute;
-  top: 12.6%;
+  top: 12.2%;
   left: 50%;
   transform: translateX(-50%);
-  width: 35%;
+  width: 34%;
   z-index: 6;
 }
 .timer-bg { width: 100%; height: auto; display: block; }
 .timer-text {
   position: absolute;
-  inset: 14% 8% 14% 34%;
+  inset: 12% 10% 18% 36%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   color: #fff;
-  line-height: 1.05;
+  line-height: 1.02;
 }
-.timer-lbl { font-size: clamp(0.5rem, 2.2cqw, 0.65rem); font-weight: 800; color: #bae6fd; }
-.timer-text strong { font-size: clamp(0.85rem, 4cqw, 1.25rem); font-weight: 900; }
+.timer-lbl { font-size: clamp(0.55rem, 2.35cqw, 0.72rem); font-weight: 800; color: #ffffff; letter-spacing: 0.03em; }
+.timer-text strong { font-size: clamp(1.05rem, 4.9cqw, 1.48rem); font-weight: 900; color: #ffffff; }
 
 /* Right Altitude Meter */
 .altitude-wrap {
   position: absolute;
-  top: 14.6%;
-  right: 2.2%;
-  width: 22.8%;
+  top: 13.5%;
+  right: 1.4%;
+  width: 26%;
   z-index: 6;
 }
 .altitude-bg { width: 100%; height: auto; display: block; }
 .alt-val {
   position: absolute;
-  top: 18.2%;
-  left: 8%;
+  top: 21.8%;
+  left: 10%;
   right: 8%;
   transform: translateY(-50%);
   text-align: center;
-  font-size: clamp(0.55rem, 2.5cqw, 0.78rem);
+  font-size: clamp(0.72rem, 3.2cqw, 0.98rem);
   font-weight: 900;
   color: #0c2461;
   white-space: nowrap;
 }
+.alt-val.is-crit { color: #b91c1c; }
 .alt-arrow {
   position: absolute;
-  left: 10%;
-  top: 29%;
-  width: 22%;
+  left: 14%;
+  top: 38%;
+  width: 20%;
   height: auto;
-  transition: top 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(-50%);
+  transition: top 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
 }
+.alt-arrow.is-warn { filter: hue-rotate(-72deg) saturate(1.45) brightness(1.18); }
+.alt-arrow.is-crit { filter: hue-rotate(-118deg) saturate(1.65) brightness(1.05); }
 
 /* Jet Plane Stage */
 .plane-stage {
@@ -499,14 +505,20 @@ html, body {
 
 .km-float {
   position: absolute;
-  bottom: -26%;
+  top: 43.2%;
   left: 50%;
   transform: translateX(-50%);
-  font-size: clamp(1rem, 5cqw, 1.45rem);
+  padding: clamp(3px, 0.9cqw, 5px) clamp(14px, 4cqw, 22px);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f7fee7 0%, #d9f99d 100%);
+  border: 2.5px solid #84cc16;
+  box-shadow: 0 4px 12px rgba(21, 128, 61, 0.35);
+  font-size: clamp(1rem, 4.8cqw, 1.42rem);
   font-weight: 900;
-  color: #fff;
-  text-shadow: 0 2px 8px #15803d, 0 0 14px #22c55e;
+  color: #15803d;
   white-space: nowrap;
+  z-index: 6;
+  pointer-events: none;
 }
 
 .status-badge-img {
