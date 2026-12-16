@@ -31,6 +31,7 @@
     title: document.getElementById('screen-title'),
     demo: document.getElementById('screen-demo'),
     home: document.getElementById('screen-home'),
+    takeoff: document.getElementById('screen-takeoff'),
     game: document.getElementById('screen-game'),
     star: document.getElementById('screen-star')
   };
@@ -48,6 +49,7 @@
     btnDemoNext: document.getElementById('btn-demo-next'),
     btnBeginFlight: document.getElementById('btn-begin-flight'),
     btnReplayDemo: document.getElementById('btn-replay-demo'),
+    takeoffVideo: document.getElementById('takeoff-video'),
 
     journeyFill: document.getElementById('journey-fill'),
     journeyPlane: document.getElementById('journey-plane'),
@@ -103,15 +105,23 @@
   let visualSpeedMult = 1;
   let turboBoost = 0;
   let descendFactor = 0;
+  let takeoffActive = false;
+  let takeoffFallbackTimer = 0;
+  let takeoffFadeTimer = 0;
 
   AudioMgr.setMuted(!!saveData.muted);
   els.btnMute.textContent = AudioMgr.muted ? '🔇' : '🔊';
 
   function showScreen(name) {
     activeScreen = name;
-    Object.keys(screens).forEach((k) => screens[k].classList.toggle('active', k === name));
+    Object.keys(screens).forEach((k) => {
+      if (!screens[k]) return;
+      screens[k].classList.remove('fading-out');
+      screens[k].classList.toggle('active', k === name);
+    });
     if (els.globalCorners) els.globalCorners.classList.toggle('in-game', name === 'game');
-    AudioMgr.playBgm(name === 'game' ? 'game' : 'menu');
+    if (name === 'takeoff') AudioMgr.stopBgm();
+    else AudioMgr.playBgm(name === 'game' ? 'game' : 'menu');
   }
 
   function runPreloader() {
@@ -186,6 +196,58 @@
     els.textOptA.textContent = q.A;
     els.textOptB.textContent = q.B;
     updateFlightHud();
+  }
+
+  function cancelTakeoff() {
+    clearTimeout(takeoffFallbackTimer);
+    clearTimeout(takeoffFadeTimer);
+    takeoffActive = false;
+    if (els.takeoffVideo) {
+      try {
+        els.takeoffVideo.pause();
+        els.takeoffVideo.currentTime = 0;
+      } catch (e) {}
+    }
+    if (screens.takeoff) screens.takeoff.classList.remove('active', 'fading-out');
+  }
+
+  function completeTakeoffToGame() {
+    if (!takeoffActive) return;
+    clearTimeout(takeoffFallbackTimer);
+    takeoffActive = false;
+    startFlight();
+    if (screens.takeoff) {
+      screens.takeoff.classList.add('active');
+      void screens.takeoff.offsetWidth;
+      screens.takeoff.classList.add('fading-out');
+      takeoffFadeTimer = setTimeout(() => {
+        if (screens.takeoff) screens.takeoff.classList.remove('active', 'fading-out');
+      }, 460);
+    }
+  }
+
+  function startTakeoffSequence() {
+    if (takeoffActive) return;
+    cancelTakeoff();
+    if (!els.takeoffVideo) {
+      startFlight();
+      return;
+    }
+    takeoffActive = true;
+    showScreen('takeoff');
+    els.takeoffVideo.muted = !!AudioMgr.muted;
+    try { els.takeoffVideo.currentTime = 0; } catch (e) {}
+    takeoffFallbackTimer = setTimeout(completeTakeoffToGame, 8000);
+    const playPromise = els.takeoffVideo.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        els.takeoffVideo.muted = true;
+        const retry = els.takeoffVideo.play();
+        if (retry && typeof retry.catch === 'function') {
+          retry.catch(completeTakeoffToGame);
+        }
+      });
+    }
   }
 
   function startFlight() {
@@ -400,7 +462,11 @@
       showScreen('demo');
     });
   }
-  els.btnBeginFlight.addEventListener('click', startFlight);
+  if (els.takeoffVideo) {
+    els.takeoffVideo.addEventListener('ended', completeTakeoffToGame);
+    els.takeoffVideo.addEventListener('error', completeTakeoffToGame);
+  }
+  els.btnBeginFlight.addEventListener('click', startTakeoffSequence);
   els.btnOptA.addEventListener('click', () => handleAnswer('A'));
   els.btnOptB.addEventListener('click', () => handleAnswer('B'));
   els.btnPlayAgain.addEventListener('click', () => showScreen('home'));
@@ -409,11 +475,13 @@
     saveData.muted = AudioMgr.setMuted(!AudioMgr.muted);
     Core.saveGameData(window.localStorage, saveData);
     els.btnMute.textContent = AudioMgr.muted ? '🔇' : '🔊';
+    if (els.takeoffVideo) els.takeoffVideo.muted = !!AudioMgr.muted;
   });
   els.btnClose.addEventListener('click', () => {
     clearTimeout(outcomeTimeout);
     cancelAnimationFrame(rafId);
-    if (activeScreen === 'game' || activeScreen === 'star') showScreen('home');
+    cancelTakeoff();
+    if (activeScreen === 'game' || activeScreen === 'star' || activeScreen === 'takeoff') showScreen('home');
     else if (activeScreen === 'home' || activeScreen === 'demo') showScreen('title');
     else window.location.href = '../../index.html';
   });
