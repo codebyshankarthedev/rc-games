@@ -90,8 +90,17 @@
   const cloudStates = cloudEls.map((el, i) => ({
     el,
     xPct: [10, 55, 82, 24, 95, -12][i % 6],
-    baseSpeed: [12, 16, 20, 14, 18, 15][i % 6]
+    baseSpeed: [18, 25, 32, 21, 28, 23][i % 6]
   }));
+  const speedLinesLayer = document.getElementById('speed-lines-layer');
+  const windEls = Array.from(document.querySelectorAll('#speed-lines-layer .wind-streak'));
+  const windStates = windEls.map((el, i) => ({
+    el,
+    xPct: [12, 48, 76, 30, 62, 88, 5][i % 7],
+    baseSpeed: [48, 62, 54, 70, 58, 66, 50][i % 7]
+  }));
+  let visualSpeedMult = 1;
+  let turboBoost = 0;
 
   AudioMgr.setMuted(!!saveData.muted);
   els.btnMute.textContent = AudioMgr.muted ? '🔇' : '🔊';
@@ -149,7 +158,7 @@
   function renderQuestion() {
     const q = Core.getCurrentQuestion(session);
     if (!q) return;
-    els.planeStage.classList.remove('climb', 'descend');
+    els.planeStage.classList.remove('climb', 'descend', 'turbo');
     els.popupOverlay.classList.add('hidden');
     if (els.kmFloat) els.kmFloat.classList.add('hidden');
     if (els.statusBadgeImg) els.statusBadgeImg.classList.add('hidden');
@@ -168,6 +177,8 @@
 
   function startFlight() {
     clearTimeout(outcomeTimeout);
+    visualSpeedMult = 1;
+    turboBoost = 0;
     AudioMgr.playSfx('takeoff');
     session = Core.createFlightSession();
     showScreen('game');
@@ -232,7 +243,8 @@
 
     if (res.correct) {
       AudioMgr.playSfx('correct');
-      els.planeStage.classList.add('climb');
+      turboBoost = 3.2;
+      els.planeStage.classList.add('climb', 'turbo');
       const chosenBtn = choiceKey === 'A' ? els.btnOptA : els.btnOptB;
       chosenBtn.classList.add('is-correct');
       const bdg = chosenBtn.querySelector('.opt-badge');
@@ -285,12 +297,25 @@
   }
 
   function updateClouds(dt) {
-    if (!cloudStates.length) return;
-    const speedBoost = 1 + (session ? session.correctCount * 0.55 : 0);
+    const correctCount = session ? session.correctCount : 0;
+    if (turboBoost > 0) turboBoost = Math.max(0, turboBoost - dt * 2.8);
+    const targetMult = 1 + correctCount * 1.15 + turboBoost;
+    visualSpeedMult += (targetMult - visualSpeedMult) * Math.min(1, dt * 6);
+
     cloudStates.forEach((c) => {
-      c.xPct -= c.baseSpeed * speedBoost * dt;
+      c.xPct -= c.baseSpeed * visualSpeedMult * dt;
       if (c.xPct < -45) c.xPct = 115;
       c.el.style.left = `${c.xPct.toFixed(2)}%`;
+    });
+
+    if (speedLinesLayer) {
+      const windOpacity = Math.min(0.92, 0.22 + correctCount * 0.08 + turboBoost * 0.16);
+      speedLinesLayer.style.opacity = windOpacity.toFixed(2);
+    }
+    windStates.forEach((w) => {
+      w.xPct -= w.baseSpeed * visualSpeedMult * dt;
+      if (w.xPct < -42) w.xPct = 112;
+      w.el.style.left = `${w.xPct.toFixed(2)}%`;
     });
   }
 

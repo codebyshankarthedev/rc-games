@@ -93,21 +93,21 @@ html, body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: clamp(5px, 1.4cqw, 8px);
   width: fit-content;
-  padding: clamp(6px, 2cqw, 11px) clamp(12px, 3cqw, 18px);
-  border-radius: 18px;
-  border: 2.5px solid #e0f2fe;
+  padding: clamp(2px, 0.7cqw, 4px) clamp(8px, 1.9cqw, 12px);
+  border-radius: 16px;
+  border: 2px solid #e0f2fe;
   background: linear-gradient(180deg, #0d3a7a 0%, #07224d 100%);
-  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.32), inset 0 1px 3px rgba(125, 211, 252, 0.45);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28), inset 0 1px 3px rgba(125, 211, 252, 0.45);
   color: #ffffff;
   text-align: center;
   z-index: 5;
 }
-.fp-from { left: 4.6%; top: 39.2%; min-width: 40.4%; min-height: 11.4%; }
-.fp-to { right: 1.8%; top: 24.2%; min-width: 38.4%; min-height: 11.8%; }
+.fp-from { left: 5.5%; top: 39.0%; min-width: 31%; height: 7.1%; }
+.fp-to { right: 3.1%; top: 25.9%; min-width: 32%; height: 7.3%; }
 .fp-pin-svg {
-  width: clamp(20px, 6.2cqw, 30px);
+  width: clamp(16px, 5cqw, 24px);
   height: auto;
   flex-shrink: 0;
 }
@@ -116,34 +116,35 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  line-height: 1.04;
+  line-height: 1.02;
 }
 .fp-pin-txt strong {
   display: block;
-  font-size: clamp(1.15rem, 5.6cqw, 1.65rem);
+  font-size: clamp(0.95rem, 4.7cqw, 1.38rem);
   font-weight: 900;
   color: #ffffff;
 }
 .fp-pin-txt span {
   display: block;
-  font-size: clamp(0.75rem, 3.3cqw, 1.05rem);
+  font-size: clamp(0.58rem, 2.55cqw, 0.78rem);
   color: #ffffff;
   font-weight: 800;
   white-space: nowrap;
 }
 .fp-dist {
   position: absolute;
-  left: 41.5%;
-  top: 66.8%;
-  width: 41.5%;
-  height: 5.5%;
+  left: 41.9%;
+  top: 67.6%;
+  width: 41.0%;
+  height: 4.9%;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-size: clamp(1.28rem, 6.4cqw, 1.92rem);
+  font-size: clamp(1.16rem, 5.8cqw, 1.72rem);
   font-weight: 900;
   font-style: italic;
+  line-height: 1;
   color: #0c2461;
   white-space: nowrap;
   z-index: 4;
@@ -220,9 +221,9 @@ html, body {
   cursor: pointer;
 }
 
-/* Clouds Parallax (JS-driven smooth dynamic acceleration per correct answer) */
+/* Clouds & Wind Streaks Parallax (JS-driven dynamic acceleration per correct answer) */
 .clouds-layer { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
-.cloud { position: absolute; width: 34%; height: auto; opacity: 0.92; will-change: transform; }
+.cloud { position: absolute; width: 34%; height: auto; opacity: 0.92; will-change: left; }
 .c1 { top: 17%; left: 10%; }
 .c2 { top: 27%; left: 55%; width: 27%; }
 .c3 { top: 39%; left: 82%; width: 38%; }
@@ -230,7 +231,34 @@ html, body {
 .c5 { top: 22%; left: 95%; width: 30%; }
 .c6 { top: 35%; left: -12%; width: 32%; }
 
-/* Top Journey Progress (calibrated to visible 23.9%..73.5% pill inside jsg-journey-progress-panel) */
+.speed-lines-layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 16%;
+  height: 36%;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0.25;
+  transition: opacity 0.35s ease;
+}
+.wind-streak {
+  position: absolute;
+  height: 2.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.92) 55%, rgba(186, 230, 253, 0) 100%);
+  will-change: left, width;
+}
+.w1 { top: 14%; width: 24%; }
+.w2 { top: 28%; width: 34%; }
+.w3 { top: 43%; width: 22%; }
+.w4 { top: 56%; width: 38%; }
+.w5 { top: 68%; width: 28%; }
+.w6 { top: 80%; width: 32%; }
+.w7 { top: 91%; width: 20%; }
+
+/* Top Journey Progress (non-overlapping city labels + center dashed track) */
 .journey-wrap {
   position: absolute;
   top: -1.8%;
@@ -243,45 +271,49 @@ html, body {
 .journey-bg { width: 100%; height: 100%; object-fit: fill; display: block; }
 .journey-from, .journey-to {
   position: absolute;
-  top: 28%;
+  top: 27%;
   color: #fff;
   line-height: 1.02;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+  z-index: 2;
 }
-.journey-from { left: 11.5%; text-align: left; }
-.journey-to { right: 11.5%; text-align: right; }
-.journey-from strong, .journey-to strong { display: block; font-size: clamp(0.95rem, 4.8cqw, 1.35rem); font-weight: 900; }
-.journey-from span, .fp-to-sub, .journey-to span { font-size: clamp(0.56rem, 2.4cqw, 0.78rem); color: #fde047; font-weight: 700; }
+.journey-from { left: 11.2%; text-align: left; }
+.journey-to { right: 11.2%; text-align: right; }
+.journey-from strong, .journey-to strong { display: block; font-size: clamp(0.88rem, 4.3cqw, 1.24rem); font-weight: 900; }
+.journey-from span, .fp-to-sub, .journey-to span { display: block; font-size: clamp(0.50rem, 2.25cqw, 0.72rem); color: #fde047; font-weight: 700; white-space: nowrap; }
 
 .journey-track {
   position: absolute;
-  left: 11.5%;
-  right: 11.5%;
-  top: 52.5%;
+  left: 31%;
+  right: 34%;
+  top: 50%;
   height: 3px;
   background: repeating-linear-gradient(to right, rgba(255, 255, 255, 0.92) 0 5px, transparent 5px 10px);
   border-radius: 999px;
+  z-index: 3;
 }
 .journey-fill { height: 100%; width: 0%; background: #4ade80; border-radius: 999px; transition: width 0.4s ease; }
 .journey-plane {
   position: absolute;
-  top: 40%;
+  top: 50%;
   left: 0%;
   transform: translate(-50%, -50%);
-  width: 14%;
+  width: 10.5%;
+  min-width: 26px;
   height: auto;
   transition: left 0.4s ease;
 }
 .journey-km {
   position: absolute;
-  top: 64.8%;
+  top: 64.5%;
   left: 50%;
   transform: translate(-50%, -50%);
   color: #fff;
-  font-size: clamp(0.84rem, 4cqw, 1.12rem);
+  font-size: clamp(0.76rem, 3.6cqw, 1.02rem);
   font-weight: 900;
   white-space: nowrap;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+  z-index: 3;
 }
 
 /* Timer Pill */
@@ -347,8 +379,10 @@ html, body {
   z-index: 5;
   transition: top 0.5s ease, transform 0.4s ease;
 }
-.jet-sprite { width: 100%; height: auto; display: block; animation: hoverBob 2.4s ease-in-out infinite; }
+.jet-sprite { width: 100%; height: auto; display: block; animation: hoverBob 2.4s ease-in-out infinite; transition: filter 0.3s ease; }
 .plane-stage.climb { transform: translate(-50%, -58%) rotate(-8deg); }
+.plane-stage.turbo { transform: translate(-44%, -58%) rotate(-7deg) scale(1.04); }
+.plane-stage.turbo .jet-sprite { filter: drop-shadow(-14px 4px 10px rgba(186, 230, 253, 0.95)); }
 .plane-stage.descend { transform: translate(-50%, -42%) rotate(11deg); }
 
 @keyframes hoverBob {
