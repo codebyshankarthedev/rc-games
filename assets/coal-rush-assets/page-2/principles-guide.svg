@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 96" width="220" height="96">
-  <rect width="220" height="96" rx="12" fill="#091730" stroke="#38bdf8" stroke-opacity="0.45"/>
-  <polygon points="24,68 42,46 56,56 48,74 26,74" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
-  <polygon points="76,44 96,36 108,52 98,74 78,74" fill="#475569" stroke="#cbd5e1" stroke-width="2"/>
-  <polygon points="128,36 146,24 162,48 150,74 132,74" fill="#0284c7" stroke="#7dd3fc" stroke-width="2"/>
-  <polygon points="184,18 206,42 194,76 174,76 162,42" fill="#38bdf8" stroke="#fef08a" stroke-width="2.5"/>
-  <text x="110" y="90" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="800">COAL → GRAPHITE → PRISM → DIAMOND</text>
-</svg>

@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 96" width="220" height="96">
-  <rect width="220" height="96" rx="12" fill="#091730" stroke="#38bdf8" stroke-opacity="0.45"/>
-  <rect x="26" y="18" width="168" height="46" rx="8" fill="#1e293b" stroke="#7dd3fc"/>
-  <circle cx="144" cy="41" r="24" fill="#38bdf8" fill-opacity="0.28" stroke="#67e8f9" stroke-width="2"/>
-  <circle cx="144" cy="41" r="6" fill="#f43f5e"/>
-  <text x="110" y="82" text-anchor="middle" fill="#67e8f9" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="900">DRAG UV X-RAY LIGHT TO REVEAL FLAWS</text>
-</svg>
