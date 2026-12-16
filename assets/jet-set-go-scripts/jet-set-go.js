@@ -96,6 +96,7 @@
     yOffset: 0
   }));
   const speedLinesLayer = document.getElementById('speed-lines-layer');
+  const tensionVignette = document.getElementById('tension-vignette');
   const windEls = Array.from(document.querySelectorAll('#speed-lines-layer .wind-streak'));
   const windStates = windEls.map((el, i) => ({
     el,
@@ -164,7 +165,7 @@
     els.journeyKm.textContent = `${session.distanceKm} / ${Core.TOTAL_DISTANCE_KM} km`;
     els.hudTimer.textContent = `00:${String(Math.ceil(session.timeLeft)).padStart(2, '0')}`;
     els.hudAlt.textContent = `${session.altitudeFt.toLocaleString()} ft`;
-    const isWarn = session.altitudeFt === 20000;
+    const isWarn = session.altitudeFt > 10000 && session.altitudeFt < Core.MAX_ALTITUDE_FT;
     const isCrit = session.altitudeFt <= 10000;
     els.hudAlt.classList.toggle('is-crit', isCrit);
     const altNorm = Math.max(0, Math.min(1, session.altitudeFt / Core.MAX_ALTITUDE_FT));
@@ -172,15 +173,29 @@
     els.altArrow.style.top = `${arrowTop.toFixed(1)}%`;
     els.altArrow.classList.toggle('is-warn', isWarn);
     els.altArrow.classList.toggle('is-crit', isCrit);
-    const stageTop = 38.5 + (1 - altNorm) * 4.5 + (els.planeStage.classList.contains('descend') ? 2.5 : 0);
+    let stageTop = 33.5 + (1 - altNorm) * 12.0;
+    if (els.planeStage.classList.contains('crash')) {
+      stageTop = 55.0;
+    } else if (els.planeStage.classList.contains('climb')) {
+      stageTop = 29.0;
+    } else if (els.planeStage.classList.contains('descend')) {
+      stageTop = Math.min(41.5, stageTop + 2.0);
+    } else if (els.planeStage.classList.contains('waiting-descend')) {
+      stageTop = Math.min(41.5, stageTop + 2.0);
+    }
     els.planeStage.style.top = `${stageTop.toFixed(1)}%`;
+  }
+
+  function clearFlightMotionClasses() {
+    if (speedLinesLayer) speedLinesLayer.classList.remove('is-descending', 'is-wait-descend', 'is-climbing');
+    if (tensionVignette) tensionVignette.classList.remove('is-wait-tense', 'is-crit-tense');
   }
 
   function renderQuestion() {
     const q = Core.getCurrentQuestion(session);
     if (!q) return;
-    els.planeStage.classList.remove('climb', 'descend', 'turbo');
-    if (speedLinesLayer) speedLinesLayer.classList.remove('is-descending');
+    els.planeStage.classList.remove('climb', 'descend', 'turbo', 'waiting-descend', 'crash');
+    clearFlightMotionClasses();
     descendFactor = 0;
     els.popupOverlay.classList.add('hidden');
     if (els.kmFloat) els.kmFloat.classList.add('hidden');
@@ -256,7 +271,7 @@
     turboBoost = 0;
     descendFactor = 0;
     cloudStates.forEach((c) => { c.yOffset = 0; c.el.style.transform = ''; });
-    if (speedLinesLayer) speedLinesLayer.classList.remove('is-descending');
+    clearFlightMotionClasses();
     AudioMgr.playSfx('takeoff');
     session = Core.createFlightSession();
     showScreen('game');
@@ -323,8 +338,10 @@
     if (res.correct) {
       AudioMgr.playSfx('correct');
       descendFactor = 0;
-      if (speedLinesLayer) speedLinesLayer.classList.remove('is-descending');
+      clearFlightMotionClasses();
+      if (speedLinesLayer) speedLinesLayer.classList.add('is-climbing');
       turboBoost = 3.2;
+      els.planeStage.classList.remove('waiting-descend', 'descend', 'crash');
       els.planeStage.classList.add('climb', 'turbo');
       updateFlightHud();
       const chosenBtn = choiceKey === 'A' ? els.btnOptA : els.btnOptB;
@@ -344,25 +361,41 @@
         } else {
           renderQuestion();
         }
-      }, 1250);
+      }, 2100);
     } else if (res.crashed) {
       AudioMgr.playSfx('crash');
       turboBoost = 0;
       descendFactor = 1;
+      clearFlightMotionClasses();
       if (speedLinesLayer) speedLinesLayer.classList.add('is-descending');
-      els.planeStage.classList.add('descend');
+      if (tensionVignette) tensionVignette.classList.add('is-crit-tense');
+      els.planeStage.classList.remove('waiting-descend', 'climb', 'turbo');
+      els.planeStage.classList.add('crash');
       updateFlightHud();
       const chosenBtn = choiceKey === 'A' ? els.btnOptA : els.btnOptB;
+      const rightBtn = res.correctAnswer === 'A' ? els.btnOptA : els.btnOptB;
       chosenBtn.classList.add('is-wrong');
       const bdg = chosenBtn.querySelector('.opt-badge');
       if (bdg) { bdg.textContent = '✕'; bdg.classList.remove('hidden'); }
+      if (rightBtn && rightBtn !== chosenBtn) {
+        rightBtn.classList.add('is-correct');
+        const rBdg = rightBtn.querySelector('.opt-badge');
+        if (rBdg) { rBdg.textContent = '✓'; rBdg.classList.remove('hidden'); }
+      }
+      showInlineStatus(POPUPS.critical);
       const rem = Math.max(0, Core.TOTAL_DISTANCE_KM - session.distanceKm);
-      showOutcomePopup('failed', [`${session.distanceKm} km`, `${rem} km`, `${session.correctCount} / 10`], 'retry');
+      clearTimeout(outcomeTimeout);
+      outcomeTimeout = setTimeout(() => {
+        showOutcomePopup('failed', [`${session.distanceKm} km`, `${rem} km`, `${session.correctCount} / 10`], 'retry');
+      }, 1650);
     } else {
       AudioMgr.playSfx('wrong');
       turboBoost = 0;
       descendFactor = 1;
+      clearFlightMotionClasses();
       if (speedLinesLayer) speedLinesLayer.classList.add('is-descending');
+      if (tensionVignette) tensionVignette.classList.add('is-crit-tense');
+      els.planeStage.classList.remove('waiting-descend', 'climb', 'turbo');
       els.planeStage.classList.add('descend');
       updateFlightHud();
       const chosenBtn = choiceKey === 'A' ? els.btnOptA : els.btnOptB;
@@ -382,7 +415,7 @@
         } else {
           renderQuestion();
         }
-      }, 1350);
+      }, 2100);
     }
   }
 
@@ -390,27 +423,35 @@
     const correctCount = session ? session.correctCount : 0;
     if (turboBoost > 0) turboBoost = Math.max(0, turboBoost - dt * 2.8);
     const cruiseMult = 1 + correctCount * 1.15 + turboBoost;
-    const targetMult = descendFactor > 0 ? Math.max(0.45, cruiseMult * 0.42) : cruiseMult;
-    visualSpeedMult += (targetMult - visualSpeedMult) * Math.min(1, dt * 5.5);
+    const descendBoost = descendFactor > 0 ? (descendFactor >= 1 ? 5.2 : 2.6) : 0;
+    const targetMult = Math.max(cruiseMult, 1.5) + descendBoost;
+    const finalTargetMult = descendFactor > 0 ? targetMult : cruiseMult;
+    visualSpeedMult += (finalTargetMult - visualSpeedMult) * Math.min(1, dt * 6);
 
     cloudStates.forEach((c) => {
       c.xPct -= c.baseSpeed * visualSpeedMult * dt;
       if (c.xPct < -45) c.xPct = 115;
       c.el.style.left = `${c.xPct.toFixed(2)}%`;
 
-      // While descending, clouds drift gently upward relative to the plane to show altitude loss
-      const targetY = descendFactor > 0 ? -42 : 0;
-      c.yOffset += (targetY - c.yOffset) * Math.min(1, dt * (descendFactor > 0 ? 1.8 : 2.6));
+      // While descending, clouds rush upward relative to the diving jet to convey fast descent & tension
+      if (descendFactor > 0) {
+        c.yOffset -= (descendFactor >= 1 ? 150 : 75) * dt;
+        if (c.yOffset < -210) c.yOffset = 180;
+      } else {
+        c.yOffset += (0 - c.yOffset) * Math.min(1, dt * 3.0);
+      }
       c.el.style.transform = Math.abs(c.yOffset) > 0.2 ? `translateY(${c.yOffset.toFixed(1)}px)` : '';
     });
 
     if (speedLinesLayer) {
-      const windOpacity = descendFactor > 0
-        ? 0.26
-        : Math.min(0.92, 0.22 + correctCount * 0.08 + turboBoost * 0.16);
+      const windOpacity = descendFactor >= 1
+        ? 0.94
+        : descendFactor > 0
+          ? 0.62
+          : Math.min(0.92, 0.22 + correctCount * 0.08 + turboBoost * 0.16);
       speedLinesLayer.style.opacity = windOpacity.toFixed(2);
     }
-    const streakMult = descendFactor > 0 ? Math.max(0.55, visualSpeedMult * 0.8) : visualSpeedMult;
+    const streakMult = descendFactor > 0 ? visualSpeedMult * 1.35 : visualSpeedMult;
     windStates.forEach((w) => {
       w.xPct -= w.baseSpeed * streakMult * dt;
       if (w.xPct < -42) w.xPct = 112;
@@ -419,19 +460,54 @@
   }
 
   function tickLoop(ts) {
-    if (activeScreen !== 'game' || !session || session.status !== 'playing') { rafId = 0; return; }
+    const popupHidden = !els.popupOverlay || els.popupOverlay.classList.contains('hidden');
+    if (activeScreen !== 'game' || !session || (session.status !== 'playing' && !(session.status === 'crashed' && popupHidden))) {
+      rafId = 0;
+      return;
+    }
     const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
     lastTs = ts;
     updateClouds(dt);
     if (!session.awaitingNext) {
       const tRes = Core.tickTimer(session, dt);
+      const elapsed = Core.QUESTION_TIME_LIMIT - session.timeLeft;
+      const shouldWaitDescend = elapsed >= 2.0 && !tRes.expired;
+      if (shouldWaitDescend !== els.planeStage.classList.contains('waiting-descend')) {
+        els.planeStage.classList.toggle('waiting-descend', shouldWaitDescend);
+        if (speedLinesLayer) speedLinesLayer.classList.toggle('is-wait-descend', shouldWaitDescend);
+        if (tensionVignette) tensionVignette.classList.toggle('is-wait-tense', shouldWaitDescend);
+        descendFactor = shouldWaitDescend ? 0.65 : 0;
+      }
       updateFlightHud();
       if (tRes.expired) {
         els.btnOptA.disabled = true;
         els.btnOptB.disabled = true;
-        els.planeStage.classList.add('descend');
-        AudioMgr.playSfx('timeout');
-        showOutcomePopup('timeout', [`${session.distanceKm} km`, `${session.correctCount} / 10`], 'retry');
+        els.planeStage.classList.remove('waiting-descend', 'climb', 'turbo');
+        clearFlightMotionClasses();
+        if (tRes.crashed) {
+          AudioMgr.playSfx('crash');
+          turboBoost = 0;
+          descendFactor = 1;
+          if (speedLinesLayer) speedLinesLayer.classList.add('is-descending');
+          if (tensionVignette) tensionVignette.classList.add('is-crit-tense');
+          els.planeStage.classList.add('crash');
+          updateFlightHud();
+          showInlineStatus(POPUPS.critical);
+          const rem = Math.max(0, Core.TOTAL_DISTANCE_KM - session.distanceKm);
+          clearTimeout(outcomeTimeout);
+          outcomeTimeout = setTimeout(() => {
+            showOutcomePopup('failed', [`${session.distanceKm} km`, `${rem} km`, `${session.correctCount} / 10`], 'retry');
+          }, 1650);
+        } else {
+          AudioMgr.playSfx('timeout');
+          turboBoost = 0;
+          descendFactor = 1;
+          if (speedLinesLayer) speedLinesLayer.classList.add('is-descending');
+          if (tensionVignette) tensionVignette.classList.add('is-crit-tense');
+          els.planeStage.classList.add('descend');
+          updateFlightHud();
+          showOutcomePopup('timeout', [`${session.distanceKm} km`, `${session.correctCount} / 10`], 'retry');
+        }
       }
     }
     rafId = requestAnimationFrame(tickLoop);

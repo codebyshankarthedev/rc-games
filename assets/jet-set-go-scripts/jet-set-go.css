@@ -149,16 +149,23 @@ html, body {
   position: relative;
   width: min(100vw, calc(100vh * 9 / 16));
   width: min(100vw, calc(100dvh * 9 / 16));
-  height: min(100vh, calc(100vw * 16 / 9));
-  height: min(100dvh, calc(100vw * 16 / 9));
-  aspect-ratio: 9 / 16;
+  height: 100vh;
+  height: 100svh;
+  height: 100dvh;
   container-type: size;
   overflow: hidden;
   box-shadow: 0 0 36px rgba(0, 0, 0, 0.7);
 }
 
-@media (orientation: portrait) and (max-aspect-ratio: 9/16) {
-  .scene-frame { box-shadow: none; }
+@media (orientation: portrait) {
+  .scene-frame {
+    width: 100%;
+    height: 100vh;
+    height: 100svh;
+    height: 100dvh;
+    aspect-ratio: auto;
+    box-shadow: none;
+  }
 }
 
 .bg-full {
@@ -316,17 +323,45 @@ html, body {
 
 .speed-lines-layer {
   position: absolute;
-  left: -5%;
-  right: -5%;
-  top: 16%;
-  height: 36%;
+  left: -10%;
+  right: -10%;
+  top: 14%;
+  height: 40%;
   z-index: 2;
   pointer-events: none;
   overflow: hidden;
   opacity: 0.25;
-  transition: opacity 0.35s ease, transform 0.55s ease;
+  transition: opacity 0.45s ease, transform 0.75s cubic-bezier(0.42, 0, 0.2, 1);
 }
-.speed-lines-layer.is-descending { transform: rotate(-10deg); }
+.speed-lines-layer.is-climbing { transform: rotate(22deg); }
+.speed-lines-layer.is-wait-descend { transform: rotate(-18deg); }
+.speed-lines-layer.is-descending { transform: rotate(-42deg); }
+
+.tension-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 42%, rgba(239, 68, 68, 0) 44%, rgba(239, 68, 68, 0.34) 84%, rgba(185, 28, 28, 0.68) 100%);
+  transition: opacity 0.45s ease;
+}
+.tension-vignette.is-wait-tense {
+  opacity: 0.48;
+  animation: tensePulse 1.1s ease-in-out infinite;
+}
+.tension-vignette.is-crit-tense {
+  opacity: 0.95;
+  animation: tensePulseFast 0.48s ease-in-out infinite;
+}
+@keyframes tensePulse {
+  0%, 100% { opacity: 0.28; }
+  50% { opacity: 0.56; }
+}
+@keyframes tensePulseFast {
+  0%, 100% { opacity: 0.58; }
+  50% { opacity: 0.98; }
+}
 .wind-streak {
   position: absolute;
   height: 2.5px;
@@ -467,24 +502,37 @@ html, body {
 .alt-arrow.is-warn { filter: hue-rotate(-72deg) saturate(1.45) brightness(1.18); }
 .alt-arrow.is-crit { filter: hue-rotate(-118deg) saturate(1.65) brightness(1.05); }
 
-/* Jet Plane Stage */
+/* Jet Plane Stage (3 o'clock = 0deg, 2 o'clock climb = -30deg, 5 o'clock descend = +60deg) */
 .plane-stage {
   position: absolute;
   left: 40.0%;
-  top: 38.5%;
+  top: 33.5%;
   transform: translate(-50%, -50%);
   width: 82%;
   z-index: 5;
-  transition: top 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: top 2.2s cubic-bezier(0.37, 0, 0.25, 1), transform 2.1s cubic-bezier(0.37, 0, 0.25, 1);
 }
-.jet-sprite { width: 100%; height: auto; display: block; animation: hoverBob 2.4s ease-in-out infinite; transition: filter 0.35s ease; }
-.plane-stage.climb { transform: translate(-50%, -58%) rotate(-8deg); }
-.plane-stage.turbo { transform: translate(-44%, -58%) rotate(-7deg) scale(1.04); }
+.jet-sprite { width: 100%; height: auto; display: block; animation: hoverBob 2.4s ease-in-out infinite; transition: filter 0.5s ease; }
+.plane-stage.climb { transform: translate(-45%, -55%) rotate(-30deg); }
+.plane-stage.climb.turbo { transform: translate(-42%, -56%) rotate(-30deg) scale(1.03); }
 .plane-stage.turbo .jet-sprite { filter: drop-shadow(-14px 4px 10px rgba(186, 230, 253, 0.95)); }
-.plane-stage.descend { transform: translate(-50%, -26%) rotate(13deg) scale(0.98); }
+.plane-stage.waiting-descend {
+  transition: top 4.2s cubic-bezier(0.37, 0, 0.58, 1), transform 4.0s cubic-bezier(0.37, 0, 0.58, 1);
+  transform: translate(-50%, -44%) rotate(42deg);
+}
+.plane-stage.descend {
+  transition: top 1.85s cubic-bezier(0.37, 0, 0.58, 1), transform 1.75s cubic-bezier(0.37, 0, 0.58, 1);
+  transform: translate(-50%, -42%) rotate(60deg) scale(0.95);
+}
 .plane-stage.descend .jet-sprite {
-  animation: descendShake 0.48s ease-in-out infinite;
-  filter: drop-shadow(-10px -4px 8px rgba(148, 163, 184, 0.55));
+  filter: drop-shadow(-12px -6px 10px rgba(148, 163, 184, 0.65));
+}
+.plane-stage.crash {
+  transition: top 1.7s cubic-bezier(0.38, 0, 0.72, 0.55), transform 1.45s cubic-bezier(0.38, 0, 0.72, 0.55);
+  transform: translate(-50%, -24%) rotate(60deg) scale(0.9);
+}
+.plane-stage.crash .jet-sprite {
+  filter: drop-shadow(-14px -8px 10px rgba(100, 116, 139, 0.85));
 }
 
 @keyframes hoverBob {

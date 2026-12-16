@@ -25,12 +25,13 @@ test('Flight mechanics: 15s timer, +54.5km progress, altitude recovery, and 2-in
   assert.equal(s.altitudeFt, 30000);
   assert.equal(s.timeLeft, 15.0);
 
-  // Q1 wrong -> descends to 20,000 ft
+  // Q1 wrong -> descends to 15,000 ft (critical warning on 1st mistake)
   const q1 = Core.getCurrentQuestion(s);
   const w1 = Core.submitAnswer(s, q1.answer === 'A' ? 'B' : 'A');
   assert.equal(w1.correct, false);
-  assert.equal(w1.critical, false);
-  assert.equal(s.altitudeFt, 20000);
+  assert.equal(w1.critical, true);
+  assert.equal(w1.crashed, false);
+  assert.equal(s.altitudeFt, 15000);
   Core.nextQuestion(s);
 
   // Q2 correct -> recovers to 30,000 ft
@@ -41,17 +42,16 @@ test('Flight mechanics: 15s timer, +54.5km progress, altitude recovery, and 2-in
   assert.equal(s.altitudeFt, 30000);
   Core.nextQuestion(s);
 
-  // Three consecutive wrong -> 1st (20k), 2nd (10k critical), 3rd (0 ft crash)
+  // Two consecutive wrong -> 1st (15k), 2nd (0 ft crash)
   const q3 = Core.getCurrentQuestion(s);
-  Core.submitAnswer(s, q3.answer === 'A' ? 'B' : 'A');
+  const w3 = Core.submitAnswer(s, q3.answer === 'A' ? 'B' : 'A');
+  assert.equal(w3.crashed, false);
+  assert.equal(s.altitudeFt, 15000);
   Core.nextQuestion(s);
   const q4 = Core.getCurrentQuestion(s);
   const w4 = Core.submitAnswer(s, q4.answer === 'A' ? 'B' : 'A');
-  assert.equal(w4.critical, true);
-  Core.nextQuestion(s);
-  const q5 = Core.getCurrentQuestion(s);
-  const w5 = Core.submitAnswer(s, q5.answer === 'A' ? 'B' : 'A');
-  assert.equal(w5.crashed, true);
+  assert.equal(w4.crashed, true);
+  assert.equal(s.altitudeFt, 0);
   assert.equal(s.status, 'crashed');
 });
 

@@ -14,7 +14,7 @@
   const TOTAL_QUESTIONS = 10;
   const TOTAL_DISTANCE_KM = 545;
   const MAX_ALTITUDE_FT = 30000;
-  const ALTITUDE_STEP_FT = 10000;
+  const ALTITUDE_STEP_FT = 15000;
   const SAVE_KEY = 'rc_jet_set_go_save_v1';
 
   const ROUTE = {
@@ -160,7 +160,7 @@
     state.consecutiveMistakes += 1;
     state.wrongCount += 1;
     state.altitudeFt = Math.max(0, state.altitudeFt - ALTITUDE_STEP_FT);
-    const crashed = state.consecutiveMistakes >= 3 || state.altitudeFt <= 0;
+    const crashed = state.consecutiveMistakes >= 2 || state.altitudeFt <= 0;
     if (crashed) {
       state.altitudeFt = 0;
       state.status = 'crashed';
@@ -170,7 +170,7 @@
       correct: false,
       timedOut: false,
       mistakeStage: state.consecutiveMistakes,
-      critical: state.consecutiveMistakes === 2 && !crashed,
+      critical: state.consecutiveMistakes === 1 && !crashed,
       crashed,
       altitudeFt: state.altitudeFt,
       correctAnswer: q.answer,
