@@ -180,25 +180,60 @@
         if (!this.ctx) this.ctx = new AudioCtx();
         if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
         const now = this.ctx.currentTime;
-        const dur = 0.85;
-        const buf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * dur), this.ctx.sampleRate);
+
+        // 1. Sub-bass impact thump
+        const osc = this.ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(118, now);
+        osc.frequency.exponentialRampToValueAtTime(24, now + 0.85);
+        const subGain = this.ctx.createGain();
+        subGain.gain.setValueAtTime(0.85, now);
+        subGain.gain.exponentialRampToValueAtTime(0.008, now + 0.95);
+        osc.connect(subGain);
+        subGain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.96);
+
+        // 2. Deep explosion blast wave
+        const dur = 2.1;
+        const sampleLen = Math.floor(this.ctx.sampleRate * dur);
+        const buf = this.ctx.createBuffer(1, sampleLen, this.ctx.sampleRate);
         const data = buf.getChannelData(0);
         for (let i = 0; i < data.length; i++) {
-          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.24));
+          const t = i / this.ctx.sampleRate;
+          const attack = Math.min(1, t / 0.015);
+          const env = attack * (0.72 * Math.exp(-t / 0.42) + 0.28 * Math.exp(-t / 1.05));
+          data[i] = (Math.random() * 2 - 1) * env;
         }
         const noise = this.ctx.createBufferSource();
         noise.buffer = buf;
         const filter = this.ctx.createBiquadFilter();
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(260, now);
-        filter.frequency.exponentialRampToValueAtTime(42, now + dur);
+        filter.frequency.setValueAtTime(1150, now);
+        filter.frequency.exponentialRampToValueAtTime(280, now + 0.28);
+        filter.frequency.exponentialRampToValueAtTime(58, now + dur);
         const gain = this.ctx.createGain();
-        gain.gain.setValueAtTime(0.65, now);
+        gain.gain.setValueAtTime(0.9, now);
         gain.gain.exponentialRampToValueAtTime(0.01, now + dur);
         noise.connect(filter);
         filter.connect(gain);
         gain.connect(this.ctx.destination);
         noise.start(now);
+
+        // 3. Fire crackle & debris tail
+        const crackle = this.ctx.createBufferSource();
+        crackle.buffer = buf;
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1400, now);
+        bp.Q.setValueAtTime(1.1, now);
+        const cGain = this.ctx.createGain();
+        cGain.gain.setValueAtTime(0.32, now);
+        cGain.gain.exponentialRampToValueAtTime(0.005, now + 1.45);
+        crackle.connect(bp);
+        bp.connect(cGain);
+        cGain.connect(this.ctx.destination);
+        crackle.start(now);
       } catch (e) {}
     }
   }

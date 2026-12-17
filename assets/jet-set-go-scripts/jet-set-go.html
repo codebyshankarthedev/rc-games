@@ -10,7 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#082f6b">
   <title>Jet Set Go — Flight Quiz Adventure | RC Games</title>
-  <link rel="stylesheet" href="jet-set-go.css?v=27">
+  <link rel="stylesheet" href="jet-set-go.css?v=28">
 </head>
 <body>
   <!-- Portrait-Only Orientation Blocker -->
@@ -96,8 +96,9 @@
           <span class="wind-streak w7"></span>
         </div>
 
-        <!-- Descent Tension Vignette -->
+        <!-- Descent Tension Vignette & Crash Terrain Layer -->
         <div class="tension-vignette" id="tension-vignette" aria-hidden="true"></div>
+        <canvas class="crash-bg-canvas hidden" id="crash-bg-canvas" aria-hidden="true"></canvas>
 
         <!-- Top Journey Progress Bar (HYD -> VIZG) -->
         <div class="journey-wrap">
@@ -203,7 +204,7 @@
   </main>
 
   <script src="jet-set-go-core.js?v=16"></script>
-  <script src="jet-set-go-audio.js?v=16"></script>
-  <script src="jet-set-go.js?v=26"></script>
+  <script src="jet-set-go-audio.js?v=17"></script>
+  <script src="jet-set-go.js?v=27"></script>
 </body>
 </html>

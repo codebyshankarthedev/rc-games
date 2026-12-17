@@ -61,7 +61,9 @@
     altArrow: document.getElementById('alt-arrow'),
     planeStage: document.getElementById('plane-stage'),
     planeTurbulence: document.getElementById('plane-turbulence'),
+    jetSprite: document.getElementById('jet-sprite'),
     gameFrame: document.getElementById('game-frame'),
+    crashBgCanvas: document.getElementById('crash-bg-canvas'),
     crashCanvas: document.getElementById('crash-fx-canvas'),
     kmFloat: document.getElementById('km-float'),
     statusBadgeImg: document.getElementById('status-badge-img'),
@@ -221,17 +223,104 @@
       cancelAnimationFrame(crashRafId);
       crashRafId = 0;
     }
-    if (els.gameFrame) els.gameFrame.classList.remove('is-impact-shake');
+    if (els.gameFrame) els.gameFrame.classList.remove('is-impact-shake', 'is-crashing');
+    if (els.crashBgCanvas) {
+      const bgCtx = els.crashBgCanvas.getContext('2d');
+      if (bgCtx) bgCtx.clearRect(0, 0, els.crashBgCanvas.width, els.crashBgCanvas.height);
+      els.crashBgCanvas.classList.add('hidden');
+    }
     if (els.crashCanvas) {
       const ctx = els.crashCanvas.getContext('2d');
       if (ctx) ctx.clearRect(0, 0, els.crashCanvas.width, els.crashCanvas.height);
       els.crashCanvas.classList.add('hidden');
     }
     if (els.planeStage) {
-      els.planeStage.classList.remove('crash-physics', 'crash');
+      els.planeStage.classList.remove('crash-physics', 'crash-wrecked', 'crash');
       els.planeStage.style.left = '';
       els.planeStage.style.transform = '';
       els.planeStage.style.opacity = '';
+    }
+  }
+
+  function drawCrashTerrain(ctx, w, h, revealT, crater) {
+    ctx.clearRect(0, 0, w, h);
+    if (revealT <= 0) return;
+    const ease = 1 - Math.pow(1 - Math.min(1, revealT), 3);
+    const shiftY = (1 - ease) * h * 0.34;
+
+    // Atmospheric twilight-smoke sky gradient matching the crash landscape mood
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.85);
+    skyGrad.addColorStop(0, `rgba(6, 22, 54, ${(0.52 * ease).toFixed(3)})`);
+    skyGrad.addColorStop(0.58, `rgba(14, 46, 88, ${(0.64 * ease).toFixed(3)})`);
+    skyGrad.addColorStop(1, `rgba(38, 78, 92, ${(0.82 * ease).toFixed(3)})`);
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Distant blue-slate mountain ridge
+    const mY = h * 0.68 + shiftY;
+    ctx.fillStyle = '#18365c';
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    ctx.lineTo(0, mY + h * 0.03);
+    ctx.quadraticCurveTo(w * 0.22, mY - h * 0.04, w * 0.45, mY + h * 0.015);
+    ctx.quadraticCurveTo(w * 0.72, mY - h * 0.055, w, mY + h * 0.01);
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Mid rolling dark-green hills
+    const hillY = h * 0.745 + shiftY;
+    const hillGrad = ctx.createLinearGradient(0, hillY - 12, 0, h);
+    hillGrad.addColorStop(0, '#2f6f1f');
+    hillGrad.addColorStop(1, '#1d4912');
+    ctx.fillStyle = hillGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    ctx.lineTo(0, hillY + h * 0.015);
+    ctx.bezierCurveTo(w * 0.3, hillY - h * 0.035, w * 0.62, hillY + h * 0.025, w, hillY - h * 0.02);
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Foreground grassy meadow ground
+    const landY = h * 0.815 + shiftY;
+    const landGrad = ctx.createLinearGradient(0, landY, 0, h);
+    landGrad.addColorStop(0, '#4d9222');
+    landGrad.addColorStop(0.35, '#3b7719');
+    landGrad.addColorStop(1, '#244d0e');
+    ctx.fillStyle = landGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    ctx.lineTo(0, landY + h * 0.012);
+    ctx.quadraticCurveTo(w * 0.35, landY - h * 0.018, w * 0.72, landY + h * 0.008);
+    ctx.quadraticCurveTo(w * 0.88, landY + h * 0.018, w, landY);
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle sunlit grass highlight strip along ridge
+    ctx.strokeStyle = 'rgba(132, 204, 22, 0.28)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, landY + h * 0.012);
+    ctx.quadraticCurveTo(w * 0.35, landY - h * 0.018, w * 0.72, landY + h * 0.008);
+    ctx.quadraticCurveTo(w * 0.88, landY + h * 0.018, w, landY);
+    ctx.stroke();
+
+    // Ground scorch crater shadow behind aircraft once impacted
+    if (crater && crater.active) {
+      const scorch = ctx.createRadialGradient(crater.x, crater.y, 4, crater.x, crater.y, crater.r);
+      scorch.addColorStop(0, `rgba(18, 12, 8, ${Math.min(0.92, crater.alpha)})`);
+      scorch.addColorStop(0.55, `rgba(54, 34, 18, ${(crater.alpha * 0.75).toFixed(3)})`);
+      scorch.addColorStop(1, 'rgba(42, 28, 14, 0)');
+      ctx.save();
+      ctx.translate(crater.x, crater.y);
+      ctx.scale(1.45, 0.34);
+      ctx.fillStyle = scorch;
+      ctx.beginPath();
+      ctx.arc(0, 0, crater.r / 1.45, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     }
   }
 
@@ -239,7 +328,7 @@
     stopCrashSequence();
     AudioMgr.playSfx('crash');
     turboBoost = 0;
-    descendFactor = 1.65;
+    descendFactor = 2.4;
     clearFlightMotionClasses();
     if (speedLinesLayer) speedLinesLayer.classList.add('is-descending');
     if (tensionVignette) tensionVignette.classList.add('is-crit-tense');
@@ -249,15 +338,17 @@
     showInlineStatus(POPUPS.critical);
 
     const canvas = els.crashCanvas;
+    const bgCanvas = els.crashBgCanvas;
     const frame = els.gameFrame;
     if (!canvas || !frame) {
       const rem = Math.max(0, Core.TOTAL_DISTANCE_KM - session.distanceKm);
       outcomeTimeout = setTimeout(() => {
         showOutcomePopup('failed', [`${session.distanceKm} km`, `${rem} km`, `${session.correctCount} / 10`], 'retry');
-      }, 1200);
+      }, 1500);
       return;
     }
 
+    frame.classList.add('is-crashing');
     const rect = frame.getBoundingClientRect();
     const w = Math.max(320, Math.round(rect.width));
     const h = Math.max(560, Math.round(rect.height));
@@ -266,88 +357,222 @@
     canvas.classList.remove('hidden');
     const ctx = canvas.getContext('2d');
 
+    let bgCtx = null;
+    if (bgCanvas) {
+      bgCanvas.width = w;
+      bgCanvas.height = h;
+      bgCanvas.classList.remove('hidden');
+      bgCtx = bgCanvas.getContext('2d');
+    }
+
+    const spriteW = 0.88 * w;
+    const spriteAspect = (els.jetSprite && els.jetSprite.naturalWidth)
+      ? (els.jetSprite.naturalHeight / els.jetSprite.naturalWidth)
+      : 0.34;
+    const spriteH = spriteW * spriteAspect;
+    const groundY = 0.848 * h;
+
+    const getWorldPoints = (xPct, yPct, angleDeg, scaleVal) => {
+      const cx = (xPct / 100) * w;
+      const cy = (yPct / 100) * h;
+      const rad = (angleDeg * Math.PI) / 180;
+      const cosA = Math.cos(rad);
+      const sinA = Math.sin(rad);
+      const noseLX = 0.44 * spriteW;
+      const noseLY = 0.06 * spriteH;
+      const engLX = 0.06 * spriteW;
+      const engLY = 0.21 * spriteH;
+      return {
+        noseX: cx + scaleVal * (noseLX * cosA - noseLY * sinA),
+        noseY: cy + scaleVal * (noseLX * sinA + noseLY * cosA),
+        engX: cx + scaleVal * (engLX * cosA - engLY * sinA),
+        engY: cy + scaleVal * (engLX * sinA + engLY * cosA)
+      };
+    };
+
     const startY = parseFloat(els.planeStage.style.top) || 33.5;
+    const startAlt = session ? Math.max(5000, session.altitudeFt || 15000) : 15000;
     const phys = {
       xPct: 39.5,
       yPct: startY,
-      vx: 14,
-      vy: 14,
-      gravity: 96,
-      angle: 14,
+      vx: 11,
+      vy: 9,
+      gravity: 54,
+      angle: 22,
+      targetAngle: 56,
       scale: 0.96,
       opacity: 1,
+      elapsed: 0,
+      trailAcc: 0,
+      smokeAcc: 0,
       impacted: false,
       impactAt: 0,
+      impactX: w * 0.58,
+      impactY: groundY,
+      cookOffDone: false,
       popupShown: false,
-      shockR: 0,
-      shockAlpha: 0
+      flashAlpha: 0,
+      craterHeat: 0
     };
-    const particles = [];
+    const crater = { active: false, x: 0, y: groundY, r: 78, alpha: 0 };
+    const shockwaves = [];
+    const dirt = [];
+    const fireballs = [];
+    const sparks = [];
+    const smoke = [];
 
     els.planeStage.classList.add('crash-physics');
-    const spawnTrail = (px, py) => {
-      for (let i = 0; i < 2; i++) {
-        particles.push({
-          kind: Math.random() < 0.35 ? 'spark' : 'smoke',
-          x: px + (Math.random() - 0.5) * 14,
-          y: py + (Math.random() - 0.5) * 12,
-          vx: -30 - Math.random() * 65,
-          vy: -35 - Math.random() * 50,
-          r: Math.random() * 9 + 6,
-          grow: 16,
+
+    const emitDiveTrail = (ex, ey, vxPx, vyPx) => {
+      // Dark oily engine smoke plume trailing behind diving jet
+      smoke.push({
+        x: ex + (Math.random() - 0.5) * 8,
+        y: ey + (Math.random() - 0.5) * 8,
+        vx: -vxPx * 0.25 + (Math.random() - 0.5) * 28,
+        vy: -vyPx * 0.22 - 18 - Math.random() * 26,
+        r: 9 + Math.random() * 9,
+        grow: 22 + Math.random() * 14,
+        life: 0,
+        maxLife: 0.85 + Math.random() * 0.45,
+        shade: 34 + Math.floor(Math.random() * 22),
+        alphaScale: 0.52,
+        wobbleSeed: Math.random() * 6.28,
+        lit: true
+      });
+      // Sputtering engine fire licks
+      if (Math.random() < 0.72) {
+        fireballs.push({
+          x: ex + (Math.random() - 0.5) * 6,
+          y: ey + (Math.random() - 0.5) * 6,
+          vx: -vxPx * 0.2 + (Math.random() - 0.5) * 20,
+          vy: -vyPx * 0.2 - 8,
+          r: 6 + Math.random() * 7,
+          grow: 10,
+          buoyancy: -25,
           life: 0,
-          maxLife: 0.55 + Math.random() * 0.35,
-          g: 15
+          maxLife: 0.22 + Math.random() * 0.14,
+          seed: Math.random() * 6.28
         });
       }
     };
-    const spawnExplosion = (ix, iy) => {
-      phys.shockR = 12;
-      phys.shockAlpha = 1;
-      for (let i = 0; i < 20; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const spd = 25 + Math.random() * 145;
-        particles.push({
-          kind: 'fire',
-          x: ix + (Math.random() - 0.5) * 26,
-          y: iy + (Math.random() - 0.5) * 16,
-          vx: Math.cos(ang) * spd * 0.9,
-          vy: Math.sin(ang) * spd * 0.7 - 55,
-          r: 16 + Math.random() * 24,
-          grow: 38,
+
+    const spawnFireBurst = (ix, iy, count, speedScale, sizeScale, delayVy) => {
+      for (let i = 0; i < count; i++) {
+        const spread = -Math.PI + Math.random() * Math.PI;
+        const spd = (24 + Math.random() * 145) * speedScale;
+        fireballs.push({
+          x: ix + (Math.random() - 0.5) * 34 * sizeScale,
+          y: iy - 4 - Math.random() * 14,
+          vx: Math.cos(spread) * spd * 0.85,
+          vy: Math.sin(spread) * spd * 0.78 - (52 + Math.random() * 70) * delayVy,
+          r: (14 + Math.random() * 20) * sizeScale,
+          grow: 32 * sizeScale,
+          buoyancy: -120 - Math.random() * 70,
           life: 0,
-          maxLife: 0.55 + Math.random() * 0.4,
-          g: -38
+          maxLife: 0.52 + Math.random() * 0.48,
+          seed: Math.random() * 6.28
         });
       }
-      for (let i = 0; i < 30; i++) {
-        const ang = -Math.PI + Math.random() * Math.PI;
-        const spd = 90 + Math.random() * 240;
-        particles.push({
-          kind: 'spark',
-          x: ix + (Math.random() - 0.5) * 20,
-          y: iy,
+    };
+
+    const spawnGroundExplosion = (ix, iy) => {
+      phys.impactX = ix;
+      phys.impactY = iy;
+      phys.flashAlpha = 1;
+      phys.craterHeat = 1;
+      crater.active = true;
+      crater.x = ix;
+      crater.y = iy;
+      crater.r = w * 0.22;
+      crater.alpha = 0.95;
+
+      // Ground-hugging dust & supersonic air wave
+      shockwaves.push({
+        kind: 'ground',
+        x: ix,
+        y: iy + 3,
+        rx: 18,
+        speed: w * 1.45,
+        life: 0,
+        maxLife: 0.58
+      });
+      shockwaves.push({
+        kind: 'air',
+        x: ix,
+        y: iy - 8,
+        rx: 16,
+        speed: w * 1.85,
+        life: 0,
+        maxLife: 0.44
+      });
+
+      // Ejected brown dirt clods & dark soil fragments from the crater
+      for (let i = 0; i < 38; i++) {
+        const ang = -Math.PI * (0.12 + Math.random() * 0.76);
+        const spd = 110 + Math.random() * 340;
+        const pts = [];
+        const baseR = 3 + Math.random() * 6.5;
+        const sides = 5;
+        for (let k = 0; k < sides; k++) {
+          const a = (k / sides) * Math.PI * 2;
+          const rr = baseR * (0.65 + Math.random() * 0.55);
+          pts.push([Math.cos(a) * rr, Math.sin(a) * rr]);
+        }
+        dirt.push({
+          x: ix + (Math.random() - 0.5) * 34,
+          y: iy + (Math.random() - 0.5) * 8,
           vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd - 60,
-          r: 2.5 + Math.random() * 4,
-          grow: -2,
+          vy: Math.sin(ang) * spd - 50,
+          g: 780,
+          rot: Math.random() * 6.28,
+          vRot: (Math.random() - 0.5) * 14,
+          pts,
+          color: Math.random() < 0.7 ? '#4a2c14' : (Math.random() < 0.5 ? '#2d1a0b' : '#475569'),
           life: 0,
-          maxLife: 0.6 + Math.random() * 0.5,
-          g: 320
+          maxLife: 1.15 + Math.random() * 0.65
         });
       }
-      for (let i = 0; i < 22; i++) {
-        particles.push({
-          kind: 'smoke',
-          x: ix + (Math.random() - 0.5) * 44,
-          y: iy + (Math.random() - 0.5) * 16,
-          vx: (Math.random() - 0.5) * 65,
-          vy: -45 - Math.random() * 95,
-          r: 18 + Math.random() * 24,
-          grow: 26,
+
+      // Primary fireball burst
+      spawnFireBurst(ix, iy, 28, 1.0, 1.0, 1.0);
+
+      // Luminous velocity-streaked sparks & burning embers
+      for (let i = 0; i < 56; i++) {
+        const ang = -Math.PI * (0.06 + Math.random() * 0.88);
+        const spd = 150 + Math.random() * 440;
+        const sx = ix + (Math.random() - 0.5) * 26;
+        const sy = iy - 2;
+        sparks.push({
+          x: sx,
+          y: sy,
+          px: sx,
+          py: sy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 40,
+          g: 640,
+          w: 1.6 + Math.random() * 2.4,
           life: 0,
-          maxLife: 1.0 + Math.random() * 0.6,
-          g: -22
+          maxLife: 0.65 + Math.random() * 0.85
+        });
+      }
+
+      // Initial heavy billowing soot & dust clouds
+      for (let i = 0; i < 24; i++) {
+        const ang = -Math.PI * (0.1 + Math.random() * 0.8);
+        const spd = 30 + Math.random() * 145;
+        smoke.push({
+          x: ix + (Math.random() - 0.5) * 46,
+          y: iy - 4 - Math.random() * 16,
+          vx: Math.cos(ang) * spd * 0.85 - 8,
+          vy: Math.sin(ang) * spd * 0.75 - 45 - Math.random() * 55,
+          r: 20 + Math.random() * 24,
+          grow: 24 + Math.random() * 18,
+          life: 0,
+          maxLife: 1.65 + Math.random() * 0.95,
+          shade: 26 + Math.floor(Math.random() * 26),
+          alphaScale: 0.72,
+          wobbleSeed: Math.random() * 6.28,
+          lit: true
         });
       }
     };
@@ -360,97 +585,335 @@
       }
       const dt = prevTs ? Math.min(0.04, (ts - prevTs) / 1000) : 0.016;
       prevTs = ts;
+      phys.elapsed += dt;
+
+      // Render rising green terrain behind plane
+      const revealT = Math.min(1, phys.elapsed / 0.72);
+      if (bgCtx) {
+        drawCrashTerrain(bgCtx, w, h, revealT, crater);
+      }
 
       if (!phys.impacted) {
         phys.vy += phys.gravity * dt;
+        phys.vx *= (1 - 0.35 * dt);
         phys.xPct += phys.vx * dt;
         phys.yPct += phys.vy * dt;
-        phys.angle = Math.min(68, phys.angle + 115 * dt);
-        phys.scale = Math.max(0.86, phys.scale - 0.14 * dt);
+        phys.angle += (phys.targetAngle - phys.angle) * Math.min(1, dt * 3.1);
+        phys.scale = Math.max(0.84, phys.scale - 0.1 * dt);
 
+        const wobble = Math.sin(phys.elapsed * 18) * 1.9;
         els.planeStage.style.left = `${phys.xPct.toFixed(2)}%`;
         els.planeStage.style.top = `${phys.yPct.toFixed(2)}%`;
-        els.planeStage.style.transform = `translate(-50%, -50%) rotate(${phys.angle.toFixed(1)}deg) scale(${phys.scale.toFixed(3)})`;
+        els.planeStage.style.transform = `translate(-50%, -50%) rotate(${(phys.angle + wobble).toFixed(1)}deg) scale(${phys.scale.toFixed(3)})`;
 
-        const tailX = (phys.xPct - 14) / 100 * w;
-        const tailY = (phys.yPct - 4) / 100 * h;
-        spawnTrail(tailX, tailY);
+        const pts = getWorldPoints(phys.xPct, phys.yPct, phys.angle + wobble, phys.scale);
+        const distRatio = Math.max(0, Math.min(1, (groundY - pts.noseY) / Math.max(60, groundY - (startY / 100) * h)));
+        if (els.hudAlt) {
+          const liveAlt = Math.max(0, Math.round((startAlt * distRatio) / 100) * 100);
+          els.hudAlt.textContent = `${liveAlt.toLocaleString()} ft`;
+          els.hudAlt.classList.add('is-crit');
+        }
+        if (els.altArrow) {
+          const arrowTop = 89 - distRatio * 20;
+          els.altArrow.style.top = `${arrowTop.toFixed(1)}%`;
+          els.altArrow.classList.add('is-crit');
+        }
 
-        if (phys.yPct >= 54.0) {
+        phys.trailAcc += dt;
+        while (phys.trailAcc >= 0.022) {
+          phys.trailAcc -= 0.022;
+          emitDiveTrail(pts.engX, pts.engY, (phys.vx / 100) * w, (phys.vy / 100) * h);
+        }
+
+        if (pts.noseY >= groundY) {
           phys.impacted = true;
           phys.impactAt = ts;
+          descendFactor = 0;
+          if (speedLinesLayer) speedLinesLayer.classList.remove('is-descending', 'is-wait-descend');
+          if (els.planeTurbulence) els.planeTurbulence.classList.remove('is-turbulent', 'is-tremor');
+          els.planeStage.classList.add('crash-wrecked');
+          // Settle plane nose cleanly embedded into the dirt crater
+          phys.angle = 29;
+          els.planeStage.style.transform = `translate(-50%, -50%) rotate(29deg) scale(${phys.scale.toFixed(3)})`;
+          if (els.hudAlt) els.hudAlt.textContent = '0 ft';
+          if (els.altArrow) els.altArrow.style.top = '89%';
+
           AudioMgr.playExplosion();
           frame.classList.add('is-impact-shake');
-          spawnExplosion((phys.xPct + 8) / 100 * w, 0.56 * h);
+          spawnGroundExplosion(pts.noseX, groundY);
         }
       } else {
-        phys.opacity = Math.max(0, phys.opacity - dt * 5.5);
-        els.planeStage.style.opacity = phys.opacity.toFixed(2);
-        phys.yPct += 10 * dt;
-        els.planeStage.style.top = `${phys.yPct.toFixed(2)}%`;
+        const sinceImpact = (ts - phys.impactAt) / 1000;
+        phys.craterHeat = Math.max(0, 1 - sinceImpact / 1.7);
+
+        // Secondary fuel-tank cook-off eruption ~170ms after impact
+        if (!phys.cookOffDone && sinceImpact >= 0.17) {
+          phys.cookOffDone = true;
+          spawnFireBurst(phys.impactX, phys.impactY - 6, 18, 0.85, 0.9, 1.3);
+        }
+
+        // Continuous burning crater flames + billowing smoke column
+        if (sinceImpact < 1.65) {
+          phys.smokeAcc += dt;
+          while (phys.smokeAcc >= 0.045) {
+            phys.smokeAcc -= 0.045;
+            smoke.push({
+              x: phys.impactX + (Math.random() - 0.5) * 32,
+              y: phys.impactY - 6,
+              vx: -10 + (Math.random() - 0.5) * 26,
+              vy: -78 - Math.random() * 58,
+              r: 14 + Math.random() * 14,
+              grow: 22 + Math.random() * 14,
+              life: 0,
+              maxLife: 1.5 + Math.random() * 0.7,
+              shade: 28 + Math.floor(Math.random() * 24),
+              alphaScale: 0.65,
+              wobbleSeed: Math.random() * 6.28,
+              lit: true
+            });
+            if (sinceImpact < 1.25 && Math.random() < 0.75) {
+              fireballs.push({
+                x: phys.impactX + (Math.random() - 0.5) * 26,
+                y: phys.impactY - 4,
+                vx: (Math.random() - 0.5) * 28,
+                vy: -40 - Math.random() * 55,
+                r: 10 + Math.random() * 12,
+                grow: 14,
+                buoyancy: -85,
+                life: 0,
+                maxLife: 0.34 + Math.random() * 0.25,
+                seed: Math.random() * 6.28
+              });
+            }
+          }
+        }
+
+        // Gently sink/obscure the grounded plane only as smoke fills & before popup fades in
+        if (sinceImpact > 1.25) {
+          phys.opacity = Math.max(0, 1 - (sinceImpact - 1.25) / 0.85);
+          els.planeStage.style.opacity = phys.opacity.toFixed(2);
+        }
       }
 
       ctx.clearRect(0, 0, w, h);
-      if (phys.shockAlpha > 0) {
-        phys.shockR += 480 * dt;
-        phys.shockAlpha = Math.max(0, phys.shockAlpha - dt * 2.1);
-        const sx = (phys.xPct + 8) / 100 * w;
-        const sy = 0.56 * h;
-        const grad = ctx.createRadialGradient(sx, sy, 2, sx, sy, phys.shockR * 0.65);
-        grad.addColorStop(0, `rgba(255, 251, 235, ${phys.shockAlpha * 0.9})`);
-        grad.addColorStop(0.4, `rgba(251, 146, 60, ${phys.shockAlpha * 0.55})`);
-        grad.addColorStop(1, 'rgba(239, 68, 68, 0)');
-        ctx.fillStyle = grad;
+
+      // 1. Expanding ground dust ring & atmospheric shockwave
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.life += dt;
+        if (sw.life >= sw.maxLife) {
+          shockwaves.splice(i, 1);
+          continue;
+        }
+        const t = sw.life / sw.maxLife;
+        const alpha = (1 - t) * (1 - t);
+        sw.rx += sw.speed * (1 - t * 0.55) * dt;
+        ctx.save();
+        ctx.translate(sw.x, sw.y);
+        if (sw.kind === 'ground') {
+          ctx.scale(1, 0.24);
+          ctx.strokeStyle = `rgba(214, 185, 140, ${(alpha * 0.65).toFixed(3)})`;
+          ctx.lineWidth = Math.max(2, 22 * (1 - t));
+          ctx.beginPath();
+          ctx.arc(0, 0, sw.rx, 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          ctx.scale(1, 0.85);
+          ctx.strokeStyle = `rgba(255, 245, 220, ${(alpha * 0.42).toFixed(3)})`;
+          ctx.lineWidth = Math.max(1, 6 * (1 - t));
+          ctx.beginPath();
+          ctx.arc(0, 0, sw.rx, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 2. Ballistic dirt clods & rock debris bouncing off ground
+      for (let i = dirt.length - 1; i >= 0; i--) {
+        const d = dirt[i];
+        d.life += dt;
+        if (d.life >= d.maxLife) {
+          dirt.splice(i, 1);
+          continue;
+        }
+        d.vy += d.g * dt;
+        d.vx *= 0.992;
+        d.x += d.vx * dt;
+        d.y += d.vy * dt;
+        d.rot += d.vRot * dt;
+        if (d.y > groundY + 4) {
+          d.y = groundY + 4;
+          d.vy *= -0.22;
+          d.vx *= 0.55;
+          d.vRot *= 0.4;
+        }
+        const a = d.life > d.maxLife * 0.7 ? 1 - (d.life - d.maxLife * 0.7) / (d.maxLife * 0.3) : 1;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, a);
+        ctx.translate(d.x, d.y);
+        ctx.rotate(d.rot);
+        ctx.fillStyle = d.color;
         ctx.beginPath();
-        ctx.arc(sx, sy, phys.shockR * 0.65, 0, Math.PI * 2);
+        d.pts.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt[0], pt[1]);
+          else ctx.lineTo(pt[0], pt[1]);
+        });
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 3. Torn dirt crater lip in front of impacted nose
+      if (crater.active) {
+        ctx.save();
+        ctx.globalAlpha = 0.92;
+        ctx.fillStyle = '#4a2e16';
+        for (let k = -4; k <= 4; k++) {
+          const mx = phys.impactX + k * 11;
+          const mh = 7 + (4 - Math.abs(k)) * 1.8;
+          ctx.beginPath();
+          ctx.ellipse(mx, groundY + 3, 10, mh, 0, Math.PI, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 4. Volumetric billowing charcoal smoke (with warm orange under-lighting from ground fire)
+      for (let i = smoke.length - 1; i >= 0; i--) {
+        const s = smoke[i];
+        s.life += dt;
+        if (s.life >= s.maxLife) {
+          smoke.splice(i, 1);
+          continue;
+        }
+        const t = s.life / s.maxLife;
+        s.vx += Math.sin(phys.elapsed * 3.5 + s.wobbleSeed) * 18 * dt;
+        s.vx *= 0.985;
+        s.vy -= 14 * dt;
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        const rad = s.r + s.grow * s.life;
+        const alpha = Math.min(1, s.life * 6) * (1 - Math.pow(t, 1.35)) * s.alphaScale;
+        if (alpha <= 0.01) continue;
+
+        const sg = ctx.createRadialGradient(s.x - rad * 0.15, s.y - rad * 0.2, rad * 0.12, s.x, s.y, rad);
+        sg.addColorStop(0, `rgba(${s.shade}, ${s.shade + 2}, ${s.shade + 6}, ${alpha.toFixed(3)})`);
+        sg.addColorStop(0.55, `rgba(${s.shade + 12}, ${s.shade + 14}, ${s.shade + 18}, ${(alpha * 0.72).toFixed(3)})`);
+        sg.addColorStop(1, 'rgba(30, 34, 42, 0)');
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, rad, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.strokeStyle = `rgba(254, 215, 170, ${phys.shockAlpha * 0.75})`;
-        ctx.lineWidth = Math.max(1.5, 6 * phys.shockAlpha);
+        // Warm fire under-glow on lower smoke clouds while crater burns
+        if (s.lit && phys.craterHeat > 0.08 && s.y > groundY - h * 0.28) {
+          const distFade = Math.max(0, 1 - (groundY - s.y) / (h * 0.28));
+          const ugAlpha = alpha * phys.craterHeat * distFade * 0.65;
+          if (ugAlpha > 0.015) {
+            const ug = ctx.createRadialGradient(s.x, s.y + rad * 0.35, 1, s.x, s.y + rad * 0.25, rad * 0.8);
+            ug.addColorStop(0, `rgba(251, 146, 60, ${ugAlpha.toFixed(3)})`);
+            ug.addColorStop(1, 'rgba(234, 88, 12, 0)');
+            ctx.fillStyle = ug;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, rad, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      // 5. Additive thermal blast, fireballs & burning velocity-streaked sparks
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+
+      if (phys.flashAlpha > 0) {
+        phys.flashAlpha = Math.max(0, phys.flashAlpha - dt * 5.8);
+        const fg = ctx.createRadialGradient(phys.impactX, phys.impactY - 10, 4, phys.impactX, phys.impactY - 10, w * 0.62);
+        fg.addColorStop(0, `rgba(255, 253, 240, ${(phys.flashAlpha * 0.95).toFixed(3)})`);
+        fg.addColorStop(0.28, `rgba(254, 215, 102, ${(phys.flashAlpha * 0.62).toFixed(3)})`);
+        fg.addColorStop(0.65, `rgba(249, 115, 22, ${(phys.flashAlpha * 0.26).toFixed(3)})`);
+        fg.addColorStop(1, 'rgba(239, 68, 68, 0)');
+        ctx.fillStyle = fg;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      for (let i = fireballs.length - 1; i >= 0; i--) {
+        const f = fireballs[i];
+        f.life += dt;
+        if (f.life >= f.maxLife) {
+          fireballs.splice(i, 1);
+          continue;
+        }
+        const t = f.life / f.maxLife;
+        f.vx += Math.sin(phys.elapsed * 11 + f.seed) * 32 * dt;
+        f.vx *= 0.96;
+        f.vy += f.buoyancy * dt;
+        f.vy *= 0.975;
+        f.x += f.vx * dt;
+        f.y += f.vy * dt;
+        const rad = Math.max(2, f.r + f.grow * f.life);
+        const heat = 1 - t;
+        const alpha = Math.pow(heat, 0.75);
+
+        const fg = ctx.createRadialGradient(f.x, f.y, rad * 0.08, f.x, f.y, rad);
+        if (heat > 0.6) {
+          fg.addColorStop(0, `rgba(255, 252, 232, ${(alpha * 0.95).toFixed(3)})`);
+          fg.addColorStop(0.35, `rgba(253, 186, 56, ${(alpha * 0.85).toFixed(3)})`);
+          fg.addColorStop(0.72, `rgba(239, 68, 28, ${(alpha * 0.5).toFixed(3)})`);
+        } else {
+          fg.addColorStop(0, `rgba(251, 146, 60, ${(alpha * 0.8).toFixed(3)})`);
+          fg.addColorStop(0.45, `rgba(220, 58, 18, ${(alpha * 0.55).toFixed(3)})`);
+          fg.addColorStop(0.8, `rgba(127, 29, 29, ${(alpha * 0.2).toFixed(3)})`);
+        }
+        fg.addColorStop(1, 'rgba(127, 29, 29, 0)');
+        ctx.fillStyle = fg;
         ctx.beginPath();
-        ctx.arc(sx, sy, phys.shockR, 0, Math.PI * 2);
+        ctx.arc(f.x, f.y, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i];
+        sp.life += dt;
+        if (sp.life >= sp.maxLife) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        sp.px = sp.x;
+        sp.py = sp.y;
+        sp.vy += sp.g * dt;
+        sp.vx *= 0.985;
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        if (sp.y >= groundY + 2) {
+          sp.y = groundY + 2;
+          sp.vy *= -0.35;
+          sp.vx *= 0.68;
+        }
+        const alpha = 1 - sp.life / sp.maxLife;
+        ctx.strokeStyle = alpha > 0.5
+          ? `rgba(254, 240, 138, ${alpha.toFixed(3)})`
+          : `rgba(249, 115, 22, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = sp.w * (0.4 + 0.6 * alpha);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(sp.px, sp.py);
+        ctx.lineTo(sp.x, sp.y);
         ctx.stroke();
       }
 
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.life += dt;
-        if (p.life >= p.maxLife) {
-          particles.splice(i, 1);
-          continue;
-        }
-        const t = p.life / p.maxLife;
-        p.vy += p.g * dt;
-        p.vx *= 0.985;
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        const rad = Math.max(1, p.r + p.grow * p.life);
-        const alpha = 1 - t;
+      ctx.restore();
 
-        if (p.kind === 'fire') {
-          const g = ctx.createRadialGradient(p.x, p.y, rad * 0.1, p.x, p.y, rad);
-          g.addColorStop(0, `rgba(254, 249, 195, ${alpha})`);
-          g.addColorStop(0.45, `rgba(249, 115, 22, ${alpha * 0.9})`);
-          g.addColorStop(1, `rgba(185, 28, 28, 0)`);
-          ctx.fillStyle = g;
-        } else if (p.kind === 'spark') {
-          ctx.fillStyle = `rgba(253, 224, 71, ${alpha})`;
-        } else {
-          ctx.fillStyle = `rgba(51, 65, 85, ${alpha * 0.58})`;
-        }
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      if (phys.impacted && !phys.popupShown && ts - phys.impactAt >= 1050) {
+      if (phys.impacted && !phys.popupShown && ts - phys.impactAt >= 2050) {
         phys.popupShown = true;
         const rem = Math.max(0, Core.TOTAL_DISTANCE_KM - session.distanceKm);
         showOutcomePopup('failed', [`${session.distanceKm} km`, `${rem} km`, `${session.correctCount} / 10`], 'retry');
       }
 
-      if (phys.popupShown && particles.length === 0 && phys.shockAlpha <= 0) {
-        stopCrashSequence();
+      if (phys.popupShown && smoke.length === 0 && fireballs.length === 0 && sparks.length === 0 && dirt.length === 0) {
+        if (crashRafId) {
+          cancelAnimationFrame(crashRafId);
+          crashRafId = 0;
+        }
         return;
       }
       crashRafId = requestAnimationFrame(step);
@@ -769,9 +1232,10 @@
     const correctCount = session ? session.correctCount : 0;
     if (turboBoost > 0) turboBoost = Math.max(0, turboBoost - dt * 2.8);
     const isClimbing = els.planeStage && els.planeStage.classList.contains('climb');
-    const cruiseMult = 1 + correctCount * 1.15 + turboBoost;
-    const descendBoost = descendFactor > 0 ? (descendFactor >= 1 ? 2.4 : 1.35) : 0;
-    const targetMult = descendFactor > 0 ? Math.max(cruiseMult, 1.4) + descendBoost : cruiseMult;
+    const isWrecked = els.planeStage && els.planeStage.classList.contains('crash-wrecked');
+    const cruiseMult = isWrecked ? 0.28 : 1 + correctCount * 1.15 + turboBoost;
+    const descendBoost = !isWrecked && descendFactor > 0 ? (descendFactor >= 1 ? 2.4 : 1.35) : 0;
+    const targetMult = !isWrecked && descendFactor > 0 ? Math.max(cruiseMult, 1.4) + descendBoost : cruiseMult;
     visualSpeedMult += (targetMult - visualSpeedMult) * Math.min(1, dt * 6);
 
     cloudStates.forEach((c, idx) => {
