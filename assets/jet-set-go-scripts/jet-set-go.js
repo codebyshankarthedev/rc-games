@@ -61,6 +61,8 @@
     altArrow: document.getElementById('alt-arrow'),
     planeStage: document.getElementById('plane-stage'),
     planeTurbulence: document.getElementById('plane-turbulence'),
+    gameFrame: document.getElementById('game-frame'),
+    crashCanvas: document.getElementById('crash-fx-canvas'),
     kmFloat: document.getElementById('km-float'),
     statusBadgeImg: document.getElementById('status-badge-img'),
     suspenseOverlay: document.getElementById('suspense-overlay'),
@@ -126,6 +128,7 @@
   let takeoffFallbackTimer = 0;
   let takeoffFadeTimer = 0;
   let suspenseTimers = [];
+  let crashRafId = 0;
 
   AudioMgr.setMuted(!!saveData.muted);
   els.btnMute.textContent = AudioMgr.muted ? '🔇' : '🔊';
@@ -190,7 +193,7 @@
     els.altArrow.style.top = `${arrowTop.toFixed(1)}%`;
     els.altArrow.classList.toggle('is-warn', isWarn);
     els.altArrow.classList.toggle('is-crit', isCrit);
-    if (!els.planeStage.classList.contains('reset-cruise')) {
+    if (!els.planeStage.classList.contains('reset-cruise') && !els.planeStage.classList.contains('crash-physics')) {
       let stageTop = 31.5 + (1 - altNorm) * 9.0;
       if (els.planeStage.classList.contains('crash')) {
         stageTop = 53.0;
@@ -213,6 +216,248 @@
     if (els.planeTurbulence) els.planeTurbulence.classList.remove('is-tremor', 'is-turbulent');
   }
 
+  function stopCrashSequence() {
+    if (crashRafId) {
+      cancelAnimationFrame(crashRafId);
+      crashRafId = 0;
+    }
+    if (els.gameFrame) els.gameFrame.classList.remove('is-impact-shake');
+    if (els.crashCanvas) {
+      const ctx = els.crashCanvas.getContext('2d');
+      if (ctx) ctx.clearRect(0, 0, els.crashCanvas.width, els.crashCanvas.height);
+      els.crashCanvas.classList.add('hidden');
+    }
+    if (els.planeStage) {
+      els.planeStage.classList.remove('crash-physics', 'crash');
+      els.planeStage.style.left = '';
+      els.planeStage.style.transform = '';
+      els.planeStage.style.opacity = '';
+    }
+  }
+
+  function triggerCrashSequence() {
+    stopCrashSequence();
+    AudioMgr.playSfx('crash');
+    turboBoost = 0;
+    descendFactor = 1.65;
+    clearFlightMotionClasses();
+    if (speedLinesLayer) speedLinesLayer.classList.add('is-descending');
+    if (tensionVignette) tensionVignette.classList.add('is-crit-tense');
+    if (els.altitudeWrap) els.altitudeWrap.classList.add('is-danger');
+    if (els.planeTurbulence) els.planeTurbulence.classList.add('is-turbulent');
+    els.planeStage.classList.remove('waiting-descend', 'climb', 'recovering', 'turbo', 'descend');
+    showInlineStatus(POPUPS.critical);
+
+    const canvas = els.crashCanvas;
+    const frame = els.gameFrame;
+    if (!canvas || !frame) {
+      const rem = Math.max(0, Core.TOTAL_DISTANCE_KM - session.distanceKm);
+      outcomeTimeout = setTimeout(() => {
+        showOutcomePopup('failed', [`${session.distanceKm} km`, `${rem} km`, `${session.correctCount} / 10`], 'retry');
+      }, 1200);
+      return;
+    }
+
+    const rect = frame.getBoundingClientRect();
+    const w = Math.max(320, Math.round(rect.width));
+    const h = Math.max(560, Math.round(rect.height));
+    canvas.width = w;
+    canvas.height = h;
+    canvas.classList.remove('hidden');
+    const ctx = canvas.getContext('2d');
+
+    const startY = parseFloat(els.planeStage.style.top) || 33.5;
+    const phys = {
+      xPct: 39.5,
+      yPct: startY,
+      vx: 14,
+      vy: 14,
+      gravity: 96,
+      angle: 14,
+      scale: 0.96,
+      opacity: 1,
+      impacted: false,
+      impactAt: 0,
+      popupShown: false,
+      shockR: 0,
+      shockAlpha: 0
+    };
+    const particles = [];
+
+    els.planeStage.classList.add('crash-physics');
+    const spawnTrail = (px, py) => {
+      for (let i = 0; i < 2; i++) {
+        particles.push({
+          kind: Math.random() < 0.35 ? 'spark' : 'smoke',
+          x: px + (Math.random() - 0.5) * 14,
+          y: py + (Math.random() - 0.5) * 12,
+          vx: -30 - Math.random() * 65,
+          vy: -35 - Math.random() * 50,
+          r: Math.random() * 9 + 6,
+          grow: 16,
+          life: 0,
+          maxLife: 0.55 + Math.random() * 0.35,
+          g: 15
+        });
+      }
+    };
+    const spawnExplosion = (ix, iy) => {
+      phys.shockR = 12;
+      phys.shockAlpha = 1;
+      for (let i = 0; i < 20; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 25 + Math.random() * 145;
+        particles.push({
+          kind: 'fire',
+          x: ix + (Math.random() - 0.5) * 26,
+          y: iy + (Math.random() - 0.5) * 16,
+          vx: Math.cos(ang) * spd * 0.9,
+          vy: Math.sin(ang) * spd * 0.7 - 55,
+          r: 16 + Math.random() * 24,
+          grow: 38,
+          life: 0,
+          maxLife: 0.55 + Math.random() * 0.4,
+          g: -38
+        });
+      }
+      for (let i = 0; i < 30; i++) {
+        const ang = -Math.PI + Math.random() * Math.PI;
+        const spd = 90 + Math.random() * 240;
+        particles.push({
+          kind: 'spark',
+          x: ix + (Math.random() - 0.5) * 20,
+          y: iy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 60,
+          r: 2.5 + Math.random() * 4,
+          grow: -2,
+          life: 0,
+          maxLife: 0.6 + Math.random() * 0.5,
+          g: 320
+        });
+      }
+      for (let i = 0; i < 22; i++) {
+        particles.push({
+          kind: 'smoke',
+          x: ix + (Math.random() - 0.5) * 44,
+          y: iy + (Math.random() - 0.5) * 16,
+          vx: (Math.random() - 0.5) * 65,
+          vy: -45 - Math.random() * 95,
+          r: 18 + Math.random() * 24,
+          grow: 26,
+          life: 0,
+          maxLife: 1.0 + Math.random() * 0.6,
+          g: -22
+        });
+      }
+    };
+
+    let prevTs = 0;
+    const step = (ts) => {
+      if (activeScreen !== 'game') {
+        stopCrashSequence();
+        return;
+      }
+      const dt = prevTs ? Math.min(0.04, (ts - prevTs) / 1000) : 0.016;
+      prevTs = ts;
+
+      if (!phys.impacted) {
+        phys.vy += phys.gravity * dt;
+        phys.xPct += phys.vx * dt;
+        phys.yPct += phys.vy * dt;
+        phys.angle = Math.min(68, phys.angle + 115 * dt);
+        phys.scale = Math.max(0.86, phys.scale - 0.14 * dt);
+
+        els.planeStage.style.left = `${phys.xPct.toFixed(2)}%`;
+        els.planeStage.style.top = `${phys.yPct.toFixed(2)}%`;
+        els.planeStage.style.transform = `translate(-50%, -50%) rotate(${phys.angle.toFixed(1)}deg) scale(${phys.scale.toFixed(3)})`;
+
+        const tailX = (phys.xPct - 14) / 100 * w;
+        const tailY = (phys.yPct - 4) / 100 * h;
+        spawnTrail(tailX, tailY);
+
+        if (phys.yPct >= 54.0) {
+          phys.impacted = true;
+          phys.impactAt = ts;
+          AudioMgr.playExplosion();
+          frame.classList.add('is-impact-shake');
+          spawnExplosion((phys.xPct + 8) / 100 * w, 0.56 * h);
+        }
+      } else {
+        phys.opacity = Math.max(0, phys.opacity - dt * 5.5);
+        els.planeStage.style.opacity = phys.opacity.toFixed(2);
+        phys.yPct += 10 * dt;
+        els.planeStage.style.top = `${phys.yPct.toFixed(2)}%`;
+      }
+
+      ctx.clearRect(0, 0, w, h);
+      if (phys.shockAlpha > 0) {
+        phys.shockR += 480 * dt;
+        phys.shockAlpha = Math.max(0, phys.shockAlpha - dt * 2.1);
+        const sx = (phys.xPct + 8) / 100 * w;
+        const sy = 0.56 * h;
+        const grad = ctx.createRadialGradient(sx, sy, 2, sx, sy, phys.shockR * 0.65);
+        grad.addColorStop(0, `rgba(255, 251, 235, ${phys.shockAlpha * 0.9})`);
+        grad.addColorStop(0.4, `rgba(251, 146, 60, ${phys.shockAlpha * 0.55})`);
+        grad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(sx, sy, phys.shockR * 0.65, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = `rgba(254, 215, 170, ${phys.shockAlpha * 0.75})`;
+        ctx.lineWidth = Math.max(1.5, 6 * phys.shockAlpha);
+        ctx.beginPath();
+        ctx.arc(sx, sy, phys.shockR, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life += dt;
+        if (p.life >= p.maxLife) {
+          particles.splice(i, 1);
+          continue;
+        }
+        const t = p.life / p.maxLife;
+        p.vy += p.g * dt;
+        p.vx *= 0.985;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        const rad = Math.max(1, p.r + p.grow * p.life);
+        const alpha = 1 - t;
+
+        if (p.kind === 'fire') {
+          const g = ctx.createRadialGradient(p.x, p.y, rad * 0.1, p.x, p.y, rad);
+          g.addColorStop(0, `rgba(254, 249, 195, ${alpha})`);
+          g.addColorStop(0.45, `rgba(249, 115, 22, ${alpha * 0.9})`);
+          g.addColorStop(1, `rgba(185, 28, 28, 0)`);
+          ctx.fillStyle = g;
+        } else if (p.kind === 'spark') {
+          ctx.fillStyle = `rgba(253, 224, 71, ${alpha})`;
+        } else {
+          ctx.fillStyle = `rgba(51, 65, 85, ${alpha * 0.58})`;
+        }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (phys.impacted && !phys.popupShown && ts - phys.impactAt >= 1050) {
+        phys.popupShown = true;
+        const rem = Math.max(0, Core.TOTAL_DISTANCE_KM - session.distanceKm);
+        showOutcomePopup('failed', [`${session.distanceKm} km`, `${rem} km`, `${session.correctCount} / 10`], 'retry');
+      }
+
+      if (phys.popupShown && particles.length === 0 && phys.shockAlpha <= 0) {
+        stopCrashSequence();
+        return;
+      }
+      crashRafId = requestAnimationFrame(step);
+    };
+    crashRafId = requestAnimationFrame(step);
+  }
+
   function clearSuspense() {
     suspenseTimers.forEach((id) => clearTimeout(id));
     suspenseTimers = [];
@@ -226,6 +471,7 @@
     const q = Core.getCurrentQuestion(session);
     if (!q) return;
     clearSuspense();
+    stopCrashSequence();
     els.planeStage.classList.remove('climb', 'recovering', 'descend', 'turbo', 'waiting-descend', 'crash');
     if (els.altArrow) els.altArrow.classList.remove('is-recovering');
     clearFlightMotionClasses();
@@ -339,6 +585,7 @@
   function startFlight() {
     clearTimeout(outcomeTimeout);
     clearSuspense();
+    stopCrashSequence();
     visualSpeedMult = 1;
     turboBoost = 0;
     descendFactor = 0;
@@ -444,17 +691,6 @@
         }
       }, res.recovered ? 3400 : 2650);
     } else if (res.crashed) {
-      AudioMgr.playSfx('crash');
-      turboBoost = 0;
-      descendFactor = 1;
-      clearFlightMotionClasses();
-      if (speedLinesLayer) speedLinesLayer.classList.add('is-descending');
-      if (tensionVignette) tensionVignette.classList.add('is-crit-tense');
-      if (els.altitudeWrap) els.altitudeWrap.classList.add('is-danger');
-      if (els.planeTurbulence) els.planeTurbulence.classList.add('is-turbulent');
-      els.planeStage.classList.remove('waiting-descend', 'climb', 'recovering', 'turbo');
-      els.planeStage.classList.add('crash');
-      updateFlightHud();
       const chosenBtn = choiceKey === 'A' ? els.btnOptA : els.btnOptB;
       const rightBtn = res.correctAnswer === 'A' ? els.btnOptA : els.btnOptB;
       chosenBtn.classList.add('is-wrong');
@@ -465,12 +701,7 @@
         const rBdg = rightBtn.querySelector('.opt-badge');
         if (rBdg) { rBdg.textContent = '✓'; rBdg.classList.remove('hidden'); }
       }
-      showInlineStatus(POPUPS.critical);
-      const rem = Math.max(0, Core.TOTAL_DISTANCE_KM - session.distanceKm);
-      clearTimeout(outcomeTimeout);
-      outcomeTimeout = setTimeout(() => {
-        showOutcomePopup('failed', [`${session.distanceKm} km`, `${rem} km`, `${session.correctCount} / 10`], 'retry');
-      }, 1850);
+      triggerCrashSequence();
     } else {
       AudioMgr.playSfx('wrong');
       turboBoost = 0;
@@ -645,21 +876,7 @@
         els.planeStage.classList.remove('waiting-descend', 'climb', 'recovering', 'turbo');
         clearFlightMotionClasses();
         if (tRes.crashed) {
-          AudioMgr.playSfx('crash');
-          turboBoost = 0;
-          descendFactor = 1;
-          if (speedLinesLayer) speedLinesLayer.classList.add('is-descending');
-          if (tensionVignette) tensionVignette.classList.add('is-crit-tense');
-          if (els.altitudeWrap) els.altitudeWrap.classList.add('is-danger');
-          if (els.planeTurbulence) els.planeTurbulence.classList.add('is-turbulent');
-          els.planeStage.classList.add('crash');
-          updateFlightHud();
-          showInlineStatus(POPUPS.critical);
-          const rem = Math.max(0, Core.TOTAL_DISTANCE_KM - session.distanceKm);
-          clearTimeout(outcomeTimeout);
-          outcomeTimeout = setTimeout(() => {
-            showOutcomePopup('failed', [`${session.distanceKm} km`, `${rem} km`, `${session.correctCount} / 10`], 'retry');
-          }, 1850);
+          triggerCrashSequence();
         } else {
           AudioMgr.playSfx('timeout');
           turboBoost = 0;
@@ -721,6 +938,7 @@
   els.btnClose.addEventListener('click', () => {
     clearTimeout(outcomeTimeout);
     clearSuspense();
+    stopCrashSequence();
     cancelAnimationFrame(rafId);
     cancelTakeoff();
     if (activeScreen === 'game' || activeScreen === 'star' || activeScreen === 'takeoff') showScreen('home');

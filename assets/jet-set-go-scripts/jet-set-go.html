@@ -10,7 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#082f6b">
   <title>Jet Set Go — Flight Quiz Adventure | RC Games</title>
-  <link rel="stylesheet" href="jet-set-go.css?v=26">
+  <link rel="stylesheet" href="jet-set-go.css?v=27">
 </head>
 <body>
   <!-- Portrait-Only Orientation Blocker -->
@@ -167,6 +167,7 @@
         </div>
 
         <!-- PAGE 5: OUTCOME POP-UPS (Full-Screen 5-6/5-7 or Modal 5-3) -->
+        <canvas class="crash-fx-canvas hidden" id="crash-fx-canvas" aria-hidden="true"></canvas>
         <div class="popup-overlay hidden" id="popup-overlay" role="dialog" aria-modal="true">
           <div class="popup-box" id="popup-box">
             <img src="../jet-set-go-assets/jsg-page-5-pop-ups/jsg-page-5-7-level-complete-panel.webp" alt="Outcome" class="popup-img" id="popup-img">
@@ -202,7 +203,7 @@
   </main>
 
   <script src="jet-set-go-core.js?v=16"></script>
-  <script src="jet-set-go-audio.js?v=15"></script>
-  <script src="jet-set-go.js?v=25"></script>
+  <script src="jet-set-go-audio.js?v=16"></script>
+  <script src="jet-set-go.js?v=26"></script>
 </body>
 </html>
