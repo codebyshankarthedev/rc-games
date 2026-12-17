@@ -10,7 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#082f6b">
   <title>Jet Set Go — Flight Quiz Adventure | RC Games</title>
-  <link rel="stylesheet" href="jet-set-go.css?v=24">
+  <link rel="stylesheet" href="jet-set-go.css?v=25">
 </head>
 <body>
   <!-- Portrait-Only Orientation Blocker -->
@@ -141,6 +141,12 @@
         <!-- Exact Status Pill Image Above Question Dock -->
         <img src="../jet-set-go-assets/jsg-page-5-pop-ups/jsg-page-5-1-correct-answer-pop-up.webp" alt="Flight Status" class="status-badge-img hidden" id="status-badge-img">
 
+        <!-- Suspense Dim & 3-2-1 Countdown Overlay -->
+        <div class="suspense-overlay hidden" id="suspense-overlay" aria-live="polite">
+          <div class="suspense-badge">CHECKING FLIGHT DECISION...</div>
+          <div class="suspense-count" id="suspense-count">3</div>
+        </div>
+
         <!-- Bottom Question & 2-Option Controls -->
         <div class="question-dock">
           <img src="../jet-set-go-assets/jsg-page-4-gameplay-page/jsg-page-4-question-base panel.webp" alt="" class="q-base-bg">
@@ -198,8 +204,8 @@
     </section>
   </main>
 
-  <script src="jet-set-go-core.js?v=15"></script>
-  <script src="jet-set-go-audio.js?v=14"></script>
-  <script src="jet-set-go.js?v=23"></script>
+  <script src="jet-set-go-core.js?v=16"></script>
+  <script src="jet-set-go-audio.js?v=15"></script>
+  <script src="jet-set-go.js?v=24"></script>
 </body>
 </html>

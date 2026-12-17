@@ -41,6 +41,8 @@
         star: 'assets/jet-set-go-assets/audio/star-earned.mp3'
       };
 
+      this.suspenseTrack = 'assets/jet-set-go-assets/audio/intenseheartbeat.mp3';
+      this.suspenseAudio = null;
       this.sfxPool = {};
       if (this.isBrowser) {
         this.initPools();
@@ -60,6 +62,12 @@
           } catch (e) {}
         }
       });
+      try {
+        const susp = new Audio(resolveAudioUrl(this.suspenseTrack));
+        susp.preload = 'auto';
+        susp.loop = true;
+        this.suspenseAudio = susp;
+      } catch (e) {}
     }
 
     setupGestureUnlock() {
@@ -82,6 +90,9 @@
       this.muted = !!muted;
       if (this.currentBgm) {
         this.currentBgm.volume = this.muted ? 0 : this.bgmVolume;
+      }
+      if (this.suspenseAudio) {
+        this.suspenseAudio.volume = this.muted ? 0 : 0.88;
       }
       return this.muted;
     }
@@ -111,6 +122,7 @@
     }
 
     stopBgm() {
+      this.stopSuspense();
       if (this.currentBgm) {
         try {
           this.currentBgm.pause();
@@ -118,6 +130,32 @@
         } catch (e) {}
         this.currentBgm = null;
         this.currentTrack = null;
+      }
+    }
+
+    playSuspense() {
+      if (!this.isBrowser || !this.suspenseAudio) return;
+      if (this.currentBgm && !this.muted) {
+        this.currentBgm.volume = 0.06;
+      }
+      try {
+        this.suspenseAudio.currentTime = 0;
+        this.suspenseAudio.volume = this.muted ? 0 : 0.88;
+        if (!this.muted) {
+          this.suspenseAudio.play().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    stopSuspense() {
+      if (this.suspenseAudio) {
+        try {
+          this.suspenseAudio.pause();
+          this.suspenseAudio.currentTime = 0;
+        } catch (e) {}
+      }
+      if (this.currentBgm) {
+        this.currentBgm.volume = this.muted ? 0 : this.bgmVolume;
       }
     }
 

@@ -69,7 +69,8 @@
       'assets/jet-set-go-assets/audio/game-bgm.mp3',
       'assets/jet-set-go-assets/audio/correct.mp3',
       'assets/jet-set-go-assets/audio/wrong.mp3',
-      'assets/jet-set-go-assets/audio/star-earned.mp3'
+      'assets/jet-set-go-assets/audio/star-earned.mp3',
+      'assets/jet-set-go-assets/audio/intenseheartbeat.mp3'
     ]
   };
 

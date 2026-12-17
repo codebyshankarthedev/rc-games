@@ -63,6 +63,8 @@
     planeTurbulence: document.getElementById('plane-turbulence'),
     kmFloat: document.getElementById('km-float'),
     statusBadgeImg: document.getElementById('status-badge-img'),
+    suspenseOverlay: document.getElementById('suspense-overlay'),
+    suspenseCount: document.getElementById('suspense-count'),
     hudQNum: document.getElementById('hud-q-num'),
     qText: document.getElementById('q-text'),
     btnOptA: document.getElementById('btn-opt-A'),
@@ -118,6 +120,7 @@
   let takeoffActive = false;
   let takeoffFallbackTimer = 0;
   let takeoffFadeTimer = 0;
+  let suspenseTimers = [];
 
   AudioMgr.setMuted(!!saveData.muted);
   els.btnMute.textContent = AudioMgr.muted ? '🔇' : '🔊';
@@ -182,17 +185,19 @@
     els.altArrow.style.top = `${arrowTop.toFixed(1)}%`;
     els.altArrow.classList.toggle('is-warn', isWarn);
     els.altArrow.classList.toggle('is-crit', isCrit);
-    let stageTop = 31.5 + (1 - altNorm) * 9.0;
-    if (els.planeStage.classList.contains('crash')) {
-      stageTop = 53.0;
-    } else if (els.planeStage.classList.contains('climb')) {
-      stageTop = 27.5;
-    } else if (els.planeStage.classList.contains('descend')) {
-      stageTop = Math.min(36.0, stageTop + 1.5);
-    } else if (els.planeStage.classList.contains('waiting-descend')) {
-      stageTop = Math.min(36.0, stageTop + 1.5);
+    if (!els.planeStage.classList.contains('reset-cruise')) {
+      let stageTop = 31.5 + (1 - altNorm) * 9.0;
+      if (els.planeStage.classList.contains('crash')) {
+        stageTop = 53.0;
+      } else if (els.planeStage.classList.contains('climb')) {
+        stageTop = 32.5;
+      } else if (els.planeStage.classList.contains('descend')) {
+        stageTop = Math.min(36.0, stageTop + 1.5);
+      } else if (els.planeStage.classList.contains('waiting-descend')) {
+        stageTop = Math.min(36.0, stageTop + 1.5);
+      }
+      els.planeStage.style.top = `${stageTop.toFixed(1)}%`;
     }
-    els.planeStage.style.top = `${stageTop.toFixed(1)}%`;
   }
 
   function clearFlightMotionClasses() {
@@ -203,9 +208,19 @@
     if (els.planeTurbulence) els.planeTurbulence.classList.remove('is-tremor', 'is-turbulent');
   }
 
+  function clearSuspense() {
+    suspenseTimers.forEach((id) => clearTimeout(id));
+    suspenseTimers = [];
+    AudioMgr.stopSuspense();
+    if (els.suspenseOverlay) els.suspenseOverlay.classList.add('hidden');
+    els.planeStage.classList.remove('reset-cruise');
+    [els.btnOptA, els.btnOptB].forEach((b) => { if (b) b.classList.remove('is-pending'); });
+  }
+
   function renderQuestion() {
     const q = Core.getCurrentQuestion(session);
     if (!q) return;
+    clearSuspense();
     els.planeStage.classList.remove('climb', 'recovering', 'descend', 'turbo', 'waiting-descend', 'crash');
     if (els.altArrow) els.altArrow.classList.remove('is-recovering');
     clearFlightMotionClasses();
@@ -286,6 +301,7 @@
 
   function startFlight() {
     clearTimeout(outcomeTimeout);
+    clearSuspense();
     visualSpeedMult = 1;
     turboBoost = 0;
     descendFactor = 0;
@@ -354,12 +370,16 @@
     els.statusBadgeImg.classList.remove('hidden');
   }
 
-  function handleAnswer(choiceKey) {
-    if (!session || session.status !== 'playing' || session.awaitingNext) return;
-    const res = Core.submitAnswer(session, choiceKey);
-    if (!res.valid) return;
-    els.btnOptA.disabled = true;
-    els.btnOptB.disabled = true;
+  function showSuspenseStep(num) {
+    if (!els.suspenseCount) return;
+    els.suspenseCount.textContent = String(num);
+    els.suspenseCount.classList.remove('is-pop');
+    void els.suspenseCount.offsetWidth;
+    els.suspenseCount.classList.add('is-pop');
+  }
+
+  function revealAnswerOutcome(choiceKey, res) {
+    clearSuspense();
     updateFlightHud();
 
     if (res.correct) {
@@ -452,6 +472,36 @@
           renderQuestion();
         }
       }, 2100);
+    }
+  }
+
+  function handleAnswer(choiceKey) {
+    if (!session || session.status !== 'playing' || session.awaitingNext || suspenseTimers.length) return;
+    const res = Core.submitAnswer(session, choiceKey);
+    if (!res.valid) return;
+    els.btnOptA.disabled = true;
+    els.btnOptB.disabled = true;
+
+    const chosenBtn = choiceKey === 'A' ? els.btnOptA : els.btnOptB;
+    if (chosenBtn) chosenBtn.classList.add('is-pending');
+
+    // Return flight smoothly to start cruise position (3 o'clock, 0deg) during 3-2-1 suspense
+    clearFlightMotionClasses();
+    descendFactor = 0;
+    turboBoost = 0;
+    els.planeStage.classList.remove('waiting-descend', 'descend', 'climb', 'recovering', 'turbo', 'crash');
+    els.planeStage.classList.add('reset-cruise');
+    els.planeStage.style.top = '31.5%';
+
+    AudioMgr.playSuspense();
+    if (els.suspenseOverlay) {
+      els.suspenseOverlay.classList.remove('hidden');
+      showSuspenseStep(3);
+      suspenseTimers.push(setTimeout(() => showSuspenseStep(2), 800));
+      suspenseTimers.push(setTimeout(() => showSuspenseStep(1), 1600));
+      suspenseTimers.push(setTimeout(() => revealAnswerOutcome(choiceKey, res), 2400));
+    } else {
+      revealAnswerOutcome(choiceKey, res);
     }
   }
 
@@ -628,6 +678,7 @@
   });
   els.btnClose.addEventListener('click', () => {
     clearTimeout(outcomeTimeout);
+    clearSuspense();
     cancelAnimationFrame(rafId);
     cancelTakeoff();
     if (activeScreen === 'game' || activeScreen === 'star' || activeScreen === 'takeoff') showScreen('home');
