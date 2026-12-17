@@ -93,15 +93,20 @@
   let lastTs = 0;
   let outcomeTimeout = 0;
 
+  const CLOUD_ASSETS = [1, 2, 3, 4, 5, 6, 7, 8].map(
+    (n) => `../jet-set-go-assets/jsg-page-4-gameplay-page/jsg-cloud-${n}.webp`
+  );
   const cloudEls = Array.from(document.querySelectorAll('.clouds-layer .cloud'));
-  const cloudBaseTops = [17, 27, 39, 47, 22, 35];
+  const cloudBaseTops = [18, 32, 43];
   const cloudStates = cloudEls.map((el, i) => ({
     el,
-    xPct: [10, 55, 82, 24, 95, -12][i % 6],
-    yPct: cloudBaseTops[i % 6],
-    baseTop: cloudBaseTops[i % 6],
-    baseSpeed: [18, 25, 32, 21, 28, 23][i % 6],
-    vSpeed: [22, 28, 34, 25, 30, 26][i % 6]
+    xPct: [14, 72, 118][i % 3],
+    yPct: cloudBaseTops[i % 3],
+    baseTop: cloudBaseTops[i % 3],
+    baseSpeed: [15, 21, 18][i % 3],
+    vSpeed: [19, 25, 22][i % 3],
+    cooldownSec: i === 2 ? 1.4 : 0,
+    lastAssetIdx: i % 8
   }));
   const speedLinesLayer = document.getElementById('speed-lines-layer');
   const tensionVignette = document.getElementById('tension-vignette');
@@ -299,21 +304,45 @@
     }
   }
 
-  function startFlight() {
-    clearTimeout(outcomeTimeout);
-    clearSuspense();
-    visualSpeedMult = 1;
-    turboBoost = 0;
-    descendFactor = 0;
-    cloudStates.forEach((c) => {
-      c.yPct = c.baseTop;
-      c.el.style.top = `${c.yPct}%`;
+  function spawnRandomCloud(c, index, yStart, xStart) {
+    let idx = Math.floor(Math.random() * CLOUD_ASSETS.length);
+    if (idx === c.lastAssetIdx) idx = (idx + 1) % CLOUD_ASSETS.length;
+    c.lastAssetIdx = idx;
+    c.el.src = CLOUD_ASSETS[idx];
+    const widthPct = 26 + Math.floor(Math.random() * 14);
+    const opacity = 0.78 + Math.random() * 0.16;
+    c.el.style.width = `${widthPct}%`;
+    c.el.style.opacity = opacity.toFixed(2);
+    c.baseSpeed = 14 + Math.random() * 10;
+    c.vSpeed = 18 + Math.random() * 10;
+    const laneTops = [16, 29, 41];
+    c.yPct = yStart !== undefined ? yStart : (laneTops[index % 3] + (Math.random() * 6 - 3));
+    c.xPct = xStart !== undefined ? xStart : 108 + Math.random() * 18;
+    c.el.style.left = `${c.xPct.toFixed(2)}%`;
+    c.el.style.top = `${c.yPct.toFixed(2)}%`;
+  }
+
+  function resetClouds() {
+    cloudStates.forEach((c, i) => {
+      c.cooldownSec = i === 2 ? 1.2 + Math.random() * 1.4 : 0;
+      const startX = i === 0 ? 12 + Math.random() * 20 : i === 1 ? 66 + Math.random() * 20 : 114;
+      spawnRandomCloud(c, i, cloudBaseTops[i % 3], startX);
+      c.el.style.display = c.cooldownSec > 0 ? 'none' : '';
       c.el.style.transform = '';
     });
     windStates.forEach((w) => {
       w.yPct = w.baseTop;
       w.el.style.top = `${w.yPct}%`;
     });
+  }
+
+  function startFlight() {
+    clearTimeout(outcomeTimeout);
+    clearSuspense();
+    visualSpeedMult = 1;
+    turboBoost = 0;
+    descendFactor = 0;
+    resetClouds();
     clearFlightMotionClasses();
     AudioMgr.playSfx('takeoff');
     session = Core.createFlightSession();
@@ -413,7 +442,7 @@
         } else {
           renderQuestion();
         }
-      }, res.recovered ? 3200 : 2100);
+      }, res.recovered ? 3400 : 2650);
     } else if (res.crashed) {
       AudioMgr.playSfx('crash');
       turboBoost = 0;
@@ -441,7 +470,7 @@
       clearTimeout(outcomeTimeout);
       outcomeTimeout = setTimeout(() => {
         showOutcomePopup('failed', [`${session.distanceKm} km`, `${rem} km`, `${session.correctCount} / 10`], 'retry');
-      }, 1650);
+      }, 1850);
     } else {
       AudioMgr.playSfx('wrong');
       turboBoost = 0;
@@ -471,7 +500,7 @@
         } else {
           renderQuestion();
         }
-      }, 2100);
+      }, 2300);
     }
   }
 
@@ -514,26 +543,39 @@
     const targetMult = descendFactor > 0 ? Math.max(cruiseMult, 1.4) + descendBoost : cruiseMult;
     visualSpeedMult += (targetMult - visualSpeedMult) * Math.min(1, dt * 6);
 
-    cloudStates.forEach((c) => {
-      c.xPct -= c.baseSpeed * visualSpeedMult * dt;
-      if (c.xPct < -45) c.xPct = 115;
-      c.el.style.left = `${c.xPct.toFixed(2)}%`;
-
-      // Real vertical sky motion: descending sweeps clouds upward from horizon (56%) out top (-22%); climbing drops them downward
-      if (descendFactor > 0) {
-        c.yPct -= c.vSpeed * (descendFactor * 2.15) * dt;
-        if (c.yPct < -22) {
-          c.yPct = 56;
-          c.xPct = 15 + Math.random() * 85;
-        }
-      } else if (isClimbing) {
-        c.yPct += c.vSpeed * 0.85 * dt;
-        if (c.yPct > 56) {
-          c.yPct = -22;
-          c.xPct = 20 + Math.random() * 85;
+    cloudStates.forEach((c, idx) => {
+      if (c.cooldownSec > 0) {
+        c.cooldownSec -= dt;
+        if (c.cooldownSec <= 0) {
+          c.cooldownSec = 0;
+          c.el.style.display = '';
+        } else {
+          return;
         }
       }
-      c.el.style.top = `${c.yPct.toFixed(2)}%`;
+
+      c.xPct -= c.baseSpeed * visualSpeedMult * dt;
+      if (descendFactor > 0) {
+        c.yPct -= c.vSpeed * (descendFactor * 2.15) * dt;
+      } else if (isClimbing) {
+        c.yPct += c.vSpeed * 0.85 * dt;
+      }
+
+      // Respawn naturally with 2 or 3 visible clouds rotating across all 8 cloud shapes
+      if (c.xPct < -45) {
+        if (idx === 2 && Math.random() < 0.45) {
+          c.cooldownSec = 0.8 + Math.random() * 1.6;
+          c.el.style.display = 'none';
+        }
+        spawnRandomCloud(c, idx, undefined, 108 + Math.random() * 16);
+      } else if (descendFactor > 0 && c.yPct < -22) {
+        spawnRandomCloud(c, idx, 56, 20 + Math.random() * 82);
+      } else if (isClimbing && c.yPct > 56) {
+        spawnRandomCloud(c, idx, -22, 22 + Math.random() * 82);
+      } else {
+        c.el.style.left = `${c.xPct.toFixed(2)}%`;
+        c.el.style.top = `${c.yPct.toFixed(2)}%`;
+      }
     });
 
     if (speedLinesLayer) {
@@ -617,7 +659,7 @@
           clearTimeout(outcomeTimeout);
           outcomeTimeout = setTimeout(() => {
             showOutcomePopup('failed', [`${session.distanceKm} km`, `${rem} km`, `${session.correctCount} / 10`], 'retry');
-          }, 1650);
+          }, 1850);
         } else {
           AudioMgr.playSfx('timeout');
           turboBoost = 0;

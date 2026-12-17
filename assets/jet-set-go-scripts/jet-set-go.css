@@ -311,15 +311,12 @@ html, body {
   cursor: pointer;
 }
 
-/* Clouds & Wind Streaks Parallax (JS-driven dynamic acceleration per correct answer) */
+/* Clouds & Wind Streaks Parallax (2-3 randomized clouds from 8 assets) */
 .clouds-layer { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
-.cloud { position: absolute; width: 34%; height: auto; opacity: 0.92; will-change: left; }
-.c1 { top: 17%; left: 10%; }
-.c2 { top: 27%; left: 55%; width: 27%; }
-.c3 { top: 39%; left: 82%; width: 38%; }
-.c4 { top: 47%; left: 24%; width: 26%; }
-.c5 { top: 22%; left: 95%; width: 30%; }
-.c6 { top: 35%; left: -12%; width: 32%; }
+.cloud { position: absolute; width: 34%; height: auto; opacity: 0.9; will-change: left, top; }
+.c1 { top: 18%; left: 12%; }
+.c2 { top: 32%; left: 68%; width: 30%; }
+.c3 { top: 43%; left: 112%; width: 36%; }
 
 .speed-lines-layer {
   position: absolute;
@@ -578,10 +575,10 @@ html, body {
   transform: translate(-50%, -50%);
   width: 88%;
   z-index: 5;
-  transition: top 2.5s cubic-bezier(0.37, 0, 0.25, 1), transform 2.4s cubic-bezier(0.37, 0, 0.25, 1);
+  transition: top 2.8s cubic-bezier(0.37, 0, 0.2, 1), transform 2.6s cubic-bezier(0.37, 0, 0.2, 1);
 }
 .plane-stage.reset-cruise {
-  transition: top 1.15s cubic-bezier(0.37, 0, 0.25, 1), transform 1.15s cubic-bezier(0.37, 0, 0.25, 1);
+  transition: top 1.6s cubic-bezier(0.37, 0, 0.25, 1), transform 1.6s cubic-bezier(0.37, 0, 0.25, 1);
   transform: translate(-50%, -50%) rotate(0deg);
 }
 .plane-turbulence { width: 100%; height: auto; }
@@ -591,23 +588,23 @@ html, body {
 .plane-stage.climb { transform: translate(-45%, -52%) rotate(-30deg); }
 .plane-stage.climb.turbo { transform: translate(-42%, -53%) rotate(-30deg) scale(1.03); }
 .plane-stage.recovering {
-  transition: top 3.6s cubic-bezier(0.32, 0, 0.18, 1), transform 3.2s cubic-bezier(0.32, 0, 0.18, 1);
+  transition: top 3.8s cubic-bezier(0.32, 0, 0.18, 1), transform 3.5s cubic-bezier(0.32, 0, 0.18, 1);
   transform: translate(-45%, -52%) rotate(-30deg) scale(1.02);
 }
 .plane-stage.turbo .jet-sprite { filter: drop-shadow(-14px 4px 10px rgba(186, 230, 253, 0.95)); }
 .plane-stage.waiting-descend {
-  transition: top 4.2s cubic-bezier(0.37, 0, 0.58, 1), transform 4.0s cubic-bezier(0.37, 0, 0.58, 1);
+  transition: top 4.5s cubic-bezier(0.37, 0, 0.58, 1), transform 4.2s cubic-bezier(0.37, 0, 0.58, 1);
   transform: translate(-50%, -56%) rotate(42deg);
 }
 .plane-stage.descend {
-  transition: top 1.65s cubic-bezier(0.38, 0, 0.65, 1), transform 1.45s cubic-bezier(0.38, 0, 0.65, 1);
+  transition: top 2.1s cubic-bezier(0.38, 0, 0.45, 1), transform 2.0s cubic-bezier(0.38, 0, 0.45, 1);
   transform: translate(-50%, -64%) rotate(60deg) scale(0.95);
 }
 .plane-stage.descend .jet-sprite {
   filter: drop-shadow(-12px -6px 10px rgba(148, 163, 184, 0.65));
 }
 .plane-stage.crash {
-  transition: top 1.7s cubic-bezier(0.38, 0, 0.72, 0.55), transform 1.45s cubic-bezier(0.38, 0, 0.72, 0.55);
+  transition: top 1.9s cubic-bezier(0.38, 0, 0.65, 1), transform 1.6s cubic-bezier(0.38, 0, 0.65, 1);
   transform: translate(-50%, -24%) rotate(60deg) scale(0.9);
 }
 .plane-stage.crash .jet-sprite {
