@@ -480,10 +480,10 @@ html, body {
 /* Right Altitude Meter */
 .altitude-wrap {
   position: absolute;
-  top: 14.8%;
-  right: 1.8%;
-  width: 17.8%;
-  height: 26.0%;
+  top: 14.6%;
+  right: 1.6%;
+  width: 15.6%;
+  height: 24.5%;
   z-index: 6;
   transition: filter 0.35s ease;
 }
@@ -502,7 +502,7 @@ html, body {
   right: 8%;
   transform: translateY(-50%);
   text-align: center;
-  font-size: clamp(0.56rem, 2.55cqw, 0.78rem);
+  font-size: clamp(0.5rem, 2.25cqw, 0.70rem);
   font-weight: 900;
   color: #0c2461;
   white-space: nowrap;
@@ -526,10 +526,10 @@ html, body {
 /* Jet Plane Stage (3 o'clock = 0deg, 2:30 climb = -15deg, 5 o'clock descend = +60deg) */
 .plane-stage {
   position: absolute;
-  left: 40.0%;
-  top: 33.5%;
+  left: 39.5%;
+  top: 31.5%;
   transform: translate(-50%, -50%);
-  width: 82%;
+  width: 88%;
   z-index: 5;
   transition: top 2.5s cubic-bezier(0.37, 0, 0.25, 1), transform 2.4s cubic-bezier(0.37, 0, 0.25, 1);
 }
@@ -537,20 +537,20 @@ html, body {
 .plane-turbulence.is-tremor { animation: turbTremor 0.36s ease-in-out infinite; }
 .plane-turbulence.is-turbulent { animation: turbShake 0.24s ease-in-out infinite; }
 .jet-sprite { width: 100%; height: auto; display: block; animation: hoverBob 2.4s ease-in-out infinite; transition: filter 0.5s ease; }
-.plane-stage.climb { transform: translate(-45%, -55%) rotate(-15deg); }
-.plane-stage.climb.turbo { transform: translate(-42%, -56%) rotate(-15deg) scale(1.03); }
+.plane-stage.climb { transform: translate(-46%, -52%) rotate(-15deg); }
+.plane-stage.climb.turbo { transform: translate(-43%, -53%) rotate(-15deg) scale(1.03); }
 .plane-stage.recovering {
   transition: top 3.6s cubic-bezier(0.32, 0, 0.18, 1), transform 3.2s cubic-bezier(0.32, 0, 0.18, 1);
-  transform: translate(-45%, -54%) rotate(-15deg) scale(1.02);
+  transform: translate(-46%, -52%) rotate(-15deg) scale(1.02);
 }
 .plane-stage.turbo .jet-sprite { filter: drop-shadow(-14px 4px 10px rgba(186, 230, 253, 0.95)); }
 .plane-stage.waiting-descend {
   transition: top 4.2s cubic-bezier(0.37, 0, 0.58, 1), transform 4.0s cubic-bezier(0.37, 0, 0.58, 1);
-  transform: translate(-50%, -44%) rotate(42deg);
+  transform: translate(-50%, -56%) rotate(42deg);
 }
 .plane-stage.descend {
   transition: top 1.65s cubic-bezier(0.38, 0, 0.65, 1), transform 1.45s cubic-bezier(0.38, 0, 0.65, 1);
-  transform: translate(-50%, -42%) rotate(60deg) scale(0.95);
+  transform: translate(-50%, -64%) rotate(60deg) scale(0.95);
 }
 .plane-stage.descend .jet-sprite {
   filter: drop-shadow(-12px -6px 10px rgba(148, 163, 184, 0.65));

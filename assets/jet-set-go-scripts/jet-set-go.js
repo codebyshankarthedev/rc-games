@@ -182,15 +182,15 @@
     els.altArrow.style.top = `${arrowTop.toFixed(1)}%`;
     els.altArrow.classList.toggle('is-warn', isWarn);
     els.altArrow.classList.toggle('is-crit', isCrit);
-    let stageTop = 33.5 + (1 - altNorm) * 12.0;
+    let stageTop = 31.5 + (1 - altNorm) * 9.0;
     if (els.planeStage.classList.contains('crash')) {
-      stageTop = 55.0;
+      stageTop = 53.0;
     } else if (els.planeStage.classList.contains('climb')) {
-      stageTop = 29.0;
+      stageTop = 27.5;
     } else if (els.planeStage.classList.contains('descend')) {
-      stageTop = Math.min(41.5, stageTop + 2.0);
+      stageTop = Math.min(36.0, stageTop + 1.5);
     } else if (els.planeStage.classList.contains('waiting-descend')) {
-      stageTop = Math.min(41.5, stageTop + 2.0);
+      stageTop = Math.min(36.0, stageTop + 1.5);
     }
     els.planeStage.style.top = `${stageTop.toFixed(1)}%`;
   }
