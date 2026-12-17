@@ -333,7 +333,7 @@ html, body {
   opacity: 0.25;
   transition: opacity 0.45s ease, transform 0.75s cubic-bezier(0.42, 0, 0.2, 1);
 }
-.speed-lines-layer.is-climbing { transform: rotate(22deg); }
+.speed-lines-layer.is-climbing { transform: rotate(12deg); }
 .speed-lines-layer.is-wait-descend { transform: rotate(-18deg); }
 .speed-lines-layer.is-descending { transform: rotate(-42deg); }
 
@@ -502,7 +502,7 @@ html, body {
 .alt-arrow.is-warn { filter: hue-rotate(-72deg) saturate(1.45) brightness(1.18); }
 .alt-arrow.is-crit { filter: hue-rotate(-118deg) saturate(1.65) brightness(1.05); }
 
-/* Jet Plane Stage (3 o'clock = 0deg, 2 o'clock climb = -30deg, 5 o'clock descend = +60deg) */
+/* Jet Plane Stage (3 o'clock = 0deg, 2:30 climb = -15deg, 5 o'clock descend = +60deg) */
 .plane-stage {
   position: absolute;
   left: 40.0%;
@@ -510,11 +510,11 @@ html, body {
   transform: translate(-50%, -50%);
   width: 82%;
   z-index: 5;
-  transition: top 2.2s cubic-bezier(0.37, 0, 0.25, 1), transform 2.1s cubic-bezier(0.37, 0, 0.25, 1);
+  transition: top 2.5s cubic-bezier(0.37, 0, 0.25, 1), transform 2.4s cubic-bezier(0.37, 0, 0.25, 1);
 }
 .jet-sprite { width: 100%; height: auto; display: block; animation: hoverBob 2.4s ease-in-out infinite; transition: filter 0.5s ease; }
-.plane-stage.climb { transform: translate(-45%, -55%) rotate(-30deg); }
-.plane-stage.climb.turbo { transform: translate(-42%, -56%) rotate(-30deg) scale(1.03); }
+.plane-stage.climb { transform: translate(-45%, -55%) rotate(-15deg); }
+.plane-stage.climb.turbo { transform: translate(-42%, -56%) rotate(-15deg) scale(1.03); }
 .plane-stage.turbo .jet-sprite { filter: drop-shadow(-14px 4px 10px rgba(186, 230, 253, 0.95)); }
 .plane-stage.waiting-descend {
   transition: top 4.2s cubic-bezier(0.37, 0, 0.58, 1), transform 4.0s cubic-bezier(0.37, 0, 0.58, 1);
