@@ -92,18 +92,24 @@
   let outcomeTimeout = 0;
 
   const cloudEls = Array.from(document.querySelectorAll('.clouds-layer .cloud'));
+  const cloudBaseTops = [17, 27, 39, 47, 22, 35];
   const cloudStates = cloudEls.map((el, i) => ({
     el,
     xPct: [10, 55, 82, 24, 95, -12][i % 6],
+    yPct: cloudBaseTops[i % 6],
+    baseTop: cloudBaseTops[i % 6],
     baseSpeed: [18, 25, 32, 21, 28, 23][i % 6],
-    yOffset: 0
+    vSpeed: [22, 28, 34, 25, 30, 26][i % 6]
   }));
   const speedLinesLayer = document.getElementById('speed-lines-layer');
   const tensionVignette = document.getElementById('tension-vignette');
   const windEls = Array.from(document.querySelectorAll('#speed-lines-layer .wind-streak'));
+  const windBaseTops = [14, 28, 43, 56, 68, 80, 91];
   const windStates = windEls.map((el, i) => ({
     el,
     xPct: [12, 48, 76, 30, 62, 88, 5][i % 7],
+    yPct: windBaseTops[i % 7],
+    baseTop: windBaseTops[i % 7],
     baseSpeed: [48, 62, 54, 70, 58, 66, 50][i % 7]
   }));
   let visualSpeedMult = 1;
@@ -283,7 +289,15 @@
     visualSpeedMult = 1;
     turboBoost = 0;
     descendFactor = 0;
-    cloudStates.forEach((c) => { c.yOffset = 0; c.el.style.transform = ''; });
+    cloudStates.forEach((c) => {
+      c.yPct = c.baseTop;
+      c.el.style.top = `${c.yPct}%`;
+      c.el.style.transform = '';
+    });
+    windStates.forEach((w) => {
+      w.yPct = w.baseTop;
+      w.el.style.top = `${w.yPct}%`;
+    });
     clearFlightMotionClasses();
     AudioMgr.playSfx('takeoff');
     session = Core.createFlightSession();
@@ -444,40 +458,55 @@
   function updateClouds(dt) {
     const correctCount = session ? session.correctCount : 0;
     if (turboBoost > 0) turboBoost = Math.max(0, turboBoost - dt * 2.8);
+    const isClimbing = els.planeStage && els.planeStage.classList.contains('climb');
     const cruiseMult = 1 + correctCount * 1.15 + turboBoost;
-    const descendBoost = descendFactor > 0 ? (descendFactor >= 1 ? 5.2 : 2.6) : 0;
-    const targetMult = Math.max(cruiseMult, 1.5) + descendBoost;
-    const finalTargetMult = descendFactor > 0 ? targetMult : cruiseMult;
-    visualSpeedMult += (finalTargetMult - visualSpeedMult) * Math.min(1, dt * 6);
+    const descendBoost = descendFactor > 0 ? (descendFactor >= 1 ? 2.4 : 1.35) : 0;
+    const targetMult = descendFactor > 0 ? Math.max(cruiseMult, 1.4) + descendBoost : cruiseMult;
+    visualSpeedMult += (targetMult - visualSpeedMult) * Math.min(1, dt * 6);
 
     cloudStates.forEach((c) => {
       c.xPct -= c.baseSpeed * visualSpeedMult * dt;
       if (c.xPct < -45) c.xPct = 115;
       c.el.style.left = `${c.xPct.toFixed(2)}%`;
 
-      // While descending, clouds rush upward relative to the diving jet to convey fast descent & tension
+      // Real vertical sky motion: descending sweeps clouds upward from horizon (56%) out top (-22%); climbing drops them downward
       if (descendFactor > 0) {
-        c.yOffset -= (descendFactor >= 1 ? 150 : 75) * dt;
-        if (c.yOffset < -210) c.yOffset = 180;
-      } else {
-        c.yOffset += (0 - c.yOffset) * Math.min(1, dt * 3.0);
+        c.yPct -= c.vSpeed * (descendFactor * 2.15) * dt;
+        if (c.yPct < -22) {
+          c.yPct = 56;
+          c.xPct = 15 + Math.random() * 85;
+        }
+      } else if (isClimbing) {
+        c.yPct += c.vSpeed * 0.85 * dt;
+        if (c.yPct > 56) {
+          c.yPct = -22;
+          c.xPct = 20 + Math.random() * 85;
+        }
       }
-      c.el.style.transform = Math.abs(c.yOffset) > 0.2 ? `translateY(${c.yOffset.toFixed(1)}px)` : '';
+      c.el.style.top = `${c.yPct.toFixed(2)}%`;
     });
 
     if (speedLinesLayer) {
       const windOpacity = descendFactor >= 1
         ? 0.94
         : descendFactor > 0
-          ? 0.62
+          ? 0.65
           : Math.min(0.92, 0.22 + correctCount * 0.08 + turboBoost * 0.16);
       speedLinesLayer.style.opacity = windOpacity.toFixed(2);
     }
-    const streakMult = descendFactor > 0 ? visualSpeedMult * 1.35 : visualSpeedMult;
+    const streakMult = descendFactor > 0 ? visualSpeedMult * 1.45 : visualSpeedMult;
     windStates.forEach((w) => {
       w.xPct -= w.baseSpeed * streakMult * dt;
       if (w.xPct < -42) w.xPct = 112;
+      if (descendFactor > 0) {
+        w.yPct -= 62 * descendFactor * dt;
+        if (w.yPct < -12) w.yPct = 108;
+      } else if (isClimbing) {
+        w.yPct += 26 * dt;
+        if (w.yPct > 108) w.yPct = -12;
+      }
       w.el.style.left = `${w.xPct.toFixed(2)}%`;
+      w.el.style.top = `${w.yPct.toFixed(2)}%`;
     });
   }
 
