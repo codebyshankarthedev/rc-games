@@ -70,6 +70,7 @@
     suspenseOverlay: document.getElementById('suspense-overlay'),
     suspenseCount: document.getElementById('suspense-count'),
     hudQNum: document.getElementById('hud-q-num'),
+    questionDock: document.querySelector('.question-dock'),
     qText: document.getElementById('q-text'),
     btnOptA: document.getElementById('btn-opt-A'),
     btnOptB: document.getElementById('btn-opt-B'),
@@ -130,6 +131,7 @@
   let takeoffFallbackTimer = 0;
   let takeoffFadeTimer = 0;
   let suspenseTimers = [];
+  let transitionTimer = 0;
   let crashRafId = 0;
   let popupReqId = 0;
   let statusReqId = 0;
@@ -975,10 +977,19 @@
     [els.btnOptA, els.btnOptB].forEach((b) => { if (b) b.classList.remove('is-pending'); });
   }
 
-  function renderQuestion() {
+  function clearQuestionTransition() {
+    clearTimeout(transitionTimer);
+    transitionTimer = 0;
+    if (els.questionDock) els.questionDock.classList.remove('is-q-exit', 'is-q-enter');
+    if (els.kmFloat) els.kmFloat.classList.remove('is-fading-out');
+    if (els.statusBadgeImg) els.statusBadgeImg.classList.remove('is-fading-out');
+  }
+
+  function renderQuestion(animateEnter) {
     const q = Core.getCurrentQuestion(session);
     if (!q) return;
     clearSuspense();
+    clearQuestionTransition();
     stopCrashSequence();
     popupReqId += 1;
     statusReqId += 1;
@@ -1006,6 +1017,47 @@
     els.textOptA.textContent = q.A;
     els.textOptB.textContent = q.B;
     updateFlightHud();
+    if (animateEnter && els.questionDock) {
+      void els.questionDock.offsetWidth;
+      els.questionDock.classList.add('is-q-enter');
+      transitionTimer = setTimeout(() => {
+        if (els.questionDock) els.questionDock.classList.remove('is-q-enter');
+      }, 460);
+    }
+  }
+
+  function scheduleQuestionAdvance(delayMs) {
+    clearTimeout(outcomeTimeout);
+    outcomeTimeout = setTimeout(() => {
+      if (!session || activeScreen !== 'game') return;
+      if (els.kmFloat && !els.kmFloat.classList.contains('hidden')) {
+        els.kmFloat.classList.add('is-fading-out');
+      }
+      if (els.statusBadgeImg && !els.statusBadgeImg.classList.contains('hidden')) {
+        els.statusBadgeImg.classList.add('is-fading-out');
+      }
+      // Begin smoothing plane back toward level cruise in sync with outgoing question
+      els.planeStage.classList.remove('climb', 'recovering', 'descend', 'turbo', 'waiting-descend', 'crash');
+      if (els.altArrow) els.altArrow.classList.remove('is-recovering');
+
+      if (els.questionDock) {
+        els.questionDock.classList.remove('is-q-enter');
+        els.questionDock.classList.add('is-q-exit');
+      }
+      clearTimeout(transitionTimer);
+      transitionTimer = setTimeout(() => {
+        if (!session || activeScreen !== 'game') return;
+        const adv = Core.nextQuestion(session);
+        if (adv.finished) {
+          clearQuestionTransition();
+          if (els.kmFloat) els.kmFloat.classList.add('hidden');
+          if (els.statusBadgeImg) els.statusBadgeImg.classList.add('hidden');
+          showOutcomePopup('complete', [`${Core.TOTAL_DISTANCE_KM} km`, `${session.correctCount} / 10`], 'continue');
+        } else {
+          renderQuestion(true);
+        }
+      }, 240);
+    }, delayMs);
   }
 
   function cancelTakeoff() {
@@ -1095,6 +1147,7 @@
   function startFlight() {
     clearTimeout(outcomeTimeout);
     clearSuspense();
+    clearQuestionTransition();
     stopCrashSequence();
     popupReqId += 1;
     statusReqId += 1;
@@ -1209,15 +1262,7 @@
         els.kmFloat.classList.remove('hidden');
       }
       showInlineStatus(res.recovered ? POPUPS.recovered : POPUPS.correct);
-      clearTimeout(outcomeTimeout);
-      outcomeTimeout = setTimeout(() => {
-        const adv = Core.nextQuestion(session);
-        if (adv.finished) {
-          showOutcomePopup('complete', [`${Core.TOTAL_DISTANCE_KM} km`, `${session.correctCount} / 10`], 'continue');
-        } else {
-          renderQuestion();
-        }
-      }, res.recovered ? 3400 : 2650);
+      scheduleQuestionAdvance(res.recovered ? 3050 : 2350);
     } else if (res.crashed) {
       const chosenBtn = choiceKey === 'A' ? els.btnOptA : els.btnOptB;
       const rightBtn = res.correctAnswer === 'A' ? els.btnOptA : els.btnOptB;
@@ -1251,15 +1296,7 @@
       const rBdg = rightBtn.querySelector('.opt-badge');
       if (rBdg) { rBdg.textContent = '✓'; rBdg.classList.remove('hidden'); }
       showInlineStatus(res.critical ? POPUPS.critical : POPUPS.wrong);
-      clearTimeout(outcomeTimeout);
-      outcomeTimeout = setTimeout(() => {
-        const adv = Core.nextQuestion(session);
-        if (adv.finished) {
-          showOutcomePopup('complete', [`${Core.TOTAL_DISTANCE_KM} km`, `${session.correctCount} / 10`], 'continue');
-        } else {
-          renderQuestion();
-        }
-      }, 2300);
+      scheduleQuestionAdvance(2050);
     }
   }
 
@@ -1467,6 +1504,7 @@
   els.btnClose.addEventListener('click', () => {
     clearTimeout(outcomeTimeout);
     clearSuspense();
+    clearQuestionTransition();
     stopCrashSequence();
     popupReqId += 1;
     statusReqId += 1;
