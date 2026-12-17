@@ -131,6 +131,41 @@
   let takeoffFadeTimer = 0;
   let suspenseTimers = [];
   let crashRafId = 0;
+  let popupReqId = 0;
+  let statusReqId = 0;
+  let starReqId = 0;
+  const preloadedImages = [];
+
+  function waitForImageReady(imgEl, maxWaitMs = 2500) {
+    return new Promise((resolve) => {
+      if (!imgEl || !imgEl.getAttribute('src')) { resolve(); return; }
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        resolve();
+      };
+      const timer = setTimeout(finish, maxWaitMs);
+      const tryDecode = () => {
+        if (typeof imgEl.decode === 'function') {
+          imgEl.decode().then(() => { clearTimeout(timer); finish(); }).catch(() => { clearTimeout(timer); finish(); });
+        } else {
+          clearTimeout(timer);
+          finish();
+        }
+      };
+      if (imgEl.complete && imgEl.naturalWidth > 0) {
+        tryDecode();
+      } else {
+        imgEl.addEventListener('load', tryDecode, { once: true });
+        imgEl.addEventListener('error', () => { clearTimeout(timer); finish(); }, { once: true });
+      }
+    });
+  }
+
+  function whenImagesReady(imgEls, maxWaitMs = 2500) {
+    return Promise.all((imgEls || []).map((el) => waitForImageReady(el, maxWaitMs)));
+  }
 
   AudioMgr.setMuted(!!saveData.muted);
   els.btnMute.textContent = AudioMgr.muted ? '🔇' : '🔊';
@@ -148,7 +183,9 @@
   }
 
   function runPreloader() {
-    const imgs = Core.ASSET_MANIFEST.images;
+    const imgs = Core.ASSET_MANIFEST.images.concat(
+      [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `assets/jet-set-go-assets/jsg-page-4-gameplay-page/jsg-cloud-${n}.webp`)
+    );
     let done = 0;
     const tick = () => {
       done += 1;
@@ -162,10 +199,18 @@
     };
     imgs.forEach((rel) => {
       const img = new Image();
+      preloadedImages.push(img);
       let settled = false;
       const fin = () => { if (!settled) { settled = true; tick(); } };
-      const t = setTimeout(fin, 1500);
-      img.onload = () => { clearTimeout(t); fin(); };
+      const t = setTimeout(fin, 4000);
+      img.onload = () => {
+        if (typeof img.decode === 'function') {
+          img.decode().catch(() => {}).finally(() => { clearTimeout(t); fin(); });
+        } else {
+          clearTimeout(t);
+          fin();
+        }
+      };
       img.onerror = () => { clearTimeout(t); fin(); };
       img.src = '../../' + rel;
     });
@@ -935,6 +980,8 @@
     if (!q) return;
     clearSuspense();
     stopCrashSequence();
+    popupReqId += 1;
+    statusReqId += 1;
     els.planeStage.classList.remove('climb', 'recovering', 'descend', 'turbo', 'waiting-descend', 'crash');
     if (els.altArrow) els.altArrow.classList.remove('is-recovering');
     clearFlightMotionClasses();
@@ -1049,6 +1096,9 @@
     clearTimeout(outcomeTimeout);
     clearSuspense();
     stopCrashSequence();
+    popupReqId += 1;
+    statusReqId += 1;
+    starReqId += 1;
     visualSpeedMult = 1;
     turboBoost = 0;
     descendFactor = 0;
@@ -1066,6 +1116,7 @@
   function showStarScreen() {
     cancelAnimationFrame(rafId);
     rafId = 0;
+    const req = ++starReqId;
     const res = Core.recordLandingResult(saveData, session);
     saveData = res.save;
     Core.saveGameData(window.localStorage, saveData);
@@ -1079,13 +1130,20 @@
       els.starEmblem.classList.remove('hidden');
       els.starEmblem.classList.add('is-greyed');
     }
-    showScreen('star');
+    whenImagesReady([els.starBgImg, els.starEmblem]).then(() => {
+      if (req !== starReqId) return;
+      showScreen('star');
+    });
   }
 
   function showOutcomePopup(mode, slots, ctaMode) {
+    const req = ++popupReqId;
     const map = { complete: POPUPS.complete, failed: POPUPS.failed, timeout: POPUPS.timeout };
+    els.popupOverlay.className = 'popup-overlay hidden';
     els.popupImg.src = map[mode] || POPUPS.complete;
-    els.popupOverlay.className = `popup-overlay ${mode === 'timeout' ? 'is-timeout' : `is-fullscreen is-${mode}`}`;
+    els.popupCtaImg.src = ctaMode === 'retry'
+      ? '../jet-set-go-assets/jsg-page-5-pop-ups/jsg-retry-button.webp'
+      : '../jet-set-go-assets/jsg-page-5-pop-ups/jsg-continue-button.webp';
     const slotEls = [els.popupSlot1, els.popupSlot2, els.popupSlot3];
     slotEls.forEach((el, idx) => {
       if (!el) return;
@@ -1097,16 +1155,23 @@
       }
     });
     els.btnPopupAction.classList.remove('hidden');
-    els.popupCtaImg.src = ctaMode === 'retry'
-      ? '../jet-set-go-assets/jsg-page-5-pop-ups/jsg-retry-button.webp'
-      : '../jet-set-go-assets/jsg-page-5-pop-ups/jsg-continue-button.webp';
     els.btnPopupAction.onclick = ctaMode === 'retry' ? startFlight : showStarScreen;
+
+    whenImagesReady([els.popupImg, els.popupCtaImg]).then(() => {
+      if (req !== popupReqId || activeScreen !== 'game') return;
+      els.popupOverlay.className = `popup-overlay ${mode === 'timeout' ? 'is-timeout' : `is-fullscreen is-${mode}`}`;
+    });
   }
 
   function showInlineStatus(imgPath) {
     if (!els.statusBadgeImg) return;
+    const req = ++statusReqId;
+    els.statusBadgeImg.classList.add('hidden');
     els.statusBadgeImg.src = imgPath;
-    els.statusBadgeImg.classList.remove('hidden');
+    waitForImageReady(els.statusBadgeImg, 1500).then(() => {
+      if (req !== statusReqId || activeScreen !== 'game') return;
+      els.statusBadgeImg.classList.remove('hidden');
+    });
   }
 
   function showSuspenseStep(num) {
@@ -1403,6 +1468,9 @@
     clearTimeout(outcomeTimeout);
     clearSuspense();
     stopCrashSequence();
+    popupReqId += 1;
+    statusReqId += 1;
+    starReqId += 1;
     cancelAnimationFrame(rafId);
     cancelTakeoff();
     if (activeScreen === 'game' || activeScreen === 'star' || activeScreen === 'takeoff') showScreen('home');

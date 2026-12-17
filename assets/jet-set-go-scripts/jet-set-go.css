@@ -898,9 +898,9 @@ html, body {
 .popup-overlay.is-failed .popup-slot {
   font-size: clamp(0.84rem, 3.8cqw, 1.16rem);
 }
-.popup-overlay.is-failed .slot-1 { top: 46.8%; }
-.popup-overlay.is-failed .slot-2 { top: 51.8%; }
-.popup-overlay.is-failed .slot-3 { top: 56.9%; }
+.popup-overlay.is-failed .slot-1 { top: 46.5%; }
+.popup-overlay.is-failed .slot-2 { top: 51.45%; }
+.popup-overlay.is-failed .slot-3 { top: 56.35%; }
 /* 5-3 Time's Up modal slots */
 .popup-overlay.is-timeout .popup-slot {
   left: 60.8%;
