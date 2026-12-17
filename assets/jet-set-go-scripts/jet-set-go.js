@@ -55,9 +55,12 @@
     journeyPlane: document.getElementById('journey-plane'),
     journeyKm: document.getElementById('journey-km'),
     hudTimer: document.getElementById('hud-timer'),
+    timerWrap: document.getElementById('timer-wrap'),
+    altitudeWrap: document.getElementById('altitude-wrap'),
     hudAlt: document.getElementById('hud-alt'),
     altArrow: document.getElementById('alt-arrow'),
     planeStage: document.getElementById('plane-stage'),
+    planeTurbulence: document.getElementById('plane-turbulence'),
     kmFloat: document.getElementById('km-float'),
     statusBadgeImg: document.getElementById('status-badge-img'),
     hudQNum: document.getElementById('hud-q-num'),
@@ -189,14 +192,24 @@
   function clearFlightMotionClasses() {
     if (speedLinesLayer) speedLinesLayer.classList.remove('is-descending', 'is-wait-descend', 'is-climbing');
     if (tensionVignette) tensionVignette.classList.remove('is-wait-tense', 'is-crit-tense');
+    if (els.timerWrap) els.timerWrap.classList.remove('is-urgent');
+    if (els.altitudeWrap) els.altitudeWrap.classList.remove('is-danger');
+    if (els.planeTurbulence) els.planeTurbulence.classList.remove('is-tremor', 'is-turbulent');
   }
 
   function renderQuestion() {
     const q = Core.getCurrentQuestion(session);
     if (!q) return;
-    els.planeStage.classList.remove('climb', 'descend', 'turbo', 'waiting-descend', 'crash');
+    els.planeStage.classList.remove('climb', 'recovering', 'descend', 'turbo', 'waiting-descend', 'crash');
+    if (els.altArrow) els.altArrow.classList.remove('is-recovering');
     clearFlightMotionClasses();
-    descendFactor = 0;
+    const isLowAlt = session.altitudeFt < Core.MAX_ALTITUDE_FT;
+    descendFactor = isLowAlt ? 0.35 : 0;
+    if (isLowAlt) {
+      if (tensionVignette) tensionVignette.classList.add('is-wait-tense');
+      if (els.altitudeWrap) els.altitudeWrap.classList.add('is-danger');
+      if (els.planeTurbulence) els.planeTurbulence.classList.add('is-tremor');
+    }
     els.popupOverlay.classList.add('hidden');
     if (els.kmFloat) els.kmFloat.classList.add('hidden');
     if (els.statusBadgeImg) els.statusBadgeImg.classList.add('hidden');
@@ -340,9 +353,14 @@
       descendFactor = 0;
       clearFlightMotionClasses();
       if (speedLinesLayer) speedLinesLayer.classList.add('is-climbing');
-      turboBoost = 3.2;
+      turboBoost = res.recovered ? 2.0 : 3.2;
       els.planeStage.classList.remove('waiting-descend', 'descend', 'crash');
-      els.planeStage.classList.add('climb', 'turbo');
+      if (res.recovered) {
+        els.planeStage.classList.add('climb', 'recovering');
+        if (els.altArrow) els.altArrow.classList.add('is-recovering');
+      } else {
+        els.planeStage.classList.add('climb', 'turbo');
+      }
       updateFlightHud();
       const chosenBtn = choiceKey === 'A' ? els.btnOptA : els.btnOptB;
       chosenBtn.classList.add('is-correct');
@@ -361,7 +379,7 @@
         } else {
           renderQuestion();
         }
-      }, 2100);
+      }, res.recovered ? 3200 : 2100);
     } else if (res.crashed) {
       AudioMgr.playSfx('crash');
       turboBoost = 0;
@@ -369,7 +387,9 @@
       clearFlightMotionClasses();
       if (speedLinesLayer) speedLinesLayer.classList.add('is-descending');
       if (tensionVignette) tensionVignette.classList.add('is-crit-tense');
-      els.planeStage.classList.remove('waiting-descend', 'climb', 'turbo');
+      if (els.altitudeWrap) els.altitudeWrap.classList.add('is-danger');
+      if (els.planeTurbulence) els.planeTurbulence.classList.add('is-turbulent');
+      els.planeStage.classList.remove('waiting-descend', 'climb', 'recovering', 'turbo');
       els.planeStage.classList.add('crash');
       updateFlightHud();
       const chosenBtn = choiceKey === 'A' ? els.btnOptA : els.btnOptB;
@@ -395,7 +415,9 @@
       clearFlightMotionClasses();
       if (speedLinesLayer) speedLinesLayer.classList.add('is-descending');
       if (tensionVignette) tensionVignette.classList.add('is-crit-tense');
-      els.planeStage.classList.remove('waiting-descend', 'climb', 'turbo');
+      if (els.altitudeWrap) els.altitudeWrap.classList.add('is-danger');
+      if (els.planeTurbulence) els.planeTurbulence.classList.add('is-turbulent');
+      els.planeStage.classList.remove('waiting-descend', 'climb', 'recovering', 'turbo');
       els.planeStage.classList.add('descend');
       updateFlightHud();
       const chosenBtn = choiceKey === 'A' ? els.btnOptA : els.btnOptB;
@@ -472,17 +494,34 @@
       const tRes = Core.tickTimer(session, dt);
       const elapsed = Core.QUESTION_TIME_LIMIT - session.timeLeft;
       const shouldWaitDescend = elapsed >= 2.0 && !tRes.expired;
+      const isUrgentWait = session.timeLeft <= 6.0 && !tRes.expired;
+      const isLowAlt = session.altitudeFt < Core.MAX_ALTITUDE_FT;
+
       if (shouldWaitDescend !== els.planeStage.classList.contains('waiting-descend')) {
         els.planeStage.classList.toggle('waiting-descend', shouldWaitDescend);
-        if (speedLinesLayer) speedLinesLayer.classList.toggle('is-wait-descend', shouldWaitDescend);
-        if (tensionVignette) tensionVignette.classList.toggle('is-wait-tense', shouldWaitDescend);
-        descendFactor = shouldWaitDescend ? 0.65 : 0;
+      }
+      if (speedLinesLayer) {
+        speedLinesLayer.classList.toggle('is-wait-descend', shouldWaitDescend && !isUrgentWait);
+        speedLinesLayer.classList.toggle('is-descending', isUrgentWait);
+      }
+      if (tensionVignette) {
+        tensionVignette.classList.toggle('is-crit-tense', isUrgentWait);
+        tensionVignette.classList.toggle('is-wait-tense', !isUrgentWait && (shouldWaitDescend || isLowAlt));
+      }
+      if (els.timerWrap) els.timerWrap.classList.toggle('is-urgent', isUrgentWait);
+      if (els.altitudeWrap) els.altitudeWrap.classList.toggle('is-danger', isLowAlt || isUrgentWait);
+      if (els.planeTurbulence) {
+        els.planeTurbulence.classList.toggle('is-turbulent', isUrgentWait);
+        els.planeTurbulence.classList.toggle('is-tremor', !isUrgentWait && (shouldWaitDescend || isLowAlt));
+      }
+      if (!tRes.expired) {
+        descendFactor = isUrgentWait ? 0.95 : shouldWaitDescend ? 0.68 : isLowAlt ? 0.35 : 0;
       }
       updateFlightHud();
       if (tRes.expired) {
         els.btnOptA.disabled = true;
         els.btnOptB.disabled = true;
-        els.planeStage.classList.remove('waiting-descend', 'climb', 'turbo');
+        els.planeStage.classList.remove('waiting-descend', 'climb', 'recovering', 'turbo');
         clearFlightMotionClasses();
         if (tRes.crashed) {
           AudioMgr.playSfx('crash');
@@ -490,6 +529,8 @@
           descendFactor = 1;
           if (speedLinesLayer) speedLinesLayer.classList.add('is-descending');
           if (tensionVignette) tensionVignette.classList.add('is-crit-tense');
+          if (els.altitudeWrap) els.altitudeWrap.classList.add('is-danger');
+          if (els.planeTurbulence) els.planeTurbulence.classList.add('is-turbulent');
           els.planeStage.classList.add('crash');
           updateFlightHud();
           showInlineStatus(POPUPS.critical);
@@ -504,6 +545,8 @@
           descendFactor = 1;
           if (speedLinesLayer) speedLinesLayer.classList.add('is-descending');
           if (tensionVignette) tensionVignette.classList.add('is-crit-tense');
+          if (els.altitudeWrap) els.altitudeWrap.classList.add('is-danger');
+          if (els.planeTurbulence) els.planeTurbulence.classList.add('is-turbulent');
           els.planeStage.classList.add('descend');
           updateFlightHud();
           showOutcomePopup('timeout', [`${session.distanceKm} km`, `${session.correctCount} / 10`], 'retry');

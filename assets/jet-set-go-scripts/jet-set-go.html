@@ -10,7 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#082f6b">
   <title>Jet Set Go — Flight Quiz Adventure | RC Games</title>
-  <link rel="stylesheet" href="jet-set-go.css?v=22">
+  <link rel="stylesheet" href="jet-set-go.css?v=23">
 </head>
 <body>
   <!-- Portrait-Only Orientation Blocker -->
@@ -115,7 +115,7 @@
         </div>
 
         <!-- Timer Pill (00:15) -->
-        <div class="timer-wrap">
+        <div class="timer-wrap" id="timer-wrap">
           <img src="../jet-set-go-assets/jsg-page-4-gameplay-page/jsg-page-4-timer-panel.webp" alt="Timer" class="timer-bg">
           <div class="timer-text">
             <span class="timer-lbl">TIMER</span>
@@ -124,15 +124,17 @@
         </div>
 
         <!-- Right Altitude Meter (30,000 ft) -->
-        <div class="altitude-wrap">
+        <div class="altitude-wrap" id="altitude-wrap">
           <img src="../jet-set-go-assets/jsg-page-4-gameplay-page/jsg-page-4-altitude-meter.webp" alt="Altitude Meter" class="altitude-bg">
           <span class="alt-val" id="hud-alt">30,000 ft</span>
           <img src="../jet-set-go-assets/jsg-page-4-gameplay-page/jsg-page-4-altitude-meter-arrow.webp" alt="Altitude Arrow" class="alt-arrow" id="alt-arrow">
         </div>
 
-        <!-- Animated Jet Plane + Non-Tilted +km Pill -->
+        <!-- Animated Jet Plane + Turbulence Wrapper + Non-Tilted +km Pill -->
         <div class="plane-stage" id="plane-stage">
-          <img src="../jet-set-go-assets/jsg-page-4-gameplay-page/jsg-flight.webp" alt="Jet Plane" class="jet-sprite" id="jet-sprite">
+          <div class="plane-turbulence" id="plane-turbulence">
+            <img src="../jet-set-go-assets/jsg-page-4-gameplay-page/jsg-flight.webp" alt="Jet Plane" class="jet-sprite" id="jet-sprite">
+          </div>
         </div>
         <div class="km-float hidden" id="km-float">+55 km</div>
 
@@ -198,6 +200,6 @@
 
   <script src="jet-set-go-core.js?v=15"></script>
   <script src="jet-set-go-audio.js?v=14"></script>
-  <script src="jet-set-go.js?v=20"></script>
+  <script src="jet-set-go.js?v=21"></script>
 </body>
 </html>

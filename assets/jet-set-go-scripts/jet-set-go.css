@@ -452,6 +452,16 @@ html, body {
   transform: translateX(-50%);
   width: 34%;
   z-index: 6;
+  transition: filter 0.3s ease;
+}
+.timer-wrap.is-urgent {
+  animation: timerUrgentPulse 0.55s ease-in-out infinite;
+  filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.9));
+}
+.timer-wrap.is-urgent strong { color: #fef08a; }
+@keyframes timerUrgentPulse {
+  0%, 100% { transform: translateX(-50%) scale(1); }
+  50% { transform: translateX(-50%) scale(1.06); }
 }
 .timer-bg { width: 100%; height: auto; display: block; }
 .timer-text {
@@ -475,6 +485,14 @@ html, body {
   width: 17.8%;
   height: 26.0%;
   z-index: 6;
+  transition: filter 0.35s ease;
+}
+.altitude-wrap.is-danger {
+  animation: meterDangerPulse 0.85s ease-in-out infinite;
+}
+@keyframes meterDangerPulse {
+  0%, 100% { filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.55)); }
+  50% { filter: drop-shadow(0 0 14px rgba(239, 68, 68, 0.95)); }
 }
 .altitude-bg { width: 100%; height: 100%; object-fit: fill; display: block; }
 .alt-val {
@@ -497,7 +515,10 @@ html, body {
   width: 20%;
   height: auto;
   transform: translateY(-50%);
-  transition: top 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+  transition: top 0.65s cubic-bezier(0.25, 0.8, 0.3, 1), filter 0.35s ease;
+}
+.alt-arrow.is-recovering {
+  transition: top 2.8s cubic-bezier(0.32, 0, 0.18, 1), filter 0.6s ease;
 }
 .alt-arrow.is-warn { filter: hue-rotate(-72deg) saturate(1.45) brightness(1.18); }
 .alt-arrow.is-crit { filter: hue-rotate(-118deg) saturate(1.65) brightness(1.05); }
@@ -512,16 +533,23 @@ html, body {
   z-index: 5;
   transition: top 2.5s cubic-bezier(0.37, 0, 0.25, 1), transform 2.4s cubic-bezier(0.37, 0, 0.25, 1);
 }
+.plane-turbulence { width: 100%; height: auto; }
+.plane-turbulence.is-tremor { animation: turbTremor 0.36s ease-in-out infinite; }
+.plane-turbulence.is-turbulent { animation: turbShake 0.24s ease-in-out infinite; }
 .jet-sprite { width: 100%; height: auto; display: block; animation: hoverBob 2.4s ease-in-out infinite; transition: filter 0.5s ease; }
 .plane-stage.climb { transform: translate(-45%, -55%) rotate(-15deg); }
 .plane-stage.climb.turbo { transform: translate(-42%, -56%) rotate(-15deg) scale(1.03); }
+.plane-stage.recovering {
+  transition: top 3.6s cubic-bezier(0.32, 0, 0.18, 1), transform 3.2s cubic-bezier(0.32, 0, 0.18, 1);
+  transform: translate(-45%, -54%) rotate(-15deg) scale(1.02);
+}
 .plane-stage.turbo .jet-sprite { filter: drop-shadow(-14px 4px 10px rgba(186, 230, 253, 0.95)); }
 .plane-stage.waiting-descend {
   transition: top 4.2s cubic-bezier(0.37, 0, 0.58, 1), transform 4.0s cubic-bezier(0.37, 0, 0.58, 1);
   transform: translate(-50%, -44%) rotate(42deg);
 }
 .plane-stage.descend {
-  transition: top 1.85s cubic-bezier(0.37, 0, 0.58, 1), transform 1.75s cubic-bezier(0.37, 0, 0.58, 1);
+  transition: top 1.65s cubic-bezier(0.38, 0, 0.65, 1), transform 1.45s cubic-bezier(0.38, 0, 0.65, 1);
   transform: translate(-50%, -42%) rotate(60deg) scale(0.95);
 }
 .plane-stage.descend .jet-sprite {
@@ -540,10 +568,18 @@ html, body {
   50% { transform: translateY(-6px); }
 }
 
-@keyframes descendShake {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  35% { transform: translateY(2.5px) rotate(1.1deg); }
-  70% { transform: translateY(-1.5px) rotate(-0.7deg); }
+@keyframes turbTremor {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-1px, 1.5px); }
+  50% { transform: translate(1px, -1.5px); }
+  75% { transform: translate(-1px, -1px); }
+}
+
+@keyframes turbShake {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(-2px, 2.5px) rotate(0.9deg); }
+  50% { transform: translate(2px, -2px) rotate(-0.8deg); }
+  75% { transform: translate(-1.5px, -2px) rotate(0.6deg); }
 }
 
 /* Bottom Question Dock (100% matched to jsg-page-4-game-play-reference & jsg-page-5-2-wrong-answer-reference) */
