@@ -127,12 +127,14 @@
       'assets/jet-set-go-assets/jsg-page-6-star-earned/jsg-star.webp'
     ],
     audio: [
-      'assets/jet-set-go-assets/audio/menu-bgm.mp3',
-      'assets/jet-set-go-assets/audio/game-bgm.mp3',
-      'assets/jet-set-go-assets/audio/correct.mp3',
-      'assets/jet-set-go-assets/audio/wrong.mp3',
-      'assets/jet-set-go-assets/audio/star-earned.mp3',
-      'assets/jet-set-go-assets/audio/intenseheartbeat.mp3'
+      'assets/jet-set-go-assets/audio/game-bgm1.mp3',
+      'assets/jet-set-go-assets/audio/flight-ambience.mp3',
+      'assets/jet-set-go-assets/audio/question-answer-pop-up.mp3',
+      'assets/jet-set-go-assets/audio/correct-answer.mp3',
+      'assets/jet-set-go-assets/audio/low-altitude.mp3',
+      'assets/jet-set-go-assets/audio/low-altitude-hit.mp3',
+      'assets/jet-set-go-assets/audio/mayday-mayday.mp3',
+      'assets/jet-set-go-assets/audio/final-destination-reached.mp3'
     ]
   };
 

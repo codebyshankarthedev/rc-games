@@ -678,7 +678,7 @@ html, body {
 .q-panel-img { width: 100%; height: 100%; object-fit: fill; display: block; }
 .question-dock.is-phase-question .q-card-wrap {
   filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.45));
-  animation: qUrgentShake 0.45s 6.5s ease-in-out infinite;
+  animation: qUrgentShake 0.45s 3.8s ease-in-out infinite;
 }
 .q-drain-track {
   position: absolute;
@@ -702,7 +702,7 @@ html, body {
   transform: scaleX(0);
 }
 .q-drain-fill.is-draining {
-  animation: qReadLoad 8s linear forwards;
+  animation: qReadLoad 5s linear forwards;
 }
 @keyframes qReadLoad {
   0% { transform: scaleX(0); }

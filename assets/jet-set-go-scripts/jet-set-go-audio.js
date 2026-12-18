@@ -1,5 +1,5 @@
 /**
- * Jet Set Go — Pooled Audio & BGM Manager
+ * Jet Set Go — Pooled Audio, Flight Ambience & Low-Altitude Alert Manager
  */
 (function (root, factory) {
   const api = factory();
@@ -24,24 +24,48 @@
       this.unlocked = false;
       this.currentBgm = null;
       this.currentTrack = null;
-      this.bgmVolume = 0.25;
-      this.sfxVolume = 0.68;
+      this.bgmMenuVolume = 0.24;
+      this.bgmGameVolume = 0.16;
+      this.bgmVolume = this.bgmMenuVolume;
+      this.ambienceVolume = 0.15;
+      this.lowAltVolume = 0.34;
+      this.suspenseVolume = 0.56;
+      this.sfxVolume = 0.78;
+      this.ambienceWanted = false;
+      this.lowAltActive = false;
+      this.lastDestinationAt = 0;
 
       this.bgmTracks = {
-        menu: 'assets/jet-set-go-assets/audio/menu-bgm.mp3',
-        game: 'assets/jet-set-go-assets/audio/game-bgm.mp3'
+        menu: 'assets/jet-set-go-assets/audio/game-bgm1.mp3',
+        game: 'assets/jet-set-go-assets/audio/game-bgm1.mp3'
       };
+
+      this.ambienceTrack = 'assets/jet-set-go-assets/audio/flight-ambience.mp3';
+      this.lowAltitudeTrack = 'assets/jet-set-go-assets/audio/low-altitude.mp3';
+      this.suspenseTrack = 'assets/jet-set-go-assets/audio/low-altitude.mp3';
 
       this.sfxTracks = {
-        correct: 'assets/jet-set-go-assets/audio/correct.mp3',
-        wrong: 'assets/jet-set-go-assets/audio/wrong.mp3',
-        timeout: 'assets/jet-set-go-assets/audio/wrong.mp3',
-        crash: 'assets/jet-set-go-assets/audio/wrong.mp3',
-        takeoff: 'assets/jet-set-go-assets/audio/correct.mp3',
-        star: 'assets/jet-set-go-assets/audio/star-earned.mp3'
+        popup: 'assets/jet-set-go-assets/audio/question-answer-pop-up.mp3',
+        correct: 'assets/jet-set-go-assets/audio/correct-answer.mp3',
+        wrong: 'assets/jet-set-go-assets/audio/low-altitude-hit.mp3',
+        timeout: 'assets/jet-set-go-assets/audio/low-altitude-hit.mp3',
+        crash: 'assets/jet-set-go-assets/audio/mayday-mayday.mp3',
+        destination: 'assets/jet-set-go-assets/audio/final-destination-reached.mp3',
+        star: 'assets/jet-set-go-assets/audio/final-destination-reached.mp3'
       };
 
-      this.suspenseTrack = 'assets/jet-set-go-assets/audio/intenseheartbeat.mp3';
+      this.sfxVolumes = {
+        popup: 0.72,
+        correct: 0.84,
+        wrong: 0.78,
+        timeout: 0.78,
+        crash: 0.92,
+        destination: 0.88,
+        star: 0.88
+      };
+
+      this.ambienceAudio = null;
+      this.lowAltitudeAudio = null;
       this.suspenseAudio = null;
       this.sfxPool = {};
       if (this.isBrowser) {
@@ -54,7 +78,8 @@
       Object.keys(this.sfxTracks).forEach((key) => {
         const url = resolveAudioUrl(this.sfxTracks[key]);
         this.sfxPool[key] = [];
-        for (let i = 0; i < 3; i++) {
+        const poolSize = key === 'destination' || key === 'star' || key === 'crash' ? 1 : 3;
+        for (let i = 0; i < poolSize; i++) {
           try {
             const a = new Audio(url);
             a.preload = 'auto';
@@ -62,6 +87,18 @@
           } catch (e) {}
         }
       });
+      try {
+        const amb = new Audio(resolveAudioUrl(this.ambienceTrack));
+        amb.preload = 'auto';
+        amb.loop = true;
+        this.ambienceAudio = amb;
+      } catch (e) {}
+      try {
+        const low = new Audio(resolveAudioUrl(this.lowAltitudeTrack));
+        low.preload = 'auto';
+        low.loop = true;
+        this.lowAltitudeAudio = low;
+      } catch (e) {}
       try {
         const susp = new Audio(resolveAudioUrl(this.suspenseTrack));
         susp.preload = 'auto';
@@ -77,6 +114,14 @@
         if (this.currentBgm && !this.muted && this.currentBgm.paused) {
           this.currentBgm.play().catch(() => {});
         }
+        if (this.ambienceWanted && this.ambienceAudio && !this.muted && this.ambienceAudio.paused) {
+          this.ambienceAudio.volume = this.ambienceVolume;
+          this.ambienceAudio.play().catch(() => {});
+        }
+        if (this.lowAltActive && this.lowAltitudeAudio && !this.muted && this.lowAltitudeAudio.paused) {
+          this.lowAltitudeAudio.volume = this.lowAltVolume;
+          this.lowAltitudeAudio.play().catch(() => {});
+        }
         ['pointerdown', 'touchstart', 'keydown'].forEach((evt) => {
           window.removeEventListener(evt, unlock, { capture: true });
         });
@@ -91,9 +136,22 @@
       if (this.currentBgm) {
         this.currentBgm.volume = this.muted ? 0 : this.bgmVolume;
       }
-      if (this.suspenseAudio) {
-        this.suspenseAudio.volume = this.muted ? 0 : 0.88;
+      if (this.ambienceAudio) {
+        this.ambienceAudio.volume = this.muted ? 0 : (this.ambienceWanted ? this.ambienceVolume : 0);
       }
+      if (this.lowAltitudeAudio) {
+        this.lowAltitudeAudio.volume = this.muted ? 0 : (this.lowAltActive ? this.lowAltVolume : 0);
+      }
+      if (this.suspenseAudio) {
+        this.suspenseAudio.volume = this.muted ? 0 : this.suspenseVolume;
+      }
+      Object.keys(this.sfxPool).forEach((key) => {
+        (this.sfxPool[key] || []).forEach((a) => {
+          if (this.muted) {
+            try { a.pause(); a.currentTime = 0; } catch (e) {}
+          }
+        });
+      });
       return this.muted;
     }
 
@@ -101,13 +159,20 @@
       if (!this.isBrowser) return;
       const trackPath = this.bgmTracks[trackName];
       if (!trackPath) return;
-      if (this.currentTrack === trackName && this.currentBgm) {
-        this.currentBgm.volume = this.muted ? 0 : this.bgmVolume;
-        if (!this.muted && this.currentBgm.paused) {
-          this.currentBgm.play().catch(() => {});
+      this.bgmVolume = trackName === 'game' ? this.bgmGameVolume : this.bgmMenuVolume;
+
+      if (this.currentBgm && this.currentTrack) {
+        const prevPath = this.bgmTracks[this.currentTrack];
+        if (prevPath === trackPath) {
+          this.currentTrack = trackName;
+          this.currentBgm.volume = this.muted ? 0 : this.bgmVolume;
+          if (!this.muted && this.currentBgm.paused) {
+            this.currentBgm.play().catch(() => {});
+          }
+          return;
         }
-        return;
       }
+
       this.stopBgm();
       this.currentTrack = trackName;
       try {
@@ -123,6 +188,8 @@
 
     stopBgm() {
       this.stopSuspense();
+      this.setLowAltitudeAlert(false);
+      this.stopAmbience();
       if (this.currentBgm) {
         try {
           this.currentBgm.pause();
@@ -133,11 +200,56 @@
       }
     }
 
+    playAmbience() {
+      this.ambienceWanted = true;
+      if (!this.isBrowser || !this.ambienceAudio) return;
+      try {
+        this.ambienceAudio.volume = this.muted ? 0 : this.ambienceVolume;
+        if (!this.muted && this.ambienceAudio.paused) {
+          this.ambienceAudio.play().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    stopAmbience() {
+      this.ambienceWanted = false;
+      if (!this.ambienceAudio) return;
+      try {
+        this.ambienceAudio.pause();
+        this.ambienceAudio.currentTime = 0;
+      } catch (e) {}
+    }
+
+    setLowAltitudeAlert(active) {
+      const next = !!active;
+      if (next === this.lowAltActive) return;
+      this.lowAltActive = next;
+      if (!this.isBrowser || !this.lowAltitudeAudio) return;
+      if (next) {
+        try {
+          this.lowAltitudeAudio.currentTime = 0;
+          this.lowAltitudeAudio.volume = this.muted ? 0 : this.lowAltVolume;
+          if (!this.muted) {
+            this.lowAltitudeAudio.play().catch(() => {});
+          }
+        } catch (e) {}
+      } else {
+        try {
+          this.lowAltitudeAudio.pause();
+          this.lowAltitudeAudio.currentTime = 0;
+        } catch (e) {}
+      }
+    }
+
     playSuspense(volOverride) {
       if (!this.isBrowser || !this.suspenseAudio) return;
-      const targetVol = typeof volOverride === 'number' ? volOverride : 0.88;
+      this.setLowAltitudeAlert(false);
+      const targetVol = typeof volOverride === 'number' ? Math.min(0.65, volOverride) : this.suspenseVolume;
       if (this.currentBgm && !this.muted) {
-        this.currentBgm.volume = targetVol < 0.7 ? 0.12 : 0.06;
+        this.currentBgm.volume = 0.07;
+      }
+      if (this.ambienceAudio && !this.muted) {
+        this.ambienceAudio.volume = 0.07;
       }
       try {
         this.suspenseAudio.currentTime = 0;
@@ -158,42 +270,35 @@
       if (this.currentBgm) {
         this.currentBgm.volume = this.muted ? 0 : this.bgmVolume;
       }
+      if (this.ambienceAudio && this.ambienceWanted) {
+        this.ambienceAudio.volume = this.muted ? 0 : this.ambienceVolume;
+      }
     }
 
     playSfx(key) {
       if (!this.isBrowser || this.muted) return;
+      if (key === 'star' && Date.now() - this.lastDestinationAt < 3800) {
+        // Keep final-destination-reached.mp3 playing smoothly into Star Earned screen
+        return;
+      }
+      if (key === 'destination' || key === 'star') {
+        this.lastDestinationAt = Date.now();
+      }
       const pool = this.sfxPool[key];
       if (!pool || pool.length === 0) return;
       let chosen = pool.find((a) => a.paused || a.ended);
       if (!chosen) chosen = pool[0];
       try {
         chosen.currentTime = 0;
-        chosen.volume = this.sfxVolume;
+        chosen.volume = this.sfxVolumes[key] || this.sfxVolume;
         chosen.play().catch(() => {});
       } catch (e) {}
     }
 
     playCountdownTick(stepNum) {
-      if (!this.isBrowser || this.muted) return;
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      try {
-        if (!this.ctx) this.ctx = new AudioCtx();
-        if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        const freq = stepNum === 0 ? 740 : stepNum === 1 ? 560 : stepNum === 2 ? 480 : 420;
-        osc.type = stepNum === 0 ? 'triangle' : 'sine';
-        osc.frequency.setValueAtTime(freq, now);
-        osc.frequency.exponentialRampToValueAtTime(freq * 0.72, now + 0.11);
-        gain.gain.setValueAtTime(0.22, now);
-        gain.gain.exponentialRampToValueAtTime(0.005, now + 0.13);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.14);
-      } catch (e) {}
+      if (stepNum === 0) {
+        this.playSfx('popup');
+      }
     }
 
     playExplosion() {
@@ -205,59 +310,42 @@
         if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
         const now = this.ctx.currentTime;
 
-        // 1. Sub-bass impact thump
+        // Subtle low-end ground thump layered underneath mayday-mayday.mp3
         const osc = this.ctx.createOscillator();
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(118, now);
-        osc.frequency.exponentialRampToValueAtTime(24, now + 0.85);
+        osc.frequency.setValueAtTime(105, now);
+        osc.frequency.exponentialRampToValueAtTime(24, now + 0.72);
         const subGain = this.ctx.createGain();
-        subGain.gain.setValueAtTime(0.85, now);
-        subGain.gain.exponentialRampToValueAtTime(0.008, now + 0.95);
+        subGain.gain.setValueAtTime(0.42, now);
+        subGain.gain.exponentialRampToValueAtTime(0.008, now + 0.8);
         osc.connect(subGain);
         subGain.connect(this.ctx.destination);
         osc.start(now);
-        osc.stop(now + 0.96);
+        osc.stop(now + 0.82);
 
-        // 2. Deep explosion blast wave
-        const dur = 2.1;
+        const dur = 1.5;
         const sampleLen = Math.floor(this.ctx.sampleRate * dur);
         const buf = this.ctx.createBuffer(1, sampleLen, this.ctx.sampleRate);
         const data = buf.getChannelData(0);
         for (let i = 0; i < data.length; i++) {
           const t = i / this.ctx.sampleRate;
-          const attack = Math.min(1, t / 0.015);
-          const env = attack * (0.72 * Math.exp(-t / 0.42) + 0.28 * Math.exp(-t / 1.05));
+          const attack = Math.min(1, t / 0.02);
+          const env = attack * (0.7 * Math.exp(-t / 0.35) + 0.3 * Math.exp(-t / 0.85));
           data[i] = (Math.random() * 2 - 1) * env;
         }
         const noise = this.ctx.createBufferSource();
         noise.buffer = buf;
         const filter = this.ctx.createBiquadFilter();
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(1150, now);
-        filter.frequency.exponentialRampToValueAtTime(280, now + 0.28);
-        filter.frequency.exponentialRampToValueAtTime(58, now + dur);
+        filter.frequency.setValueAtTime(900, now);
+        filter.frequency.exponentialRampToValueAtTime(75, now + dur);
         const gain = this.ctx.createGain();
-        gain.gain.setValueAtTime(0.9, now);
+        gain.gain.setValueAtTime(0.36, now);
         gain.gain.exponentialRampToValueAtTime(0.01, now + dur);
         noise.connect(filter);
         filter.connect(gain);
         gain.connect(this.ctx.destination);
         noise.start(now);
-
-        // 3. Fire crackle & debris tail
-        const crackle = this.ctx.createBufferSource();
-        crackle.buffer = buf;
-        const bp = this.ctx.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.setValueAtTime(1400, now);
-        bp.Q.setValueAtTime(1.1, now);
-        const cGain = this.ctx.createGain();
-        cGain.gain.setValueAtTime(0.32, now);
-        cGain.gain.exponentialRampToValueAtTime(0.005, now + 1.45);
-        crackle.connect(bp);
-        bp.connect(cGain);
-        cGain.connect(this.ctx.destination);
-        crackle.start(now);
       } catch (e) {}
     }
   }

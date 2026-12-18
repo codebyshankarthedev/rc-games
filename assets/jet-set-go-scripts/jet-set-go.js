@@ -297,8 +297,17 @@
       screens[k].classList.toggle('active', k === name);
     });
     if (els.globalCorners) els.globalCorners.classList.toggle('in-game', name === 'game');
-    if (name === 'takeoff') AudioMgr.stopBgm();
-    else AudioMgr.playBgm(name === 'game' ? 'game' : 'menu');
+    if (name === 'takeoff') {
+      AudioMgr.stopBgm();
+      AudioMgr.stopAmbience();
+    } else if (name === 'game') {
+      AudioMgr.playBgm('game');
+      AudioMgr.playAmbience();
+    } else {
+      AudioMgr.stopAmbience();
+      AudioMgr.setLowAltitudeAlert(false);
+      AudioMgr.playBgm('menu');
+    }
   }
 
   function runPreloader() {
@@ -472,6 +481,8 @@
     statusReqId += 1;
     if (els.statusBadgeImg) els.statusBadgeImg.classList.add('hidden');
     if (els.kmFloat) els.kmFloat.classList.add('hidden');
+    AudioMgr.stopAmbience();
+    AudioMgr.setLowAltitudeAlert(false);
     AudioMgr.playSfx('crash');
     turboBoost = 0;
     descendFactor = 2.4;
@@ -1090,18 +1101,18 @@
       els.qDrainFill.classList.add('is-draining');
     }
 
-    // 8s question reading period with red loader bar (no visible 3-2-1 countdown overlay)
+    // 5s question reading period with red loader bar
     readingTimers.push(setTimeout(() => {
       if (!session || activeScreen !== 'game') return;
       readingTimers = [];
-      AudioMgr.playCountdownTick(0);
+      AudioMgr.playSfx('popup');
       els.questionDock.classList.remove('is-phase-question');
       els.questionDock.classList.add('is-phase-options');
       optionsUnlocked = true;
       els.btnOptA.disabled = false;
       els.btnOptB.disabled = false;
       fitCardTexts();
-    }, 8000));
+    }, 5000));
   }
 
   function clearSuspense() {
@@ -1131,6 +1142,7 @@
     clearReadingCountdown();
     clearQuestionTransition();
     stopCrashSequence();
+    AudioMgr.setLowAltitudeAlert(false);
     popupReqId += 1;
     statusReqId += 1;
     clearFlightMotionClasses();
@@ -1156,6 +1168,7 @@
     els.textOptB.textContent = q.B;
     fitCardTexts();
     updateFlightHud();
+    AudioMgr.playSfx('popup');
     if (animateEnter && els.questionDock) {
       void els.questionDock.offsetWidth;
       els.questionDock.classList.add('is-q-enter');
@@ -1292,6 +1305,7 @@
     clearReadingCountdown();
     clearQuestionTransition();
     stopCrashSequence();
+    AudioMgr.setLowAltitudeAlert(false);
     popupReqId += 1;
     statusReqId += 1;
     starReqId += 1;
@@ -1301,7 +1315,6 @@
     resetFlightPhysics();
     resetClouds();
     clearFlightMotionClasses();
-    AudioMgr.playSfx('takeoff');
     if (rerollRoute || !activeRoute) {
       activeRoute = Core.createRandomRoute();
     }
@@ -1340,6 +1353,13 @@
   function showOutcomePopup(mode, slots, ctaMode) {
     const req = ++popupReqId;
     const map = { complete: POPUPS.complete, failed: POPUPS.failed, timeout: POPUPS.timeout };
+    AudioMgr.setLowAltitudeAlert(false);
+    if (mode === 'complete') {
+      AudioMgr.stopAmbience();
+      AudioMgr.playSfx('destination');
+    } else if (mode === 'failed' || mode === 'timeout') {
+      AudioMgr.stopAmbience();
+    }
     els.popupOverlay.className = 'popup-overlay hidden';
     els.popupImg.src = map[mode] || POPUPS.complete;
     els.popupCtaImg.src = ctaMode === 'retry'
@@ -1459,7 +1479,8 @@
     turboBoost = 0;
     flightPhys.mode = 'leveling';
 
-    AudioMgr.playSuspense(0.88);
+    AudioMgr.setLowAltitudeAlert(false);
+    AudioMgr.playSuspense(0.56);
     if (els.suspenseOverlay) {
       els.suspenseOverlay.classList.remove('hidden');
       showSuspenseStep(3);
@@ -1681,8 +1702,10 @@
           els.planeTurbulence.classList.toggle('is-turbulent', isUrgentWait);
           els.planeTurbulence.classList.toggle('is-tremor', !isUrgentWait && (shouldWaitDescend || isLowAlt));
         }
+        AudioMgr.setLowAltitudeAlert(!tRes.expired && (isUrgentWait || isLowAlt));
         updateFlightHud();
         if (tRes.expired) {
+          AudioMgr.setLowAltitudeAlert(false);
           optionsUnlocked = false;
           els.btnOptA.disabled = true;
           els.btnOptB.disabled = true;
@@ -1752,6 +1775,7 @@
     clearReadingCountdown();
     clearQuestionTransition();
     stopCrashSequence();
+    AudioMgr.setLowAltitudeAlert(false);
     popupReqId += 1;
     statusReqId += 1;
     starReqId += 1;
