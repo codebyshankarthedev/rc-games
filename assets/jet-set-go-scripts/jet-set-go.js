@@ -1103,7 +1103,7 @@
     statusReqId += 1;
     clearFlightMotionClasses();
     const isLowAlt = session.altitudeFt < Core.MAX_ALTITUDE_FT;
-    flightPhys.mode = isLowAlt ? 'wait-tense' : 'read-tense';
+    flightPhys.mode = isLowAlt ? 'wait-tense' : 'cruise';
     descendFactor = isLowAlt ? 0.35 : 0;
     if (isLowAlt) {
       if (tensionVignette) tensionVignette.classList.add('is-wait-tense');
@@ -1482,31 +1482,22 @@
         flightPhys.targetScale = 0.93;
         flightPhys.turbAmp = 0.8;
         break;
-      case 'read-tense': {
-        const pressure = Math.min(1, Math.max(0, readElapsed / 3.0));
-        flightPhys.targetPitch = -1.5 + pressure * 18;
-        flightPhys.targetY = 40.0 + pressure * 4.0;
-        flightPhys.targetX = 46.0;
-        flightPhys.targetSpeed = 1.1 + pressure * 0.45;
-        flightPhys.targetScale = 0.94;
-        flightPhys.turbAmp = 0.45 + pressure * 0.75;
-        break;
-      }
+      case 'read-tense':
       case 'leveling':
         flightPhys.targetPitch = 0;
         flightPhys.targetY = 39.5;
         flightPhys.targetX = 46.0;
-        flightPhys.targetSpeed = 1.15 + correctCount * 0.12;
+        flightPhys.targetSpeed = 1.15 + correctCount * 0.15;
         flightPhys.targetScale = 0.94;
-        flightPhys.turbAmp = 0.22;
+        flightPhys.turbAmp = 0.2;
         break;
       default:
-        flightPhys.targetPitch = -1.5;
+        flightPhys.targetPitch = 0;
         flightPhys.targetY = 39.5;
         flightPhys.targetX = 46.0;
-        flightPhys.targetSpeed = 1.0 + correctCount * 0.22;
+        flightPhys.targetSpeed = 1.05 + correctCount * 0.22;
         flightPhys.targetScale = 0.94;
-        flightPhys.turbAmp = 0.25;
+        flightPhys.turbAmp = 0.2;
         break;
     }
 
@@ -1621,14 +1612,14 @@
       if (!optionsUnlocked) {
         readElapsed += dt;
         const isLowAlt = session.altitudeFt < Core.MAX_ALTITUDE_FT;
-        flightPhys.mode = isLowAlt ? 'wait-tense' : 'read-tense';
+        flightPhys.mode = isLowAlt ? 'wait-tense' : 'cruise';
         if (tensionVignette) {
-          tensionVignette.classList.toggle('is-crit-tense', readElapsed >= 1.5);
-          tensionVignette.classList.toggle('is-wait-tense', readElapsed < 1.5);
+          tensionVignette.classList.toggle('is-wait-tense', isLowAlt);
+          tensionVignette.classList.remove('is-crit-tense');
         }
         if (els.planeTurbulence) {
-          els.planeTurbulence.classList.toggle('is-turbulent', readElapsed >= 1.5);
-          els.planeTurbulence.classList.toggle('is-tremor', readElapsed < 1.5);
+          els.planeTurbulence.classList.toggle('is-tremor', isLowAlt);
+          els.planeTurbulence.classList.remove('is-turbulent');
         }
         updateFlightHud();
       } else {
