@@ -320,19 +320,17 @@ html, body {
 
 .speed-lines-layer {
   position: absolute;
-  left: -10%;
-  right: -10%;
+  left: -22%;
+  right: -22%;
   top: 14%;
-  height: 40%;
+  height: 55%;
   z-index: 2;
   pointer-events: none;
   overflow: hidden;
-  opacity: 0.25;
-  transition: opacity 0.45s ease, transform 0.75s cubic-bezier(0.42, 0, 0.2, 1);
+  opacity: 0.28;
+  transform-origin: 50% 48%;
+  will-change: transform, opacity;
 }
-.speed-lines-layer.is-climbing { transform: rotate(24deg); }
-.speed-lines-layer.is-wait-descend { transform: rotate(-18deg); }
-.speed-lines-layer.is-descending { transform: rotate(-42deg); }
 
 .tension-vignette {
   position: absolute;
@@ -521,61 +519,22 @@ html, body {
 .timer-lbl { font-size: clamp(0.55rem, 2.35cqw, 0.72rem); font-weight: 800; color: #ffffff; letter-spacing: 0.03em; }
 .timer-text strong { font-size: clamp(1.05rem, 4.9cqw, 1.48rem); font-weight: 900; color: #ffffff; }
 
-/* Right Altitude Meter */
-.altitude-wrap {
-  position: absolute;
-  top: 14.6%;
-  right: 1.6%;
-  width: 15.6%;
-  height: 24.5%;
-  z-index: 6;
-  transition: filter 0.35s ease;
-}
-.altitude-wrap.is-danger {
-  animation: meterDangerPulse 0.85s ease-in-out infinite;
-}
-@keyframes meterDangerPulse {
-  0%, 100% { filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.55)); }
-  50% { filter: drop-shadow(0 0 14px rgba(239, 68, 68, 0.95)); }
-}
-.altitude-bg { width: 100%; height: 100%; object-fit: fill; display: block; }
-.alt-val {
-  position: absolute;
-  top: 21.8%;
-  left: 10%;
-  right: 8%;
-  transform: translateY(-50%);
-  text-align: center;
-  font-size: clamp(0.5rem, 2.25cqw, 0.70rem);
-  font-weight: 900;
-  color: #0c2461;
-  white-space: nowrap;
-}
-.alt-val.is-crit { color: #b91c1c; }
-.alt-arrow {
-  position: absolute;
-  left: 14%;
-  top: 38%;
-  width: 20%;
-  height: auto;
-  transform: translateY(-50%);
-  transition: top 0.65s cubic-bezier(0.25, 0.8, 0.3, 1), filter 0.35s ease;
-}
-.alt-arrow.is-recovering {
-  transition: top 2.8s cubic-bezier(0.32, 0, 0.18, 1), filter 0.6s ease;
-}
-.alt-arrow.is-warn { filter: hue-rotate(-72deg) saturate(1.45) brightness(1.18); }
-.alt-arrow.is-crit { filter: hue-rotate(-118deg) saturate(1.65) brightness(1.05); }
-
-/* Jet Plane Stage (3 o'clock = 0deg, 2 o'clock climb = -30deg, 5 o'clock descend = +60deg) */
+/* Jet Plane Stage (Centered in open sky, 60fps aerodynamic physics-driven) */
 .plane-stage {
   position: absolute;
-  left: 39.5%;
-  top: 31.5%;
+  left: 46%;
+  top: 40%;
   transform: translate(-50%, -50%);
-  width: 88%;
+  width: 82%;
   z-index: 5;
   transition: top 2.8s cubic-bezier(0.37, 0, 0.2, 1), transform 2.6s cubic-bezier(0.37, 0, 0.2, 1);
+}
+.plane-stage.is-phys-driven {
+  transition: none !important;
+  will-change: left, top, transform, opacity;
+}
+.plane-stage.is-phys-driven .jet-sprite {
+  animation: none;
 }
 .plane-stage.reset-cruise {
   transition: top 1.6s cubic-bezier(0.37, 0, 0.25, 1), transform 1.6s cubic-bezier(0.37, 0, 0.25, 1);
@@ -633,17 +592,9 @@ html, body {
   z-index: 16;
   pointer-events: none;
 }
-#game-frame.is-crashing .alt-arrow {
-  transition: none;
-}
-#game-frame.is-crashing .question-dock {
-  transform: translateY(36%);
-  opacity: 0;
-  pointer-events: none;
-  transition: transform 0.42s cubic-bezier(0.4, 0, 1, 1), opacity 0.34s ease;
-}
 #game-frame.is-crashing .status-badge-img,
-#game-frame.is-crashing .km-float {
+#game-frame.is-crashing .km-float,
+#game-frame.is-crashing .read-countdown-pill {
   opacity: 0;
   transition: opacity 0.22s ease;
 }
@@ -682,33 +633,86 @@ html, body {
   75% { transform: translate(-1.5px, -2px) rotate(0.6deg); }
 }
 
-/* Bottom Question Dock (100% matched to jsg-page-4-game-play-reference & jsg-page-5-2-wrong-answer-reference) */
+/* Reading-Phase 5s Countdown Pill (3 - 2 - 1 before answer options replace question) */
+.read-countdown-pill {
+  position: absolute;
+  top: 61.8%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px 5px 16px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(12, 36, 97, 0.94) 0%, rgba(8, 24, 68, 0.96) 100%);
+  border: 2px solid #fbbf24;
+  box-shadow: 0 4px 16px rgba(239, 68, 68, 0.55), 0 0 12px rgba(251, 191, 36, 0.4);
+  pointer-events: none;
+  animation: statusPillIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.read-lbl {
+  font-size: clamp(0.68rem, 2.9cqw, 0.86rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #e0f2fe;
+}
+.read-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: clamp(24px, 7cqw, 30px);
+  height: clamp(24px, 7cqw, 30px);
+  border-radius: 50%;
+  background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+  border: 1.5px solid #fef08a;
+  font-size: clamp(0.95rem, 4.4cqw, 1.25rem);
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+.read-num.is-tick {
+  animation: readNumPop 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes readNumPop {
+  0% { transform: scale(1.55); filter: brightness(1.35); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+/* Bottom Console (Moved down: Question initially -> Options replace Question after 5s) */
 .question-dock {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 50.0%;
+  height: 31.5%;
   z-index: 7;
+}
+#game-frame.is-crashing .question-dock {
+  transform: translateY(42%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.42s cubic-bezier(0.4, 0, 1, 1), opacity 0.34s ease;
 }
 .q-base-bg { width: 100%; height: 100%; object-fit: fill; display: block; }
 .q-card-wrap {
   position: absolute;
-  top: 18.0%;
-  left: 2.2%;
-  right: 2.2%;
+  top: 16.5%;
+  bottom: 16.0%;
+  left: 3.2%;
+  right: 3.2%;
   will-change: transform, opacity;
-  transition: transform 0.24s cubic-bezier(0.4, 0, 1, 1), opacity 0.22s ease;
+  transition: transform 0.28s cubic-bezier(0.4, 0, 1, 1), opacity 0.24s ease;
 }
-.q-panel-img { width: 100%; height: auto; display: block; }
+.q-panel-img { width: 100%; height: 100%; object-fit: fill; display: block; }
 .q-text {
   position: absolute;
-  inset: 14% 7% 12%;
+  inset: 10% 7%;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-size: clamp(1rem, 4.55cqw, 1.38rem);
+  font-size: clamp(0.95rem, 4.35cqw, 1.32rem);
   font-weight: 900;
   color: #0c2461;
   line-height: 1.2;
@@ -716,14 +720,35 @@ html, body {
 
 .options-col {
   position: absolute;
-  left: 2.6%;
-  right: 2.6%;
-  top: 55.2%;
-  bottom: 14.6%;
+  left: 3.2%;
+  right: 3.2%;
+  top: 17.5%;
+  bottom: 15.8%;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 5.5%;
+  gap: 8.5%;
+  will-change: transform, opacity;
+  transition: transform 0.26s cubic-bezier(0.4, 0, 1, 1), opacity 0.22s ease;
+}
+.question-dock.is-phase-question .options-col {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, 14px, 0) scale(0.96);
+}
+.question-dock.is-phase-options .q-card-wrap {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, -14px, 0) scale(0.96);
+}
+.question-dock.is-phase-options .options-col {
+  animation: optionsSwapIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes optionsSwapIn {
+  0% { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.96); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 .opt-btn {
   position: relative;
@@ -830,7 +855,7 @@ html, body {
 
 .km-float {
   position: absolute;
-  top: 43.2%;
+  top: 56.5%;
   left: 50%;
   transform: translateX(-50%);
   padding: clamp(3px, 0.9cqw, 5px) clamp(14px, 4cqw, 22px);
@@ -861,10 +886,10 @@ html, body {
 
 .status-badge-img {
   position: absolute;
-  top: 51.4%;
+  top: 64.2%;
   left: 50%;
   transform: translateX(-50%);
-  width: 49%;
+  width: 47%;
   height: auto;
   z-index: 9;
   pointer-events: none;

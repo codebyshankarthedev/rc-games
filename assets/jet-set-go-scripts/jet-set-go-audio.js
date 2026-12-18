@@ -133,14 +133,15 @@
       }
     }
 
-    playSuspense() {
+    playSuspense(volOverride) {
       if (!this.isBrowser || !this.suspenseAudio) return;
+      const targetVol = typeof volOverride === 'number' ? volOverride : 0.88;
       if (this.currentBgm && !this.muted) {
-        this.currentBgm.volume = 0.06;
+        this.currentBgm.volume = targetVol < 0.7 ? 0.12 : 0.06;
       }
       try {
         this.suspenseAudio.currentTime = 0;
-        this.suspenseAudio.volume = this.muted ? 0 : 0.88;
+        this.suspenseAudio.volume = this.muted ? 0 : targetVol;
         if (!this.muted) {
           this.suspenseAudio.play().catch(() => {});
         }
@@ -169,6 +170,29 @@
         chosen.currentTime = 0;
         chosen.volume = this.sfxVolume;
         chosen.play().catch(() => {});
+      } catch (e) {}
+    }
+
+    playCountdownTick(stepNum) {
+      if (!this.isBrowser || this.muted) return;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      try {
+        if (!this.ctx) this.ctx = new AudioCtx();
+        if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        const freq = stepNum === 0 ? 740 : stepNum === 1 ? 560 : stepNum === 2 ? 480 : 420;
+        osc.type = stepNum === 0 ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.72, now + 0.11);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.005, now + 0.13);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.14);
       } catch (e) {}
     }
 

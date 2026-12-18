@@ -56,9 +56,6 @@
     journeyKm: document.getElementById('journey-km'),
     hudTimer: document.getElementById('hud-timer'),
     timerWrap: document.getElementById('timer-wrap'),
-    altitudeWrap: document.getElementById('altitude-wrap'),
-    hudAlt: document.getElementById('hud-alt'),
-    altArrow: document.getElementById('alt-arrow'),
     planeStage: document.getElementById('plane-stage'),
     planeTurbulence: document.getElementById('plane-turbulence'),
     jetSprite: document.getElementById('jet-sprite'),
@@ -67,6 +64,8 @@
     crashCanvas: document.getElementById('crash-fx-canvas'),
     kmFloat: document.getElementById('km-float'),
     statusBadgeImg: document.getElementById('status-badge-img'),
+    readCountdownPill: document.getElementById('read-countdown-pill'),
+    readCountdownNum: document.getElementById('read-countdown-num'),
     suspenseOverlay: document.getElementById('suspense-overlay'),
     suspenseCount: document.getElementById('suspense-count'),
     hudQNum: document.getElementById('hud-q-num'),
@@ -131,12 +130,53 @@
   let takeoffFallbackTimer = 0;
   let takeoffFadeTimer = 0;
   let suspenseTimers = [];
+  let readingTimers = [];
+  let optionsUnlocked = false;
+  let readElapsed = 0;
   let transitionTimer = 0;
   let crashRafId = 0;
   let popupReqId = 0;
   let statusReqId = 0;
   let starReqId = 0;
   const preloadedImages = [];
+
+  const flightPhys = {
+    xPct: 46,
+    yPct: 40,
+    vx: 0,
+    vy: 0,
+    pitch: 0,
+    pitchVel: 0,
+    targetPitch: 0,
+    targetY: 40,
+    targetX: 46,
+    airspeed: 1.0,
+    targetSpeed: 1.0,
+    scale: 0.94,
+    targetScale: 0.94,
+    mode: 'cruise',
+    turbAmp: 0.25,
+    time: 0
+  };
+
+  function resetFlightPhysics() {
+    flightPhys.xPct = 46;
+    flightPhys.yPct = 40;
+    flightPhys.vx = 0;
+    flightPhys.vy = 0;
+    flightPhys.pitch = 0;
+    flightPhys.pitchVel = 0;
+    flightPhys.targetPitch = -1.5;
+    flightPhys.targetY = 40;
+    flightPhys.targetX = 46;
+    flightPhys.airspeed = 1.0;
+    flightPhys.targetSpeed = 1.0;
+    flightPhys.scale = 0.94;
+    flightPhys.targetScale = 0.94;
+    flightPhys.mode = 'cruise';
+    flightPhys.turbAmp = 0.25;
+    flightPhys.time = 0;
+  }
 
   function waitForImageReady(imgEl, maxWaitMs = 2500) {
     return new Promise((resolve) => {
@@ -233,36 +273,13 @@
     els.journeyPlane.style.left = `${planeLeft}%`;
     els.journeyKm.textContent = `${session.distanceKm} / ${Core.TOTAL_DISTANCE_KM} km`;
     els.hudTimer.textContent = `00:${String(Math.ceil(session.timeLeft)).padStart(2, '0')}`;
-    els.hudAlt.textContent = `${session.altitudeFt.toLocaleString()} ft`;
-    const isWarn = session.altitudeFt > 10000 && session.altitudeFt < Core.MAX_ALTITUDE_FT;
-    const isCrit = session.altitudeFt <= 10000;
-    els.hudAlt.classList.toggle('is-crit', isCrit);
-    const altNorm = Math.max(0, Math.min(1, session.altitudeFt / Core.MAX_ALTITUDE_FT));
-    const arrowTop = 38 + (1 - altNorm) * 51;
-    els.altArrow.style.top = `${arrowTop.toFixed(1)}%`;
-    els.altArrow.classList.toggle('is-warn', isWarn);
-    els.altArrow.classList.toggle('is-crit', isCrit);
-    if (!els.planeStage.classList.contains('reset-cruise') && !els.planeStage.classList.contains('crash-physics')) {
-      let stageTop = 31.5 + (1 - altNorm) * 9.0;
-      if (els.planeStage.classList.contains('crash')) {
-        stageTop = 53.0;
-      } else if (els.planeStage.classList.contains('climb')) {
-        stageTop = 32.5;
-      } else if (els.planeStage.classList.contains('descend')) {
-        stageTop = Math.min(36.0, stageTop + 1.5);
-      } else if (els.planeStage.classList.contains('waiting-descend')) {
-        stageTop = Math.min(36.0, stageTop + 1.5);
-      }
-      els.planeStage.style.top = `${stageTop.toFixed(1)}%`;
-    }
   }
 
   function clearFlightMotionClasses() {
-    if (speedLinesLayer) speedLinesLayer.classList.remove('is-descending', 'is-wait-descend', 'is-climbing');
     if (tensionVignette) tensionVignette.classList.remove('is-wait-tense', 'is-crit-tense');
     if (els.timerWrap) els.timerWrap.classList.remove('is-urgent');
-    if (els.altitudeWrap) els.altitudeWrap.classList.remove('is-danger');
     if (els.planeTurbulence) els.planeTurbulence.classList.remove('is-tremor', 'is-turbulent');
+    if (els.planeStage) els.planeStage.classList.remove('turbo');
   }
 
   function stopCrashSequence() {
@@ -373,15 +390,13 @@
 
   function triggerCrashSequence() {
     stopCrashSequence();
+    clearReadingCountdown();
     AudioMgr.playSfx('crash');
     turboBoost = 0;
     descendFactor = 2.4;
     clearFlightMotionClasses();
-    if (speedLinesLayer) speedLinesLayer.classList.add('is-descending');
     if (tensionVignette) tensionVignette.classList.add('is-crit-tense');
-    if (els.altitudeWrap) els.altitudeWrap.classList.add('is-danger');
     if (els.planeTurbulence) els.planeTurbulence.classList.add('is-turbulent');
-    els.planeStage.classList.remove('waiting-descend', 'climb', 'recovering', 'turbo', 'descend');
     showInlineStatus(POPUPS.critical);
 
     const canvas = els.crashCanvas;
@@ -412,7 +427,7 @@
       bgCtx = bgCanvas.getContext('2d');
     }
 
-    const spriteW = 0.88 * w;
+    const spriteW = 0.82 * w;
     const spriteAspect = (els.jetSprite && els.jetSprite.naturalWidth)
       ? (els.jetSprite.naturalHeight / els.jetSprite.naturalWidth)
       : 0.34;
@@ -437,17 +452,18 @@
       };
     };
 
-    const startY = parseFloat(els.planeStage.style.top) || 33.5;
-    const startAlt = session ? Math.max(5000, session.altitudeFt || 15000) : 15000;
+    const startX = flightPhys.xPct || 46;
+    const startY = flightPhys.yPct || 40;
+    const startAngle = Math.max(14, flightPhys.pitch);
     const phys = {
-      xPct: 39.5,
+      xPct: startX,
       yPct: startY,
-      vx: 11,
-      vy: 9,
+      vx: 8,
+      vy: Math.max(8, flightPhys.vy + 7),
       gravity: 54,
-      angle: 22,
-      targetAngle: 56,
-      scale: 0.96,
+      angle: startAngle,
+      targetAngle: 58,
+      scale: flightPhys.scale || 0.94,
       opacity: 1,
       elapsed: 0,
       trailAcc: 0,
@@ -654,16 +670,9 @@
         els.planeStage.style.transform = `translate(-50%, -50%) rotate(${(phys.angle + wobble).toFixed(1)}deg) scale(${phys.scale.toFixed(3)})`;
 
         const pts = getWorldPoints(phys.xPct, phys.yPct, phys.angle + wobble, phys.scale);
-        const distRatio = Math.max(0, Math.min(1, (groundY - pts.noseY) / Math.max(60, groundY - (startY / 100) * h)));
-        if (els.hudAlt) {
-          const liveAlt = Math.max(0, Math.round((startAlt * distRatio) / 100) * 100);
-          els.hudAlt.textContent = `${liveAlt.toLocaleString()} ft`;
-          els.hudAlt.classList.add('is-crit');
-        }
-        if (els.altArrow) {
-          const arrowTop = 89 - distRatio * 20;
-          els.altArrow.style.top = `${arrowTop.toFixed(1)}%`;
-          els.altArrow.classList.add('is-crit');
+        if (speedLinesLayer) {
+          speedLinesLayer.style.transform = `rotate(${(phys.angle * 0.96).toFixed(2)}deg)`;
+          speedLinesLayer.style.opacity = '0.94';
         }
 
         phys.trailAcc += dt;
@@ -676,14 +685,12 @@
           phys.impacted = true;
           phys.impactAt = ts;
           descendFactor = 0;
-          if (speedLinesLayer) speedLinesLayer.classList.remove('is-descending', 'is-wait-descend');
+          if (speedLinesLayer) speedLinesLayer.style.opacity = '0';
           if (els.planeTurbulence) els.planeTurbulence.classList.remove('is-turbulent', 'is-tremor');
           els.planeStage.classList.add('crash-wrecked');
           // Settle plane nose cleanly embedded into the dirt crater
           phys.angle = 29;
           els.planeStage.style.transform = `translate(-50%, -50%) rotate(29deg) scale(${phys.scale.toFixed(3)})`;
-          if (els.hudAlt) els.hudAlt.textContent = '0 ft';
-          if (els.altArrow) els.altArrow.style.top = '89%';
 
           AudioMgr.playExplosion();
           frame.classList.add('is-impact-shake');
@@ -968,12 +975,71 @@
     crashRafId = requestAnimationFrame(step);
   }
 
+  function clearReadingCountdown() {
+    readingTimers.forEach((id) => clearTimeout(id));
+    readingTimers = [];
+    readElapsed = 0;
+    optionsUnlocked = false;
+    if (els.readCountdownPill) els.readCountdownPill.classList.add('hidden');
+  }
+
+  function showReadStep(num) {
+    if (!els.readCountdownPill || !els.readCountdownNum) return;
+    els.readCountdownPill.classList.remove('hidden');
+    els.readCountdownNum.textContent = String(num);
+    els.readCountdownNum.classList.remove('is-tick');
+    void els.readCountdownNum.offsetWidth;
+    els.readCountdownNum.classList.add('is-tick');
+  }
+
+  function startReadingCountdown() {
+    clearReadingCountdown();
+    if (!els.questionDock) {
+      optionsUnlocked = true;
+      els.btnOptA.disabled = false;
+      els.btnOptB.disabled = false;
+      return;
+    }
+    els.questionDock.classList.remove('is-phase-options');
+    els.questionDock.classList.add('is-phase-question');
+    els.btnOptA.disabled = true;
+    els.btnOptB.disabled = true;
+
+    showReadStep(3);
+    AudioMgr.playSuspense(0.56);
+    AudioMgr.playCountdownTick(3);
+
+    readingTimers.push(setTimeout(() => {
+      if (!session || activeScreen !== 'game') return;
+      showReadStep(2);
+      AudioMgr.playCountdownTick(2);
+    }, 1667));
+
+    readingTimers.push(setTimeout(() => {
+      if (!session || activeScreen !== 'game') return;
+      showReadStep(1);
+      AudioMgr.playCountdownTick(1);
+    }, 3333));
+
+    readingTimers.push(setTimeout(() => {
+      if (!session || activeScreen !== 'game') return;
+      readingTimers = [];
+      if (els.readCountdownPill) els.readCountdownPill.classList.add('hidden');
+      AudioMgr.stopSuspense();
+      AudioMgr.playCountdownTick(0);
+      els.questionDock.classList.remove('is-phase-question');
+      els.questionDock.classList.add('is-phase-options');
+      optionsUnlocked = true;
+      els.btnOptA.disabled = false;
+      els.btnOptB.disabled = false;
+    }, 5000));
+  }
+
   function clearSuspense() {
     suspenseTimers.forEach((id) => clearTimeout(id));
     suspenseTimers = [];
     AudioMgr.stopSuspense();
     if (els.suspenseOverlay) els.suspenseOverlay.classList.add('hidden');
-    els.planeStage.classList.remove('reset-cruise');
     [els.btnOptA, els.btnOptB].forEach((b) => { if (b) b.classList.remove('is-pending'); });
   }
 
@@ -989,18 +1055,17 @@
     const q = Core.getCurrentQuestion(session);
     if (!q) return;
     clearSuspense();
+    clearReadingCountdown();
     clearQuestionTransition();
     stopCrashSequence();
     popupReqId += 1;
     statusReqId += 1;
-    els.planeStage.classList.remove('climb', 'recovering', 'descend', 'turbo', 'waiting-descend', 'crash');
-    if (els.altArrow) els.altArrow.classList.remove('is-recovering');
     clearFlightMotionClasses();
     const isLowAlt = session.altitudeFt < Core.MAX_ALTITUDE_FT;
+    flightPhys.mode = isLowAlt ? 'wait-tense' : 'read-tense';
     descendFactor = isLowAlt ? 0.35 : 0;
     if (isLowAlt) {
       if (tensionVignette) tensionVignette.classList.add('is-wait-tense');
-      if (els.altitudeWrap) els.altitudeWrap.classList.add('is-danger');
       if (els.planeTurbulence) els.planeTurbulence.classList.add('is-tremor');
     }
     els.popupOverlay.classList.add('hidden');
@@ -1010,7 +1075,7 @@
       b.classList.remove('is-correct', 'is-wrong');
       const bdg = b.querySelector('.opt-badge');
       if (bdg) bdg.classList.add('hidden');
-      b.disabled = false;
+      b.disabled = true;
     });
     els.hudQNum.textContent = `Q ${session.currentIndex + 1} / ${session.questions.length}`;
     els.qText.textContent = q.question;
@@ -1024,6 +1089,7 @@
         if (els.questionDock) els.questionDock.classList.remove('is-q-enter');
       }, 460);
     }
+    startReadingCountdown();
   }
 
   function scheduleQuestionAdvance(delayMs) {
@@ -1036,9 +1102,9 @@
       if (els.statusBadgeImg && !els.statusBadgeImg.classList.contains('hidden')) {
         els.statusBadgeImg.classList.add('is-fading-out');
       }
-      // Begin smoothing plane back toward level cruise in sync with outgoing question
-      els.planeStage.classList.remove('climb', 'recovering', 'descend', 'turbo', 'waiting-descend', 'crash');
-      if (els.altArrow) els.altArrow.classList.remove('is-recovering');
+      // Smoothly return plane toward level flight while next card glides in
+      if (els.planeStage) els.planeStage.classList.remove('turbo');
+      flightPhys.mode = session.altitudeFt < Core.MAX_ALTITUDE_FT ? 'wait-tense' : 'cruise';
 
       if (els.questionDock) {
         els.questionDock.classList.remove('is-q-enter');
@@ -1050,6 +1116,7 @@
         const adv = Core.nextQuestion(session);
         if (adv.finished) {
           clearQuestionTransition();
+          clearReadingCountdown();
           if (els.kmFloat) els.kmFloat.classList.add('hidden');
           if (els.statusBadgeImg) els.statusBadgeImg.classList.add('hidden');
           showOutcomePopup('complete', [`${Core.TOTAL_DISTANCE_KM} km`, `${session.correctCount} / 10`], 'continue');
@@ -1147,6 +1214,7 @@
   function startFlight() {
     clearTimeout(outcomeTimeout);
     clearSuspense();
+    clearReadingCountdown();
     clearQuestionTransition();
     stopCrashSequence();
     popupReqId += 1;
@@ -1155,6 +1223,7 @@
     visualSpeedMult = 1;
     turboBoost = 0;
     descendFactor = 0;
+    resetFlightPhysics();
     resetClouds();
     clearFlightMotionClasses();
     AudioMgr.playSfx('takeoff');
@@ -1243,15 +1312,9 @@
       AudioMgr.playSfx('correct');
       descendFactor = 0;
       clearFlightMotionClasses();
-      if (speedLinesLayer) speedLinesLayer.classList.add('is-climbing');
-      turboBoost = res.recovered ? 2.0 : 3.2;
-      els.planeStage.classList.remove('waiting-descend', 'descend', 'crash');
-      if (res.recovered) {
-        els.planeStage.classList.add('climb', 'recovering');
-        if (els.altArrow) els.altArrow.classList.add('is-recovering');
-      } else {
-        els.planeStage.classList.add('climb', 'turbo');
-      }
+      turboBoost = res.recovered ? 2.1 : 3.2;
+      flightPhys.mode = res.recovered ? 'recover' : 'climb';
+      els.planeStage.classList.add('turbo');
       updateFlightHud();
       const chosenBtn = choiceKey === 'A' ? els.btnOptA : els.btnOptB;
       chosenBtn.classList.add('is-correct');
@@ -1280,12 +1343,9 @@
       turboBoost = 0;
       descendFactor = 1;
       clearFlightMotionClasses();
-      if (speedLinesLayer) speedLinesLayer.classList.add('is-descending');
+      flightPhys.mode = 'descend';
       if (tensionVignette) tensionVignette.classList.add('is-crit-tense');
-      if (els.altitudeWrap) els.altitudeWrap.classList.add('is-danger');
       if (els.planeTurbulence) els.planeTurbulence.classList.add('is-turbulent');
-      els.planeStage.classList.remove('waiting-descend', 'climb', 'recovering', 'turbo');
-      els.planeStage.classList.add('descend');
       updateFlightHud();
       const chosenBtn = choiceKey === 'A' ? els.btnOptA : els.btnOptB;
       const rightBtn = res.correctAnswer === 'A' ? els.btnOptA : els.btnOptB;
@@ -1301,24 +1361,23 @@
   }
 
   function handleAnswer(choiceKey) {
-    if (!session || session.status !== 'playing' || session.awaitingNext || suspenseTimers.length) return;
+    if (!session || session.status !== 'playing' || !optionsUnlocked || session.awaitingNext || suspenseTimers.length) return;
     const res = Core.submitAnswer(session, choiceKey);
     if (!res.valid) return;
+    optionsUnlocked = false;
     els.btnOptA.disabled = true;
     els.btnOptB.disabled = true;
 
     const chosenBtn = choiceKey === 'A' ? els.btnOptA : els.btnOptB;
     if (chosenBtn) chosenBtn.classList.add('is-pending');
 
-    // Return flight smoothly to start cruise position (3 o'clock, 0deg) during 3-2-1 suspense
+    // Glide flight smoothly back toward level cruise (0deg) during 3-2-1 decision check
     clearFlightMotionClasses();
     descendFactor = 0;
     turboBoost = 0;
-    els.planeStage.classList.remove('waiting-descend', 'descend', 'climb', 'recovering', 'turbo', 'crash');
-    els.planeStage.classList.add('reset-cruise');
-    els.planeStage.style.top = '31.5%';
+    flightPhys.mode = 'leveling';
 
-    AudioMgr.playSuspense();
+    AudioMgr.playSuspense(0.88);
     if (els.suspenseOverlay) {
       els.suspenseOverlay.classList.remove('hidden');
       showSuspenseStep(3);
@@ -1330,15 +1389,128 @@
     }
   }
 
+  function updateFlightPhysics(dt) {
+    if (!els.planeStage || els.planeStage.classList.contains('crash-physics')) return;
+    flightPhys.time += dt;
+    const correctCount = session ? session.correctCount : 0;
+
+    switch (flightPhys.mode) {
+      case 'climb':
+        flightPhys.targetPitch = -26;
+        flightPhys.targetY = 33.0;
+        flightPhys.targetX = 48.5;
+        flightPhys.targetSpeed = 2.8 + correctCount * 0.25;
+        flightPhys.targetScale = 0.98;
+        flightPhys.turbAmp = 0.35;
+        break;
+      case 'recover':
+        flightPhys.targetPitch = -24;
+        flightPhys.targetY = 35.5;
+        flightPhys.targetX = 47.5;
+        flightPhys.targetSpeed = 2.35 + correctCount * 0.2;
+        flightPhys.targetScale = 0.97;
+        flightPhys.turbAmp = 0.45;
+        break;
+      case 'descend':
+        flightPhys.targetPitch = 50;
+        flightPhys.targetY = 51.0;
+        flightPhys.targetX = 47.0;
+        flightPhys.targetSpeed = 2.75;
+        flightPhys.targetScale = 0.91;
+        flightPhys.turbAmp = 1.65;
+        break;
+      case 'urgent-tense':
+        flightPhys.targetPitch = 44;
+        flightPhys.targetY = 49.5;
+        flightPhys.targetX = 46.5;
+        flightPhys.targetSpeed = 2.15;
+        flightPhys.targetScale = 0.92;
+        flightPhys.turbAmp = 1.35;
+        break;
+      case 'wait-tense':
+        flightPhys.targetPitch = 25;
+        flightPhys.targetY = 45.5;
+        flightPhys.targetX = 46.0;
+        flightPhys.targetSpeed = 1.55;
+        flightPhys.targetScale = 0.93;
+        flightPhys.turbAmp = 0.8;
+        break;
+      case 'read-tense': {
+        const pressure = Math.min(1, Math.max(0, (readElapsed - 1.2) / 3.8));
+        flightPhys.targetPitch = -1.5 + pressure * 15;
+        flightPhys.targetY = 40.0 + pressure * 3.5;
+        flightPhys.targetX = 46.0;
+        flightPhys.targetSpeed = 1.05 + pressure * 0.35;
+        flightPhys.targetScale = 0.94;
+        flightPhys.turbAmp = 0.25 + pressure * 0.55;
+        break;
+      }
+      case 'leveling':
+        flightPhys.targetPitch = 0;
+        flightPhys.targetY = 39.5;
+        flightPhys.targetX = 46.0;
+        flightPhys.targetSpeed = 1.15 + correctCount * 0.12;
+        flightPhys.targetScale = 0.94;
+        flightPhys.turbAmp = 0.22;
+        break;
+      default:
+        flightPhys.targetPitch = -1.5;
+        flightPhys.targetY = 39.5;
+        flightPhys.targetX = 46.0;
+        flightPhys.targetSpeed = 1.0 + correctCount * 0.22;
+        flightPhys.targetScale = 0.94;
+        flightPhys.turbAmp = 0.25;
+        break;
+    }
+
+    // Spring-damper rotational inertia for nose pitch (climb / dive feel)
+    const springK = flightPhys.mode === 'descend' ? 14.5 : flightPhys.mode === 'climb' ? 12.0 : 8.5;
+    const dampK = flightPhys.mode === 'descend' ? 5.0 : 5.4;
+    flightPhys.pitchVel += ((flightPhys.targetPitch - flightPhys.pitch) * springK - flightPhys.pitchVel * dampK) * dt;
+    flightPhys.pitch += flightPhys.pitchVel * dt;
+
+    // Thrust & airspeed spooling
+    flightPhys.airspeed += (flightPhys.targetSpeed - flightPhys.airspeed) * Math.min(1, dt * 3.4);
+
+    // Aerodynamic lift & sink coupled to instantaneous pitch angle + altitude spring
+    const pitchRad = (flightPhys.pitch * Math.PI) / 180;
+    const aeroAccelY = Math.sin(pitchRad) * flightPhys.airspeed * 24 + (flightPhys.targetY - flightPhys.yPct) * 3.4 - flightPhys.vy * 3.2;
+    flightPhys.vy += aeroAccelY * dt;
+    flightPhys.yPct = Math.max(24, Math.min(54, flightPhys.yPct + flightPhys.vy * dt));
+
+    const aeroAccelX = (flightPhys.targetX - flightPhys.xPct) * 4.2 - flightPhys.vx * 3.6;
+    flightPhys.vx += aeroAccelX * dt;
+    flightPhys.xPct += flightPhys.vx * dt;
+    flightPhys.scale += (flightPhys.targetScale - flightPhys.scale) * Math.min(1, dt * 3.2);
+
+    // Dual-harmonic aerodynamic float & stall buffeting
+    const t = flightPhys.time;
+    const hoverFloatY = Math.sin(t * 2.1) * 0.65;
+    const hoverRoll = Math.sin(t * 1.7) * 1.1;
+    const turbY = (Math.sin(t * 9.3) * 0.55 + Math.sin(t * 17.1) * 0.35) * flightPhys.turbAmp;
+    const turbRot = (Math.sin(t * 11.4) + 0.5 * Math.cos(t * 19.7)) * flightPhys.turbAmp * 1.1;
+
+    const renderX = flightPhys.xPct;
+    const renderY = flightPhys.yPct + hoverFloatY + turbY;
+    const renderRot = flightPhys.pitch + hoverRoll + turbRot;
+
+    els.planeStage.style.left = `${renderX.toFixed(2)}%`;
+    els.planeStage.style.top = `${renderY.toFixed(2)}%`;
+    els.planeStage.style.transform = `translate(-50%, -50%) rotate(${renderRot.toFixed(2)}deg) scale(${flightPhys.scale.toFixed(3)})`;
+  }
+
   function updateClouds(dt) {
     const correctCount = session ? session.correctCount : 0;
     if (turboBoost > 0) turboBoost = Math.max(0, turboBoost - dt * 2.8);
-    const isClimbing = els.planeStage && els.planeStage.classList.contains('climb');
     const isWrecked = els.planeStage && els.planeStage.classList.contains('crash-wrecked');
-    const cruiseMult = isWrecked ? 0.28 : 1 + correctCount * 1.15 + turboBoost;
-    const descendBoost = !isWrecked && descendFactor > 0 ? (descendFactor >= 1 ? 2.4 : 1.35) : 0;
-    const targetMult = !isWrecked && descendFactor > 0 ? Math.max(cruiseMult, 1.4) + descendBoost : cruiseMult;
-    visualSpeedMult += (targetMult - visualSpeedMult) * Math.min(1, dt * 6);
+    const isPhysicsActive = !isWrecked && !(els.planeStage && els.planeStage.classList.contains('crash-physics'));
+    const pitchDeg = isPhysicsActive ? flightPhys.pitch : 0;
+    const pitchRad = (pitchDeg * Math.PI) / 180;
+    const physSpeed = isWrecked ? 0.28 : (isPhysicsActive ? flightPhys.airspeed + turboBoost * 0.55 : (1 + correctCount * 1.15));
+    visualSpeedMult += (physSpeed - visualSpeedMult) * Math.min(1, dt * 6);
+
+    const sinPitch = Math.sin(pitchRad);
+    const cosPitch = Math.max(0.45, Math.cos(pitchRad));
 
     cloudStates.forEach((c, idx) => {
       if (c.cooldownSec > 0) {
@@ -1351,23 +1523,19 @@
         }
       }
 
-      c.xPct -= c.baseSpeed * visualSpeedMult * dt;
-      if (descendFactor > 0) {
-        c.yPct -= c.vSpeed * (descendFactor * 2.15) * dt;
-      } else if (isClimbing) {
-        c.yPct += c.vSpeed * 0.85 * dt;
-      }
+      c.xPct -= c.baseSpeed * visualSpeedMult * cosPitch * dt;
+      c.yPct -= c.vSpeed * visualSpeedMult * sinPitch * 1.55 * dt;
 
-      // Respawn naturally with 2 or 3 visible clouds rotating across all 8 cloud shapes
+      // Wrap cleanly across expanded open sky (14% .. 66%)
       if (c.xPct < -45) {
         if (idx === 2 && Math.random() < 0.45) {
           c.cooldownSec = 0.8 + Math.random() * 1.6;
           c.el.style.display = 'none';
         }
         spawnRandomCloud(c, idx, undefined, 108 + Math.random() * 16);
-      } else if (descendFactor > 0 && c.yPct < -22) {
-        spawnRandomCloud(c, idx, 56, 20 + Math.random() * 82);
-      } else if (isClimbing && c.yPct > 56) {
+      } else if (sinPitch > 0.08 && c.yPct < -22) {
+        spawnRandomCloud(c, idx, 66, 20 + Math.random() * 82);
+      } else if (sinPitch < -0.08 && c.yPct > 66) {
         spawnRandomCloud(c, idx, -22, 22 + Math.random() * 82);
       } else {
         c.el.style.left = `${c.xPct.toFixed(2)}%`;
@@ -1375,27 +1543,20 @@
       }
     });
 
-    if (speedLinesLayer) {
-      const windOpacity = descendFactor >= 1
-        ? 0.94
-        : descendFactor > 0
-          ? 0.65
-          : Math.min(0.92, 0.22 + correctCount * 0.08 + turboBoost * 0.16);
+    if (speedLinesLayer && !(els.planeStage && els.planeStage.classList.contains('crash-physics'))) {
+      const pitchIntensity = Math.min(1, Math.abs(pitchDeg) / 38);
+      const windOpacity = isWrecked
+        ? 0
+        : Math.min(0.95, 0.24 + pitchIntensity * 0.56 + turboBoost * 0.12 + correctCount * 0.04);
       speedLinesLayer.style.opacity = windOpacity.toFixed(2);
+      speedLinesLayer.style.transform = `rotate(${(pitchDeg * 0.96).toFixed(2)}deg)`;
     }
-    const streakMult = descendFactor > 0 ? visualSpeedMult * 1.45 : visualSpeedMult;
+    const streakMult = visualSpeedMult * (1 + Math.abs(sinPitch) * 0.75);
     windStates.forEach((w) => {
       w.xPct -= w.baseSpeed * streakMult * dt;
       if (w.xPct < -42) w.xPct = 112;
-      if (descendFactor > 0) {
-        w.yPct -= 62 * descendFactor * dt;
-        if (w.yPct < -12) w.yPct = 108;
-      } else if (isClimbing) {
-        w.yPct += 26 * dt;
-        if (w.yPct > 108) w.yPct = -12;
-      }
       w.el.style.left = `${w.xPct.toFixed(2)}%`;
-      w.el.style.top = `${w.yPct.toFixed(2)}%`;
+      w.el.style.top = `${w.baseTop}%`;
     });
   }
 
@@ -1407,53 +1568,64 @@
     }
     const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
     lastTs = ts;
+    updateFlightPhysics(dt);
     updateClouds(dt);
     if (!session.awaitingNext) {
-      const tRes = Core.tickTimer(session, dt);
-      const elapsed = Core.QUESTION_TIME_LIMIT - session.timeLeft;
-      const shouldWaitDescend = elapsed >= 2.0 && !tRes.expired;
-      const isUrgentWait = session.timeLeft <= 6.0 && !tRes.expired;
-      const isLowAlt = session.altitudeFt < Core.MAX_ALTITUDE_FT;
+      if (!optionsUnlocked) {
+        readElapsed += dt;
+        const isLowAlt = session.altitudeFt < Core.MAX_ALTITUDE_FT;
+        flightPhys.mode = isLowAlt ? 'wait-tense' : 'read-tense';
+        if (tensionVignette) {
+          tensionVignette.classList.toggle('is-wait-tense', isLowAlt || readElapsed >= 1.8);
+          tensionVignette.classList.remove('is-crit-tense');
+        }
+        if (els.planeTurbulence) {
+          els.planeTurbulence.classList.toggle('is-tremor', isLowAlt || readElapsed >= 1.8);
+          els.planeTurbulence.classList.remove('is-turbulent');
+        }
+        updateFlightHud();
+      } else {
+        const tRes = Core.tickTimer(session, dt);
+        const elapsed = Core.QUESTION_TIME_LIMIT - session.timeLeft;
+        const shouldWaitDescend = elapsed >= 2.0 && !tRes.expired;
+        const isUrgentWait = session.timeLeft <= 6.0 && !tRes.expired;
+        const isLowAlt = session.altitudeFt < Core.MAX_ALTITUDE_FT;
 
-      if (shouldWaitDescend !== els.planeStage.classList.contains('waiting-descend')) {
-        els.planeStage.classList.toggle('waiting-descend', shouldWaitDescend);
-      }
-      if (speedLinesLayer) {
-        speedLinesLayer.classList.toggle('is-wait-descend', shouldWaitDescend && !isUrgentWait);
-        speedLinesLayer.classList.toggle('is-descending', isUrgentWait);
-      }
-      if (tensionVignette) {
-        tensionVignette.classList.toggle('is-crit-tense', isUrgentWait);
-        tensionVignette.classList.toggle('is-wait-tense', !isUrgentWait && (shouldWaitDescend || isLowAlt));
-      }
-      if (els.timerWrap) els.timerWrap.classList.toggle('is-urgent', isUrgentWait);
-      if (els.altitudeWrap) els.altitudeWrap.classList.toggle('is-danger', isLowAlt || isUrgentWait);
-      if (els.planeTurbulence) {
-        els.planeTurbulence.classList.toggle('is-turbulent', isUrgentWait);
-        els.planeTurbulence.classList.toggle('is-tremor', !isUrgentWait && (shouldWaitDescend || isLowAlt));
-      }
-      if (!tRes.expired) {
-        descendFactor = isUrgentWait ? 0.95 : shouldWaitDescend ? 0.68 : isLowAlt ? 0.35 : 0;
-      }
-      updateFlightHud();
-      if (tRes.expired) {
-        els.btnOptA.disabled = true;
-        els.btnOptB.disabled = true;
-        els.planeStage.classList.remove('waiting-descend', 'climb', 'recovering', 'turbo');
-        clearFlightMotionClasses();
-        if (tRes.crashed) {
-          triggerCrashSequence();
-        } else {
-          AudioMgr.playSfx('timeout');
-          turboBoost = 0;
-          descendFactor = 1;
-          if (speedLinesLayer) speedLinesLayer.classList.add('is-descending');
-          if (tensionVignette) tensionVignette.classList.add('is-crit-tense');
-          if (els.altitudeWrap) els.altitudeWrap.classList.add('is-danger');
-          if (els.planeTurbulence) els.planeTurbulence.classList.add('is-turbulent');
-          els.planeStage.classList.add('descend');
-          updateFlightHud();
-          showOutcomePopup('timeout', [`${session.distanceKm} km`, `${session.correctCount} / 10`], 'retry');
+        if (!tRes.expired) {
+          flightPhys.mode = isUrgentWait
+            ? 'urgent-tense'
+            : (shouldWaitDescend || isLowAlt)
+              ? 'wait-tense'
+              : 'cruise';
+          descendFactor = isUrgentWait ? 0.95 : shouldWaitDescend ? 0.68 : isLowAlt ? 0.35 : 0;
+        }
+        if (tensionVignette) {
+          tensionVignette.classList.toggle('is-crit-tense', isUrgentWait);
+          tensionVignette.classList.toggle('is-wait-tense', !isUrgentWait && (shouldWaitDescend || isLowAlt));
+        }
+        if (els.timerWrap) els.timerWrap.classList.toggle('is-urgent', isUrgentWait);
+        if (els.planeTurbulence) {
+          els.planeTurbulence.classList.toggle('is-turbulent', isUrgentWait);
+          els.planeTurbulence.classList.toggle('is-tremor', !isUrgentWait && (shouldWaitDescend || isLowAlt));
+        }
+        updateFlightHud();
+        if (tRes.expired) {
+          optionsUnlocked = false;
+          els.btnOptA.disabled = true;
+          els.btnOptB.disabled = true;
+          clearFlightMotionClasses();
+          if (tRes.crashed) {
+            triggerCrashSequence();
+          } else {
+            AudioMgr.playSfx('timeout');
+            turboBoost = 0;
+            descendFactor = 1;
+            flightPhys.mode = 'descend';
+            if (tensionVignette) tensionVignette.classList.add('is-crit-tense');
+            if (els.planeTurbulence) els.planeTurbulence.classList.add('is-turbulent');
+            updateFlightHud();
+            showOutcomePopup('timeout', [`${session.distanceKm} km`, `${session.correctCount} / 10`], 'retry');
+          }
         }
       }
     }
@@ -1504,6 +1676,7 @@
   els.btnClose.addEventListener('click', () => {
     clearTimeout(outcomeTimeout);
     clearSuspense();
+    clearReadingCountdown();
     clearQuestionTransition();
     stopCrashSequence();
     popupReqId += 1;
