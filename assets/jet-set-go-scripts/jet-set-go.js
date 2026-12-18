@@ -1683,13 +1683,15 @@
       if (!optionsUnlocked) {
         readElapsed += dt;
         const isLowAlt = session.altitudeFt < Core.MAX_ALTITUDE_FT;
-        flightPhys.mode = isLowAlt ? 'wait-tense' : 'cruise';
+        const isStandbyCountdown = !!(els.questionDock && els.questionDock.classList.contains('is-phase-standby'));
+        const isTense = isLowAlt || isStandbyCountdown;
+        flightPhys.mode = isTense ? 'wait-tense' : 'cruise';
         if (tensionVignette) {
-          tensionVignette.classList.toggle('is-wait-tense', isLowAlt);
+          tensionVignette.classList.toggle('is-wait-tense', isTense);
           tensionVignette.classList.remove('is-crit-tense');
         }
         if (els.planeTurbulence) {
-          els.planeTurbulence.classList.toggle('is-tremor', isLowAlt);
+          els.planeTurbulence.classList.toggle('is-tremor', isTense);
           els.planeTurbulence.classList.remove('is-turbulent');
         }
         updateFlightHud();
