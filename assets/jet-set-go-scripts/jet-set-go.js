@@ -54,6 +54,11 @@
     journeyFill: document.getElementById('journey-fill'),
     journeyPlane: document.getElementById('journey-plane'),
     journeyKm: document.getElementById('journey-km'),
+    fpFrom: document.getElementById('fp-from'),
+    fpTo: document.getElementById('fp-to'),
+    fpDist: document.getElementById('fp-dist'),
+    journeyFrom: document.getElementById('journey-from'),
+    journeyTo: document.getElementById('journey-to'),
     hudTimer: document.getElementById('hud-timer'),
     timerWrap: document.getElementById('timer-wrap'),
     planeStage: document.getElementById('plane-stage'),
@@ -137,7 +142,24 @@
   let popupReqId = 0;
   let statusReqId = 0;
   let starReqId = 0;
+  let activeRoute = Core.createRandomRoute();
   const preloadedImages = [];
+
+  function applyRouteToUi(route) {
+    const r = route || Core.ROUTE;
+    const setCard = (el, code, name) => {
+      if (!el) return;
+      const strong = el.querySelector('strong');
+      const span = el.querySelector('span');
+      if (strong) strong.textContent = code;
+      if (span) span.textContent = name;
+    };
+    setCard(els.fpFrom, r.fromCode, r.fromCity);
+    setCard(els.fpTo, r.toCode, r.toCity);
+    setCard(els.journeyFrom, r.fromCode, r.fromCity);
+    setCard(els.journeyTo, r.toCode, r.toCity);
+    if (els.fpDist) els.fpDist.textContent = `${r.totalKm.toLocaleString()} km`;
+  }
 
   const flightPhys = {
     xPct: 46,
@@ -213,6 +235,10 @@
 
   function showScreen(name) {
     activeScreen = name;
+    if (name === 'home') {
+      activeRoute = Core.createRandomRoute();
+      applyRouteToUi(activeRoute);
+    }
     Object.keys(screens).forEach((k) => {
       if (!screens[k]) return;
       screens[k].classList.remove('fading-out');
@@ -266,11 +292,12 @@
 
   function updateFlightHud() {
     if (!session) return;
-    const pct = Math.min(100, Math.round((session.distanceKm / Core.TOTAL_DISTANCE_KM) * 100));
+    const totalKm = session.totalDistanceKm || Core.TOTAL_DISTANCE_KM;
+    const pct = Math.min(100, Math.round((session.distanceKm / totalKm) * 100));
     const planeLeft = session.distanceKm <= 0 ? 6 : Math.min(96, pct);
     els.journeyFill.style.width = `${pct}%`;
     els.journeyPlane.style.left = `${planeLeft}%`;
-    els.journeyKm.textContent = `${session.distanceKm} / ${Core.TOTAL_DISTANCE_KM} km`;
+    els.journeyKm.textContent = `${session.distanceKm} / ${totalKm} km`;
     els.hudTimer.textContent = `00:${String(Math.ceil(session.timeLeft)).padStart(2, '0')}`;
   }
 
@@ -402,7 +429,8 @@
     const bgCanvas = els.crashBgCanvas;
     const frame = els.gameFrame;
     if (!canvas || !frame) {
-      const rem = Math.max(0, Core.TOTAL_DISTANCE_KM - session.distanceKm);
+      const totalKm = (session && session.totalDistanceKm) || Core.TOTAL_DISTANCE_KM;
+      const rem = Math.max(0, totalKm - session.distanceKm);
       outcomeTimeout = setTimeout(() => {
         showOutcomePopup('failed', [`${session.distanceKm} km`, `${rem} km`, `${session.correctCount} / 10`], 'retry');
       }, 1500);
@@ -958,7 +986,8 @@
 
       if (phys.impacted && !phys.popupShown && ts - phys.impactAt >= 2050) {
         phys.popupShown = true;
-        const rem = Math.max(0, Core.TOTAL_DISTANCE_KM - session.distanceKm);
+        const totalKm = (session && session.totalDistanceKm) || Core.TOTAL_DISTANCE_KM;
+        const rem = Math.max(0, totalKm - session.distanceKm);
         showOutcomePopup('failed', [`${session.distanceKm} km`, `${rem} km`, `${session.correctCount} / 10`], 'retry');
       }
 
@@ -1131,7 +1160,8 @@
           clearReadingCountdown();
           if (els.kmFloat) els.kmFloat.classList.add('hidden');
           if (els.statusBadgeImg) els.statusBadgeImg.classList.add('hidden');
-          showOutcomePopup('complete', [`${Core.TOTAL_DISTANCE_KM} km`, `${session.correctCount} / 10`], 'continue');
+          const totalKm = (session && session.totalDistanceKm) || Core.TOTAL_DISTANCE_KM;
+          showOutcomePopup('complete', [`${totalKm} km`, `${session.correctCount} / 10`], 'continue');
         } else {
           renderQuestion(true);
         }
@@ -1223,7 +1253,7 @@
     });
   }
 
-  function startFlight() {
+  function startFlight(rerollRoute) {
     clearTimeout(outcomeTimeout);
     clearSuspense();
     clearReadingCountdown();
@@ -1239,7 +1269,11 @@
     resetClouds();
     clearFlightMotionClasses();
     AudioMgr.playSfx('takeoff');
-    session = Core.createFlightSession();
+    if (rerollRoute || !activeRoute) {
+      activeRoute = Core.createRandomRoute();
+    }
+    session = Core.createFlightSession({ route: activeRoute });
+    applyRouteToUi(session.route);
     showScreen('game');
     renderQuestion();
     if (rafId) cancelAnimationFrame(rafId);
@@ -1289,7 +1323,7 @@
       }
     });
     els.btnPopupAction.classList.remove('hidden');
-    els.btnPopupAction.onclick = ctaMode === 'retry' ? startFlight : showStarScreen;
+    els.btnPopupAction.onclick = ctaMode === 'retry' ? () => startFlight(true) : showStarScreen;
 
     whenImagesReady([els.popupImg, els.popupCtaImg]).then(() => {
       if (req !== popupReqId || activeScreen !== 'game') return;
@@ -1333,7 +1367,8 @@
       const bdg = chosenBtn.querySelector('.opt-badge');
       if (bdg) { bdg.textContent = '✓'; bdg.classList.remove('hidden'); }
       if (els.kmFloat) {
-        els.kmFloat.textContent = `+ ${Math.round(Core.TOTAL_DISTANCE_KM / session.questions.length)} km`;
+        const totalKm = (session && session.totalDistanceKm) || Core.TOTAL_DISTANCE_KM;
+        els.kmFloat.textContent = `+ ${Math.round(totalKm / session.questions.length)} km`;
         els.kmFloat.classList.remove('hidden');
       }
       showInlineStatus(res.recovered ? POPUPS.recovered : POPUPS.correct);
