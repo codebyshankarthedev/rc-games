@@ -137,6 +137,8 @@
   let readingTimers = [];
   let optionsUnlocked = false;
   let readElapsed = 0;
+  let checkActive = false;
+  let checkTimeLeft = 0;
   let transitionTimer = 0;
   let crashRafId = 0;
   let popupReqId = 0;
@@ -359,7 +361,12 @@
     els.journeyFill.style.width = `${pct}%`;
     els.journeyPlane.style.left = `${planeLeft}%`;
     if (els.journeyKm) els.journeyKm.textContent = `${session.distanceKm} / ${totalKm} km`;
-    els.hudTimer.textContent = `00:${String(Math.ceil(session.timeLeft)).padStart(2, '0')}`;
+    const activeSec = checkActive
+      ? Math.max(0, checkTimeLeft)
+      : (!optionsUnlocked && !session.awaitingNext)
+        ? Math.max(0, (Core.QUESTION_READ_LIMIT || 5) - readElapsed)
+        : Math.max(0, session.timeLeft);
+    els.hudTimer.textContent = `00:${String(Math.ceil(activeSec)).padStart(2, '0')}`;
   }
 
   function clearFlightMotionClasses() {
@@ -1111,13 +1118,16 @@
       optionsUnlocked = true;
       els.btnOptA.disabled = false;
       els.btnOptB.disabled = false;
+      updateFlightHud();
       fitCardTexts();
-    }, 5000));
+    }, (Core.QUESTION_READ_LIMIT || 5) * 1000));
   }
 
   function clearSuspense() {
     suspenseTimers.forEach((id) => clearTimeout(id));
     suspenseTimers = [];
+    checkActive = false;
+    checkTimeLeft = 0;
     AudioMgr.stopSuspense();
     if (els.suspenseCount) els.suspenseCount.style.visibility = '';
     if (els.suspenseOverlay) {
@@ -1506,11 +1516,15 @@
     flightPhys.mode = 'leveling';
 
     if (els.suspenseOverlay) {
+      checkActive = true;
+      checkTimeLeft = Core.ANSWER_CHECK_LIMIT || 3.0;
+      if (els.timerWrap) els.timerWrap.classList.remove('is-urgent');
+      updateFlightHud();
       els.suspenseOverlay.classList.remove('hidden');
       showSuspenseStep(3);
-      suspenseTimers.push(setTimeout(() => showSuspenseStep(2), 800));
-      suspenseTimers.push(setTimeout(() => showSuspenseStep(1), 1600));
-      suspenseTimers.push(setTimeout(() => revealAnswerOutcome(choiceKey, res), 2400));
+      suspenseTimers.push(setTimeout(() => showSuspenseStep(2), 1000));
+      suspenseTimers.push(setTimeout(() => showSuspenseStep(1), 2000));
+      suspenseTimers.push(setTimeout(() => revealAnswerOutcome(choiceKey, res), 3000));
     } else {
       revealAnswerOutcome(choiceKey, res);
     }
@@ -1688,7 +1702,11 @@
     lastTs = ts;
     updateFlightPhysics(dt);
     updateClouds(dt);
-    if (!session.awaitingNext) {
+    if (checkActive) {
+      checkTimeLeft = Math.max(0, checkTimeLeft - dt);
+      if (els.timerWrap) els.timerWrap.classList.remove('is-urgent');
+      updateFlightHud();
+    } else if (!session.awaitingNext) {
       if (!optionsUnlocked) {
         readElapsed += dt;
         const isLowAlt = session.altitudeFt < Core.MAX_ALTITUDE_FT;
@@ -1697,6 +1715,7 @@
           tensionVignette.classList.toggle('is-wait-tense', isLowAlt);
           tensionVignette.classList.remove('is-crit-tense');
         }
+        if (els.timerWrap) els.timerWrap.classList.remove('is-urgent');
         if (els.planeTurbulence) {
           els.planeTurbulence.classList.toggle('is-tremor', isLowAlt);
           els.planeTurbulence.classList.remove('is-turbulent');
@@ -1705,8 +1724,8 @@
       } else {
         const tRes = Core.tickTimer(session, dt);
         const elapsed = Core.QUESTION_TIME_LIMIT - session.timeLeft;
-        const shouldWaitDescend = elapsed >= 2.0 && !tRes.expired;
-        const isUrgentWait = session.timeLeft <= 6.0 && !tRes.expired;
+        const shouldWaitDescend = elapsed >= 1.5 && !tRes.expired;
+        const isUrgentWait = session.timeLeft <= 2.5 && !tRes.expired;
         const isLowAlt = session.altitudeFt < Core.MAX_ALTITUDE_FT;
 
         if (!tRes.expired) {
