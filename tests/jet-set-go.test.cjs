@@ -100,10 +100,30 @@ test('Zero-overlay compliance & RC Games integration', () => {
 
   assert.ok(html.includes('rotate-overlay'));
   assert.equal(html.includes('maximum-scale'), false);
+  assert.equal(html.includes('km-float'), false);
+  assert.equal(css.includes('km-float'), false);
   assert.ok(css.includes('100dvh'));
   assert.ok(css.includes('-webkit-backdrop-filter'));
   assert.ok(indexHtml.includes('poster-jet-set-go'));
   assert.ok(swJs.includes('/assets/jet-set-go-'));
+});
+
+test('Question config excludes Pressure spike, loads into Core, and audio volumes adjust on retry', () => {
+  const cfgPath = path.join(ROOT, 'assets/jet-set-go-scripts/jet-set-go-config.json');
+  assert.ok(fs.existsSync(cfgPath), 'Missing jet-set-go-config.json');
+  const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+  assert.equal(cfg.questions.length, 99);
+  assert.equal(
+    Core.DEFAULT_QUESTIONS.some((q) => /pressure\s*spike/i.test(q.question)),
+    false,
+    'Pressure spike question must be removed'
+  );
+  const JetAudio = require('../assets/jet-set-go-scripts/jet-set-go-audio.js');
+  const mgr = new JetAudio();
+  assert.equal(mgr.bgmGameVolume, 1.0);
+  const js = fs.readFileSync(path.join(ROOT, 'assets/jet-set-go-scripts/jet-set-go.js'), 'utf8');
+  assert.equal(js.includes('kmFloat'), false);
+  assert.ok(js.includes('setBgmVolume(0.2'));
 });
 
 test('Feed points calculation (5*2 to 0*0), session log accumulation, and multi-unit tie parity', () => {

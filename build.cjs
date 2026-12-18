@@ -13,6 +13,7 @@ const criticalFiles = [
   'index.html',
   'sw.js',
   '.nojekyll',
+  'assets/shared/rc-media-preloader.js',
   // Orbital Slingshot
   'assets/orbital-slingshot-scripts/orbital-slingshot.html',
   'assets/orbital-slingshot-scripts/orbital-slingshot.js',
@@ -58,7 +59,8 @@ const criticalFiles = [
   'assets/jet-set-go-scripts/jet-set-go.html',
   'assets/jet-set-go-scripts/jet-set-go.js',
   'assets/jet-set-go-scripts/jet-set-go-core.js',
-  'assets/jet-set-go-scripts/jet-set-go-audio.js'
+  'assets/jet-set-go-scripts/jet-set-go-audio.js',
+  'assets/jet-set-go-scripts/jet-set-go-config.json'
 ];
 
 for (const relPath of criticalFiles) {
@@ -71,6 +73,7 @@ for (const relPath of criticalFiles) {
 console.log(`Verified ${criticalFiles.length} critical files on disk.`);
 
 const jsFilesToCheck = [
+  'assets/shared/rc-media-preloader.js',
   // Orbital Slingshot
   'assets/orbital-slingshot-scripts/orbital-slingshot-core.js',
   'assets/orbital-slingshot-scripts/orbital-slingshot.js',
@@ -115,7 +118,7 @@ for (const f of jsFilesToCheck) {
 console.log('JavaScript syntax valid for all game scripts.');
 
 execSync(
-  'node --test tests/orbital-slingshot.test.cjs tests/tetris.test.cjs tests/conveyor-sorter.test.cjs tests/sst-solitaire.test.cjs tests/pinball.test.cjs tests/sst-hangman.test.cjs tests/candy-drop.test.cjs tests/bomberman.test.cjs tests/moisture-monster.test.cjs tests/jet-set-go.test.cjs',
+  'node --test tests/media-preloader.test.cjs tests/orbital-slingshot.test.cjs tests/tetris.test.cjs tests/conveyor-sorter.test.cjs tests/sst-solitaire.test.cjs tests/pinball.test.cjs tests/sst-hangman.test.cjs tests/candy-drop.test.cjs tests/bomberman.test.cjs tests/moisture-monster.test.cjs tests/jet-set-go.test.cjs',
   { stdio: 'inherit' }
 );
 console.log('All unit tests passed successfully.');

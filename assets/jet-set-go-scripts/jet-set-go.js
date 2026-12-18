@@ -64,7 +64,6 @@
     gameFrame: document.getElementById('game-frame'),
     crashBgCanvas: document.getElementById('crash-bg-canvas'),
     crashCanvas: document.getElementById('crash-fx-canvas'),
-    kmFloat: document.getElementById('km-float'),
     statusBadgeImg: document.getElementById('status-badge-img'),
     suspenseOverlay: document.getElementById('suspense-overlay'),
     suspenseCount: document.getElementById('suspense-count'),
@@ -308,19 +307,37 @@
   }
 
   function runPreloader() {
-    const imgs = Core.ASSET_MANIFEST.images.concat(
-      [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `assets/jet-set-go-assets/jsg-page-4-gameplay-page/jsg-cloud-${n}.webp`)
-    );
+    const finishPreload = () => {
+      els.preloaderCard.classList.add('hidden');
+      els.btnTitleNext.classList.remove('hidden');
+    };
+    const configPromise = typeof Core.loadConfig === 'function'
+      ? Core.loadConfig('jet-set-go-config.json?v=1').catch(() => null)
+      : Promise.resolve(null);
+    if (window.RCMedia && typeof window.RCMedia.preloadAll === 'function') {
+      const mediaPromise = window.RCMedia.preloadAll({
+        manifest: Core.ASSET_MANIFEST,
+        audioMgr: AudioMgr,
+        videoEls: [els.takeoffVideo],
+        onItem: (_item, res) => {
+          if (res && res.image) preloadedImages.push(res.image);
+        },
+        onProgress: ({ pct }) => {
+          els.preloaderPct.textContent = `${pct}%`;
+          els.preloaderFill.style.width = `${pct}%`;
+        }
+      });
+      Promise.all([mediaPromise, configPromise]).then(finishPreload);
+      return;
+    }
+    const imgs = Core.ASSET_MANIFEST.images;
     let done = 0;
     const tick = () => {
       done += 1;
       const pct = Math.min(100, Math.round((done / imgs.length) * 100));
       els.preloaderPct.textContent = `${pct}%`;
       els.preloaderFill.style.width = `${pct}%`;
-      if (done >= imgs.length) {
-        els.preloaderCard.classList.add('hidden');
-        els.btnTitleNext.classList.remove('hidden');
-      }
+      if (done >= imgs.length) configPromise.then(finishPreload);
     };
     imgs.forEach((rel) => {
       const img = new Image();
@@ -474,7 +491,6 @@
     clearReadingCountdown();
     statusReqId += 1;
     if (els.statusBadgeImg) els.statusBadgeImg.classList.add('hidden');
-    if (els.kmFloat) els.kmFloat.classList.add('hidden');
     AudioMgr.stopAmbience(420);
     AudioMgr.setLowAltitudeAlert(false);
     AudioMgr.playSfx('crash');
@@ -1142,7 +1158,6 @@
     clearTimeout(transitionTimer);
     transitionTimer = 0;
     if (els.questionDock) els.questionDock.classList.remove('is-q-exit', 'is-q-enter');
-    if (els.kmFloat) els.kmFloat.classList.remove('is-fading-out');
     if (els.statusBadgeImg) els.statusBadgeImg.classList.remove('is-fading-out');
   }
 
@@ -1164,7 +1179,6 @@
       if (els.planeTurbulence) els.planeTurbulence.classList.add('is-tremor');
     }
     els.popupOverlay.classList.add('hidden');
-    if (els.kmFloat) els.kmFloat.classList.add('hidden');
     if (els.statusBadgeImg) els.statusBadgeImg.classList.add('hidden');
     [els.btnOptA, els.btnOptB].forEach((b) => {
       b.classList.remove('is-correct', 'is-wrong');
@@ -1192,9 +1206,6 @@
     clearTimeout(outcomeTimeout);
     outcomeTimeout = setTimeout(() => {
       if (!session || activeScreen !== 'game') return;
-      if (els.kmFloat && !els.kmFloat.classList.contains('hidden')) {
-        els.kmFloat.classList.add('is-fading-out');
-      }
       if (els.statusBadgeImg && !els.statusBadgeImg.classList.contains('hidden')) {
         els.statusBadgeImg.classList.add('is-fading-out');
       }
@@ -1213,7 +1224,6 @@
         if (adv.finished) {
           clearQuestionTransition();
           clearReadingCountdown();
-          if (els.kmFloat) els.kmFloat.classList.add('hidden');
           if (els.statusBadgeImg) els.statusBadgeImg.classList.add('hidden');
           const totalKm = (session && session.totalDistanceKm) || Core.TOTAL_DISTANCE_KM;
           showOutcomePopup('complete', [`${totalKm} km`, `${session.correctCount} / 10`], 'continue');
@@ -1389,6 +1399,9 @@
       AudioMgr.stopAmbience(460);
       logFeedSessionSummary(mode === 'failed' ? 'flight-crashed' : 'flight-timeout');
     }
+    if (ctaMode === 'retry' && typeof AudioMgr.setBgmVolume === 'function') {
+      AudioMgr.setBgmVolume(0.2, 320);
+    }
     els.popupOverlay.className = 'popup-overlay hidden';
     els.popupImg.src = map[mode] || POPUPS.complete;
     els.popupCtaImg.src = ctaMode === 'retry'
@@ -1448,11 +1461,6 @@
       const bdg = chosenBtn.querySelector('.opt-badge');
       if (bdg) { bdg.textContent = '✓'; bdg.classList.remove('hidden'); }
       fitCardTexts();
-      if (els.kmFloat) {
-        const totalKm = (session && session.totalDistanceKm) || Core.TOTAL_DISTANCE_KM;
-        els.kmFloat.textContent = `+ ${Math.round(totalKm / session.questions.length)} km`;
-        els.kmFloat.classList.remove('hidden');
-      }
       showInlineStatus(res.recovered ? POPUPS.recovered : POPUPS.correct);
       scheduleQuestionAdvance(res.recovered ? 3050 : 2350);
     } else if (res.crashed) {

@@ -521,8 +521,7 @@ html, body {
   z-index: 16;
   pointer-events: none;
 }
-#game-frame.is-crashing .status-badge-img,
-#game-frame.is-crashing .km-float {
+#game-frame.is-crashing .status-badge-img {
   display: none !important;
   opacity: 0;
 }
@@ -771,37 +770,6 @@ html, body {
 }
 .opt-btn.is-correct .opt-badge { background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%); }
 .opt-btn.is-wrong .opt-badge { background: linear-gradient(180deg, #f87171 0%, #dc2626 100%); }
-
-.km-float {
-  position: absolute;
-  top: 52.8%;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: clamp(3px, 0.9cqw, 5px) clamp(14px, 4cqw, 22px);
-  border-radius: 999px;
-  background: linear-gradient(180deg, #f7fee7 0%, #d9f99d 100%);
-  border: 2.5px solid #84cc16;
-  box-shadow: 0 4px 12px rgba(21, 128, 61, 0.35);
-  font-size: clamp(1rem, 4.8cqw, 1.42rem);
-  font-weight: 900;
-  color: #15803d;
-  white-space: nowrap;
-  z-index: 6;
-  pointer-events: none;
-  transition: transform 0.24s ease-out, opacity 0.22s ease;
-}
-.km-float:not(.hidden) {
-  animation: kmFloatIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.km-float.is-fading-out {
-  animation: none;
-  opacity: 0;
-  transform: translate(-50%, -12px) scale(0.95);
-}
-@keyframes kmFloatIn {
-  0% { opacity: 0; transform: translate(-50%, 10px) scale(0.86); }
-  100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
-}
 
 .status-badge-img {
   position: absolute;

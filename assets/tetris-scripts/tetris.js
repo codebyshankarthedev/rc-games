@@ -97,62 +97,28 @@
     const statusEl = document.getElementById('preloader-status');
     const startWrap = document.getElementById('start-btn-wrap');
 
-    const assetList = Core.ASSETS.images;
-    const total = assetList.length;
-    let completed = 0;
-
-    function updateProgress() {
-      const pct = Math.floor((completed / total) * 100);
-      if (percentEl) percentEl.textContent = `${pct}%`;
-      if (barFill) barFill.style.width = `${pct}%`;
-      if (statusEl) statusEl.textContent = `Synthesizing matrix blocks... ${pct}%`;
-
-      if (completed >= total) {
+    window.RCMedia.preloadAll({
+      manifest: Core.ASSETS,
+      audioMgr: audio,
+      onItem: (item, res) => {
+        if (res && res.image) {
+          window.__TETRIS_PRELOADED_IMAGES__.push(res.image);
+          imageCache.set(item.rawSrc, res.image);
+          imageCache.set(item.url, res.image);
+          const fname = item.rawSrc.split('/').pop().replace(/\.png$|\.webp$/, '');
+          imageCache.set(fname, res.image);
+        }
+      },
+      onProgress: ({ pct }) => {
+        if (percentEl) percentEl.textContent = `${pct}%`;
+        if (barFill) barFill.style.width = `${pct}%`;
+        if (statusEl) statusEl.textContent = `Synthesizing matrix blocks... ${pct}%`;
+      },
+      onComplete: () => {
         if (statusEl) statusEl.textContent = 'Matrix systems nominal. Ready for launch.';
         if (startWrap) startWrap.style.display = 'flex';
       }
-    }
-
-    assetList.forEach(rawSrc => {
-      let resolved = rawSrc;
-      if (rawSrc.startsWith('assets/tetris-assets/')) {
-        resolved = '../' + rawSrc.slice('assets/'.length);
-      }
-      const img = new Image();
-      img.src = resolved;
-
-      let finished = false;
-      const timeoutId = setTimeout(() => {
-        if (!finished) {
-          finished = true;
-          completed++;
-          updateProgress();
-        }
-      }, 3000);
-
-      const onDone = () => {
-        if (!finished) {
-          finished = true;
-          clearTimeout(timeoutId);
-          window.__TETRIS_PRELOADED_IMAGES__.push(img);
-          imageCache.set(rawSrc, img);
-          imageCache.set(resolved, img);
-          const fname = rawSrc.split('/').pop().replace(/\.png$|\.webp$/, '');
-          imageCache.set(fname, img);
-          completed++;
-          updateProgress();
-        }
-      };
-
-      if (img.decode) {
-        img.decode().then(onDone).catch(onDone);
-      } else {
-        img.onload = onDone;
-        img.onerror = onDone;
-      }
     });
-
-    if (startWrap) startWrap.style.display = 'flex';
   }
 
   // --- 2. SCREEN ROUTER ---

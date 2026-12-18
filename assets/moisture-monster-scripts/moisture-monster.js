@@ -272,44 +272,20 @@
   }
 
   function runPreloader() {
-    const imgs = Core.ASSET_MANIFEST.images;
-    let done = 0;
-    const total = imgs.length;
-
-    function tick() {
-      done += 1;
-      const pct = Math.min(100, Math.round((done / total) * 100));
-      els.preloaderPercent.textContent = `${pct}%`;
-      els.preloaderFill.style.width = `${pct}%`;
-      if (done >= total) {
+    window.RCMedia.preloadAll({
+      manifest: Core.ASSET_MANIFEST,
+      audioMgr: AudioMgr,
+      onItem: (_item, res) => {
+        if (res && res.image) preloadedImages.push(res.image);
+      },
+      onProgress: ({ pct }) => {
+        els.preloaderPercent.textContent = `${pct}%`;
+        els.preloaderFill.style.width = `${pct}%`;
+      },
+      onComplete: () => {
         els.preloaderCard.classList.add('hidden');
         els.btnStartGame.classList.remove('hidden');
       }
-    }
-
-    imgs.forEach((rel) => {
-      const img = new Image();
-      let settled = false;
-      const finish = () => {
-        if (settled) return;
-        settled = true;
-        preloadedImages.push(img);
-        tick();
-      };
-      const timer = setTimeout(finish, 2500);
-      img.onload = () => {
-        clearTimeout(timer);
-        if (typeof img.decode === 'function') {
-          img.decode().catch(() => {}).finally(finish);
-        } else {
-          finish();
-        }
-      };
-      img.onerror = () => {
-        clearTimeout(timer);
-        finish();
-      };
-      img.src = resolveAssetUrl(rel);
     });
   }
 

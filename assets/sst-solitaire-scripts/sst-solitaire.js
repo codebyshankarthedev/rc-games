@@ -183,49 +183,22 @@
 
   // --- PAGE 1: Concurrent Asset Preloader ---
   function preloadAllAssets() {
-    const images = Core.ASSET_MANIFEST.images.map((p) => `../../${p}`);
-    const total = images.length;
-    let done = 0;
-
-    function tickProgress() {
-      done += 1;
-      const pct = Math.min(100, Math.round((done / total) * 100));
-      els.loaderFill.style.width = `${pct}%`;
-      els.loaderPercent.textContent = `Loading Assets… ${pct}%`;
-      if (done >= total) {
+    window.RCMedia.preloadAll({
+      manifest: Core.ASSET_MANIFEST,
+      audioMgr: AudioMgr,
+      onItem: (_item, res) => {
+        if (res && res.image) preloadedImagesCache.push(res.image);
+      },
+      onProgress: ({ pct }) => {
+        els.loaderFill.style.width = `${pct}%`;
+        els.loaderPercent.textContent = `Loading Assets… ${pct}%`;
+      },
+      onComplete: () => {
         setTimeout(() => {
           els.loaderWrap.classList.add('hidden');
           els.btnP1Next.classList.remove('hidden');
         }, 180);
       }
-    }
-
-    images.forEach((src) => {
-      const img = new Image();
-      preloadedImagesCache.push(img);
-      let settled = false;
-      const finish = () => {
-        if (settled) return;
-        settled = true;
-        tickProgress();
-      };
-      const timeout = setTimeout(finish, 3500);
-      img.onload = () => {
-        if (typeof img.decode === 'function' && !src.toLowerCase().endsWith('.gif')) {
-          img.decode().catch(() => {}).finally(() => {
-            clearTimeout(timeout);
-            finish();
-          });
-        } else {
-          clearTimeout(timeout);
-          finish();
-        }
-      };
-      img.onerror = () => {
-        clearTimeout(timeout);
-        finish();
-      };
-      img.src = src;
     });
   }
 

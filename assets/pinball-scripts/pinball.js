@@ -95,45 +95,21 @@
 
   // --- Concurrent Preloader (Page 1) ---
   function runPreloader() {
-    const imgs = Core.ASSET_MANIFEST.images;
-    let done = 0;
-    const total = imgs.length;
-
-    function tick(msg) {
-      done += 1;
-      const pct = Math.min(100, Math.round((done / total) * 100));
-      els.preloaderPercent.textContent = `${pct}%`;
-      els.preloaderFill.style.width = `${pct}%`;
-      if (msg) els.preloaderStatus.textContent = msg;
-      if (done >= total) {
+    window.RCMedia.preloadAll({
+      manifest: Core.ASSET_MANIFEST,
+      audioMgr: AudioMgr,
+      onItem: (_item, res) => {
+        if (res && res.image) preloadedImages.push(res.image);
+      },
+      onProgress: ({ pct, item }) => {
+        els.preloaderPercent.textContent = `${pct}%`;
+        els.preloaderFill.style.width = `${pct}%`;
+        if (item && item.rawSrc) els.preloaderStatus.textContent = `Loaded ${item.rawSrc.split('/').pop()}`;
+      },
+      onComplete: () => {
         els.preloaderStatus.textContent = 'Table calibrated. Ready to launch!';
         els.landingCtaStack.classList.remove('hidden');
       }
-    }
-
-    imgs.forEach((rel) => {
-      const img = new Image();
-      let settled = false;
-      const finish = (ok) => {
-        if (settled) return;
-        settled = true;
-        preloadedImages.push(img);
-        tick(ok ? `Loaded ${rel.split('/').pop()}` : 'Ready');
-      };
-      const timer = setTimeout(() => finish(false), 2500);
-      img.onload = () => {
-        clearTimeout(timer);
-        if (typeof img.decode === 'function') {
-          img.decode().catch(() => {}).finally(() => finish(true));
-        } else {
-          finish(true);
-        }
-      };
-      img.onerror = () => {
-        clearTimeout(timer);
-        finish(false);
-      };
-      img.src = resolveAssetUrl(rel);
     });
   }
 

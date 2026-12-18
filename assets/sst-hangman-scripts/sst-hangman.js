@@ -96,42 +96,21 @@
   }
 
   function runPreloader() {
-    const imgs = Core.ASSET_MANIFEST.images;
-    let done = 0;
-    const total = imgs.length;
-
-    function tick(label) {
-      done += 1;
-      const pct = Math.min(100, Math.round((done / total) * 100));
-      els.preloaderPercent.textContent = `${pct}%`;
-      els.preloaderFill.style.width = `${pct}%`;
-      if (label) els.preloaderStatus.textContent = label;
-      if (done >= total) {
+    window.RCMedia.preloadAll({
+      manifest: Core.ASSET_MANIFEST,
+      audioMgr: AudioMgr,
+      onItem: (_item, res) => {
+        if (res && res.image) preloadedImages.push(res.image);
+      },
+      onProgress: ({ pct, item }) => {
+        els.preloaderPercent.textContent = `${pct}%`;
+        els.preloaderFill.style.width = `${pct}%`;
+        if (item && item.rawSrc) els.preloaderStatus.textContent = `Loaded ${item.rawSrc.split('/').pop()}`;
+      },
+      onComplete: () => {
         els.preloaderStatus.textContent = 'Ready to solve all 7 TPSSRRR sets!';
         els.landingCtaStack.classList.remove('hidden');
       }
-    }
-
-    imgs.forEach((rel) => {
-      const img = new Image();
-      let settled = false;
-      const finish = (ok) => {
-        if (settled) return;
-        settled = true;
-        preloadedImages.push(img);
-        tick(ok ? `Loaded ${rel.split('/').pop()}` : 'Ready');
-      };
-      const t = setTimeout(() => finish(false), 2500);
-      img.onload = () => {
-        clearTimeout(t);
-        if (typeof img.decode === 'function') img.decode().catch(() => {}).finally(() => finish(true));
-        else finish(true);
-      };
-      img.onerror = () => {
-        clearTimeout(t);
-        finish(false);
-      };
-      img.src = resolveAssetUrl(rel);
     });
   }
 

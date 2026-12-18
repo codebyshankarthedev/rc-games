@@ -1,5 +1,5 @@
 /**
- * Jet Set Go — Smooth Audio Transitions, Ducking, Ambience & Pooled SFX Manager
+ * Jet Set Go — Zero-Lag Web Audio Transitions, Ducking, Ambience & Preloaded SFX Manager
  */
 (function (root, factory) {
   const api = factory();
@@ -11,20 +11,20 @@
   'use strict';
 
   function resolveAudioUrl(url) {
-    if (typeof window !== 'undefined' && url && !url.startsWith('../') && !url.startsWith('http') && !url.startsWith('/')) {
-      return '../' + url.replace(/^assets\//, '');
+    if (typeof window !== 'undefined' && url && !url.startsWith('../') && !url.startsWith('http') && !url.startsWith('/') && !url.startsWith('blob:')) {
+      return '../../' + url;
     }
     return url;
   }
 
   class JetSetGoAudioManager {
     constructor() {
-      this.isBrowser = typeof window !== 'undefined' && typeof Audio !== 'undefined';
+      this.isBrowser = typeof window !== 'undefined' && (typeof Audio !== 'undefined' || typeof window.AudioContext !== 'undefined' || typeof window.webkitAudioContext !== 'undefined');
       this.muted = false;
       this.unlocked = false;
 
       this.bgmMenuVolume = 0.24;
-      this.bgmGameVolume = 0.16;
+      this.bgmGameVolume = 1.0;
       this.ambienceTargetVolume = 0.15;
       this.lowAltTargetVolume = 0.30;
 
@@ -32,15 +32,11 @@
       this.duckFactor = 1;
       this.duckTimer = 0;
 
-      this.currentBgm = null;
       this.currentTrack = null;
       this.ambienceWanted = false;
       this.lowAltActive = false;
       this.lastDestinationAt = 0;
 
-      this.ambienceToken = 0;
-      this.lowAltToken = 0;
-      this.bgmToken = 0;
       this.fadeRafs = new Map();
 
       this.bgmTracks = {
@@ -80,71 +76,42 @@
         star: 4600
       };
 
-      this.ambienceAudio = null;
-      this.lowAltitudeAudio = null;
       this.sfxPool = {};
+      const RCMedia = typeof window !== 'undefined' ? window.RCMedia : null;
+      this.engine = (this.isBrowser && RCMedia && RCMedia.ZeroLagAudioEngine)
+        ? new RCMedia.ZeroLagAudioEngine({ muted: this.muted })
+        : null;
 
-      if (this.isBrowser) {
-        this.initPools();
-        this.setupGestureUnlock();
-      }
-    }
-
-    initPools() {
-      Object.keys(this.sfxTracks).forEach((key) => {
-        const url = resolveAudioUrl(this.sfxTracks[key]);
-        const poolSize = (key === 'destination' || key === 'star' || key === 'crash') ? 1 : 3;
-        this.sfxPool[key] = [];
-        for (let i = 0; i < poolSize; i++) {
-          try {
-            const a = new Audio(url);
-            a.preload = 'auto';
-            this.sfxPool[key].push(a);
-          } catch (e) {}
-        }
-      });
-
-      this.ambienceAudio = this.createLoopAudio(this.ambienceTrack);
-      this.lowAltitudeAudio = this.createLoopAudio(this.lowAltitudeTrack);
-    }
-
-    createLoopAudio(relPath) {
-      try {
-        const audio = new Audio(resolveAudioUrl(relPath));
-        audio.preload = 'auto';
-        audio.loop = true;
-        audio.volume = 0;
-        return audio;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    setupGestureUnlock() {
-      const unlock = () => {
-        if (this.unlocked) return;
-        this.unlocked = true;
-        if (!this.muted) {
-          if (this.currentBgm && this.currentBgm.paused) {
-            this.currentBgm.play().catch(() => {});
-            this.fadeVolume(this.currentBgm, this.bgmVolume * this.duckFactor, 450);
-          }
-          if (this.ambienceWanted && this.ambienceAudio && this.ambienceAudio.paused) {
-            this.ambienceAudio.play().catch(() => {});
-            this.fadeVolume(this.ambienceAudio, this.ambienceTargetVolume * this.duckFactor, 650);
-          }
-          if (this.lowAltActive && this.lowAltitudeAudio && this.lowAltitudeAudio.paused) {
-            this.lowAltitudeAudio.play().catch(() => {});
-            this.fadeVolume(this.lowAltitudeAudio, this.lowAltTargetVolume, 320);
-          }
-        }
-        ['pointerdown', 'touchstart', 'keydown'].forEach((evt) => {
-          window.removeEventListener(evt, unlock, { capture: true });
+      if (this.engine) {
+        this.bgmChannel = this.engine.createLoopChannel({ volume: this.bgmMenuVolume });
+        this.ambienceChannel = this.engine.createLoopChannel({ volume: this.ambienceTargetVolume });
+        this.lowAltChannel = this.engine.createLoopChannel({ volume: this.lowAltTargetVolume });
+        this.engine.onUnlock(() => {
+          this.unlocked = true;
         });
-      };
-      ['pointerdown', 'touchstart', 'keydown'].forEach((evt) => {
-        window.addEventListener(evt, unlock, { capture: true, once: true });
-      });
+      } else {
+        this.bgmChannel = null;
+        this.ambienceChannel = null;
+        this.lowAltChannel = null;
+      }
+    }
+
+    getAllUrls() {
+      const urls = [
+        ...Object.values(this.bgmTracks),
+        ...Object.values(this.sfxTracks),
+        this.ambienceTrack,
+        this.lowAltitudeTrack
+      ].filter(Boolean);
+      return Array.from(new Set(urls.map(resolveAudioUrl)));
+    }
+
+    preload(onEach) {
+      if (!this.isBrowser) return Promise.resolve([]);
+      if (this.engine) {
+        return this.engine.preloadUrls(this.getAllUrls(), onEach);
+      }
+      return Promise.resolve([]);
     }
 
     cancelFade(audioEl) {
@@ -187,13 +154,14 @@
     }
 
     applyBedVolumes(fadeMs) {
+      if (!this.engine) return;
       const targetBgm = this.muted ? 0 : this.bgmVolume * this.duckFactor;
       const targetAmb = (this.muted || !this.ambienceWanted) ? 0 : this.ambienceTargetVolume * this.duckFactor;
-      if (this.currentBgm) {
-        this.fadeVolume(this.currentBgm, targetBgm, fadeMs);
+      if (this.bgmChannel && this.currentTrack) {
+        this.bgmChannel.fadeTo(targetBgm, fadeMs);
       }
-      if (this.ambienceAudio && this.ambienceWanted) {
-        this.fadeVolume(this.ambienceAudio, targetAmb, fadeMs);
+      if (this.ambienceChannel && this.ambienceWanted) {
+        this.ambienceChannel.fadeTo(targetAmb, fadeMs);
       }
     }
 
@@ -211,84 +179,44 @@
       this.muted = !!muted;
       clearTimeout(this.duckTimer);
       this.duckFactor = 1;
-      if (this.muted) {
-        this.fadeVolume(this.currentBgm, 0, 90);
-        this.fadeVolume(this.ambienceAudio, 0, 90);
-        this.fadeVolume(this.lowAltitudeAudio, 0, 90);
-        Object.keys(this.sfxPool).forEach((key) => {
-          (this.sfxPool[key] || []).forEach((a) => {
-            this.fadeVolume(a, 0, 80, () => {
-              try { a.pause(); a.currentTime = 0; } catch (e) {}
-            });
-          });
-        });
-      } else {
-        if (this.currentBgm && this.currentBgm.paused) {
-          this.currentBgm.play().catch(() => {});
-        }
-        if (this.ambienceWanted && this.ambienceAudio && this.ambienceAudio.paused) {
-          this.ambienceAudio.play().catch(() => {});
-        }
-        if (this.lowAltActive && this.lowAltitudeAudio) {
-          if (this.lowAltitudeAudio.paused) this.lowAltitudeAudio.play().catch(() => {});
-          this.fadeVolume(this.lowAltitudeAudio, this.lowAltTargetVolume, 320);
-        }
-        this.applyBedVolumes(360);
+      if (this.engine) {
+        this.engine.setMuted(this.muted, 90);
       }
       return this.muted;
     }
 
+    setBgmVolume(vol, fadeMs) {
+      clearTimeout(this.duckTimer);
+      this.duckFactor = 1;
+      const clamped = Math.max(0, Math.min(1, Number(vol) || 0));
+      this.bgmVolume = clamped;
+      if (!this.isBrowser || !this.bgmChannel) return clamped;
+      if (!this.muted && this.currentTrack) {
+        this.bgmChannel.fadeTo(clamped, typeof fadeMs === 'number' ? fadeMs : 320);
+      }
+      return clamped;
+    }
+
     playBgm(trackName, fadeInMs) {
-      if (!this.isBrowser) return;
+      if (!this.isBrowser || !this.bgmChannel) return;
       const trackPath = this.bgmTracks[trackName];
       if (!trackPath) return;
 
       const fadeMs = typeof fadeInMs === 'number' ? fadeInMs : 520;
       this.bgmVolume = trackName === 'game' ? this.bgmGameVolume : this.bgmMenuVolume;
-
-      if (this.currentBgm && this.currentTrack) {
-        const prevPath = this.bgmTracks[this.currentTrack];
-        if (prevPath === trackPath) {
-          this.bgmToken += 1;
-          this.currentTrack = trackName;
-          if (!this.muted) {
-            if (this.currentBgm.paused) this.currentBgm.play().catch(() => {});
-            this.fadeVolume(this.currentBgm, this.bgmVolume * this.duckFactor, fadeMs);
-          }
-          return;
-        }
-      }
-
-      this.fadeOutBgm(320);
-      const token = ++this.bgmToken;
       this.currentTrack = trackName;
-      try {
-        const bgm = new Audio(resolveAudioUrl(trackPath));
-        bgm.loop = true;
-        bgm.volume = 0;
-        this.currentBgm = bgm;
-        if (!this.muted) {
-          bgm.play().catch(() => {});
-          if (token === this.bgmToken) {
-            this.fadeVolume(bgm, this.bgmVolume * this.duckFactor, fadeMs);
-          }
-        }
-      } catch (e) {}
+      this.bgmChannel.play(resolveAudioUrl(trackPath), this.bgmVolume * this.duckFactor, fadeMs);
     }
 
     fadeOutBgm(fadeMs) {
-      this.bgmToken += 1;
       clearTimeout(this.duckTimer);
       this.duckFactor = 1;
       this.setLowAltitudeAlert(false);
       this.stopAmbience(fadeMs || 420);
-      const bgm = this.currentBgm;
-      if (!bgm) return;
-      this.currentBgm = null;
       this.currentTrack = null;
-      this.fadeVolume(bgm, 0, fadeMs || 420, () => {
-        try { bgm.pause(); bgm.currentTime = 0; } catch (e) {}
-      });
+      if (this.bgmChannel) {
+        this.bgmChannel.stop(fadeMs || 420);
+      }
     }
 
     stopBgm() {
@@ -297,77 +225,35 @@
 
     playAmbience(fadeInMs) {
       this.ambienceWanted = true;
-      if (!this.isBrowser || !this.ambienceAudio) return;
-      const token = ++this.ambienceToken;
+      if (!this.isBrowser || !this.ambienceChannel) return;
       const fadeMs = typeof fadeInMs === 'number' ? fadeInMs : 680;
-      try {
-        if (!this.muted) {
-          if (this.ambienceAudio.paused) {
-            this.ambienceAudio.volume = 0;
-            this.ambienceAudio.play().catch(() => {});
-          }
-          if (token === this.ambienceToken) {
-            this.fadeVolume(this.ambienceAudio, this.ambienceTargetVolume * this.duckFactor, fadeMs);
-          }
-        }
-      } catch (e) {}
+      this.ambienceChannel.play(
+        resolveAudioUrl(this.ambienceTrack),
+        this.ambienceTargetVolume * this.duckFactor,
+        fadeMs
+      );
     }
 
     stopAmbience(fadeOutMs) {
       this.ambienceWanted = false;
-      if (!this.ambienceAudio) return;
-      const token = ++this.ambienceToken;
-      const fadeMs = typeof fadeOutMs === 'number' ? fadeOutMs : 460;
-      if (this.ambienceAudio.paused) {
-        this.cancelFade(this.ambienceAudio);
-        this.ambienceAudio.volume = 0;
-        return;
-      }
-      this.fadeVolume(this.ambienceAudio, 0, fadeMs, () => {
-        if (token !== this.ambienceToken || this.ambienceWanted) return;
-        try {
-          this.ambienceAudio.pause();
-          this.ambienceAudio.currentTime = 0;
-        } catch (e) {}
-      });
+      if (!this.ambienceChannel) return;
+      this.ambienceChannel.stop(typeof fadeOutMs === 'number' ? fadeOutMs : 460);
     }
 
     setLowAltitudeAlert(active) {
       const next = !!active;
       if (next === this.lowAltActive) return;
       this.lowAltActive = next;
-      if (!this.isBrowser || !this.lowAltitudeAudio) return;
-      const token = ++this.lowAltToken;
-
+      if (!this.isBrowser || !this.lowAltChannel) return;
       if (next) {
-        try {
-          if (this.lowAltitudeAudio.paused) {
-            this.lowAltitudeAudio.currentTime = 0;
-            this.lowAltitudeAudio.volume = 0;
-            if (!this.muted) this.lowAltitudeAudio.play().catch(() => {});
-          }
-          if (!this.muted && token === this.lowAltToken) {
-            this.fadeVolume(this.lowAltitudeAudio, this.lowAltTargetVolume, 320);
-          }
-        } catch (e) {}
+        this.lowAltChannel.play(resolveAudioUrl(this.lowAltitudeTrack), this.lowAltTargetVolume, 320);
       } else {
-        if (this.lowAltitudeAudio.paused) {
-          this.cancelFade(this.lowAltitudeAudio);
-          this.lowAltitudeAudio.volume = 0;
-          return;
-        }
-        this.fadeVolume(this.lowAltitudeAudio, 0, 280, () => {
-          if (token !== this.lowAltToken || this.lowAltActive) return;
-          try {
-            this.lowAltitudeAudio.pause();
-            this.lowAltitudeAudio.currentTime = 0;
-          } catch (e) {}
-        });
+        this.lowAltChannel.stop(280);
       }
     }
 
     playSfx(key) {
-      if (!this.isBrowser || this.muted) return;
+      if (!this.isBrowser || this.muted || !this.engine) return;
       if (key === 'star' && Date.now() - this.lastDestinationAt < 3800) {
         return;
       }
@@ -378,61 +264,56 @@
       if (duckMs) {
         this.duckBedsForSfx(duckMs);
       }
-      const pool = this.sfxPool[key];
-      if (!pool || pool.length === 0) return;
-      let chosen = pool.find((a) => a.paused || a.ended);
-      if (!chosen) chosen = pool[0];
-      try {
-        this.cancelFade(chosen);
-        chosen.currentTime = 0;
-        chosen.volume = this.sfxVolumes[key] || 0.78;
-        chosen.play().catch(() => {});
-      } catch (e) {}
+      const track = this.sfxTracks[key];
+      if (!track) return;
+      this.engine.playSfx(resolveAudioUrl(track), {
+        volume: this.sfxVolumes[key] || 0.78
+      });
     }
 
     playExplosion() {
       if (!this.isBrowser || this.muted) return;
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
+      const ctx = this.engine ? this.engine.ensureContext() : null;
+      if (!ctx) return;
       try {
-        if (!this.ctx) this.ctx = new AudioCtx();
-        if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
-        const now = this.ctx.currentTime;
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        const now = ctx.currentTime;
+        const dest = (this.engine && this.engine.masterGain) || ctx.destination;
 
-        const osc = this.ctx.createOscillator();
+        const osc = ctx.createOscillator();
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(105, now);
         osc.frequency.exponentialRampToValueAtTime(24, now + 0.72);
-        const subGain = this.ctx.createGain();
+        const subGain = ctx.createGain();
         subGain.gain.setValueAtTime(0.42, now);
         subGain.gain.exponentialRampToValueAtTime(0.008, now + 0.8);
         osc.connect(subGain);
-        subGain.connect(this.ctx.destination);
+        subGain.connect(dest);
         osc.start(now);
         osc.stop(now + 0.82);
 
         const dur = 1.5;
-        const sampleLen = Math.floor(this.ctx.sampleRate * dur);
-        const buf = this.ctx.createBuffer(1, sampleLen, this.ctx.sampleRate);
+        const sampleLen = Math.floor(ctx.sampleRate * dur);
+        const buf = ctx.createBuffer(1, sampleLen, ctx.sampleRate);
         const data = buf.getChannelData(0);
         for (let i = 0; i < data.length; i++) {
-          const t = i / this.ctx.sampleRate;
+          const t = i / ctx.sampleRate;
           const attack = Math.min(1, t / 0.02);
           const env = attack * (0.7 * Math.exp(-t / 0.35) + 0.3 * Math.exp(-t / 0.85));
           data[i] = (Math.random() * 2 - 1) * env;
         }
-        const noise = this.ctx.createBufferSource();
+        const noise = ctx.createBufferSource();
         noise.buffer = buf;
-        const filter = this.ctx.createBiquadFilter();
+        const filter = ctx.createBiquadFilter();
         filter.type = 'lowpass';
         filter.frequency.setValueAtTime(900, now);
         filter.frequency.exponentialRampToValueAtTime(75, now + dur);
-        const gain = this.ctx.createGain();
+        const gain = ctx.createGain();
         gain.gain.setValueAtTime(0.36, now);
         gain.gain.exponentialRampToValueAtTime(0.01, now + dur);
         noise.connect(filter);
         filter.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect(dest);
         noise.start(now);
       } catch (e) {}
     }

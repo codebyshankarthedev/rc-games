@@ -110,61 +110,29 @@
     const statusEl = document.getElementById('preloader-status');
     const startWrap = document.getElementById('start-btn-wrap');
 
-    const assetList = Core.ASSETS.images;
-    const total = assetList.length;
-    let completed = 0;
-
-    function updateProgress() {
-      const pct = Math.floor((completed / total) * 100);
-      if (percentEl) percentEl.textContent = `${pct}%`;
-      if (barFill) barFill.style.width = `${pct}%`;
-      if (statusEl) statusEl.textContent = `Aligning celestial coordinates... ${pct}%`;
-
-      if (completed >= total) {
+    window.RCMedia.preloadAll({
+      manifest: Core.ASSETS,
+      audioMgr: audio,
+      onItem: (item, res) => {
+        if (res && res.image) {
+          window.__ORBITAL_PRELOADED_IMAGES__.push(res.image);
+          const resolved = resolveAssetUrl(item.rawSrc);
+          imageCache.set(item.rawSrc, res.image);
+          imageCache.set(resolved, res.image);
+          imageCache.set(item.url, res.image);
+          imageCache.set(item.rawSrc.split('/').pop(), res.image);
+        }
+      },
+      onProgress: ({ pct }) => {
+        if (percentEl) percentEl.textContent = `${pct}%`;
+        if (barFill) barFill.style.width = `${pct}%`;
+        if (statusEl) statusEl.textContent = `Aligning celestial coordinates... ${pct}%`;
+      },
+      onComplete: () => {
         if (statusEl) statusEl.textContent = 'Orbital systems nominal. Ready for launch.';
         if (startWrap) startWrap.style.display = 'flex';
       }
-    }
-
-    assetList.forEach(rawSrc => {
-      const resolved = resolveAssetUrl(rawSrc);
-      const img = new Image();
-      img.src = resolved;
-
-      let finished = false;
-      const timeoutId = setTimeout(() => {
-        if (!finished) {
-          finished = true;
-          completed++;
-          updateProgress();
-        }
-      }, 3000);
-
-      const onDone = () => {
-        if (!finished) {
-          finished = true;
-          clearTimeout(timeoutId);
-          window.__ORBITAL_PRELOADED_IMAGES__.push(img);
-          // Store under both raw path, resolved url, and basename
-          imageCache.set(rawSrc, img);
-          imageCache.set(resolved, img);
-          const fname = rawSrc.split('/').pop();
-          imageCache.set(fname, img);
-          completed++;
-          updateProgress();
-        }
-      };
-
-      if (img.decode) {
-        img.decode().then(onDone).catch(onDone);
-      } else {
-        img.onload = onDone;
-        img.onerror = onDone;
-      }
     });
-
-    // Make sure start controls are accessible immediately
-    if (startWrap) startWrap.style.display = 'flex';
   }
 
   // --- 2. SCREEN ROUTER & BGM CROSSFADER ---
