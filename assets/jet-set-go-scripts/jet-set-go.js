@@ -53,7 +53,6 @@
 
     journeyFill: document.getElementById('journey-fill'),
     journeyPlane: document.getElementById('journey-plane'),
-    journeyKm: document.getElementById('journey-km'),
     fpFrom: document.getElementById('fp-from'),
     fpTo: document.getElementById('fp-to'),
     fpDist: document.getElementById('fp-dist'),
@@ -71,7 +70,6 @@
     statusBadgeImg: document.getElementById('status-badge-img'),
     suspenseOverlay: document.getElementById('suspense-overlay'),
     suspenseCount: document.getElementById('suspense-count'),
-    hudQNum: document.getElementById('hud-q-num'),
     questionDock: document.querySelector('.question-dock'),
     qDrainFill: document.getElementById('q-drain-fill'),
     qText: document.getElementById('q-text'),
@@ -129,7 +127,6 @@
   }));
   let visualSpeedMult = 1;
   let turboBoost = 0;
-  let descendFactor = 0;
   let takeoffActive = false;
   let takeoffFallbackTimer = 0;
   let takeoffFadeTimer = 0;
@@ -302,13 +299,13 @@
     if (name === 'takeoff') {
       AudioMgr.fadeOutBgm(420);
     } else if (name === 'game') {
-      const fadeMs = opts && opts.fadeMs ? opts.fadeMs : 0;
+      const fadeMs = opts && opts.fadeMs ? opts.fadeMs : 520;
       AudioMgr.playBgm('game', fadeMs);
       AudioMgr.playAmbience(fadeMs);
     } else {
-      AudioMgr.stopAmbience();
+      AudioMgr.stopAmbience(480);
       AudioMgr.setLowAltitudeAlert(false);
-      AudioMgr.playBgm('menu');
+      AudioMgr.playBgm('menu', 520);
     }
   }
 
@@ -360,7 +357,6 @@
     const planeLeft = session.distanceKm <= 0 ? 7 : Math.max(7, Math.min(93, pct));
     els.journeyFill.style.width = `${pct}%`;
     els.journeyPlane.style.left = `${planeLeft}%`;
-    if (els.journeyKm) els.journeyKm.textContent = `${session.distanceKm} / ${totalKm} km`;
     const activeSec = checkActive
       ? Math.max(0, checkTimeLeft)
       : (!optionsUnlocked && !session.awaitingNext)
@@ -393,7 +389,7 @@
       els.crashCanvas.classList.add('hidden');
     }
     if (els.planeStage) {
-      els.planeStage.classList.remove('crash-physics', 'crash-wrecked', 'crash');
+      els.planeStage.classList.remove('crash-physics', 'crash-wrecked');
       els.planeStage.style.left = '';
       els.planeStage.style.transform = '';
       els.planeStage.style.opacity = '';
@@ -488,11 +484,10 @@
     statusReqId += 1;
     if (els.statusBadgeImg) els.statusBadgeImg.classList.add('hidden');
     if (els.kmFloat) els.kmFloat.classList.add('hidden');
-    AudioMgr.stopAmbience();
+    AudioMgr.stopAmbience(420);
     AudioMgr.setLowAltitudeAlert(false);
     AudioMgr.playSfx('crash');
     turboBoost = 0;
-    descendFactor = 2.4;
     clearFlightMotionClasses();
     if (tensionVignette) tensionVignette.classList.add('is-crit-tense');
     if (els.planeTurbulence) els.planeTurbulence.classList.add('is-turbulent');
@@ -783,7 +778,6 @@
         if (pts.noseY >= groundY) {
           phys.impacted = true;
           phys.impactAt = ts;
-          descendFactor = 0;
           if (speedLinesLayer) speedLinesLayer.style.opacity = '0';
           if (els.planeTurbulence) els.planeTurbulence.classList.remove('is-turbulent', 'is-tremor');
           els.planeStage.classList.add('crash-wrecked');
@@ -1081,12 +1075,6 @@
     readElapsed = 0;
     optionsUnlocked = false;
     if (els.qDrainFill) els.qDrainFill.classList.remove('is-draining');
-    if (els.suspenseCount) els.suspenseCount.style.visibility = '';
-    if (els.suspenseOverlay && els.suspenseOverlay.classList.contains('is-read-phase')) {
-      els.suspenseOverlay.classList.remove('is-read-phase');
-      els.suspenseOverlay.classList.add('hidden');
-      AudioMgr.stopSuspense();
-    }
   }
 
   function startReadingCountdown() {
@@ -1128,10 +1116,7 @@
     suspenseTimers = [];
     checkActive = false;
     checkTimeLeft = 0;
-    AudioMgr.stopSuspense();
-    if (els.suspenseCount) els.suspenseCount.style.visibility = '';
     if (els.suspenseOverlay) {
-      els.suspenseOverlay.classList.remove('is-read-phase');
       els.suspenseOverlay.classList.add('hidden');
     }
     [els.btnOptA, els.btnOptB].forEach((b) => { if (b) b.classList.remove('is-pending'); });
@@ -1158,7 +1143,6 @@
     clearFlightMotionClasses();
     const isLowAlt = session.altitudeFt < Core.MAX_ALTITUDE_FT;
     flightPhys.mode = isLowAlt ? 'wait-tense' : 'cruise';
-    descendFactor = isLowAlt ? 0.35 : 0;
     if (isLowAlt) {
       if (tensionVignette) tensionVignette.classList.add('is-wait-tense');
       if (els.planeTurbulence) els.planeTurbulence.classList.add('is-tremor');
@@ -1172,7 +1156,6 @@
       if (bdg) bdg.classList.add('hidden');
       b.disabled = true;
     });
-    els.hudQNum.textContent = `Q ${session.currentIndex + 1} / ${session.questions.length}`;
     els.qText.textContent = q.question;
     els.textOptA.textContent = q.A;
     els.textOptB.textContent = q.B;
@@ -1333,7 +1316,6 @@
     starReqId += 1;
     visualSpeedMult = 1;
     turboBoost = 0;
-    descendFactor = 0;
     resetFlightPhysics();
     resetClouds();
     clearFlightMotionClasses();
@@ -1384,10 +1366,10 @@
     const map = { complete: POPUPS.complete, failed: POPUPS.failed, timeout: POPUPS.timeout };
     AudioMgr.setLowAltitudeAlert(false);
     if (mode === 'complete') {
-      AudioMgr.stopAmbience();
+      AudioMgr.stopAmbience(520);
       AudioMgr.playSfx('destination');
     } else if (mode === 'failed' || mode === 'timeout') {
-      AudioMgr.stopAmbience();
+      AudioMgr.stopAmbience(460);
     }
     els.popupOverlay.className = 'popup-overlay hidden';
     els.popupImg.src = map[mode] || POPUPS.complete;
@@ -1438,7 +1420,6 @@
 
     if (res.correct) {
       AudioMgr.playSfx('correct');
-      descendFactor = 0;
       clearFlightMotionClasses();
       turboBoost = res.recovered ? 2.1 : 3.2;
       flightPhys.mode = res.recovered ? 'recover' : 'climb';
@@ -1471,7 +1452,6 @@
     } else {
       AudioMgr.playSfx('wrong');
       turboBoost = 0;
-      descendFactor = 1;
       clearFlightMotionClasses();
       flightPhys.mode = 'descend';
       if (tensionVignette) tensionVignette.classList.add('is-crit-tense');
@@ -1511,7 +1491,6 @@
 
     // Glide flight smoothly back toward level cruise (0deg) during 3-2-1 decision check (BGM stays on)
     clearFlightMotionClasses();
-    descendFactor = 0;
     turboBoost = 0;
     flightPhys.mode = 'leveling';
 
@@ -1576,7 +1555,6 @@
         flightPhys.targetScale = 0.93;
         flightPhys.turbAmp = 0.8;
         break;
-      case 'read-tense':
       case 'leveling':
         flightPhys.targetPitch = 0;
         flightPhys.targetY = 39.5;
@@ -1734,7 +1712,6 @@
             : (shouldWaitDescend || isLowAlt)
               ? 'wait-tense'
               : 'cruise';
-          descendFactor = isUrgentWait ? 0.95 : shouldWaitDescend ? 0.68 : isLowAlt ? 0.35 : 0;
         }
         if (tensionVignette) {
           tensionVignette.classList.toggle('is-crit-tense', isUrgentWait);
@@ -1758,7 +1735,6 @@
           } else {
             AudioMgr.playSfx('timeout');
             turboBoost = 0;
-            descendFactor = 1;
             flightPhys.mode = 'descend';
             if (tensionVignette) tensionVignette.classList.add('is-crit-tense');
             if (els.planeTurbulence) els.planeTurbulence.classList.add('is-turbulent');

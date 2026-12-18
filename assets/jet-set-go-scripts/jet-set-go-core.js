@@ -109,8 +109,6 @@
       'assets/jet-set-go-assets/jsg-page-4-gameplay-page/jsg-journey-progress-panel.webp',
       'assets/jet-set-go-assets/jsg-page-4-gameplay-page/jsg-journey-progress-flight.webp',
       'assets/jet-set-go-assets/jsg-page-4-gameplay-page/jsg-page-4-timer-panel.webp',
-      'assets/jet-set-go-assets/jsg-page-4-gameplay-page/jsg-page-4-altitude-meter.webp',
-      'assets/jet-set-go-assets/jsg-page-4-gameplay-page/jsg-page-4-altitude-meter-arrow.webp',
       'assets/jet-set-go-assets/jsg-page-4-gameplay-page/jsg-page-4-question-base panel.webp?v=2',
       'assets/jet-set-go-assets/jsg-page-4-gameplay-page/jsg-question-panel.webp?v=2',
       'assets/jet-set-go-assets/jsg-page-4-gameplay-page/jsg-option-panel.webp?v=2',
