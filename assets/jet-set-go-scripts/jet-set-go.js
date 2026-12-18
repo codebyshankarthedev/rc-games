@@ -363,7 +363,10 @@
 
   function clearFlightMotionClasses() {
     if (tensionVignette) tensionVignette.classList.remove('is-wait-tense', 'is-crit-tense');
-    if (els.timerWrap) els.timerWrap.classList.remove('is-choosing', 'is-urgent');
+    if (els.timerWrap) {
+      els.timerWrap.classList.remove('is-choosing', 'is-urgent');
+      els.timerWrap.classList.add('is-hidden-phase');
+    }
     if (els.planeTurbulence) els.planeTurbulence.classList.remove('is-tremor', 'is-turbulent');
     if (els.planeStage) els.planeStage.classList.remove('turbo');
   }
@@ -1082,10 +1085,14 @@
       els.btnOptB.disabled = false;
       return;
     }
-    els.questionDock.classList.remove('is-phase-options');
+    els.questionDock.classList.remove('is-phase-options', 'is-phase-standby');
     els.questionDock.classList.add('is-phase-question');
     els.btnOptA.disabled = true;
     els.btnOptB.disabled = true;
+    if (els.timerWrap) {
+      els.timerWrap.classList.remove('is-choosing', 'is-urgent');
+      els.timerWrap.classList.add('is-hidden-phase');
+    }
 
     if (els.qDrainFill) {
       els.qDrainFill.classList.remove('is-draining');
@@ -1095,9 +1102,11 @@
 
     const readMs = (Core.QUESTION_READ_LIMIT || 5) * 1000;
 
-    // After 5s reading question -> show 3-2-1 dim screen -> dissolve to options & start descent
+    // After 5s reading question -> hide question to clean flight console & run 3-2-1 dimmed countdown (1s per step)
     readingTimers.push(setTimeout(() => {
       if (!session || activeScreen !== 'game') return;
+      els.questionDock.classList.remove('is-phase-question');
+      els.questionDock.classList.add('is-phase-standby');
       if (els.suspenseOverlay) {
         els.suspenseOverlay.classList.remove('hidden');
         showSuspenseStep(3);
@@ -1119,11 +1128,12 @@
       readingTimers = [];
       if (els.suspenseOverlay) els.suspenseOverlay.classList.add('hidden');
       AudioMgr.playSfx('popup');
-      els.questionDock.classList.remove('is-phase-question');
+      els.questionDock.classList.remove('is-phase-standby', 'is-phase-question');
       els.questionDock.classList.add('is-phase-options');
       optionsUnlocked = true;
       els.btnOptA.disabled = false;
       els.btnOptB.disabled = false;
+      if (els.timerWrap) els.timerWrap.classList.remove('is-hidden-phase');
       flightPhys.mode = 'descend-wait';
       updateFlightHud();
       fitCardTexts();
@@ -1684,7 +1694,10 @@
     updateClouds(dt);
     if (checkActive) {
       checkTimeLeft = Math.max(0, checkTimeLeft - dt);
-      if (els.timerWrap) els.timerWrap.classList.remove('is-choosing', 'is-urgent');
+      if (els.timerWrap) {
+      els.timerWrap.classList.remove('is-choosing', 'is-urgent');
+      els.timerWrap.classList.add('is-hidden-phase');
+    }
     } else if (!session.awaitingNext) {
       if (!optionsUnlocked) {
         readElapsed += dt;
@@ -1694,7 +1707,10 @@
           tensionVignette.classList.toggle('is-wait-tense', isLowAlt);
           tensionVignette.classList.remove('is-crit-tense');
         }
-        if (els.timerWrap) els.timerWrap.classList.remove('is-choosing', 'is-urgent');
+        if (els.timerWrap) {
+      els.timerWrap.classList.remove('is-choosing', 'is-urgent');
+      els.timerWrap.classList.add('is-hidden-phase');
+    }
         if (els.planeTurbulence) {
           els.planeTurbulence.classList.toggle('is-tremor', isLowAlt);
           els.planeTurbulence.classList.remove('is-turbulent');
@@ -1713,6 +1729,7 @@
           tensionVignette.classList.toggle('is-wait-tense', !isUrgentWait);
         }
         if (els.timerWrap) {
+          els.timerWrap.classList.remove('is-hidden-phase');
           els.timerWrap.classList.toggle('is-choosing', !tRes.expired && !isUrgentWait);
           els.timerWrap.classList.toggle('is-urgent', isUrgentWait);
         }
