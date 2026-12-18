@@ -1094,7 +1094,6 @@
     readingTimers.push(setTimeout(() => {
       if (!session || activeScreen !== 'game') return;
       readingTimers = [];
-      if (els.qDrainFill) els.qDrainFill.classList.remove('is-draining');
       AudioMgr.playCountdownTick(0);
       els.questionDock.classList.remove('is-phase-question');
       els.questionDock.classList.add('is-phase-options');
@@ -1162,7 +1161,7 @@
       els.questionDock.classList.add('is-q-enter');
       transitionTimer = setTimeout(() => {
         if (els.questionDock) els.questionDock.classList.remove('is-q-enter');
-      }, 460);
+      }, 580);
     }
     startReadingCountdown();
   }
@@ -1199,7 +1198,7 @@
         } else {
           renderQuestion(true);
         }
-      }, 240);
+      }, 360);
     }, delayMs);
   }
 

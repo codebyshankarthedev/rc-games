@@ -672,8 +672,8 @@ html, body {
   bottom: 4.0%;
   left: 1.6%;
   right: 1.6%;
-  will-change: transform, opacity;
-  transition: transform 0.28s cubic-bezier(0.4, 0, 1, 1), opacity 0.24s ease;
+  will-change: transform, opacity, filter;
+  transition: opacity 0.56s cubic-bezier(0.4, 0, 0.2, 1), filter 0.56s cubic-bezier(0.4, 0, 0.2, 1), transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.56s;
 }
 .q-panel-img { width: 100%; height: 100%; object-fit: fill; display: block; }
 .question-dock.is-phase-question .q-card-wrap {
@@ -739,27 +739,30 @@ html, body {
   flex-direction: column;
   justify-content: space-between;
   gap: 6.5%;
-  will-change: transform, opacity;
-  transition: transform 0.26s cubic-bezier(0.4, 0, 1, 1), opacity 0.22s ease;
+  will-change: transform, opacity, filter;
+  transition: opacity 0.56s cubic-bezier(0.4, 0, 0.2, 1), filter 0.56s cubic-bezier(0.4, 0, 0.2, 1), transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.56s;
 }
 .question-dock.is-phase-question .options-col {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: translate3d(0, 14px, 0) scale(0.96);
+  filter: blur(7px);
+  transform: scale(0.985);
 }
 .question-dock.is-phase-options .q-card-wrap {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: translate3d(0, -14px, 0) scale(0.96);
+  filter: blur(7px);
+  transform: scale(0.985);
 }
 .question-dock.is-phase-options .options-col {
-  animation: optionsSwapIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: qaDissolveIn 0.64s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-@keyframes optionsSwapIn {
-  0% { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.96); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+@keyframes qaDissolveIn {
+  0% { opacity: 0; filter: blur(8px); transform: scale(0.982); }
+  18% { opacity: 0; filter: blur(7px); transform: scale(0.985); }
+  100% { opacity: 1; filter: blur(0); transform: scale(1); }
 }
 .opt-btn {
   position: relative;
@@ -771,39 +774,37 @@ html, body {
   width: 100%;
   border-radius: 999px;
   overflow: hidden;
-  will-change: transform, opacity;
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, background 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+  will-change: transform, opacity, filter;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease, filter 0.38s ease, background 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
 }
 .question-dock.is-q-exit {
   pointer-events: none;
 }
 .question-dock.is-q-exit .q-card-wrap {
   opacity: 0;
-  transform: translate3d(-18px, 0, 0) scale(0.98);
+  filter: blur(7px);
+  transform: scale(0.985);
+  transition: opacity 0.36s ease, filter 0.36s ease, transform 0.36s ease;
 }
+.question-dock.is-q-exit .options-col,
 .question-dock.is-q-exit .opt-btn {
   opacity: 0;
-  transform: translate3d(-22px, 0, 0) scale(0.975);
-}
-.question-dock.is-q-exit #btn-opt-B {
-  transition-delay: 0.035s;
+  filter: blur(7px);
+  transform: scale(0.985);
+  transition: opacity 0.36s ease, filter 0.36s ease, transform 0.36s ease;
 }
 .question-dock.is-q-enter .q-card-wrap {
-  animation: qCardEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: qDissolveIn 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .question-dock.is-q-enter #btn-opt-A {
-  animation: optCardEnter 0.36s 0.045s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: qDissolveIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .question-dock.is-q-enter #btn-opt-B {
-  animation: optCardEnter 0.36s 0.095s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: qDissolveIn 0.52s 0.06s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-@keyframes qCardEnter {
-  0% { opacity: 0; transform: translate3d(22px, 0, 0) scale(0.98); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-}
-@keyframes optCardEnter {
-  0% { opacity: 0; transform: translate3d(26px, 0, 0) scale(0.975); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+@keyframes qDissolveIn {
+  0% { opacity: 0; filter: blur(8px); transform: scale(0.985); }
+  100% { opacity: 1; filter: blur(0); transform: scale(1); }
 }
 .opt-btn:active { transform: scale(0.97); }
 .opt-btn.is-pending {
