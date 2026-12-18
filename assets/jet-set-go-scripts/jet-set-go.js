@@ -181,11 +181,11 @@
     for (let i = 0; i < 12; i++) {
       const mid = (lo + hi) * 0.5;
       el.style.fontSize = `${mid.toFixed(1)}px`;
-      let fits = el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1;
+      let fits = el.scrollHeight <= el.clientHeight - 1 && el.scrollWidth <= el.clientWidth - 1;
       if (fits && range) {
         range.selectNodeContents(el);
         const tr = range.getBoundingClientRect();
-        if (tr.width > availW + 1 || tr.height > availH + 1) fits = false;
+        if (tr.width > availW - 2 || tr.height > availH - 2) fits = false;
       }
       if (fits) {
         best = mid;
@@ -202,11 +202,11 @@
     if (!els.gameFrame) return;
     const fw = els.gameFrame.clientWidth || 380;
     if (els.qText) {
-      computeFitFontPx(els.qText, fw * 0.042, fw * 0.092);
+      computeFitFontPx(els.qText, fw * 0.036, fw * 0.084);
     }
     if (els.textOptA && els.textOptB) {
-      const fA = computeFitFontPx(els.textOptA, fw * 0.036, fw * 0.072);
-      const fB = computeFitFontPx(els.textOptB, fw * 0.036, fw * 0.072);
+      const fA = computeFitFontPx(els.textOptA, fw * 0.032, fw * 0.064);
+      const fB = computeFitFontPx(els.textOptB, fw * 0.032, fw * 0.064);
       const shared = Math.min(fA, fB);
       els.textOptA.style.fontSize = `${shared.toFixed(1)}px`;
       els.textOptB.style.fontSize = `${shared.toFixed(1)}px`;
