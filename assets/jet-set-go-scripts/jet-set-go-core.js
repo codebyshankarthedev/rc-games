@@ -269,9 +269,48 @@
       correctCount: 0,
       wrongCount: 0,
       score: 0,
+      feedPoints: 0,
+      feedLog: [],
       awaitingNext: false,
       status: 'playing' // 'playing' | 'crashed' | 'landed'
     };
+  }
+
+  function calculateFeedPoints(timeLeftSec, isCorrect) {
+    const exactTimeLeftSec = Number(Math.max(0, Math.min(QUESTION_TIME_LIMIT, timeLeftSec || 0)).toFixed(3));
+    const responseTimeSec = Number(Math.max(0, QUESTION_TIME_LIMIT - exactTimeLeftSec).toFixed(3));
+    const validWin = !!isCorrect && exactTimeLeftSec > 0;
+    const remainingSec = validWin ? Math.min(QUESTION_TIME_LIMIT, Math.max(1, Math.ceil(exactTimeLeftSec))) : 0;
+    const multiplier = validWin ? 2 : 0;
+    const points = remainingSec * multiplier;
+    return {
+      isCorrect: !!isCorrect,
+      timeWindowSec: QUESTION_TIME_LIMIT,
+      remainingSec,
+      multiplier,
+      points,
+      exactTimeLeftSec,
+      responseTimeSec,
+      exactPoints: validWin ? Number((exactTimeLeftSec * 2).toFixed(2)) : 0,
+      formula: `${remainingSec}*${multiplier} = ${points}`
+    };
+  }
+
+  function appendFeedLog(state, q, choiceKey, isCorrect, timedOut, timeLeftAtEvent) {
+    const calc = calculateFeedPoints(timeLeftAtEvent, isCorrect);
+    const entry = {
+      questionIndex: state.currentIndex + 1,
+      questionId: q ? q.id : null,
+      choice: choiceKey || null,
+      timedOut: !!timedOut,
+      ...calc,
+      answeredAt: new Date().toISOString()
+    };
+    state.feedPoints = (state.feedPoints || 0) + calc.points;
+    if (!Array.isArray(state.feedLog)) state.feedLog = [];
+    state.feedLog.push(entry);
+    entry.cumulativeFeedPoints = state.feedPoints;
+    return entry;
   }
 
   function getCurrentQuestion(state) {
@@ -289,6 +328,7 @@
 
     state.awaitingNext = true;
     const isCorrect = chosen === q.answer;
+    const feed = appendFeedLog(state, q, chosen, isCorrect, false, state.timeLeft);
     const totalKm = state.totalDistanceKm || TOTAL_DISTANCE_KM;
     const kmStep = totalKm / state.questions.length;
 
@@ -306,7 +346,8 @@
         altitudeFt: state.altitudeFt,
         distanceKm: state.distanceKm,
         correctAnswer: q.answer,
-        correctText: q[q.answer]
+        correctText: q[q.answer],
+        feed
       };
     }
 
@@ -327,7 +368,8 @@
       crashed,
       altitudeFt: state.altitudeFt,
       correctAnswer: q.answer,
-      correctText: q[q.answer]
+      correctText: q[q.answer],
+      feed
     };
   }
 
@@ -341,13 +383,15 @@
       state.altitudeFt = 0;
       state.status = 'crashed';
       const q = getCurrentQuestion(state);
+      const feed = appendFeedLog(state, q, null, false, true, 0);
       return {
         expired: true,
         critical: true,
         crashed: true,
         altitudeFt: 0,
         correctAnswer: q ? q.answer : 'A',
-        correctText: q ? q[q.answer] : ''
+        correctText: q ? q[q.answer] : '',
+        feed
       };
     }
     return { expired: false, timeLeft: state.timeLeft };
@@ -441,6 +485,7 @@
     DEFAULT_QUESTIONS,
     createFlightSession,
     getCurrentQuestion,
+    calculateFeedPoints,
     submitAnswer,
     tickTimer,
     nextQuestion,

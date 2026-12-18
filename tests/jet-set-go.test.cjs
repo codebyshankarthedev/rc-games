@@ -54,7 +54,7 @@ test('Flight mechanics: 5s timer, +54.5km progress, altitude recovery, and 2-in-
   assert.equal(s.altitudeFt, 0);
   assert.equal(s.status, 'crashed');
 
-  // Timeout after 5s with no selection crashes immediately
+  // Timeout after 5s with no selection crashes immediately and awards 0*0 feed points
   const sTimeout = Core.createFlightSession({ deterministic: true });
   const exp = Core.tickTimer(sTimeout, 5.0);
   assert.equal(exp.expired, true);
@@ -62,6 +62,16 @@ test('Flight mechanics: 5s timer, +54.5km progress, altitude recovery, and 2-in-
   assert.equal(exp.crashed, true);
   assert.equal(sTimeout.altitudeFt, 0);
   assert.equal(sTimeout.status, 'crashed');
+  assert.equal(exp.feed.points, 0);
+  assert.equal(exp.feed.formula, '0*0 = 0');
+
+  // Feed points formula: 5*2 = 10 down to 0*0 = 0, equal points for identical timing
+  assert.equal(Core.calculateFeedPoints(5.0, true).points, 10);
+  assert.equal(Core.calculateFeedPoints(5.0, true).formula, '5*2 = 10');
+  assert.equal(Core.calculateFeedPoints(3.4, true).points, 8);
+  assert.equal(Core.calculateFeedPoints(1.0, true).points, 2);
+  assert.equal(Core.calculateFeedPoints(4.5, false).points, 0);
+  assert.equal(Core.calculateFeedPoints(0, true).formula, '0*0 = 0');
 });
 
 test('Daily 1-star limit and Private Browsing-safe persistence', () => {

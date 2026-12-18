@@ -1384,8 +1384,10 @@
     if (mode === 'complete') {
       AudioMgr.stopAmbience(520);
       AudioMgr.playSfx('destination');
+      logFeedSessionSummary('flight-complete');
     } else if (mode === 'failed' || mode === 'timeout') {
       AudioMgr.stopAmbience(460);
+      logFeedSessionSummary(mode === 'failed' ? 'flight-crashed' : 'flight-timeout');
     }
     els.popupOverlay.className = 'popup-overlay hidden';
     els.popupImg.src = map[mode] || POPUPS.complete;
@@ -1487,10 +1489,45 @@
     }
   }
 
+  function logFeedPoints(eventType, feed) {
+    if (!session || !feed) return;
+    console.log('[JetSetGo Feed Points]', {
+      event: eventType,
+      questionIndex: feed.questionIndex,
+      questionId: feed.questionId,
+      correct: feed.isCorrect,
+      timedOut: feed.timedOut,
+      timeWindowSec: feed.timeWindowSec,
+      remainingSec: feed.remainingSec,
+      exactTimeRemainingSec: feed.exactTimeLeftSec,
+      responseTimeSec: feed.responseTimeSec,
+      formula: feed.formula,
+      points: feed.points,
+      exactPoints: feed.exactPoints,
+      cumulativeFeedPoints: feed.cumulativeFeedPoints,
+      answeredAt: feed.answeredAt
+    });
+  }
+
+  function logFeedSessionSummary(eventType) {
+    if (!session) return;
+    console.log('[JetSetGo Feed Summary]', {
+      event: eventType,
+      status: session.status,
+      route: session.route ? `${session.route.fromCode}-${session.route.toCode}` : null,
+      correctCount: session.correctCount,
+      wrongCount: session.wrongCount,
+      totalQuestions: session.questions ? session.questions.length : 10,
+      totalFeedPoints: session.feedPoints || 0,
+      feedLog: session.feedLog || []
+    });
+  }
+
   function handleAnswer(choiceKey) {
     if (!session || session.status !== 'playing' || !optionsUnlocked || session.awaitingNext) return;
     const res = Core.submitAnswer(session, choiceKey);
     if (!res.valid) return;
+    logFeedPoints('answer', res.feed);
     optionsUnlocked = false;
     els.btnOptA.disabled = true;
     els.btnOptB.disabled = true;
@@ -1714,6 +1751,7 @@
         AudioMgr.setLowAltitudeAlert(!tRes.expired && (isUrgentWait || isLowAlt));
         updateFlightHud();
         if (tRes.expired) {
+          logFeedPoints('timeout', tRes.feed);
           AudioMgr.setLowAltitudeAlert(false);
           optionsUnlocked = false;
           els.btnOptA.disabled = true;
