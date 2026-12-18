@@ -68,6 +68,7 @@
     suspenseCount: document.getElementById('suspense-count'),
     hudQNum: document.getElementById('hud-q-num'),
     questionDock: document.querySelector('.question-dock'),
+    qDrainFill: document.getElementById('q-drain-fill'),
     qText: document.getElementById('q-text'),
     btnOptA: document.getElementById('btn-opt-A'),
     btnOptB: document.getElementById('btn-opt-B'),
@@ -978,6 +979,7 @@
     readingTimers = [];
     readElapsed = 0;
     optionsUnlocked = false;
+    if (els.qDrainFill) els.qDrainFill.classList.remove('is-draining');
     if (els.suspenseOverlay && els.suspenseOverlay.classList.contains('is-read-phase')) {
       els.suspenseOverlay.classList.remove('is-read-phase');
       els.suspenseOverlay.classList.add('hidden');
@@ -998,29 +1000,36 @@
     els.btnOptA.disabled = true;
     els.btnOptB.disabled = true;
 
+    if (els.qDrainFill) {
+      els.qDrainFill.classList.remove('is-draining');
+      void els.qDrainFill.offsetWidth;
+      els.qDrainFill.classList.add('is-draining');
+    }
+
     if (els.suspenseOverlay) {
       els.suspenseOverlay.classList.add('is-read-phase');
       els.suspenseOverlay.classList.remove('hidden');
       showSuspenseStep(3);
     }
-    AudioMgr.playSuspense(0.56);
+    AudioMgr.playSuspense(0.72);
     AudioMgr.playCountdownTick(3);
 
     readingTimers.push(setTimeout(() => {
       if (!session || activeScreen !== 'game') return;
       showSuspenseStep(2);
       AudioMgr.playCountdownTick(2);
-    }, 1667));
+    }, 1000));
 
     readingTimers.push(setTimeout(() => {
       if (!session || activeScreen !== 'game') return;
       showSuspenseStep(1);
       AudioMgr.playCountdownTick(1);
-    }, 3333));
+    }, 2000));
 
     readingTimers.push(setTimeout(() => {
       if (!session || activeScreen !== 'game') return;
       readingTimers = [];
+      if (els.qDrainFill) els.qDrainFill.classList.remove('is-draining');
       if (els.suspenseOverlay) {
         els.suspenseOverlay.classList.remove('is-read-phase');
         els.suspenseOverlay.classList.add('hidden');
@@ -1032,7 +1041,7 @@
       optionsUnlocked = true;
       els.btnOptA.disabled = false;
       els.btnOptB.disabled = false;
-    }, 5000));
+    }, 3000));
   }
 
   function clearSuspense() {
@@ -1439,13 +1448,13 @@
         flightPhys.turbAmp = 0.8;
         break;
       case 'read-tense': {
-        const pressure = Math.min(1, Math.max(0, (readElapsed - 1.2) / 3.8));
-        flightPhys.targetPitch = -1.5 + pressure * 15;
-        flightPhys.targetY = 40.0 + pressure * 3.5;
+        const pressure = Math.min(1, Math.max(0, readElapsed / 3.0));
+        flightPhys.targetPitch = -1.5 + pressure * 18;
+        flightPhys.targetY = 40.0 + pressure * 4.0;
         flightPhys.targetX = 46.0;
-        flightPhys.targetSpeed = 1.05 + pressure * 0.35;
+        flightPhys.targetSpeed = 1.1 + pressure * 0.45;
         flightPhys.targetScale = 0.94;
-        flightPhys.turbAmp = 0.25 + pressure * 0.55;
+        flightPhys.turbAmp = 0.45 + pressure * 0.75;
         break;
       }
       case 'leveling':
@@ -1579,12 +1588,12 @@
         const isLowAlt = session.altitudeFt < Core.MAX_ALTITUDE_FT;
         flightPhys.mode = isLowAlt ? 'wait-tense' : 'read-tense';
         if (tensionVignette) {
-          tensionVignette.classList.toggle('is-wait-tense', isLowAlt || readElapsed >= 1.8);
-          tensionVignette.classList.remove('is-crit-tense');
+          tensionVignette.classList.toggle('is-crit-tense', readElapsed >= 1.5);
+          tensionVignette.classList.toggle('is-wait-tense', readElapsed < 1.5);
         }
         if (els.planeTurbulence) {
-          els.planeTurbulence.classList.toggle('is-tremor', isLowAlt || readElapsed >= 1.8);
-          els.planeTurbulence.classList.remove('is-turbulent');
+          els.planeTurbulence.classList.toggle('is-turbulent', readElapsed >= 1.5);
+          els.planeTurbulence.classList.toggle('is-tremor', readElapsed < 1.5);
         }
         updateFlightHud();
       } else {

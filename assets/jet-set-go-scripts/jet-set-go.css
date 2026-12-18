@@ -376,9 +376,30 @@ html, body {
 }
 .suspense-overlay.is-read-phase {
   padding-bottom: 32%;
+  background: radial-gradient(circle at 50% 40%, rgba(45, 6, 12, 0.42) 0%, rgba(16, 4, 8, 0.78) 100%);
+  animation: readDimPulse 1s ease-in-out infinite;
 }
 .suspense-overlay.is-read-phase .suspense-badge {
   display: none;
+}
+.suspense-overlay.is-read-phase .suspense-count {
+  font-size: clamp(4.2rem, 21cqw, 6.2rem);
+  color: #ff2a2a;
+  text-shadow: 0 0 22px rgba(239, 68, 68, 0.98), 0 0 44px rgba(185, 28, 28, 0.92), 0 4px 10px rgba(0, 0, 0, 0.8);
+}
+.suspense-overlay.is-read-phase .suspense-count.is-pop {
+  animation: readUrgentBeat 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes readDimPulse {
+  0%, 100% { box-shadow: inset 0 0 48px rgba(220, 38, 38, 0.25); }
+  50% { box-shadow: inset 0 0 92px rgba(239, 68, 68, 0.55); }
+}
+@keyframes readUrgentBeat {
+  0% { transform: scale(1.88) rotate(-4deg); opacity: 0.25; }
+  14% { transform: scale(1.06) rotate(3deg); opacity: 1; }
+  26% { transform: scale(1.16) rotate(-2deg); opacity: 1; }
+  45% { transform: scale(1.02) rotate(0deg); opacity: 1; }
+  100% { transform: scale(0.84) rotate(0deg); opacity: 0.72; }
 }
 .suspense-badge {
   padding: 5px 14px;
@@ -667,6 +688,43 @@ html, body {
   transition: transform 0.28s cubic-bezier(0.4, 0, 1, 1), opacity 0.24s ease;
 }
 .q-panel-img { width: 100%; height: 100%; object-fit: fill; display: block; }
+.question-dock.is-phase-question .q-card-wrap {
+  filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.45));
+  animation: qUrgentShake 0.45s 1.6s ease-in-out infinite;
+}
+.q-drain-track {
+  position: absolute;
+  top: 7.2%;
+  left: 11%;
+  right: 11%;
+  height: 4.5px;
+  border-radius: 999px;
+  background: rgba(12, 36, 97, 0.22);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 3;
+}
+.q-drain-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ef4444 0%, #f97316 55%, #dc2626 100%);
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
+  transform-origin: left center;
+  transform: scaleX(1);
+}
+.q-drain-fill.is-draining {
+  animation: qDrain3s 3s linear forwards;
+}
+@keyframes qDrain3s {
+  0% { transform: scaleX(1); }
+  100% { transform: scaleX(0); }
+}
+@keyframes qUrgentShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(-1.5px, 0.5px, 0); }
+  75% { transform: translate3d(1.5px, -0.5px, 0); }
+}
 .q-text {
   position: absolute;
   inset: 10% 7%;
