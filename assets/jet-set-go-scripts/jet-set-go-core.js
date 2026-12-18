@@ -57,7 +57,11 @@
     return configPromise;
   }
 
-  if (typeof module === 'object' && typeof require === 'function') {
+  if (typeof globalThis !== 'undefined' && globalThis.JetSetGoConfig) {
+    applyConfig(globalThis.JetSetGoConfig);
+  } else if (typeof window !== 'undefined' && window.JetSetGoConfig) {
+    applyConfig(window.JetSetGoConfig);
+  } else if (typeof module === 'object' && typeof require === 'function') {
     try {
       const fs = require('fs');
       const path = require('path');
@@ -178,6 +182,13 @@
   }
 
   function createFlightSession(options) {
+    if (DEFAULT_QUESTIONS.length === 0) {
+      if (typeof globalThis !== 'undefined' && globalThis.JetSetGoConfig) {
+        applyConfig(globalThis.JetSetGoConfig);
+      } else if (typeof window !== 'undefined' && window.JetSetGoConfig) {
+        applyConfig(window.JetSetGoConfig);
+      }
+    }
     const opts = options || {};
     const pool = opts.deterministic ? DEFAULT_QUESTIONS.slice() : shuffle(DEFAULT_QUESTIONS);
     const questions = pool.slice(0, TOTAL_QUESTIONS).map((q) => ({ ...q }));

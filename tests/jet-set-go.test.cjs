@@ -112,7 +112,12 @@ test('Question config excludes Pressure spike, loads into Core, and audio volume
   const cfgPath = path.join(ROOT, 'assets/jet-set-go-scripts/jet-set-go-config.json');
   assert.ok(fs.existsSync(cfgPath), 'Missing jet-set-go-config.json');
   const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+  const cfgJs = require('../assets/jet-set-go-scripts/jet-set-go-config.js');
+  assert.equal(cfgJs.questions.length, 99);
   assert.equal(cfg.questions.length, 99);
+  const html = fs.readFileSync(path.join(ROOT, 'assets/jet-set-go-scripts/jet-set-go.html'), 'utf8');
+  assert.ok(html.includes('jet-set-go-config.js'));
+  assert.equal(html.includes('Loading question'), false);
   assert.equal(
     Core.DEFAULT_QUESTIONS.some((q) => /pressure\s*spike/i.test(q.question)),
     false,
