@@ -181,7 +181,7 @@
     for (let i = 0; i < 12; i++) {
       const mid = (lo + hi) * 0.5;
       el.style.fontSize = `${mid.toFixed(1)}px`;
-      let fits = el.scrollHeight <= el.clientHeight - 1 && el.scrollWidth <= el.clientWidth - 1;
+      let fits = el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1;
       if (fits && range) {
         range.selectNodeContents(el);
         const tr = range.getBoundingClientRect();
@@ -202,11 +202,11 @@
     if (!els.gameFrame) return;
     const fw = els.gameFrame.clientWidth || 380;
     if (els.qText) {
-      computeFitFontPx(els.qText, fw * 0.036, fw * 0.084);
+      computeFitFontPx(els.qText, fw * 0.040, fw * 0.095);
     }
     if (els.textOptA && els.textOptB) {
-      const fA = computeFitFontPx(els.textOptA, fw * 0.032, fw * 0.064);
-      const fB = computeFitFontPx(els.textOptB, fw * 0.032, fw * 0.064);
+      const fA = computeFitFontPx(els.textOptA, fw * 0.036, fw * 0.072);
+      const fB = computeFitFontPx(els.textOptB, fw * 0.036, fw * 0.072);
       const shared = Math.min(fA, fB);
       els.textOptA.style.fontSize = `${shared.toFixed(1)}px`;
       els.textOptB.style.fontSize = `${shared.toFixed(1)}px`;
@@ -1063,6 +1063,7 @@
     readElapsed = 0;
     optionsUnlocked = false;
     if (els.qDrainFill) els.qDrainFill.classList.remove('is-draining');
+    if (els.suspenseCount) els.suspenseCount.style.visibility = '';
     if (els.suspenseOverlay && els.suspenseOverlay.classList.contains('is-read-phase')) {
       els.suspenseOverlay.classList.remove('is-read-phase');
       els.suspenseOverlay.classList.add('hidden');
@@ -1092,27 +1093,42 @@
     if (els.suspenseOverlay) {
       els.suspenseOverlay.classList.add('is-read-phase');
       els.suspenseOverlay.classList.remove('hidden');
+      if (els.suspenseCount) els.suspenseCount.style.visibility = '';
       showSuspenseStep(3);
     }
     AudioMgr.playSuspense(0.72);
     AudioMgr.playCountdownTick(3);
 
+    // 1.0s display + 0.3s blank gap between 3 -> 2 -> 1
     readingTimers.push(setTimeout(() => {
       if (!session || activeScreen !== 'game') return;
-      showSuspenseStep(2);
-      AudioMgr.playCountdownTick(2);
+      if (els.suspenseCount) els.suspenseCount.style.visibility = 'hidden';
     }, 1000));
 
     readingTimers.push(setTimeout(() => {
       if (!session || activeScreen !== 'game') return;
+      if (els.suspenseCount) els.suspenseCount.style.visibility = '';
+      showSuspenseStep(2);
+      AudioMgr.playCountdownTick(2);
+    }, 1300));
+
+    readingTimers.push(setTimeout(() => {
+      if (!session || activeScreen !== 'game') return;
+      if (els.suspenseCount) els.suspenseCount.style.visibility = 'hidden';
+    }, 2300));
+
+    readingTimers.push(setTimeout(() => {
+      if (!session || activeScreen !== 'game') return;
+      if (els.suspenseCount) els.suspenseCount.style.visibility = '';
       showSuspenseStep(1);
       AudioMgr.playCountdownTick(1);
-    }, 2000));
+    }, 2600));
 
     readingTimers.push(setTimeout(() => {
       if (!session || activeScreen !== 'game') return;
       readingTimers = [];
       if (els.qDrainFill) els.qDrainFill.classList.remove('is-draining');
+      if (els.suspenseCount) els.suspenseCount.style.visibility = '';
       if (els.suspenseOverlay) {
         els.suspenseOverlay.classList.remove('is-read-phase');
         els.suspenseOverlay.classList.add('hidden');
@@ -1125,13 +1141,14 @@
       els.btnOptA.disabled = false;
       els.btnOptB.disabled = false;
       fitCardTexts();
-    }, 3000));
+    }, 3600));
   }
 
   function clearSuspense() {
     suspenseTimers.forEach((id) => clearTimeout(id));
     suspenseTimers = [];
     AudioMgr.stopSuspense();
+    if (els.suspenseCount) els.suspenseCount.style.visibility = '';
     if (els.suspenseOverlay) {
       els.suspenseOverlay.classList.remove('is-read-phase');
       els.suspenseOverlay.classList.add('hidden');
