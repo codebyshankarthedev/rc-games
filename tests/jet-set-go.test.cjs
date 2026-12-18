@@ -105,3 +105,46 @@ test('Zero-overlay compliance & RC Games integration', () => {
   assert.ok(indexHtml.includes('poster-jet-set-go'));
   assert.ok(swJs.includes('/assets/jet-set-go-'));
 });
+
+test('Feed points calculation (5*2 to 0*0), session log accumulation, and multi-unit tie parity', () => {
+  // 1. All integer second tiers across the 5s answer window
+  const tiers = [
+    { timeLeft: 4.85, correct: true, expectedSec: 5, expectedMult: 2, expectedPts: 10, expectedFormula: '5*2 = 10' },
+    { timeLeft: 3.40, correct: true, expectedSec: 4, expectedMult: 2, expectedPts: 8, expectedFormula: '4*2 = 8' },
+    { timeLeft: 2.15, correct: true, expectedSec: 3, expectedMult: 2, expectedPts: 6, expectedFormula: '3*2 = 6' },
+    { timeLeft: 1.50, correct: true, expectedSec: 2, expectedMult: 2, expectedPts: 4, expectedFormula: '2*2 = 4' },
+    { timeLeft: 0.40, correct: true, expectedSec: 1, expectedMult: 2, expectedPts: 2, expectedFormula: '1*2 = 2' },
+    { timeLeft: 4.50, correct: false, expectedSec: 0, expectedMult: 0, expectedPts: 0, expectedFormula: '0*0 = 0' },
+    { timeLeft: 0.00, correct: true, expectedSec: 0, expectedMult: 0, expectedPts: 0, expectedFormula: '0*0 = 0' }
+  ];
+  for (const t of tiers) {
+    const res = Core.calculateFeedPoints(t.timeLeft, t.correct);
+    assert.equal(res.remainingSec, t.expectedSec);
+    assert.equal(res.multiplier, t.expectedMult);
+    assert.equal(res.points, t.expectedPts);
+    assert.equal(res.formula, t.expectedFormula);
+  }
+
+  // 2. Two players from different units/teams answering at the exact same speed earn identical points
+  const unit1PlayerA = Core.createFlightSession({ deterministic: true });
+  const unit3PlayerB = Core.createFlightSession({ deterministic: true });
+  Core.tickTimer(unit1PlayerA, 1.4); // 3.6s left -> 4*2 = 8
+  Core.tickTimer(unit3PlayerB, 1.4); // 3.6s left -> 4*2 = 8
+  const qA = Core.getCurrentQuestion(unit1PlayerA);
+  const qB = Core.getCurrentQuestion(unit3PlayerB);
+  const ansA = Core.submitAnswer(unit1PlayerA, qA.answer);
+  const ansB = Core.submitAnswer(unit3PlayerB, qB.answer);
+  assert.equal(ansA.feed.points, ansB.feed.points);
+  assert.equal(ansA.feed.formula, '4*2 = 8');
+  assert.equal(ansA.feed.formula, ansB.feed.formula);
+
+  // 3. Cumulative feedPoints & feedLog track each question cleanly across a flight
+  Core.nextQuestion(unit1PlayerA);
+  Core.tickTimer(unit1PlayerA, 0.4); // 4.6s left -> 5*2 = 10
+  const qA2 = Core.getCurrentQuestion(unit1PlayerA);
+  const ansA2 = Core.submitAnswer(unit1PlayerA, qA2.answer);
+  assert.equal(ansA2.feed.points, 10);
+  assert.equal(ansA2.feed.cumulativeFeedPoints, 18);
+  assert.equal(unit1PlayerA.feedPoints, 18);
+  assert.equal(unit1PlayerA.feedLog.length, 2);
+});
