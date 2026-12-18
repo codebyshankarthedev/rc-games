@@ -346,7 +346,7 @@
     if (!session) return;
     const totalKm = session.totalDistanceKm || Core.TOTAL_DISTANCE_KM;
     const pct = Math.min(100, Math.round((session.distanceKm / totalKm) * 100));
-    const planeLeft = session.distanceKm <= 0 ? 6 : Math.min(96, pct);
+    const planeLeft = session.distanceKm <= 0 ? 7 : Math.max(7, Math.min(93, pct));
     els.journeyFill.style.width = `${pct}%`;
     els.journeyPlane.style.left = `${planeLeft}%`;
     if (els.journeyKm) els.journeyKm.textContent = `${session.distanceKm} / ${totalKm} km`;
