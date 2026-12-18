@@ -134,7 +134,7 @@ html, body {
   z-index: 15;
   background: #061b40;
   opacity: 1;
-  transition: opacity 0.45s ease-out;
+  transition: opacity 0.78s ease-in-out;
 }
 #screen-takeoff.fading-out {
   opacity: 0;
@@ -506,10 +506,10 @@ html, body {
 /* Timer Pill (Centered inside top bar gap with comfortable top & bottom space) */
 .timer-wrap {
   position: absolute;
-  top: 3.05%;
+  top: 2.95%;
   left: 50%;
   transform: translateX(-50%);
-  width: 19.6%;
+  width: 20.6%;
   z-index: 8;
   transition: filter 0.3s ease;
 }
@@ -525,14 +525,14 @@ html, body {
 .timer-bg { width: 100%; height: auto; display: block; }
 .timer-text {
   position: absolute;
-  inset: 14% 10% 18% 36%;
+  inset: 14% 9% 18% 43%;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #fff;
   line-height: 1;
 }
-.timer-text strong { font-size: clamp(0.84rem, 3.65cqw, 1.12rem); font-weight: 800; color: #ffffff; letter-spacing: 0.02em; white-space: nowrap; }
+.timer-text strong { font-size: clamp(0.76rem, 3.1cqw, 0.96rem); font-weight: 800; color: #ffffff; letter-spacing: 0.02em; white-space: nowrap; }
 
 /* Jet Plane Stage (Centered in open sky, 60fps aerodynamic physics-driven) */
 .plane-stage {

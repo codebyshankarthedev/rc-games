@@ -67,11 +67,51 @@
       this.ambienceAudio = null;
       this.lowAltitudeAudio = null;
       this.suspenseAudio = null;
+      this.fadeRafs = new Map();
       this.sfxPool = {};
       if (this.isBrowser) {
         this.initPools();
         this.setupGestureUnlock();
       }
+    }
+
+    cancelFade(audioEl) {
+      if (!audioEl || !this.fadeRafs) return;
+      const id = this.fadeRafs.get(audioEl);
+      if (id) {
+        cancelAnimationFrame(id);
+        this.fadeRafs.delete(audioEl);
+      }
+    }
+
+    fadeVolume(audioEl, toVol, durationMs, onDone) {
+      if (!audioEl) {
+        if (onDone) onDone();
+        return;
+      }
+      this.cancelFade(audioEl);
+      const target = Math.max(0, Math.min(1, toVol));
+      if (!durationMs || durationMs <= 0 || this.muted) {
+        try { audioEl.volume = this.muted ? 0 : target; } catch (e) {}
+        if (onDone) onDone();
+        return;
+      }
+      const from = typeof audioEl.volume === 'number' ? audioEl.volume : 0;
+      const start = performance.now();
+      const step = (now) => {
+        const p = Math.min(1, (now - start) / durationMs);
+        const eased = p * (2 - p);
+        try {
+          audioEl.volume = this.muted ? 0 : (from + (target - from) * eased);
+        } catch (e) {}
+        if (p < 1 && !this.muted) {
+          this.fadeRafs.set(audioEl, requestAnimationFrame(step));
+        } else {
+          this.fadeRafs.delete(audioEl);
+          if (onDone) onDone();
+        }
+      };
+      this.fadeRafs.set(audioEl, requestAnimationFrame(step));
     }
 
     initPools() {
@@ -134,9 +174,11 @@
     setMuted(muted) {
       this.muted = !!muted;
       if (this.currentBgm) {
+        this.cancelFade(this.currentBgm);
         this.currentBgm.volume = this.muted ? 0 : this.bgmVolume;
       }
       if (this.ambienceAudio) {
+        this.cancelFade(this.ambienceAudio);
         this.ambienceAudio.volume = this.muted ? 0 : (this.ambienceWanted ? this.ambienceVolume : 0);
       }
       if (this.lowAltitudeAudio) {
@@ -155,7 +197,7 @@
       return this.muted;
     }
 
-    playBgm(trackName) {
+    playBgm(trackName, fadeInMs) {
       if (!this.isBrowser) return;
       const trackPath = this.bgmTracks[trackName];
       if (!trackPath) return;
@@ -165,9 +207,15 @@
         const prevPath = this.bgmTracks[this.currentTrack];
         if (prevPath === trackPath) {
           this.currentTrack = trackName;
-          this.currentBgm.volume = this.muted ? 0 : this.bgmVolume;
-          if (!this.muted && this.currentBgm.paused) {
+          if (fadeInMs > 0 && !this.muted && this.currentBgm.paused) {
+            this.currentBgm.volume = 0;
             this.currentBgm.play().catch(() => {});
+            this.fadeVolume(this.currentBgm, this.bgmVolume, fadeInMs);
+          } else {
+            this.fadeVolume(this.currentBgm, this.bgmVolume, fadeInMs || 0);
+            if (!this.muted && this.currentBgm.paused) {
+              this.currentBgm.play().catch(() => {});
+            }
           }
           return;
         }
@@ -178,12 +226,28 @@
       try {
         const bgm = new Audio(resolveAudioUrl(trackPath));
         bgm.loop = true;
-        bgm.volume = this.muted ? 0 : this.bgmVolume;
+        bgm.volume = (this.muted || fadeInMs > 0) ? 0 : this.bgmVolume;
         this.currentBgm = bgm;
         if (!this.muted) {
           bgm.play().catch(() => {});
+          if (fadeInMs > 0) {
+            this.fadeVolume(bgm, this.bgmVolume, fadeInMs);
+          }
         }
       } catch (e) {}
+    }
+
+    fadeOutBgm(fadeMs) {
+      this.stopSuspense();
+      this.setLowAltitudeAlert(false);
+      this.stopAmbience();
+      const bgm = this.currentBgm;
+      if (!bgm) return;
+      this.currentBgm = null;
+      this.currentTrack = null;
+      this.fadeVolume(bgm, 0, fadeMs || 380, () => {
+        try { bgm.pause(); bgm.currentTime = 0; } catch (e) {}
+      });
     }
 
     stopBgm() {
@@ -191,6 +255,7 @@
       this.setLowAltitudeAlert(false);
       this.stopAmbience();
       if (this.currentBgm) {
+        this.cancelFade(this.currentBgm);
         try {
           this.currentBgm.pause();
           this.currentBgm.currentTime = 0;
@@ -200,13 +265,20 @@
       }
     }
 
-    playAmbience() {
+    playAmbience(fadeInMs) {
       this.ambienceWanted = true;
       if (!this.isBrowser || !this.ambienceAudio) return;
       try {
-        this.ambienceAudio.volume = this.muted ? 0 : this.ambienceVolume;
-        if (!this.muted && this.ambienceAudio.paused) {
-          this.ambienceAudio.play().catch(() => {});
+        if (fadeInMs > 0 && !this.muted) {
+          this.ambienceAudio.volume = this.ambienceAudio.paused ? 0 : this.ambienceAudio.volume;
+          if (this.ambienceAudio.paused) this.ambienceAudio.play().catch(() => {});
+          this.fadeVolume(this.ambienceAudio, this.ambienceVolume, fadeInMs);
+        } else {
+          this.cancelFade(this.ambienceAudio);
+          this.ambienceAudio.volume = this.muted ? 0 : this.ambienceVolume;
+          if (!this.muted && this.ambienceAudio.paused) {
+            this.ambienceAudio.play().catch(() => {});
+          }
         }
       } catch (e) {}
     }
@@ -214,6 +286,7 @@
     stopAmbience() {
       this.ambienceWanted = false;
       if (!this.ambienceAudio) return;
+      this.cancelFade(this.ambienceAudio);
       try {
         this.ambienceAudio.pause();
         this.ambienceAudio.currentTime = 0;

@@ -285,7 +285,7 @@
   AudioMgr.setMuted(!!saveData.muted);
   els.btnMute.textContent = AudioMgr.muted ? '🔇' : '🔊';
 
-  function showScreen(name) {
+  function showScreen(name, opts) {
     activeScreen = name;
     if (name === 'home') {
       activeRoute = Core.createRandomRoute();
@@ -298,11 +298,11 @@
     });
     if (els.globalCorners) els.globalCorners.classList.toggle('in-game', name === 'game');
     if (name === 'takeoff') {
-      AudioMgr.stopBgm();
-      AudioMgr.stopAmbience();
+      AudioMgr.fadeOutBgm(420);
     } else if (name === 'game') {
-      AudioMgr.playBgm('game');
-      AudioMgr.playAmbience();
+      const fadeMs = opts && opts.fadeMs ? opts.fadeMs : 0;
+      AudioMgr.playBgm('game', fadeMs);
+      AudioMgr.playAmbience(fadeMs);
     } else {
       AudioMgr.stopAmbience();
       AudioMgr.setLowAltitudeAlert(false);
@@ -1135,7 +1135,7 @@
     if (els.statusBadgeImg) els.statusBadgeImg.classList.remove('is-fading-out');
   }
 
-  function renderQuestion(animateEnter) {
+  function renderQuestion(animateEnter, skipPopupSfx) {
     const q = Core.getCurrentQuestion(session);
     if (!q) return;
     clearSuspense();
@@ -1168,7 +1168,7 @@
     els.textOptB.textContent = q.B;
     fitCardTexts();
     updateFlightHud();
-    AudioMgr.playSfx('popup');
+    if (!skipPopupSfx) AudioMgr.playSfx('popup');
     if (animateEnter && els.questionDock) {
       void els.questionDock.offsetWidth;
       els.questionDock.classList.add('is-q-enter');
@@ -1220,9 +1220,11 @@
     clearTimeout(takeoffFadeTimer);
     takeoffActive = false;
     if (els.takeoffVideo) {
+      AudioMgr.cancelFade(els.takeoffVideo);
       try {
         els.takeoffVideo.pause();
         els.takeoffVideo.currentTime = 0;
+        els.takeoffVideo.volume = 1;
       } catch (e) {}
     }
     if (screens.takeoff) screens.takeoff.classList.remove('active', 'fading-out');
@@ -1232,14 +1234,23 @@
     if (!takeoffActive) return;
     clearTimeout(takeoffFallbackTimer);
     takeoffActive = false;
-    startFlight();
+    startFlight(false, true);
     if (screens.takeoff) {
       screens.takeoff.classList.add('active');
       void screens.takeoff.offsetWidth;
       screens.takeoff.classList.add('fading-out');
+      if (els.takeoffVideo) {
+        AudioMgr.fadeVolume(els.takeoffVideo, 0, 720, () => {
+          try {
+            els.takeoffVideo.pause();
+            els.takeoffVideo.currentTime = 0;
+            els.takeoffVideo.volume = 1;
+          } catch (e) {}
+        });
+      }
       takeoffFadeTimer = setTimeout(() => {
         if (screens.takeoff) screens.takeoff.classList.remove('active', 'fading-out');
-      }, 460);
+      }, 780);
     }
   }
 
@@ -1247,12 +1258,13 @@
     if (takeoffActive) return;
     cancelTakeoff();
     if (!els.takeoffVideo) {
-      startFlight();
+      startFlight(false, false);
       return;
     }
     takeoffActive = true;
     showScreen('takeoff');
     els.takeoffVideo.muted = !!AudioMgr.muted;
+    els.takeoffVideo.volume = AudioMgr.muted ? 0 : 1;
     try { els.takeoffVideo.currentTime = 0; } catch (e) {}
     takeoffFallbackTimer = setTimeout(completeTakeoffToGame, 8000);
     const playPromise = els.takeoffVideo.play();
@@ -1299,7 +1311,7 @@
     });
   }
 
-  function startFlight(rerollRoute) {
+  function startFlight(rerollRoute, fromTakeoff) {
     clearTimeout(outcomeTimeout);
     clearSuspense();
     clearReadingCountdown();
@@ -1320,8 +1332,15 @@
     }
     session = Core.createFlightSession({ route: activeRoute });
     applyRouteToUi(session.route);
-    showScreen('game');
-    renderQuestion();
+    showScreen('game', fromTakeoff ? { fadeMs: 900 } : undefined);
+    renderQuestion(false, !!fromTakeoff);
+    if (fromTakeoff) {
+      setTimeout(() => {
+        if (session && activeScreen === 'game' && session.currentIndex === 0 && !optionsUnlocked) {
+          AudioMgr.playSfx('popup');
+        }
+      }, 520);
+    }
     if (rafId) cancelAnimationFrame(rafId);
     lastTs = 0;
     rafId = requestAnimationFrame(tickLoop);
@@ -1473,14 +1492,19 @@
     const chosenBtn = choiceKey === 'A' ? els.btnOptA : els.btnOptB;
     if (chosenBtn) chosenBtn.classList.add('is-pending');
 
-    // Glide flight smoothly back toward level cruise (0deg) during 3-2-1 decision check
+    AudioMgr.setLowAltitudeAlert(false);
+    if (res.crashed) {
+      // Immediate Mayday! Mayday! + crash sequence on consecutive 2nd wrong answer
+      revealAnswerOutcome(choiceKey, res);
+      return;
+    }
+
+    // Glide flight smoothly back toward level cruise (0deg) during 3-2-1 decision check (BGM stays on)
     clearFlightMotionClasses();
     descendFactor = 0;
     turboBoost = 0;
     flightPhys.mode = 'leveling';
 
-    AudioMgr.setLowAltitudeAlert(false);
-    AudioMgr.playSuspense(0.56);
     if (els.suspenseOverlay) {
       els.suspenseOverlay.classList.remove('hidden');
       showSuspenseStep(3);
@@ -1755,6 +1779,13 @@
     });
   }
   if (els.takeoffVideo) {
+    els.takeoffVideo.addEventListener('timeupdate', () => {
+      if (!takeoffActive) return;
+      const dur = els.takeoffVideo.duration;
+      if (Number.isFinite(dur) && dur > 1.2 && els.takeoffVideo.currentTime >= dur - 0.6) {
+        completeTakeoffToGame();
+      }
+    });
     els.takeoffVideo.addEventListener('ended', completeTakeoffToGame);
     els.takeoffVideo.addEventListener('error', completeTakeoffToGame);
   }
