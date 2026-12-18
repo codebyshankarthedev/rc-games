@@ -472,53 +472,6 @@ html, body {
   transition: left 0.4s ease;
 }
 
-/* Timer Pill (Centered inside top bar gap; visible only while selecting answer) */
-.timer-wrap {
-  position: absolute;
-  top: 2.95%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 20.6%;
-  z-index: 8;
-  transition: opacity 0.28s ease, filter 0.3s ease;
-}
-.timer-wrap.is-hidden-phase {
-  opacity: 0;
-  pointer-events: none;
-}
-.timer-wrap.is-choosing {
-  animation: timerChoosingPulse 0.95s ease-in-out infinite;
-  filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.78));
-}
-.timer-wrap.is-choosing strong { color: #fde047; }
-.timer-wrap.is-urgent {
-  animation: timerUrgentTense 0.42s ease-in-out infinite;
-  filter: drop-shadow(0 0 13px rgba(239, 68, 68, 0.98));
-}
-.timer-wrap.is-urgent strong { color: #fecaca; }
-@keyframes timerChoosingPulse {
-  0%, 100% { transform: translateX(-50%) scale(1); }
-  50% { transform: translateX(-50%) scale(1.05); }
-}
-@keyframes timerUrgentTense {
-  0% { transform: translateX(-50%) translate(0, 0) scale(1); }
-  25% { transform: translateX(-50%) translate(-1.5px, 0.5px) scale(1.09); }
-  50% { transform: translateX(-50%) translate(1.5px, -0.5px) scale(1.11); }
-  75% { transform: translateX(-50%) translate(-1px, 0) scale(1.07); }
-  100% { transform: translateX(-50%) translate(0, 0) scale(1); }
-}
-.timer-bg { width: 100%; height: auto; display: block; }
-.timer-text {
-  position: absolute;
-  inset: 14% 9% 18% 43%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  line-height: 1;
-}
-.timer-text strong { font-size: clamp(0.76rem, 3.1cqw, 0.96rem); font-weight: 800; color: #ffffff; letter-spacing: 0.02em; white-space: nowrap; }
-
 /* Jet Plane Stage (Centered in open sky, 60fps aerodynamic physics-driven) */
 .plane-stage {
   position: absolute;

@@ -1,5 +1,5 @@
 // RC Games — Root Service Worker
-const CACHE = 'rc-games-v43';
+const CACHE = 'rc-games-v44';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

@@ -10,7 +10,7 @@
   const DEMO_SLIDES = [
     '../jet-set-go-assets/jsg-page-2-demo/jsg-page-2-1-demo.webp',
     '../jet-set-go-assets/jsg-page-2-demo/jsg-page-2-2-demo.gif',
-    '../jet-set-go-assets/jsg-page-2-demo/jsg-page-2-3-demo.webp?v=2',
+    '../jet-set-go-assets/jsg-page-2-demo/jsg-page-2-3-demo.webp?v=3',
     '../jet-set-go-assets/jsg-page-2-demo/jsg-page-2-4-demo.webp',
     '../jet-set-go-assets/jsg-page-2-demo/jsg-page-2-5-demo.webp',
     '../jet-set-go-assets/jsg-page-2-demo/jsg-page-2-6-demo.webp',
@@ -58,8 +58,6 @@
     fpDist: document.getElementById('fp-dist'),
     journeyFrom: document.getElementById('journey-from'),
     journeyTo: document.getElementById('journey-to'),
-    hudTimer: document.getElementById('hud-timer'),
-    timerWrap: document.getElementById('timer-wrap'),
     planeStage: document.getElementById('plane-stage'),
     planeTurbulence: document.getElementById('plane-turbulence'),
     jetSprite: document.getElementById('jet-sprite'),
@@ -357,16 +355,10 @@
     const planeLeft = session.distanceKm <= 0 ? 7 : Math.max(7, Math.min(93, pct));
     els.journeyFill.style.width = `${pct}%`;
     els.journeyPlane.style.left = `${planeLeft}%`;
-    const activeSec = Math.max(0, session.timeLeft);
-    els.hudTimer.textContent = `00:${String(Math.ceil(activeSec)).padStart(2, '0')}`;
   }
 
   function clearFlightMotionClasses() {
     if (tensionVignette) tensionVignette.classList.remove('is-wait-tense', 'is-crit-tense');
-    if (els.timerWrap) {
-      els.timerWrap.classList.remove('is-choosing', 'is-urgent');
-      els.timerWrap.classList.add('is-hidden-phase');
-    }
     if (els.planeTurbulence) els.planeTurbulence.classList.remove('is-tremor', 'is-turbulent');
     if (els.planeStage) els.planeStage.classList.remove('turbo');
   }
@@ -1089,10 +1081,6 @@
     els.questionDock.classList.add('is-phase-question');
     els.btnOptA.disabled = true;
     els.btnOptB.disabled = true;
-    if (els.timerWrap) {
-      els.timerWrap.classList.remove('is-choosing', 'is-urgent');
-      els.timerWrap.classList.add('is-hidden-phase');
-    }
 
     if (els.qDrainFill) {
       els.qDrainFill.classList.remove('is-draining');
@@ -1133,7 +1121,6 @@
       optionsUnlocked = true;
       els.btnOptA.disabled = false;
       els.btnOptB.disabled = false;
-      if (els.timerWrap) els.timerWrap.classList.remove('is-hidden-phase');
       flightPhys.mode = 'descend-wait';
       updateFlightHud();
       fitCardTexts();
@@ -1692,13 +1679,7 @@
     lastTs = ts;
     updateFlightPhysics(dt);
     updateClouds(dt);
-    if (checkActive) {
-      checkTimeLeft = Math.max(0, checkTimeLeft - dt);
-      if (els.timerWrap) {
-      els.timerWrap.classList.remove('is-choosing', 'is-urgent');
-      els.timerWrap.classList.add('is-hidden-phase');
-    }
-    } else if (!session.awaitingNext) {
+    if (!session.awaitingNext) {
       if (!optionsUnlocked) {
         readElapsed += dt;
         const isLowAlt = session.altitudeFt < Core.MAX_ALTITUDE_FT;
@@ -1707,10 +1688,6 @@
           tensionVignette.classList.toggle('is-wait-tense', isLowAlt);
           tensionVignette.classList.remove('is-crit-tense');
         }
-        if (els.timerWrap) {
-      els.timerWrap.classList.remove('is-choosing', 'is-urgent');
-      els.timerWrap.classList.add('is-hidden-phase');
-    }
         if (els.planeTurbulence) {
           els.planeTurbulence.classList.toggle('is-tremor', isLowAlt);
           els.planeTurbulence.classList.remove('is-turbulent');
@@ -1727,11 +1704,6 @@
         if (tensionVignette) {
           tensionVignette.classList.toggle('is-crit-tense', isUrgentWait);
           tensionVignette.classList.toggle('is-wait-tense', !isUrgentWait);
-        }
-        if (els.timerWrap) {
-          els.timerWrap.classList.remove('is-hidden-phase');
-          els.timerWrap.classList.toggle('is-choosing', !tRes.expired && !isUrgentWait);
-          els.timerWrap.classList.toggle('is-urgent', isUrgentWait);
         }
         if (els.planeTurbulence) {
           els.planeTurbulence.classList.toggle('is-turbulent', isUrgentWait);
