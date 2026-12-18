@@ -417,13 +417,15 @@
   function triggerCrashSequence() {
     stopCrashSequence();
     clearReadingCountdown();
+    statusReqId += 1;
+    if (els.statusBadgeImg) els.statusBadgeImg.classList.add('hidden');
+    if (els.kmFloat) els.kmFloat.classList.add('hidden');
     AudioMgr.playSfx('crash');
     turboBoost = 0;
     descendFactor = 2.4;
     clearFlightMotionClasses();
     if (tensionVignette) tensionVignette.classList.add('is-crit-tense');
     if (els.planeTurbulence) els.planeTurbulence.classList.add('is-turbulent');
-    showInlineStatus(POPUPS.critical);
 
     const canvas = els.crashCanvas;
     const bgCanvas = els.crashBgCanvas;
