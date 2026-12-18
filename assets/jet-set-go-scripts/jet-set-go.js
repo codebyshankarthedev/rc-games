@@ -1071,6 +1071,7 @@
     readElapsed = 0;
     optionsUnlocked = false;
     if (els.qDrainFill) els.qDrainFill.classList.remove('is-draining');
+    if (els.suspenseOverlay) els.suspenseOverlay.classList.add('hidden');
   }
 
   function startReadingCountdown() {
@@ -1092,19 +1093,41 @@
       els.qDrainFill.classList.add('is-draining');
     }
 
-    // 5s question reading period with red loader bar
+    const readMs = (Core.QUESTION_READ_LIMIT || 5) * 1000;
+
+    // After 5s reading question -> show 3-2-1 dim screen -> dissolve to options & start descent
+    readingTimers.push(setTimeout(() => {
+      if (!session || activeScreen !== 'game') return;
+      if (els.suspenseOverlay) {
+        els.suspenseOverlay.classList.remove('hidden');
+        showSuspenseStep(3);
+      }
+    }, readMs));
+
+    readingTimers.push(setTimeout(() => {
+      if (!session || activeScreen !== 'game') return;
+      showSuspenseStep(2);
+    }, readMs + 1000));
+
+    readingTimers.push(setTimeout(() => {
+      if (!session || activeScreen !== 'game') return;
+      showSuspenseStep(1);
+    }, readMs + 2000));
+
     readingTimers.push(setTimeout(() => {
       if (!session || activeScreen !== 'game') return;
       readingTimers = [];
+      if (els.suspenseOverlay) els.suspenseOverlay.classList.add('hidden');
       AudioMgr.playSfx('popup');
       els.questionDock.classList.remove('is-phase-question');
       els.questionDock.classList.add('is-phase-options');
       optionsUnlocked = true;
       els.btnOptA.disabled = false;
       els.btnOptB.disabled = false;
+      flightPhys.mode = 'descend-wait';
       updateFlightHud();
       fitCardTexts();
-    }, (Core.QUESTION_READ_LIMIT || 5) * 1000));
+    }, readMs + 3000));
   }
 
   function clearSuspense() {
@@ -1468,41 +1491,16 @@
   }
 
   function handleAnswer(choiceKey) {
-    if (!session || session.status !== 'playing' || !optionsUnlocked || session.awaitingNext || suspenseTimers.length) return;
+    if (!session || session.status !== 'playing' || !optionsUnlocked || session.awaitingNext) return;
     const res = Core.submitAnswer(session, choiceKey);
     if (!res.valid) return;
     optionsUnlocked = false;
     els.btnOptA.disabled = true;
     els.btnOptB.disabled = true;
 
-    const chosenBtn = choiceKey === 'A' ? els.btnOptA : els.btnOptB;
-    if (chosenBtn) chosenBtn.classList.add('is-pending');
-
     AudioMgr.setLowAltitudeAlert(false);
-    if (res.crashed) {
-      // Immediate Mayday! Mayday! + crash sequence on consecutive 2nd wrong answer
-      revealAnswerOutcome(choiceKey, res);
-      return;
-    }
-
-    // Glide flight smoothly back toward level cruise (0deg) during 3-2-1 decision check (BGM stays on)
     clearFlightMotionClasses();
-    turboBoost = 0;
-    flightPhys.mode = 'leveling';
-
-    if (els.suspenseOverlay) {
-      checkActive = true;
-      checkTimeLeft = Core.ANSWER_CHECK_LIMIT || 3.0;
-      if (els.timerWrap) els.timerWrap.classList.remove('is-choosing', 'is-urgent');
-      updateFlightHud();
-      els.suspenseOverlay.classList.remove('hidden');
-      showSuspenseStep(3);
-      suspenseTimers.push(setTimeout(() => showSuspenseStep(2), 1000));
-      suspenseTimers.push(setTimeout(() => showSuspenseStep(1), 2000));
-      suspenseTimers.push(setTimeout(() => revealAnswerOutcome(choiceKey, res), 3000));
-    } else {
-      revealAnswerOutcome(choiceKey, res);
-    }
+    revealAnswerOutcome(choiceKey, res);
   }
 
   function updateFlightPhysics(dt) {
@@ -1534,6 +1532,14 @@
         flightPhys.targetSpeed = 2.75;
         flightPhys.targetScale = 0.91;
         flightPhys.turbAmp = 1.65;
+        break;
+      case 'descend-wait':
+        flightPhys.targetPitch = 34;
+        flightPhys.targetY = 47.0;
+        flightPhys.targetX = 46.5;
+        flightPhys.targetSpeed = 2.05;
+        flightPhys.targetScale = 0.925;
+        flightPhys.turbAmp = 0.95;
         break;
       case 'urgent-tense':
         flightPhys.targetPitch = 44;
@@ -1696,30 +1702,25 @@
         updateFlightHud();
       } else {
         const tRes = Core.tickTimer(session, dt);
-        const elapsed = Core.QUESTION_TIME_LIMIT - session.timeLeft;
-        const isDescendWait = elapsed >= 2.0 && !tRes.expired;
+        const isUrgentWait = session.timeLeft <= 2.5 && !tRes.expired;
         const isLowAlt = session.altitudeFt < Core.MAX_ALTITUDE_FT;
 
         if (!tRes.expired) {
-          flightPhys.mode = isDescendWait
-            ? 'urgent-tense'
-            : isLowAlt
-              ? 'wait-tense'
-              : 'cruise';
+          flightPhys.mode = isUrgentWait ? 'urgent-tense' : 'descend-wait';
         }
         if (tensionVignette) {
-          tensionVignette.classList.toggle('is-crit-tense', isDescendWait);
-          tensionVignette.classList.toggle('is-wait-tense', !isDescendWait && isLowAlt);
+          tensionVignette.classList.toggle('is-crit-tense', isUrgentWait);
+          tensionVignette.classList.toggle('is-wait-tense', !isUrgentWait);
         }
         if (els.timerWrap) {
-          els.timerWrap.classList.toggle('is-choosing', !tRes.expired && !isDescendWait);
-          els.timerWrap.classList.toggle('is-urgent', isDescendWait);
+          els.timerWrap.classList.toggle('is-choosing', !tRes.expired && !isUrgentWait);
+          els.timerWrap.classList.toggle('is-urgent', isUrgentWait);
         }
         if (els.planeTurbulence) {
-          els.planeTurbulence.classList.toggle('is-turbulent', isDescendWait);
-          els.planeTurbulence.classList.toggle('is-tremor', !isDescendWait && isLowAlt);
+          els.planeTurbulence.classList.toggle('is-turbulent', isUrgentWait);
+          els.planeTurbulence.classList.toggle('is-tremor', !isUrgentWait);
         }
-        AudioMgr.setLowAltitudeAlert(!tRes.expired && (isDescendWait || isLowAlt));
+        AudioMgr.setLowAltitudeAlert(!tRes.expired && (isUrgentWait || isLowAlt));
         updateFlightHud();
         if (tRes.expired) {
           AudioMgr.setLowAltitudeAlert(false);
