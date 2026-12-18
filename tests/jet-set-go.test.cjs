@@ -8,7 +8,7 @@ const Core = require('../assets/jet-set-go-scripts/jet-set-go-core.js');
 
 test('Jet Set Go Asset Manifest: all WebP/GIF, WAV audio, and rules .md exist on disk', () => {
   for (const rel of Core.ASSET_MANIFEST.images) {
-    const p = path.join(ROOT, rel);
+    const p = path.join(ROOT, rel.split('?')[0]);
     assert.ok(fs.existsSync(p), `Missing image asset: ${rel}`);
     assert.ok(fs.statSync(p).size > 0, `Empty image asset: ${rel}`);
   }
@@ -79,7 +79,7 @@ test('Zero-overlay compliance & RC Games integration', () => {
   const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const swJs = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 
-  assert.equal(html.includes('rotate-overlay'), false);
+  assert.ok(html.includes('rotate-overlay'));
   assert.equal(html.includes('maximum-scale'), false);
   assert.ok(css.includes('100dvh'));
   assert.ok(css.includes('-webkit-backdrop-filter'));

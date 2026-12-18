@@ -357,17 +357,13 @@
     const planeLeft = session.distanceKm <= 0 ? 7 : Math.max(7, Math.min(93, pct));
     els.journeyFill.style.width = `${pct}%`;
     els.journeyPlane.style.left = `${planeLeft}%`;
-    const activeSec = checkActive
-      ? Math.max(0, checkTimeLeft)
-      : (!optionsUnlocked && !session.awaitingNext)
-        ? Math.max(0, (Core.QUESTION_READ_LIMIT || 5) - readElapsed)
-        : Math.max(0, session.timeLeft);
+    const activeSec = Math.max(0, session.timeLeft);
     els.hudTimer.textContent = `00:${String(Math.ceil(activeSec)).padStart(2, '0')}`;
   }
 
   function clearFlightMotionClasses() {
     if (tensionVignette) tensionVignette.classList.remove('is-wait-tense', 'is-crit-tense');
-    if (els.timerWrap) els.timerWrap.classList.remove('is-urgent');
+    if (els.timerWrap) els.timerWrap.classList.remove('is-choosing', 'is-urgent');
     if (els.planeTurbulence) els.planeTurbulence.classList.remove('is-tremor', 'is-turbulent');
     if (els.planeStage) els.planeStage.classList.remove('turbo');
   }
@@ -1497,7 +1493,7 @@
     if (els.suspenseOverlay) {
       checkActive = true;
       checkTimeLeft = Core.ANSWER_CHECK_LIMIT || 3.0;
-      if (els.timerWrap) els.timerWrap.classList.remove('is-urgent');
+      if (els.timerWrap) els.timerWrap.classList.remove('is-choosing', 'is-urgent');
       updateFlightHud();
       els.suspenseOverlay.classList.remove('hidden');
       showSuspenseStep(3);
@@ -1682,8 +1678,7 @@
     updateClouds(dt);
     if (checkActive) {
       checkTimeLeft = Math.max(0, checkTimeLeft - dt);
-      if (els.timerWrap) els.timerWrap.classList.remove('is-urgent');
-      updateFlightHud();
+      if (els.timerWrap) els.timerWrap.classList.remove('is-choosing', 'is-urgent');
     } else if (!session.awaitingNext) {
       if (!optionsUnlocked) {
         readElapsed += dt;
@@ -1693,7 +1688,7 @@
           tensionVignette.classList.toggle('is-wait-tense', isLowAlt);
           tensionVignette.classList.remove('is-crit-tense');
         }
-        if (els.timerWrap) els.timerWrap.classList.remove('is-urgent');
+        if (els.timerWrap) els.timerWrap.classList.remove('is-choosing', 'is-urgent');
         if (els.planeTurbulence) {
           els.planeTurbulence.classList.toggle('is-tremor', isLowAlt);
           els.planeTurbulence.classList.remove('is-turbulent');
@@ -1702,8 +1697,8 @@
       } else {
         const tRes = Core.tickTimer(session, dt);
         const elapsed = Core.QUESTION_TIME_LIMIT - session.timeLeft;
-        const shouldWaitDescend = elapsed >= 1.5 && !tRes.expired;
-        const isUrgentWait = session.timeLeft <= 2.5 && !tRes.expired;
+        const shouldWaitDescend = elapsed >= 2.0 && !tRes.expired;
+        const isUrgentWait = session.timeLeft <= 6.0 && !tRes.expired;
         const isLowAlt = session.altitudeFt < Core.MAX_ALTITUDE_FT;
 
         if (!tRes.expired) {
@@ -1717,7 +1712,10 @@
           tensionVignette.classList.toggle('is-crit-tense', isUrgentWait);
           tensionVignette.classList.toggle('is-wait-tense', !isUrgentWait && (shouldWaitDescend || isLowAlt));
         }
-        if (els.timerWrap) els.timerWrap.classList.toggle('is-urgent', isUrgentWait);
+        if (els.timerWrap) {
+          els.timerWrap.classList.toggle('is-choosing', !tRes.expired && !isUrgentWait);
+          els.timerWrap.classList.toggle('is-urgent', isUrgentWait);
+        }
         if (els.planeTurbulence) {
           els.planeTurbulence.classList.toggle('is-turbulent', isUrgentWait);
           els.planeTurbulence.classList.toggle('is-tremor', !isUrgentWait && (shouldWaitDescend || isLowAlt));

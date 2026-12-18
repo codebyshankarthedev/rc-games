@@ -25,55 +25,66 @@ html, body {
   -webkit-user-select: none;
 }
 
-/* Portrait-Only Orientation Blocker (Mobile / Tablet Landscape) */
+/* Portrait-Only Orientation Blocker (Landscape Launches & Devices) */
 .rotate-overlay {
   position: fixed;
   inset: 0;
-  z-index: 999;
+  z-index: 99999;
   display: none;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-  background: radial-gradient(circle at 50% 35%, #0d3a7a 0%, #061b40 100%);
+  padding: 24px;
+  background: radial-gradient(circle at 50% 35%, #0d3a7a 0%, #05162d 100%);
   color: #ffffff;
   text-align: center;
 }
 
 .rotate-card {
+  width: 100%;
   max-width: 340px;
-  padding: 24px 22px;
-  border-radius: 20px;
-  background: rgba(8, 35, 84, 0.92);
-  border: 2px solid rgba(125, 211, 252, 0.7);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+  padding: 28px 22px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(13, 58, 122, 0.96) 0%, rgba(6, 27, 64, 0.98) 100%);
+  border: 2.5px solid #fbbf24;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72);
 }
 
-.rotate-phone-icon {
-  font-size: 42px;
-  line-height: 1;
-  margin-bottom: 10px;
-  animation: rotateHintTilt 1.6s ease-in-out infinite;
+.rotate-phone-anim {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 78px;
+  margin-bottom: 4px;
+  animation: rotatePhonePortrait 2.2s ease-in-out infinite;
 }
 
-.rotate-card h2 {
-  font-size: 1.25rem;
-  font-weight: 900;
-  color: #fde047;
-  margin-bottom: 8px;
+@keyframes rotatePhonePortrait {
+  0%, 15% { transform: rotate(-90deg) scale(1); }
+  45%, 68% { transform: rotate(0deg) scale(1.04); }
+  90%, 100% { transform: rotate(-90deg) scale(1); }
 }
 
-.rotate-card p {
-  font-size: 0.92rem;
-  line-height: 1.4;
-  color: #e0f2fe;
+.rotate-title {
+  font-size: 1.38rem;
+  font-weight: 800;
+  color: #fbbf24;
+  letter-spacing: 0.2px;
 }
 
-@keyframes rotateHintTilt {
-  0%, 100% { transform: rotate(90deg); }
-  50% { transform: rotate(0deg); }
+.rotate-desc {
+  font-size: 0.94rem;
+  line-height: 1.48;
+  color: #f1f5f9;
+  font-weight: 500;
 }
 
-@media (orientation: landscape) and (pointer: coarse), (orientation: landscape) and (max-height: 520px) {
+@media (orientation: landscape) and (pointer: coarse),
+       (orientation: landscape) and (max-height: 600px),
+       (orientation: landscape) and (max-width: 1024px) {
   .rotate-overlay { display: flex; }
 }
 
@@ -470,14 +481,26 @@ html, body {
   z-index: 8;
   transition: filter 0.3s ease;
 }
-.timer-wrap.is-urgent {
-  animation: timerUrgentPulse 0.55s ease-in-out infinite;
-  filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.9));
+.timer-wrap.is-choosing {
+  animation: timerChoosingPulse 0.95s ease-in-out infinite;
+  filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.78));
 }
-.timer-wrap.is-urgent strong { color: #fef08a; }
-@keyframes timerUrgentPulse {
+.timer-wrap.is-choosing strong { color: #fde047; }
+.timer-wrap.is-urgent {
+  animation: timerUrgentTense 0.42s ease-in-out infinite;
+  filter: drop-shadow(0 0 13px rgba(239, 68, 68, 0.98));
+}
+.timer-wrap.is-urgent strong { color: #fecaca; }
+@keyframes timerChoosingPulse {
   0%, 100% { transform: translateX(-50%) scale(1); }
-  50% { transform: translateX(-50%) scale(1.06); }
+  50% { transform: translateX(-50%) scale(1.05); }
+}
+@keyframes timerUrgentTense {
+  0% { transform: translateX(-50%) translate(0, 0) scale(1); }
+  25% { transform: translateX(-50%) translate(-1.5px, 0.5px) scale(1.09); }
+  50% { transform: translateX(-50%) translate(1.5px, -0.5px) scale(1.11); }
+  75% { transform: translateX(-50%) translate(-1px, 0) scale(1.07); }
+  100% { transform: translateX(-50%) translate(0, 0) scale(1); }
 }
 .timer-bg { width: 100%; height: auto; display: block; }
 .timer-text {
