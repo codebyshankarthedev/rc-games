@@ -156,9 +156,61 @@
     };
     setCard(els.fpFrom, r.fromCode, r.fromCity);
     setCard(els.fpTo, r.toCode, r.toCity);
-    setCard(els.journeyFrom, r.fromCode, r.fromCity);
-    setCard(els.journeyTo, r.toCode, r.toCity);
+    if (els.journeyFrom) {
+      const s = els.journeyFrom.querySelector('strong');
+      if (s) s.textContent = r.fromCode;
+    }
+    if (els.journeyTo) {
+      const s = els.journeyTo.querySelector('strong');
+      if (s) s.textContent = r.toCode;
+    }
     if (els.fpDist) els.fpDist.textContent = `${r.totalKm.toLocaleString()} km`;
+  }
+
+  function computeFitFontPx(el, minPx, maxPx) {
+    if (!el || !el.clientWidth || !el.clientHeight) return maxPx;
+    const cs = window.getComputedStyle ? window.getComputedStyle(el) : null;
+    const padX = cs ? (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) : 0;
+    const padY = cs ? (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) : 0;
+    const availW = Math.max(20, el.clientWidth - padX);
+    const availH = Math.max(16, el.clientHeight - padY);
+    const range = document.createRange ? document.createRange() : null;
+    let lo = minPx;
+    let hi = maxPx;
+    let best = minPx;
+    for (let i = 0; i < 12; i++) {
+      const mid = (lo + hi) * 0.5;
+      el.style.fontSize = `${mid.toFixed(1)}px`;
+      let fits = el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1;
+      if (fits && range) {
+        range.selectNodeContents(el);
+        const tr = range.getBoundingClientRect();
+        if (tr.width > availW + 1 || tr.height > availH + 1) fits = false;
+      }
+      if (fits) {
+        best = mid;
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+    el.style.fontSize = `${best.toFixed(1)}px`;
+    return best;
+  }
+
+  function fitCardTexts() {
+    if (!els.gameFrame) return;
+    const fw = els.gameFrame.clientWidth || 380;
+    if (els.qText) {
+      computeFitFontPx(els.qText, fw * 0.036, fw * 0.068);
+    }
+    if (els.textOptA && els.textOptB) {
+      const fA = computeFitFontPx(els.textOptA, fw * 0.035, fw * 0.056);
+      const fB = computeFitFontPx(els.textOptB, fw * 0.035, fw * 0.056);
+      const shared = Math.min(fA, fB);
+      els.textOptA.style.fontSize = `${shared.toFixed(1)}px`;
+      els.textOptB.style.fontSize = `${shared.toFixed(1)}px`;
+    }
   }
 
   const flightPhys = {
@@ -297,7 +349,7 @@
     const planeLeft = session.distanceKm <= 0 ? 6 : Math.min(96, pct);
     els.journeyFill.style.width = `${pct}%`;
     els.journeyPlane.style.left = `${planeLeft}%`;
-    els.journeyKm.textContent = `${session.distanceKm} / ${totalKm} km`;
+    if (els.journeyKm) els.journeyKm.textContent = `${session.distanceKm} / ${totalKm} km`;
     els.hudTimer.textContent = `00:${String(Math.ceil(session.timeLeft)).padStart(2, '0')}`;
   }
 
@@ -1124,6 +1176,7 @@
     els.qText.textContent = q.question;
     els.textOptA.textContent = q.A;
     els.textOptB.textContent = q.B;
+    fitCardTexts();
     updateFlightHud();
     if (animateEnter && els.questionDock) {
       void els.questionDock.offsetWidth;
@@ -1368,6 +1421,7 @@
       chosenBtn.classList.add('is-correct');
       const bdg = chosenBtn.querySelector('.opt-badge');
       if (bdg) { bdg.textContent = '✓'; bdg.classList.remove('hidden'); }
+      fitCardTexts();
       if (els.kmFloat) {
         const totalKm = (session && session.totalDistanceKm) || Core.TOTAL_DISTANCE_KM;
         els.kmFloat.textContent = `+ ${Math.round(totalKm / session.questions.length)} km`;
@@ -1404,6 +1458,7 @@
       rightBtn.classList.add('is-correct');
       const rBdg = rightBtn.querySelector('.opt-badge');
       if (rBdg) { rBdg.textContent = '✓'; rBdg.classList.remove('hidden'); }
+      fitCardTexts();
       showInlineStatus(res.critical ? POPUPS.critical : POPUPS.wrong);
       scheduleQuestionAdvance(2050);
     }
@@ -1730,6 +1785,10 @@
       const fromParam = new URLSearchParams(window.location.search).get('from') || 'rc-games';
       window.location.href = '../../index.html?view=' + encodeURIComponent(fromParam);
     }
+  });
+
+  window.addEventListener('resize', () => {
+    if (activeScreen === 'game') fitCardTexts();
   });
 
   window.addEventListener('keydown', (e) => {
