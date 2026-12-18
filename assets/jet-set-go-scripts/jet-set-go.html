@@ -10,7 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#082f6b">
   <title>Jet Set Go — Flight Quiz Adventure | RC Games</title>
-  <link rel="stylesheet" href="jet-set-go.css?v=49">
+  <link rel="stylesheet" href="jet-set-go.css?v=50">
 </head>
 <body>
   <!-- Portrait-Only Orientation Blocker -->
@@ -137,10 +137,12 @@
         <!-- Exact Status Pill Image Above Question Dock -->
         <img src="../jet-set-go-assets/jsg-page-5-pop-ups/jsg-page-5-1-correct-answer-pop-up.webp" alt="Flight Status" class="status-badge-img hidden" id="status-badge-img">
 
-        <!-- Suspense Dim & 3-2-1 Countdown Overlay -->
+        <!-- Suspense Dim & 3-2-1 Countdown Overlay (Positioned inside lower Cockpit Console bay) -->
         <div class="suspense-overlay hidden" id="suspense-overlay" aria-live="polite">
-          <div class="suspense-badge">GET READY TO ANSWER...</div>
-          <div class="suspense-count" id="suspense-count">3</div>
+          <div class="suspense-console-slot">
+            <div class="suspense-badge">GET READY TO ANSWER...</div>
+            <div class="suspense-count" id="suspense-count">3</div>
+          </div>
         </div>
 
         <!-- Bottom Console (Cockpit Gauge Dashboard + Dark Question -> Dark Option Pills) -->
@@ -203,6 +205,6 @@
 
   <script src="jet-set-go-core.js?v=25"></script>
   <script src="jet-set-go-audio.js?v=22"></script>
-  <script src="jet-set-go.js?v=51"></script>
+  <script src="jet-set-go.js?v=52"></script>
 </body>
 </html>

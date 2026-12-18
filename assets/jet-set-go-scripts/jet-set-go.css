@@ -358,36 +358,45 @@ html, body {
 .suspense-overlay {
   position: absolute;
   inset: 0;
-  z-index: 8;
-  background: radial-gradient(circle at 50% 42%, rgba(8, 28, 68, 0.42) 0%, rgba(4, 14, 36, 0.72) 100%);
+  z-index: 10;
+  background: radial-gradient(circle at 50% 42%, rgba(8, 28, 68, 0.44) 0%, rgba(4, 14, 36, 0.74) 100%);
   -webkit-backdrop-filter: blur(2.5px);
   backdrop-filter: blur(2.5px);
+  pointer-events: none;
+  animation: suspenseFadeIn 0.25s ease-out;
+}
+.suspense-console-slot {
+  position: absolute;
+  left: 4.5%;
+  right: 4.5%;
+  bottom: 1.6%;
+  height: 21.6%;
+  padding: clamp(10px, 3cqw, 18px) clamp(16px, 4.5cqw, 28px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding-bottom: 24%;
-  pointer-events: none;
-  animation: suspenseFadeIn 0.25s ease-out;
+  gap: clamp(3px, 1cqw, 6px);
+  box-sizing: border-box;
 }
 .suspense-badge {
-  padding: 5px 14px;
+  padding: 3px 12px;
   border-radius: 999px;
-  background: rgba(12, 36, 97, 0.88);
-  border: 1.5px solid rgba(125, 211, 252, 0.72);
+  background: rgba(12, 36, 97, 0.9);
+  border: 1.5px solid rgba(125, 211, 252, 0.75);
   color: #fde047;
-  font-size: clamp(0.68rem, 3cqw, 0.88rem);
+  font-size: clamp(0.58rem, 2.55cqw, 0.8rem);
   font-weight: 900;
   letter-spacing: 0.08em;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+  flex-shrink: 0;
 }
 .suspense-count {
-  font-size: clamp(3.6rem, 18cqw, 5.4rem);
+  font-size: clamp(4.2rem, 21.5cqw, 7.6rem);
   font-weight: 900;
-  line-height: 1;
+  line-height: 0.92;
   color: #ffffff;
-  text-shadow: 0 4px 18px rgba(239, 68, 68, 0.88), 0 0 28px rgba(56, 189, 248, 0.65);
+  text-shadow: 0 4px 20px rgba(239, 68, 68, 0.9), 0 0 32px rgba(56, 189, 248, 0.75);
 }
 .suspense-count.is-pop {
   animation: countdownPop 0.96s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -397,10 +406,10 @@ html, body {
   to { opacity: 1; }
 }
 @keyframes countdownPop {
-  0% { transform: scale(1.45); opacity: 0.25; }
+  0% { transform: scale(1.22); opacity: 0.25; }
   28% { transform: scale(1); opacity: 1; }
   76% { transform: scale(0.98); opacity: 1; }
-  100% { transform: scale(0.86); opacity: 0; }
+  100% { transform: scale(0.88); opacity: 0; }
 }
 .wind-streak {
   position: absolute;

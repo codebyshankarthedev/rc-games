@@ -11,8 +11,8 @@
     '../jet-set-go-assets/jsg-page-2-demo/jsg-page-2-1-demo.webp',
     '../jet-set-go-assets/jsg-page-2-demo/jsg-page-2-2-demo.gif',
     '../jet-set-go-assets/jsg-page-2-demo/jsg-page-2-3-demo.webp?v=3',
-    '../jet-set-go-assets/jsg-page-2-demo/jsg-page-2-4-demo.webp',
-    '../jet-set-go-assets/jsg-page-2-demo/jsg-page-2-5-demo.webp',
+    '../jet-set-go-assets/jsg-page-2-demo/jsg-page-2-4-demo.webp?v=2',
+    '../jet-set-go-assets/jsg-page-2-demo/jsg-page-2-5-demo.webp?v=2',
     '../jet-set-go-assets/jsg-page-2-demo/jsg-page-2-6-demo.webp',
     '../jet-set-go-assets/jsg-page-2-demo/jsg-page-2-7-demo.webp'
   ];
