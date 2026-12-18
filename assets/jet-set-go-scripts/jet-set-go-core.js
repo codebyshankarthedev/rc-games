@@ -11,7 +11,7 @@
   'use strict';
 
   const QUESTION_READ_LIMIT = 5.0;
-  const QUESTION_TIME_LIMIT = 15.0;
+  const QUESTION_TIME_LIMIT = 5.0;
   const ANSWER_CHECK_LIMIT = 3.0;
   const TOTAL_QUESTIONS = 10;
   const TOTAL_DISTANCE_KM = 545;
@@ -299,7 +299,7 @@
       state.altitudeFt = Math.min(MAX_ALTITUDE_FT, state.altitudeFt + ALTITUDE_STEP_FT);
       state.correctCount += 1;
       state.distanceKm = Math.min(totalKm, Math.round((state.currentIndex + 1) * kmStep));
-      state.score += 100 + Math.round(state.timeLeft * 10);
+      state.score += 100 + Math.round(state.timeLeft * 30);
       return {
         valid: true,
         correct: true,
@@ -339,18 +339,14 @@
       state.awaitingNext = true;
       state.consecutiveMistakes += 1;
       state.wrongCount += 1;
-      state.altitudeFt = Math.max(0, state.altitudeFt - ALTITUDE_STEP_FT);
-      const crashed = state.consecutiveMistakes >= 2 || state.altitudeFt <= 0;
-      if (crashed) {
-        state.altitudeFt = 0;
-        state.status = 'crashed';
-      }
+      state.altitudeFt = 0;
+      state.status = 'crashed';
       const q = getCurrentQuestion(state);
       return {
         expired: true,
-        critical: state.consecutiveMistakes === 1 && !crashed,
-        crashed,
-        altitudeFt: state.altitudeFt,
+        critical: true,
+        crashed: true,
+        altitudeFt: 0,
         correctAnswer: q ? q.answer : 'A',
         correctText: q ? q[q.answer] : ''
       };

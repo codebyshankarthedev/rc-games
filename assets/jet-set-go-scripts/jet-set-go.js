@@ -10,7 +10,7 @@
   const DEMO_SLIDES = [
     '../jet-set-go-assets/jsg-page-2-demo/jsg-page-2-1-demo.webp',
     '../jet-set-go-assets/jsg-page-2-demo/jsg-page-2-2-demo.gif',
-    '../jet-set-go-assets/jsg-page-2-demo/jsg-page-2-3-demo.webp',
+    '../jet-set-go-assets/jsg-page-2-demo/jsg-page-2-3-demo.webp?v=2',
     '../jet-set-go-assets/jsg-page-2-demo/jsg-page-2-4-demo.webp',
     '../jet-set-go-assets/jsg-page-2-demo/jsg-page-2-5-demo.webp',
     '../jet-set-go-assets/jsg-page-2-demo/jsg-page-2-6-demo.webp',
@@ -1697,30 +1697,29 @@
       } else {
         const tRes = Core.tickTimer(session, dt);
         const elapsed = Core.QUESTION_TIME_LIMIT - session.timeLeft;
-        const shouldWaitDescend = elapsed >= 2.0 && !tRes.expired;
-        const isUrgentWait = session.timeLeft <= 6.0 && !tRes.expired;
+        const isDescendWait = elapsed >= 2.0 && !tRes.expired;
         const isLowAlt = session.altitudeFt < Core.MAX_ALTITUDE_FT;
 
         if (!tRes.expired) {
-          flightPhys.mode = isUrgentWait
+          flightPhys.mode = isDescendWait
             ? 'urgent-tense'
-            : (shouldWaitDescend || isLowAlt)
+            : isLowAlt
               ? 'wait-tense'
               : 'cruise';
         }
         if (tensionVignette) {
-          tensionVignette.classList.toggle('is-crit-tense', isUrgentWait);
-          tensionVignette.classList.toggle('is-wait-tense', !isUrgentWait && (shouldWaitDescend || isLowAlt));
+          tensionVignette.classList.toggle('is-crit-tense', isDescendWait);
+          tensionVignette.classList.toggle('is-wait-tense', !isDescendWait && isLowAlt);
         }
         if (els.timerWrap) {
-          els.timerWrap.classList.toggle('is-choosing', !tRes.expired && !isUrgentWait);
-          els.timerWrap.classList.toggle('is-urgent', isUrgentWait);
+          els.timerWrap.classList.toggle('is-choosing', !tRes.expired && !isDescendWait);
+          els.timerWrap.classList.toggle('is-urgent', isDescendWait);
         }
         if (els.planeTurbulence) {
-          els.planeTurbulence.classList.toggle('is-turbulent', isUrgentWait);
-          els.planeTurbulence.classList.toggle('is-tremor', !isUrgentWait && (shouldWaitDescend || isLowAlt));
+          els.planeTurbulence.classList.toggle('is-turbulent', isDescendWait);
+          els.planeTurbulence.classList.toggle('is-tremor', !isDescendWait && isLowAlt);
         }
-        AudioMgr.setLowAltitudeAlert(!tRes.expired && (isUrgentWait || isLowAlt));
+        AudioMgr.setLowAltitudeAlert(!tRes.expired && (isDescendWait || isLowAlt));
         updateFlightHud();
         if (tRes.expired) {
           AudioMgr.setLowAltitudeAlert(false);

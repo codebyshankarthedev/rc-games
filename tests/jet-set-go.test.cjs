@@ -20,10 +20,10 @@ test('Jet Set Go Asset Manifest: all WebP/GIF, WAV audio, and rules .md exist on
   assert.ok(fs.existsSync(path.join(ROOT, 'assets/jet-set-go-scripts/jet-set-go-rules.md')));
 });
 
-test('Flight mechanics: 15s timer, +54.5km progress, altitude recovery, and 2-in-a-row crash', () => {
+test('Flight mechanics: 5s timer, +54.5km progress, altitude recovery, and 2-in-a-row / timeout crash', () => {
   const s = Core.createFlightSession({ deterministic: true });
   assert.equal(s.altitudeFt, 30000);
-  assert.equal(s.timeLeft, 15.0);
+  assert.equal(s.timeLeft, 5.0);
 
   // Q1 wrong -> descends to 15,000 ft (critical warning on 1st mistake)
   const q1 = Core.getCurrentQuestion(s);
@@ -53,6 +53,15 @@ test('Flight mechanics: 15s timer, +54.5km progress, altitude recovery, and 2-in
   assert.equal(w4.crashed, true);
   assert.equal(s.altitudeFt, 0);
   assert.equal(s.status, 'crashed');
+
+  // Timeout after 5s with no selection crashes immediately
+  const sTimeout = Core.createFlightSession({ deterministic: true });
+  const exp = Core.tickTimer(sTimeout, 5.0);
+  assert.equal(exp.expired, true);
+  assert.equal(exp.critical, true);
+  assert.equal(exp.crashed, true);
+  assert.equal(sTimeout.altitudeFt, 0);
+  assert.equal(sTimeout.status, 'crashed');
 });
 
 test('Daily 1-star limit and Private Browsing-safe persistence', () => {
