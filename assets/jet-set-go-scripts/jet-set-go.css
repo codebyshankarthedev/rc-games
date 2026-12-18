@@ -374,6 +374,12 @@ html, body {
   pointer-events: none;
   animation: suspenseFadeIn 0.25s ease-out;
 }
+.suspense-overlay.is-read-phase {
+  padding-bottom: 32%;
+}
+.suspense-overlay.is-read-phase .suspense-badge {
+  display: none;
+}
 .suspense-badge {
   padding: 5px 14px;
   border-radius: 999px;
@@ -447,7 +453,7 @@ html, body {
   position: absolute;
   left: 14.5%;
   right: 14.5%;
-  top: 50.8%;
+  top: 53.6%;
   height: 3px;
   background: repeating-linear-gradient(to right, rgba(255, 255, 255, 0.92) 0 6px, transparent 6px 12px);
   border-radius: 999px;
@@ -475,7 +481,7 @@ html, body {
 }
 .journey-km {
   position: absolute;
-  top: 62.2%;
+  top: 65.4%;
   left: 50%;
   transform: translate(-50%, -50%);
   color: #fff;
@@ -486,14 +492,14 @@ html, body {
   z-index: 3;
 }
 
-/* Timer Pill */
+/* Timer Pill (Fitted inside top-center of Journey bar between HYD & VIZG) */
 .timer-wrap {
   position: absolute;
-  top: 12.2%;
-  left: 50%;
+  top: 1.35%;
+  left: 48.2%;
   transform: translateX(-50%);
-  width: 34%;
-  z-index: 6;
+  width: 24.5%;
+  z-index: 8;
   transition: filter 0.3s ease;
 }
 .timer-wrap.is-urgent {
@@ -508,16 +514,16 @@ html, body {
 .timer-bg { width: 100%; height: auto; display: block; }
 .timer-text {
   position: absolute;
-  inset: 12% 10% 18% 36%;
+  inset: 14% 8% 18% 36%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   color: #fff;
-  line-height: 1.02;
+  line-height: 1;
 }
-.timer-lbl { font-size: clamp(0.55rem, 2.35cqw, 0.72rem); font-weight: 800; color: #ffffff; letter-spacing: 0.03em; }
-.timer-text strong { font-size: clamp(1.05rem, 4.9cqw, 1.48rem); font-weight: 900; color: #ffffff; }
+.timer-lbl { font-size: clamp(0.42rem, 1.55cqw, 0.54rem); font-weight: 800; color: #ffffff; letter-spacing: 0.03em; }
+.timer-text strong { font-size: clamp(0.72rem, 3.2cqw, 0.98rem); font-weight: 900; color: #ffffff; }
 
 /* Jet Plane Stage (Centered in open sky, 60fps aerodynamic physics-driven) */
 .plane-stage {
@@ -593,8 +599,7 @@ html, body {
   pointer-events: none;
 }
 #game-frame.is-crashing .status-badge-img,
-#game-frame.is-crashing .km-float,
-#game-frame.is-crashing .read-countdown-pill {
+#game-frame.is-crashing .km-float {
   opacity: 0;
   transition: opacity 0.22s ease;
 }
@@ -633,52 +638,6 @@ html, body {
   75% { transform: translate(-1.5px, -2px) rotate(0.6deg); }
 }
 
-/* Reading-Phase 5s Countdown Pill (3 - 2 - 1 before answer options replace question) */
-.read-countdown-pill {
-  position: absolute;
-  top: 61.8%;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 9;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 14px 5px 16px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgba(12, 36, 97, 0.94) 0%, rgba(8, 24, 68, 0.96) 100%);
-  border: 2px solid #fbbf24;
-  box-shadow: 0 4px 16px rgba(239, 68, 68, 0.55), 0 0 12px rgba(251, 191, 36, 0.4);
-  pointer-events: none;
-  animation: statusPillIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.read-lbl {
-  font-size: clamp(0.68rem, 2.9cqw, 0.86rem);
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  color: #e0f2fe;
-}
-.read-num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: clamp(24px, 7cqw, 30px);
-  height: clamp(24px, 7cqw, 30px);
-  border-radius: 50%;
-  background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
-  border: 1.5px solid #fef08a;
-  font-size: clamp(0.95rem, 4.4cqw, 1.25rem);
-  font-weight: 900;
-  color: #ffffff;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
-}
-.read-num.is-tick {
-  animation: readNumPop 0.46s cubic-bezier(0.22, 1, 0.36, 1);
-}
-@keyframes readNumPop {
-  0% { transform: scale(1.55); filter: brightness(1.35); }
-  100% { transform: scale(1); filter: brightness(1); }
-}
-
 /* Bottom Console (Moved down: Question initially -> Options replace Question after 5s) */
 .question-dock {
   position: absolute;
@@ -687,6 +646,9 @@ html, body {
   bottom: 0;
   height: 31.5%;
   z-index: 7;
+}
+.question-dock.is-phase-question {
+  z-index: 9;
 }
 #game-frame.is-crashing .question-dock {
   transform: translateY(42%);

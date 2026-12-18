@@ -64,8 +64,6 @@
     crashCanvas: document.getElementById('crash-fx-canvas'),
     kmFloat: document.getElementById('km-float'),
     statusBadgeImg: document.getElementById('status-badge-img'),
-    readCountdownPill: document.getElementById('read-countdown-pill'),
-    readCountdownNum: document.getElementById('read-countdown-num'),
     suspenseOverlay: document.getElementById('suspense-overlay'),
     suspenseCount: document.getElementById('suspense-count'),
     hudQNum: document.getElementById('hud-q-num'),
@@ -980,16 +978,11 @@
     readingTimers = [];
     readElapsed = 0;
     optionsUnlocked = false;
-    if (els.readCountdownPill) els.readCountdownPill.classList.add('hidden');
-  }
-
-  function showReadStep(num) {
-    if (!els.readCountdownPill || !els.readCountdownNum) return;
-    els.readCountdownPill.classList.remove('hidden');
-    els.readCountdownNum.textContent = String(num);
-    els.readCountdownNum.classList.remove('is-tick');
-    void els.readCountdownNum.offsetWidth;
-    els.readCountdownNum.classList.add('is-tick');
+    if (els.suspenseOverlay && els.suspenseOverlay.classList.contains('is-read-phase')) {
+      els.suspenseOverlay.classList.remove('is-read-phase');
+      els.suspenseOverlay.classList.add('hidden');
+      AudioMgr.stopSuspense();
+    }
   }
 
   function startReadingCountdown() {
@@ -1005,26 +998,33 @@
     els.btnOptA.disabled = true;
     els.btnOptB.disabled = true;
 
-    showReadStep(3);
+    if (els.suspenseOverlay) {
+      els.suspenseOverlay.classList.add('is-read-phase');
+      els.suspenseOverlay.classList.remove('hidden');
+      showSuspenseStep(3);
+    }
     AudioMgr.playSuspense(0.56);
     AudioMgr.playCountdownTick(3);
 
     readingTimers.push(setTimeout(() => {
       if (!session || activeScreen !== 'game') return;
-      showReadStep(2);
+      showSuspenseStep(2);
       AudioMgr.playCountdownTick(2);
     }, 1667));
 
     readingTimers.push(setTimeout(() => {
       if (!session || activeScreen !== 'game') return;
-      showReadStep(1);
+      showSuspenseStep(1);
       AudioMgr.playCountdownTick(1);
     }, 3333));
 
     readingTimers.push(setTimeout(() => {
       if (!session || activeScreen !== 'game') return;
       readingTimers = [];
-      if (els.readCountdownPill) els.readCountdownPill.classList.add('hidden');
+      if (els.suspenseOverlay) {
+        els.suspenseOverlay.classList.remove('is-read-phase');
+        els.suspenseOverlay.classList.add('hidden');
+      }
       AudioMgr.stopSuspense();
       AudioMgr.playCountdownTick(0);
       els.questionDock.classList.remove('is-phase-question');
@@ -1039,7 +1039,10 @@
     suspenseTimers.forEach((id) => clearTimeout(id));
     suspenseTimers = [];
     AudioMgr.stopSuspense();
-    if (els.suspenseOverlay) els.suspenseOverlay.classList.add('hidden');
+    if (els.suspenseOverlay) {
+      els.suspenseOverlay.classList.remove('is-read-phase');
+      els.suspenseOverlay.classList.add('hidden');
+    }
     [els.btnOptA, els.btnOptB].forEach((b) => { if (b) b.classList.remove('is-pending'); });
   }
 
