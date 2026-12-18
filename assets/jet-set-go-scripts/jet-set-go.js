@@ -1090,50 +1090,11 @@
       els.qDrainFill.classList.add('is-draining');
     }
 
-    if (els.suspenseOverlay) {
-      els.suspenseOverlay.classList.add('is-read-phase');
-      els.suspenseOverlay.classList.remove('hidden');
-      if (els.suspenseCount) els.suspenseCount.style.visibility = '';
-      showSuspenseStep(3);
-    }
-    AudioMgr.playSuspense(0.72);
-    AudioMgr.playCountdownTick(3);
-
-    // 1.0s display + 0.3s blank gap between 3 -> 2 -> 1
-    readingTimers.push(setTimeout(() => {
-      if (!session || activeScreen !== 'game') return;
-      if (els.suspenseCount) els.suspenseCount.style.visibility = 'hidden';
-    }, 1000));
-
-    readingTimers.push(setTimeout(() => {
-      if (!session || activeScreen !== 'game') return;
-      if (els.suspenseCount) els.suspenseCount.style.visibility = '';
-      showSuspenseStep(2);
-      AudioMgr.playCountdownTick(2);
-    }, 1300));
-
-    readingTimers.push(setTimeout(() => {
-      if (!session || activeScreen !== 'game') return;
-      if (els.suspenseCount) els.suspenseCount.style.visibility = 'hidden';
-    }, 2300));
-
-    readingTimers.push(setTimeout(() => {
-      if (!session || activeScreen !== 'game') return;
-      if (els.suspenseCount) els.suspenseCount.style.visibility = '';
-      showSuspenseStep(1);
-      AudioMgr.playCountdownTick(1);
-    }, 2600));
-
+    // 8s question reading period with red loader bar (no visible 3-2-1 countdown overlay)
     readingTimers.push(setTimeout(() => {
       if (!session || activeScreen !== 'game') return;
       readingTimers = [];
       if (els.qDrainFill) els.qDrainFill.classList.remove('is-draining');
-      if (els.suspenseCount) els.suspenseCount.style.visibility = '';
-      if (els.suspenseOverlay) {
-        els.suspenseOverlay.classList.remove('is-read-phase');
-        els.suspenseOverlay.classList.add('hidden');
-      }
-      AudioMgr.stopSuspense();
       AudioMgr.playCountdownTick(0);
       els.questionDock.classList.remove('is-phase-question');
       els.questionDock.classList.add('is-phase-options');
@@ -1141,7 +1102,7 @@
       els.btnOptA.disabled = false;
       els.btnOptB.disabled = false;
       fitCardTexts();
-    }, 3600));
+    }, 8000));
   }
 
   function clearSuspense() {
