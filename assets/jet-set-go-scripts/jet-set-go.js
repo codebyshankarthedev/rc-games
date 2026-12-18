@@ -202,11 +202,11 @@
     if (!els.gameFrame) return;
     const fw = els.gameFrame.clientWidth || 380;
     if (els.qText) {
-      computeFitFontPx(els.qText, fw * 0.036, fw * 0.068);
+      computeFitFontPx(els.qText, fw * 0.042, fw * 0.092);
     }
     if (els.textOptA && els.textOptB) {
-      const fA = computeFitFontPx(els.textOptA, fw * 0.035, fw * 0.056);
-      const fB = computeFitFontPx(els.textOptB, fw * 0.035, fw * 0.056);
+      const fA = computeFitFontPx(els.textOptA, fw * 0.036, fw * 0.072);
+      const fB = computeFitFontPx(els.textOptB, fw * 0.036, fw * 0.072);
       const shared = Math.min(fA, fB);
       els.textOptA.style.fontSize = `${shared.toFixed(1)}px`;
       els.textOptB.style.fontSize = `${shared.toFixed(1)}px`;
@@ -1124,6 +1124,7 @@
       optionsUnlocked = true;
       els.btnOptA.disabled = false;
       els.btnOptB.disabled = false;
+      fitCardTexts();
     }, 3000));
   }
 

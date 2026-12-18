@@ -714,16 +714,16 @@ html, body {
 }
 .q-text {
   position: absolute;
-  inset: 12.5% 10.5% 10.5%;
+  inset: 12% 9.5% 10%;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-size: clamp(1.05rem, 5.4cqw, 1.7rem);
+  font-size: clamp(1.15rem, 6.4cqw, 2.05rem);
   font-weight: 800;
   color: #ffffff;
   text-shadow: 0 2px 5px rgba(0, 0, 0, 0.65);
-  line-height: 1.16;
+  line-height: 1.14;
   overflow: hidden;
   word-break: break-word;
 }
@@ -825,14 +825,14 @@ html, body {
   box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.65), 0 4px 12px rgba(21, 128, 61, 0.45);
 }
 .opt-btn.is-correct .opt-bg { opacity: 0; }
-.opt-btn.is-correct .opt-text { color: #0c2461; padding: 9% 10% 9% 15.5%; text-shadow: none; }
+.opt-btn.is-correct .opt-text { color: #0c2461; padding: clamp(5px, 1.5cqw, 9px) 9% clamp(5px, 1.5cqw, 9px) 15%; text-shadow: none; }
 .opt-btn.is-wrong {
   background: linear-gradient(180deg, #ff8b80 0%, #ef4444 45%, #dc2626 100%);
   border: 2.5px solid #fecaca;
   box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.6), 0 4px 12px rgba(153, 27, 27, 0.45);
 }
 .opt-btn.is-wrong .opt-bg { opacity: 0; }
-.opt-btn.is-wrong .opt-text { color: #ffffff; padding: 9% 10% 9% 15.5%; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); }
+.opt-btn.is-wrong .opt-text { color: #ffffff; padding: clamp(5px, 1.5cqw, 9px) 9% clamp(5px, 1.5cqw, 9px) 15%; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); }
 
 .opt-badge {
   position: absolute;
@@ -925,11 +925,11 @@ html, body {
   justify-content: center;
   width: 100%;
   height: 100%;
-  padding: 9% 9.5%;
+  padding: clamp(5px, 1.5cqw, 9px) 8%;
   text-align: center;
-  font-size: clamp(0.95rem, 4.9cqw, 1.48rem);
+  font-size: clamp(1.05rem, 5.8cqw, 1.8rem);
   font-weight: 800;
-  line-height: 1.14;
+  line-height: 1.12;
   color: #ffffff;
   text-shadow: 0 1.5px 4px rgba(0, 0, 0, 0.6);
   overflow: hidden;
