@@ -1136,6 +1136,7 @@
       readingTimers = [];
       if (els.suspenseOverlay) els.suspenseOverlay.classList.add('hidden');
       AudioMgr.playSfx('popup');
+      AudioMgr.setLowAltitudeAlert(true);
       els.questionDock.classList.remove('is-phase-standby', 'is-phase-question');
       els.questionDock.classList.add('is-phase-options');
       optionsUnlocked = true;
@@ -1172,11 +1173,11 @@
     clearReadingCountdown();
     clearQuestionTransition();
     stopCrashSequence();
-    AudioMgr.setLowAltitudeAlert(false);
+    const isLowAlt = session.altitudeFt < Core.MAX_ALTITUDE_FT;
+    AudioMgr.setLowAltitudeAlert(isLowAlt);
     popupReqId += 1;
     statusReqId += 1;
     clearFlightMotionClasses();
-    const isLowAlt = session.altitudeFt < Core.MAX_ALTITUDE_FT;
     flightPhys.mode = isLowAlt ? 'wait-tense' : 'cruise';
     if (isLowAlt) {
       if (tensionVignette) tensionVignette.classList.add('is-wait-tense');
@@ -1555,7 +1556,7 @@
     els.btnOptA.disabled = true;
     els.btnOptB.disabled = true;
 
-    AudioMgr.setLowAltitudeAlert(false);
+    AudioMgr.setLowAltitudeAlert(res.correct || res.crashed ? false : true);
     clearFlightMotionClasses();
     revealAnswerOutcome(choiceKey, res);
   }
@@ -1771,7 +1772,7 @@
           els.planeTurbulence.classList.toggle('is-turbulent', isUrgentWait);
           els.planeTurbulence.classList.toggle('is-tremor', !isUrgentWait);
         }
-        AudioMgr.setLowAltitudeAlert(!tRes.expired && (isUrgentWait || isLowAlt));
+        AudioMgr.setLowAltitudeAlert(!tRes.expired);
         updateFlightHud();
         if (tRes.expired) {
           logFeedPoints('timeout', tRes.feed);
