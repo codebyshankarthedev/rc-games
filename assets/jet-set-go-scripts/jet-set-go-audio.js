@@ -114,6 +114,22 @@
       return Promise.resolve([]);
     }
 
+    unlock() {
+      if (this.engine) {
+        this.engine.unlock();
+      }
+    }
+
+    holdForTakeoff(fadeMs) {
+      clearTimeout(this.duckTimer);
+      this.duckFactor = 1;
+      this.setLowAltitudeAlert(false);
+      this.stopAmbience(fadeMs || 380);
+      if (this.bgmChannel && this.currentTrack) {
+        this.bgmChannel.fadeTo(0.0001, fadeMs || 380);
+      }
+    }
+
     cancelFade(audioEl) {
       if (!audioEl) return;
       const id = this.fadeRafs.get(audioEl);

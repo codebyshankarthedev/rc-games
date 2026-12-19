@@ -106,8 +106,8 @@
     xPct: [14, 72, 118][i % 3],
     yPct: cloudBaseTops[i % 3],
     baseTop: cloudBaseTops[i % 3],
-    baseSpeed: [15, 21, 18][i % 3],
-    vSpeed: [19, 25, 22][i % 3],
+    baseSpeed: [24, 32, 28][i % 3],
+    vSpeed: [24, 32, 28][i % 3],
     cooldownSec: i === 2 ? 1.4 : 0,
     lastAssetIdx: i % 8
   }));
@@ -120,7 +120,7 @@
     xPct: [12, 48, 76, 30, 62, 88, 5][i % 7],
     yPct: windBaseTops[i % 7],
     baseTop: windBaseTops[i % 7],
-    baseSpeed: [48, 62, 54, 70, 58, 66, 50][i % 7]
+    baseSpeed: [68, 86, 74, 96, 80, 90, 72][i % 7]
   }));
   let visualSpeedMult = 1;
   let turboBoost = 0;
@@ -294,7 +294,11 @@
     });
     if (els.globalCorners) els.globalCorners.classList.toggle('in-game', name === 'game');
     if (name === 'takeoff') {
-      AudioMgr.fadeOutBgm(420);
+      if (typeof AudioMgr.holdForTakeoff === 'function') {
+        AudioMgr.holdForTakeoff(380);
+      } else {
+        AudioMgr.fadeOutBgm(420);
+      }
     } else if (name === 'game') {
       const fadeMs = opts && opts.fadeMs ? opts.fadeMs : 520;
       AudioMgr.playBgm('game', fadeMs);
@@ -1253,12 +1257,14 @@
     if (!takeoffActive) return;
     clearTimeout(takeoffFallbackTimer);
     takeoffActive = false;
+    if (typeof AudioMgr.unlock === 'function') AudioMgr.unlock();
     startFlight(false, true);
     if (screens.takeoff) {
       screens.takeoff.classList.add('active');
       void screens.takeoff.offsetWidth;
       screens.takeoff.classList.add('fading-out');
       if (els.takeoffVideo) {
+        els.takeoffVideo.muted = true;
         AudioMgr.fadeVolume(els.takeoffVideo, 0, 720, () => {
           try {
             els.takeoffVideo.pause();
@@ -1275,6 +1281,7 @@
 
   function startTakeoffSequence() {
     if (takeoffActive) return;
+    if (typeof AudioMgr.unlock === 'function') AudioMgr.unlock();
     cancelTakeoff();
     if (!els.takeoffVideo) {
       startFlight(false, false);
@@ -1282,10 +1289,18 @@
     }
     takeoffActive = true;
     showScreen('takeoff');
+    els.takeoffVideo.playsInline = true;
+    els.takeoffVideo.setAttribute('playsinline', '');
+    els.takeoffVideo.setAttribute('webkit-playsinline', '');
     els.takeoffVideo.muted = !!AudioMgr.muted;
     els.takeoffVideo.volume = AudioMgr.muted ? 0 : 1;
     try { els.takeoffVideo.currentTime = 0; } catch (e) {}
     takeoffFallbackTimer = setTimeout(completeTakeoffToGame, 8000);
+    setTimeout(() => {
+      if (takeoffActive && els.takeoffVideo && els.takeoffVideo.currentTime < 0.05 && !els.takeoffVideo.ended) {
+        completeTakeoffToGame();
+      }
+    }, 2400);
     const playPromise = els.takeoffVideo.play();
     if (playPromise && typeof playPromise.catch === 'function') {
       playPromise.catch(() => {
@@ -1307,8 +1322,8 @@
     const opacity = 0.78 + Math.random() * 0.16;
     c.el.style.width = `${widthPct}%`;
     c.el.style.opacity = opacity.toFixed(2);
-    c.baseSpeed = 14 + Math.random() * 10;
-    c.vSpeed = 18 + Math.random() * 10;
+    c.baseSpeed = 22 + Math.random() * 14;
+    c.vSpeed = 24 + Math.random() * 12;
     const laneTops = [16, 29, 41];
     c.yPct = yStart !== undefined ? yStart : (laneTops[index % 3] + (Math.random() * 6 - 3));
     c.xPct = xStart !== undefined ? xStart : 108 + Math.random() * 18;
@@ -1452,7 +1467,7 @@
     if (res.correct) {
       AudioMgr.playSfx('correct');
       clearFlightMotionClasses();
-      turboBoost = res.recovered ? 2.1 : 3.2;
+      turboBoost = res.recovered ? 3.4 : 4.6;
       flightPhys.mode = res.recovered ? 'recover' : 'climb';
       els.planeStage.classList.add('turbo');
       updateFlightHud();
@@ -1552,19 +1567,19 @@
 
     switch (flightPhys.mode) {
       case 'climb':
-        flightPhys.targetPitch = -26;
-        flightPhys.targetY = 33.0;
-        flightPhys.targetX = 48.5;
-        flightPhys.targetSpeed = 2.8 + correctCount * 0.25;
-        flightPhys.targetScale = 0.98;
+        flightPhys.targetPitch = -28;
+        flightPhys.targetY = 31.5;
+        flightPhys.targetX = 53.5;
+        flightPhys.targetSpeed = 4.2 + correctCount * 0.45;
+        flightPhys.targetScale = 0.99;
         flightPhys.turbAmp = 0.35;
         break;
       case 'recover':
-        flightPhys.targetPitch = -24;
-        flightPhys.targetY = 35.5;
-        flightPhys.targetX = 47.5;
-        flightPhys.targetSpeed = 2.35 + correctCount * 0.2;
-        flightPhys.targetScale = 0.97;
+        flightPhys.targetPitch = -25;
+        flightPhys.targetY = 34.5;
+        flightPhys.targetX = 51.0;
+        flightPhys.targetSpeed = 3.6 + correctCount * 0.4;
+        flightPhys.targetScale = 0.98;
         flightPhys.turbAmp = 0.45;
         break;
       case 'descend':
@@ -1595,36 +1610,36 @@
         flightPhys.targetPitch = 25;
         flightPhys.targetY = 45.5;
         flightPhys.targetX = 46.0;
-        flightPhys.targetSpeed = 1.55;
+        flightPhys.targetSpeed = 1.75;
         flightPhys.targetScale = 0.93;
         flightPhys.turbAmp = 0.8;
         break;
       case 'leveling':
         flightPhys.targetPitch = 0;
-        flightPhys.targetY = 39.5;
-        flightPhys.targetX = 46.0;
-        flightPhys.targetSpeed = 1.15 + correctCount * 0.15;
-        flightPhys.targetScale = 0.94;
+        flightPhys.targetY = 39.0;
+        flightPhys.targetX = 46.5 + Math.min(6.0, correctCount * 0.6);
+        flightPhys.targetSpeed = 2.0 + correctCount * 0.45;
+        flightPhys.targetScale = 0.945;
         flightPhys.turbAmp = 0.2;
         break;
       default:
-        flightPhys.targetPitch = 0;
-        flightPhys.targetY = 39.5;
-        flightPhys.targetX = 46.0;
-        flightPhys.targetSpeed = 1.05 + correctCount * 0.22;
-        flightPhys.targetScale = 0.94;
+        flightPhys.targetPitch = -1.5;
+        flightPhys.targetY = 39.0;
+        flightPhys.targetX = 46.5 + Math.min(6.5, correctCount * 0.65);
+        flightPhys.targetSpeed = 2.15 + correctCount * 0.55;
+        flightPhys.targetScale = 0.95;
         flightPhys.turbAmp = 0.2;
         break;
     }
 
     // Spring-damper rotational inertia for nose pitch (climb / dive feel)
-    const springK = flightPhys.mode === 'descend' ? 14.5 : flightPhys.mode === 'climb' ? 12.0 : 8.5;
+    const springK = flightPhys.mode === 'descend' ? 14.5 : flightPhys.mode === 'climb' ? 13.0 : 8.5;
     const dampK = flightPhys.mode === 'descend' ? 5.0 : 5.4;
     flightPhys.pitchVel += ((flightPhys.targetPitch - flightPhys.pitch) * springK - flightPhys.pitchVel * dampK) * dt;
     flightPhys.pitch += flightPhys.pitchVel * dt;
 
     // Thrust & airspeed spooling
-    flightPhys.airspeed += (flightPhys.targetSpeed - flightPhys.airspeed) * Math.min(1, dt * 3.4);
+    flightPhys.airspeed += (flightPhys.targetSpeed - flightPhys.airspeed) * Math.min(1, dt * 4.8);
 
     // Aerodynamic lift & sink coupled to instantaneous pitch angle + altitude spring
     const pitchRad = (flightPhys.pitch * Math.PI) / 180;
@@ -1632,7 +1647,7 @@
     flightPhys.vy += aeroAccelY * dt;
     flightPhys.yPct = Math.max(24, Math.min(54, flightPhys.yPct + flightPhys.vy * dt));
 
-    const aeroAccelX = (flightPhys.targetX - flightPhys.xPct) * 4.2 - flightPhys.vx * 3.6;
+    const aeroAccelX = (flightPhys.targetX - flightPhys.xPct) * 5.2 - flightPhys.vx * 3.8;
     flightPhys.vx += aeroAccelX * dt;
     flightPhys.xPct += flightPhys.vx * dt;
     flightPhys.scale += (flightPhys.targetScale - flightPhys.scale) * Math.min(1, dt * 3.2);
@@ -1655,13 +1670,13 @@
 
   function updateClouds(dt) {
     const correctCount = session ? session.correctCount : 0;
-    if (turboBoost > 0) turboBoost = Math.max(0, turboBoost - dt * 2.8);
+    if (turboBoost > 0) turboBoost = Math.max(0, turboBoost - dt * 0.72);
     const isWrecked = els.planeStage && els.planeStage.classList.contains('crash-wrecked');
     const isPhysicsActive = !isWrecked && !(els.planeStage && els.planeStage.classList.contains('crash-physics'));
     const pitchDeg = isPhysicsActive ? flightPhys.pitch : 0;
     const pitchRad = (pitchDeg * Math.PI) / 180;
-    const physSpeed = isWrecked ? 0.28 : (isPhysicsActive ? flightPhys.airspeed + turboBoost * 0.55 : (1 + correctCount * 1.15));
-    visualSpeedMult += (physSpeed - visualSpeedMult) * Math.min(1, dt * 6);
+    const physSpeed = isWrecked ? 0.28 : (isPhysicsActive ? flightPhys.airspeed + turboBoost * 0.9 : (1.5 + correctCount * 1.25));
+    visualSpeedMult += (physSpeed - visualSpeedMult) * Math.min(1, dt * 6.5);
 
     const sinPitch = Math.sin(pitchRad);
     const cosPitch = Math.max(0.45, Math.cos(pitchRad));
@@ -1783,6 +1798,7 @@
   }
 
   els.btnTitleNext.addEventListener('click', () => {
+    if (typeof AudioMgr.unlock === 'function') AudioMgr.unlock();
     if (!saveData.demoSeen) {
       demoIndex = 0;
       updateDemoSlide();
@@ -1792,6 +1808,7 @@
     }
   });
   els.btnDemoNext.addEventListener('click', () => {
+    if (typeof AudioMgr.unlock === 'function') AudioMgr.unlock();
     if (demoIndex < DEMO_SLIDES.length - 1) {
       demoIndex += 1;
       updateDemoSlide();
@@ -1803,6 +1820,7 @@
   });
   if (els.btnReplayDemo) {
     els.btnReplayDemo.addEventListener('click', () => {
+      if (typeof AudioMgr.unlock === 'function') AudioMgr.unlock();
       demoIndex = 0;
       updateDemoSlide();
       showScreen('demo');
@@ -1820,9 +1838,18 @@
     els.takeoffVideo.addEventListener('error', completeTakeoffToGame);
   }
   els.btnBeginFlight.addEventListener('click', startTakeoffSequence);
-  els.btnOptA.addEventListener('click', () => handleAnswer('A'));
-  els.btnOptB.addEventListener('click', () => handleAnswer('B'));
-  els.btnPlayAgain.addEventListener('click', () => showScreen('home'));
+  els.btnOptA.addEventListener('click', () => {
+    if (typeof AudioMgr.unlock === 'function') AudioMgr.unlock();
+    handleAnswer('A');
+  });
+  els.btnOptB.addEventListener('click', () => {
+    if (typeof AudioMgr.unlock === 'function') AudioMgr.unlock();
+    handleAnswer('B');
+  });
+  els.btnPlayAgain.addEventListener('click', () => {
+    if (typeof AudioMgr.unlock === 'function') AudioMgr.unlock();
+    showScreen('home');
+  });
 
   els.btnMute.addEventListener('click', () => {
     saveData.muted = AudioMgr.setMuted(!AudioMgr.muted);

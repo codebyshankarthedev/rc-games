@@ -111,8 +111,18 @@
       this._unlockAttached = false;
 
       if (this.isBrowser) {
+        this._configureAudioSession();
         this._attachUnlockListeners();
+        this._attachLifecycleListeners();
       }
+    }
+
+    _configureAudioSession() {
+      try {
+        if (typeof navigator !== 'undefined' && navigator.audioSession && navigator.audioSession.type !== 'playback') {
+          navigator.audioSession.type = 'playback';
+        }
+      } catch (_e) {}
     }
 
     ensureContext() {
@@ -133,23 +143,46 @@
         this.masterGain = this.ctx.createGain();
         this.masterGain.gain.value = this.muted ? 0 : 1;
         this.masterGain.connect(this.ctx.destination);
+        this.ctx.onstatechange = () => {
+          if (!this.ctx) return;
+          if (this.ctx.state === 'running') {
+            this.channels.forEach((ch) => ch._onUnlocked());
+          } else if (this.unlocked && (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted')) {
+            if (typeof this.ctx.resume === 'function') {
+              this.ctx.resume().catch(() => {});
+            }
+          }
+        };
       }
       return this.ctx;
     }
 
     _getDecodeContext() {
-      const ctx = this.ensureContext();
-      if (ctx) return ctx;
+      if (this.ctx && this.ctx.state === 'running') return this.ctx;
       if (this.offlineCtx) return this.offlineCtx;
       const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
       if (OfflineCtx) {
         try {
           this.offlineCtx = new OfflineCtx(1, 44100, 44100);
+          return this.offlineCtx;
         } catch (_e) {
           this.offlineCtx = null;
         }
       }
-      return this.offlineCtx;
+      return this.ensureContext();
+    }
+
+    _attachLifecycleListeners() {
+      if (typeof document !== 'undefined') {
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && this.unlocked) {
+            this.unlock();
+          }
+        });
+      }
+      window.addEventListener('pageshow', () => {
+        if (this.unlocked) this.unlock();
+      });
     }
 
     onUnlock(fn) {
@@ -167,11 +200,6 @@
       const events = ['pointerdown', 'touchstart', 'touchend', 'mousedown', 'keydown', 'click'];
       const handler = () => {
         this.unlock();
-        if (this.unlocked && (!this.ctx || this.ctx.state === 'running')) {
-          events.forEach((evt) => {
-            window.removeEventListener(evt, handler, { capture: true });
-          });
-        }
       };
       events.forEach((evt) => {
         window.addEventListener(evt, handler, { capture: true, passive: true });
@@ -180,12 +208,15 @@
 
     unlock() {
       if (!this.isBrowser) return;
+      this._configureAudioSession();
       const ctx = this.ensureContext();
       this.unlocked = true;
 
       if (ctx) {
-        if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
-          ctx.resume().catch(() => {});
+        if (ctx.state !== 'running' && typeof ctx.resume === 'function') {
+          ctx.resume().then(() => {
+            this.channels.forEach((ch) => ch._onUnlocked());
+          }).catch(() => {});
         }
         // Play a 1-sample silent frame to wake mobile WebKit/Chromium audio session synchronously
         try {
@@ -215,16 +246,25 @@
     _decodeKey(key, arr) {
       if (this.decodedBuffers.has(key)) return Promise.resolve(this.decodedBuffers.get(key));
       if (this.decodePromises.has(key)) return this.decodePromises.get(key);
-      const ctx = this._getDecodeContext();
-      if (!ctx || !arr) return Promise.resolve(null);
+      const decodeCtx = this._getDecodeContext();
+      if (!arr) return Promise.resolve(null);
 
-      const p = decodeAudioCompat(ctx, arr).then((buf) => {
-        this.decodePromises.delete(key);
-        if (buf) {
-          this.decodedBuffers.set(key, buf);
-        }
-        return buf;
-      });
+      const p = (decodeCtx ? decodeAudioCompat(decodeCtx, arr) : Promise.resolve(null))
+        .then((buf) => {
+          if (buf) return buf;
+          const mainCtx = this.ensureContext();
+          if (mainCtx && mainCtx !== decodeCtx) {
+            return decodeAudioCompat(mainCtx, arr);
+          }
+          return null;
+        })
+        .then((buf) => {
+          this.decodePromises.delete(key);
+          if (buf) {
+            this.decodedBuffers.set(key, buf);
+          }
+          return buf;
+        });
       this.decodePromises.set(key, p);
       return p;
     }
@@ -257,7 +297,7 @@
 
       const opts = options || {};
       const poolSize = opts.poolSize || 3;
-      const timeoutMs = opts.timeoutMs || 5000;
+      const timeoutMs = opts.timeoutMs || 15000;
 
       const task = new Promise((resolve) => {
         let settled = false;
@@ -282,15 +322,19 @@
           })
           .then((arr) => {
             this.rawBuffers.set(key, arr);
+            let blobUrl = null;
             try {
               const ext = resolved.split('?')[0].toLowerCase().endsWith('.mp3') ? 'audio/mpeg' : 'audio/wav';
-              const blobUrl = URL.createObjectURL(new Blob([arr], { type: ext }));
+              blobUrl = URL.createObjectURL(new Blob([arr], { type: ext }));
               this.blobUrls.set(key, blobUrl);
-              this._warmFallbackPool(key, blobUrl, poolSize);
-            } catch (_e) {
-              this._warmFallbackPool(key, resolved, poolSize);
-            }
-            return this._decodeKey(key, arr).then(() => finish(true));
+            } catch (_e) {}
+            return this._decodeKey(key, arr).then((buf) => {
+              // Only open HTML5 <audio> fallback elements if Web Audio decoding failed (avoids iOS WebKit pipeline limits)
+              if (!buf) {
+                this._warmFallbackPool(key, blobUrl || resolved, poolSize);
+              }
+              finish(true);
+            });
           })
           .catch(() => {
             this._warmFallbackPool(key, resolved, poolSize);
@@ -366,13 +410,11 @@
       const ctx = this.ensureContext();
       const decoded = this.decodedBuffers.get(key);
 
-      if (ctx && decoded) {
-        if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
-          ctx.resume().catch(() => {});
-        }
+      const fireWebAudio = (buf) => {
+        if (!ctx || !buf || this.muted) return null;
         try {
           const src = ctx.createBufferSource();
-          src.buffer = decoded;
+          src.buffer = buf;
           const gain = ctx.createGain();
           const now = ctx.currentTime;
           gain.gain.setValueAtTime(vol, now);
@@ -416,13 +458,52 @@
           };
           this.activeSfxHandles.add(handle);
           return handle;
-        } catch (_e) {}
+        } catch (_e) {
+          return null;
+        }
+      };
+
+      if (ctx && decoded) {
+        if (ctx.state === 'running') {
+          const handle = fireWebAudio(decoded);
+          if (handle) return handle;
+        } else if (typeof ctx.resume === 'function') {
+          // On iOS Safari ('suspended' or 'interrupted'), resume before starting node so playback never stalls
+          let canceled = false;
+          let innerHandle = null;
+          ctx.resume().then(() => {
+            if (!canceled && !this.muted && ctx.state === 'running') {
+              innerHandle = fireWebAudio(decoded);
+            }
+          }).catch(() => {});
+          return {
+            stop: (ms) => {
+              canceled = true;
+              if (innerHandle) innerHandle.stop(ms);
+            }
+          };
+        }
       }
 
-      // If raw ArrayBuffer is already in RAM but still decoding, decode asynchronously & ensure warm pool
+      // If raw ArrayBuffer is already in RAM but still decoding, decode & trigger via Web Audio directly
       if (ctx && !decoded && this.rawBuffers.has(key)) {
-        this._decodeKey(key, this.rawBuffers.get(key));
-      } else if (!this.fetchPromises.has(key)) {
+        let canceled = false;
+        let innerHandle = null;
+        const decodeAndFire = this._decodeKey(key, this.rawBuffers.get(key));
+        const resumeP = ctx.state !== 'running' && typeof ctx.resume === 'function' ? ctx.resume().catch(() => {}) : Promise.resolve();
+        Promise.all([decodeAndFire, resumeP]).then(([buf]) => {
+          if (!canceled && !this.muted && buf && ctx.state === 'running') {
+            innerHandle = fireWebAudio(buf);
+          }
+        });
+        return {
+          stop: (ms) => {
+            canceled = true;
+            if (innerHandle) innerHandle.stop(ms);
+          }
+        };
+      }
+      if (!this.fetchPromises.has(key)) {
         this.preloadUrl(resolved);
       }
 
@@ -686,41 +767,51 @@
 
       const ctx = this.engine.ensureContext();
       const decoded = this.engine.decodedBuffers.get(key);
-      if (ctx && decoded && ctx.state === 'running') {
-        this._startWebAudio(decoded, vol, fadeMs);
-        return;
-      }
-
-      // If rawBuffer exists or needs fetching, decode it, or start Blob-backed HTML audio
       if (ctx && decoded) {
-        if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
-          ctx.resume().then(() => {
-            if (token === this.token && this.wanted && !this.waSource) {
-              this._stopCurrentImmediate();
-              this._startWebAudio(decoded, vol, fadeMs);
-            }
-          }).catch(() => {});
-        }
         if (ctx.state === 'running') {
           this._startWebAudio(decoded, vol, fadeMs);
           return;
         }
+        if (typeof ctx.resume === 'function') {
+          ctx.resume().then(() => {
+            if (token === this.token && this.wanted && !this.waSource && ctx.state === 'running') {
+              this._stopCurrentImmediate();
+              this._startWebAudio(decoded, this.targetVolume, fadeMs);
+            }
+          }).catch(() => {});
+          return;
+        }
+      }
+
+      if (ctx && !decoded) {
+        const readyPromise = this.engine.rawBuffers.has(key)
+          ? this.engine._decodeKey(key, this.engine.rawBuffers.get(key))
+          : this.engine.preloadUrl(resolved);
+        readyPromise.then(() => {
+          if (token !== this.token || !this.wanted || this.waSource) return;
+          const readyBuf = this.engine.decodedBuffers.get(key);
+          const curCtx = this.engine.ensureContext();
+          if (readyBuf && curCtx) {
+            if (curCtx.state === 'running') {
+              this._stopCurrentImmediate();
+              this._startWebAudio(readyBuf, this.targetVolume, fadeMs);
+            } else if (typeof curCtx.resume === 'function') {
+              curCtx.resume().then(() => {
+                if (token === this.token && this.wanted && !this.waSource && curCtx.state === 'running') {
+                  this._stopCurrentImmediate();
+                  this._startWebAudio(readyBuf, this.targetVolume, fadeMs);
+                }
+              }).catch(() => {});
+            }
+          } else if (!this.htmlAudio) {
+            this._startHtmlAudio(this.engine.blobUrls.get(key) || resolved, this.targetVolume, fadeMs);
+          }
+        });
+        return;
       }
 
       const blobOrResolved = this.engine.blobUrls.get(key) || resolved;
       this._startHtmlAudio(blobOrResolved, vol, fadeMs);
-
-      if (!decoded) {
-        this.engine.preloadUrl(resolved).then(() => {
-          if (token !== this.token || !this.wanted) return;
-          const readyBuf = this.engine.decodedBuffers.get(key);
-          const curCtx = this.engine.ensureContext();
-          if (readyBuf && curCtx && curCtx.state === 'running' && !this.waSource && !this.playing) {
-            this._stopCurrentImmediate();
-            this._startWebAudio(readyBuf, this.targetVolume, fadeMs);
-          }
-        });
-      }
     }
 
     fadeTo(targetVol, fadeMs, onDone) {
@@ -964,27 +1055,48 @@
       }
     };
 
-    const promises = items.map((item) => {
+    // Prioritize small/fast SFX & BGM first, then visuals/animations, then ambience & video cleanly under bounded concurrency
+    const priorityScore = (item) => {
       if (item.kind === 'audio') {
-        return audioEngine.preloadUrl(item.url, { timeoutMs: cfg.audioTimeoutMs || 5000 }).then((res) => {
+        return /ambience|bgm/i.test(item.rawSrc) ? 3 : 0;
+      }
+      if (item.kind === 'image' || item.kind === 'animation') return 1;
+      return 4;
+    };
+    const ordered = items.slice().sort((a, b) => priorityScore(a) - priorityScore(b));
+
+    let cursor = 0;
+    const concurrency = Math.max(1, Math.min(ordered.length, cfg.concurrency || 6));
+    const runItem = (item) => {
+      if (item.kind === 'audio') {
+        return audioEngine.preloadUrl(item.url, { timeoutMs: cfg.audioTimeoutMs || 15000 }).then((res) => {
           step(item, Object.assign({ kind: 'audio', rawSrc: item.rawSrc }, res));
           return res;
         });
       }
       if (item.kind === 'video') {
         const videoEls = typeof cfg.getVideoEls === 'function' ? cfg.getVideoEls(item) : cfg.videoEls;
-        return preloadVideoAsset(item.url, videoEls, cfg.videoTimeoutMs || 9000).then((res) => {
+        return preloadVideoAsset(item.url, videoEls, cfg.videoTimeoutMs || 15000).then((res) => {
           step(item, Object.assign(res, { rawSrc: item.rawSrc }));
           return res;
         });
       }
-      return preloadVisualAsset(item.url, item.kind, cfg.imageTimeoutMs || 4500).then((res) => {
+      return preloadVisualAsset(item.url, item.kind, cfg.imageTimeoutMs || 8000).then((res) => {
         step(item, Object.assign(res, { rawSrc: item.rawSrc }));
         return res;
       });
+    };
+
+    const workers = Array.from({ length: concurrency }, () => {
+      const next = () => {
+        if (cursor >= ordered.length) return Promise.resolve();
+        const item = ordered[cursor++];
+        return runItem(item).then(next);
+      };
+      return next();
     });
 
-    return Promise.all(promises).then(() => {
+    return Promise.all(workers).then(() => {
       const finalPayload = { done: total, total, pct: 100, results };
       if (typeof cfg.onComplete === 'function') {
         try { cfg.onComplete(finalPayload); } catch (_e) {}
