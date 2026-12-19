@@ -26,7 +26,7 @@
       this.bgmMenuVolume = 0.24;
       this.bgmGameVolume = 1.0;
       this.ambienceTargetVolume = 0.15;
-      this.lowAltTargetVolume = 0.30;
+      this.lowAltTargetVolume = 0.78;
 
       this.bgmVolume = this.bgmMenuVolume;
       this.duckFactor = 1;
@@ -50,8 +50,6 @@
       this.sfxTracks = {
         popup: 'assets/jet-set-go-assets/audio/question-answer-pop-up.mp3',
         correct: 'assets/jet-set-go-assets/audio/correct-answer.mp3',
-        wrong: 'assets/jet-set-go-assets/audio/low-altitude-hit.mp3',
-        timeout: 'assets/jet-set-go-assets/audio/low-altitude-hit.mp3',
         crash: 'assets/jet-set-go-assets/audio/mayday-mayday.mp3',
         destination: 'assets/jet-set-go-assets/audio/final-destination-reached.mp3',
         star: 'assets/jet-set-go-assets/audio/final-destination-reached.mp3'
@@ -264,8 +262,41 @@
       if (next) {
         this.lowAltChannel.play(resolveAudioUrl(this.lowAltitudeTrack), this.lowAltTargetVolume, 320);
       } else {
-        this.lowAltChannel.stop(280);
+        this.lowAltChannel.stop(90);
       }
+    }
+
+    // Distinct non-overlapping wrong/timeout cue so it never collides with low-altitude.mp3 beeps
+    playWrongCue() {
+      if (!this.isBrowser || this.muted || !this.engine) return;
+      const ctx = this.engine.ensureContext();
+      if (!ctx) return;
+      try {
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        const now = ctx.currentTime;
+        const dest = this.engine.masterGain || ctx.destination;
+
+        const osc = ctx.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(98, now + 0.28);
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(720, now);
+        filter.frequency.exponentialRampToValueAtTime(220, now + 0.28);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.24, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(dest);
+        osc.start(now);
+        osc.stop(now + 0.32);
+      } catch (_e) {}
     }
 
     playSfx(key) {
@@ -279,6 +310,10 @@
       const duckMs = this.sfxDuckDurations[key];
       if (duckMs) {
         this.duckBedsForSfx(duckMs);
+      }
+      if (key === 'wrong' || key === 'timeout') {
+        this.playWrongCue();
+        return;
       }
       const track = this.sfxTracks[key];
       if (!track) return;

@@ -569,6 +569,7 @@
       // HTML5 fallback state
       this.htmlAudio = null;
       this.fadeRaf = 0;
+      this._fadingNodes = new Set();
     }
 
     _cancelHtmlFade() {
@@ -604,6 +605,19 @@
 
     _stopCurrentImmediate() {
       this._cancelHtmlFade();
+      this._fadingNodes.forEach((node) => {
+        if (node.waSource) {
+          try { node.waSource.stop(0); } catch (_e) {}
+          try { node.waSource.disconnect(); } catch (_e) {}
+        }
+        if (node.waGain) {
+          try { node.waGain.disconnect(); } catch (_e) {}
+        }
+        if (node.htmlAudio) {
+          try { node.htmlAudio.pause(); node.htmlAudio.currentTime = 0; } catch (_e) {}
+        }
+      });
+      this._fadingNodes.clear();
       if (this.waSource) {
         try { this.waSource.stop(0); } catch (_e) {}
         try { this.waSource.disconnect(); } catch (_e) {}
@@ -626,6 +640,7 @@
     _startWebAudio(buf, vol, fadeMs) {
       const ctx = this.engine.ensureContext();
       if (!ctx || !buf) return false;
+      this._stopCurrentImmediate();
       try {
         const src = ctx.createBufferSource();
         src.buffer = buf;
@@ -653,6 +668,7 @@
 
     _startHtmlAudio(srcUrl, vol, fadeMs) {
       if (typeof Audio === 'undefined') return false;
+      this._stopCurrentImmediate();
       try {
         const audio = new Audio(srcUrl);
         audio.loop = true;
@@ -730,9 +746,11 @@
       this.targetVolume = vol;
       this.wanted = true;
 
-      if (this.activeKey === key && (this.waSource || (this.htmlAudio && !this.htmlAudio.paused))) {
-        this.fadeTo(vol, fadeMs);
-        return;
+      if (this.activeKey === key && (this.waSource || (this.htmlAudio && !this.htmlAudio.paused) || this.wanted)) {
+        if (this.waSource || (this.htmlAudio && !this.htmlAudio.paused)) {
+          this.fadeTo(vol, fadeMs);
+          return;
+        }
       }
 
       const token = ++this.token;
@@ -752,6 +770,12 @@
         const ctx = this.engine.ctx;
         const now = ctx.currentTime;
         const outSec = Math.max(0.05, Math.min(0.45, fadeMs / 1000));
+        const fadeEntry = { waSource: prevWaSource, waGain: prevWaGain };
+        this._fadingNodes.add(fadeEntry);
+        prevWaSource.onended = () => {
+          this._fadingNodes.delete(fadeEntry);
+          try { prevWaSource.disconnect(); prevWaGain.disconnect(); } catch (_e) {}
+        };
         try {
           prevWaGain.gain.cancelScheduledValues(now);
           prevWaGain.gain.setValueAtTime(prevWaGain.gain.value, now);
@@ -760,7 +784,10 @@
         } catch (_e) {}
       }
       if (prevHtml) {
+        const fadeHtmlEntry = { htmlAudio: prevHtml };
+        this._fadingNodes.add(fadeHtmlEntry);
         this._fadeHtml(prevHtml, 0, Math.min(350, fadeMs), () => {
+          this._fadingNodes.delete(fadeHtmlEntry);
           try { prevHtml.pause(); prevHtml.currentTime = 0; } catch (_e) {}
         });
       }
@@ -854,6 +881,12 @@
       if (waSource && waGain && this.engine.ctx) {
         const now = this.engine.ctx.currentTime;
         const dur = Math.max(0.03, fadeMs / 1000);
+        const fadeEntry = { waSource, waGain };
+        this._fadingNodes.add(fadeEntry);
+        waSource.onended = () => {
+          this._fadingNodes.delete(fadeEntry);
+          try { waSource.disconnect(); waGain.disconnect(); } catch (_e) {}
+        };
         try {
           waGain.gain.cancelScheduledValues(now);
           waGain.gain.setValueAtTime(waGain.gain.value, now);
@@ -862,8 +895,10 @@
         } catch (_e) {}
       }
       if (htmlAudio) {
+        const fadeHtmlEntry = { htmlAudio };
+        this._fadingNodes.add(fadeHtmlEntry);
         this._fadeHtml(htmlAudio, 0, fadeMs, () => {
-          if (token !== this.token) return;
+          this._fadingNodes.delete(fadeHtmlEntry);
           try { htmlAudio.pause(); htmlAudio.currentTime = 0; } catch (_e) {}
         });
       }

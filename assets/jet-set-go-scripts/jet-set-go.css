@@ -308,12 +308,13 @@ html, body {
 .preloader-track { width: 100%; height: 10px; border-radius: 999px; background: #0f172a; overflow: hidden; }
 .preloader-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #fbbf24); transition: width 0.15s ease; }
 
-/* Clouds & Wind Streaks Parallax (2-3 randomized clouds from 8 assets) */
-.clouds-layer { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
-.cloud { position: absolute; width: 34%; height: auto; opacity: 0.9; will-change: left, top; }
+/* Clouds & Wind Streaks Parallax (2-3 randomized clouds from 8 assets, far + foreground depth) */
+.clouds-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.cloud { position: absolute; width: 36%; height: auto; opacity: 0.86; z-index: 1; will-change: left, top; }
+.cloud.is-near { z-index: 6; opacity: 0.92; filter: drop-shadow(0 8px 16px rgba(4, 24, 58, 0.22)); }
 .c1 { top: 18%; left: 12%; }
-.c2 { top: 32%; left: 68%; width: 30%; }
-.c3 { top: 43%; left: 112%; width: 36%; }
+.c2 { top: 32%; left: 68%; width: 34%; }
+.c3 { top: 43%; left: 112%; width: 58%; }
 
 .speed-lines-layer {
   position: absolute;
@@ -434,7 +435,7 @@ html, body {
   transform: translateX(-50%);
   width: 97%;
   height: 20.0%;
-  z-index: 6;
+  z-index: 8;
 }
 .journey-bg { width: 100%; height: 100%; object-fit: fill; display: block; }
 .journey-from, .journey-to {
@@ -472,11 +473,11 @@ html, body {
 }
 .journey-plane {
   position: absolute;
-  top: 44%;
-  left: 7%;
+  top: 45%;
+  left: 9%;
   transform: translate(-50%, -50%);
-  width: 13.5%;
-  min-width: 30px;
+  width: 17.5%;
+  min-width: 38px;
   height: auto;
   transition: left 0.4s ease;
 }
@@ -487,7 +488,7 @@ html, body {
   left: 46%;
   top: 40%;
   transform: translate(-50%, -50%);
-  width: 82%;
+  width: 92%;
   z-index: 5;
 }
 .plane-stage.is-phys-driven {

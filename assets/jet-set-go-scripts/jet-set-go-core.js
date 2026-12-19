@@ -158,7 +158,6 @@
       'assets/jet-set-go-assets/audio/question-answer-pop-up.mp3',
       'assets/jet-set-go-assets/audio/correct-answer.mp3',
       'assets/jet-set-go-assets/audio/low-altitude.mp3',
-      'assets/jet-set-go-assets/audio/low-altitude-hit.mp3',
       'assets/jet-set-go-assets/audio/mayday-mayday.mp3',
       'assets/jet-set-go-assets/audio/final-destination-reached.mp3'
     ],
