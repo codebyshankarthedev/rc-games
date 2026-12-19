@@ -318,8 +318,8 @@
     const configPromise = typeof Core.loadConfig === 'function'
       ? Core.loadConfig('jet-set-go-config.json?v=1').catch(() => null)
       : Promise.resolve(null);
-    if (window.RCMedia && typeof window.RCMedia.preloadAll === 'function') {
-      const mediaPromise = window.RCMedia.preloadAll({
+    if (window.JetSetGoPreloader && typeof window.JetSetGoPreloader.preloadAll === 'function') {
+      const mediaPromise = window.JetSetGoPreloader.preloadAll({
         manifest: Core.ASSET_MANIFEST,
         audioMgr: AudioMgr,
         videoEls: [els.takeoffVideo],
@@ -358,7 +358,7 @@
         }
       };
       img.onerror = () => { clearTimeout(t); fin(); };
-      img.src = '../../' + rel;
+      img.src = rel.startsWith('assets/') ? '../' + rel.slice('assets/'.length) : rel;
     });
   }
 
@@ -1877,9 +1877,11 @@
     cancelTakeoff();
     if (activeScreen === 'game' || activeScreen === 'star' || activeScreen === 'takeoff') showScreen('home');
     else if (activeScreen === 'home' || activeScreen === 'demo') showScreen('title');
-    else {
+    else if (window.location && window.location.pathname && window.location.pathname.includes('/assets/jet-set-go-scripts/')) {
       const fromParam = new URLSearchParams(window.location.search).get('from') || 'rc-games';
       window.location.href = '../../index.html?view=' + encodeURIComponent(fromParam);
+    } else {
+      showScreen('title');
     }
   });
 

@@ -11,8 +11,11 @@
   'use strict';
 
   function resolveAudioUrl(url) {
-    if (typeof window !== 'undefined' && url && !url.startsWith('../') && !url.startsWith('http') && !url.startsWith('/') && !url.startsWith('blob:')) {
-      return '../../' + url;
+    if (typeof window !== 'undefined' && window.JetSetGoPreloader && typeof window.JetSetGoPreloader.resolveAssetUrl === 'function') {
+      return window.JetSetGoPreloader.resolveAssetUrl(url);
+    }
+    if (typeof window !== 'undefined' && url && url.startsWith('assets/')) {
+      return '../' + url.slice('assets/'.length);
     }
     return url;
   }
@@ -75,9 +78,9 @@
       };
 
       this.sfxPool = {};
-      const RCMedia = typeof window !== 'undefined' ? window.RCMedia : null;
-      this.engine = (this.isBrowser && RCMedia && RCMedia.ZeroLagAudioEngine)
-        ? new RCMedia.ZeroLagAudioEngine({ muted: this.muted })
+      const Preloader = typeof window !== 'undefined' ? window.JetSetGoPreloader : null;
+      this.engine = (this.isBrowser && Preloader && Preloader.ZeroLagAudioEngine)
+        ? new Preloader.ZeroLagAudioEngine({ muted: this.muted })
         : null;
 
       if (this.engine) {

@@ -57,6 +57,7 @@ const criticalFiles = [
   'assets/moisture-monster-scripts/moisture-monster-audio.js',
   // Jet Set Go
   'assets/jet-set-go-scripts/jet-set-go.html',
+  'assets/jet-set-go-scripts/jet-set-go-preloader.js',
   'assets/jet-set-go-scripts/jet-set-go.js',
   'assets/jet-set-go-scripts/jet-set-go-config.js',
   'assets/jet-set-go-scripts/jet-set-go-core.js',
@@ -108,6 +109,7 @@ const jsFilesToCheck = [
   'assets/moisture-monster-scripts/moisture-monster-audio.js',
   'assets/moisture-monster-scripts/moisture-monster.js',
   // Jet Set Go
+  'assets/jet-set-go-scripts/jet-set-go-preloader.js',
   'assets/jet-set-go-scripts/jet-set-go-config.js',
   'assets/jet-set-go-scripts/jet-set-go-core.js',
   'assets/jet-set-go-scripts/jet-set-go-audio.js',

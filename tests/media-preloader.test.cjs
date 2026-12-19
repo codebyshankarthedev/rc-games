@@ -38,7 +38,7 @@ test('RCMedia helper exports and kind inference work accurately', () => {
   assert.equal(RCMedia.resolveAssetUrl('../shared/rc-media-preloader.js'), '../shared/rc-media-preloader.js');
 });
 
-test('Every game integrates rc-media-preloader.js, preloads all media types, and validates manifest assets on disk', () => {
+test('Every game integrates its preloader, preloads all media types, and validates manifest assets on disk', () => {
   for (const game of GAMES) {
     const htmlPath = path.join(ROOT, `assets/${game}-scripts/${game}.html`);
     const jsPath = path.join(ROOT, `assets/${game}-scripts/${game}.js`);
@@ -48,11 +48,19 @@ test('Every game integrates rc-media-preloader.js, preloads all media types, and
     const html = fs.readFileSync(htmlPath, 'utf8');
     const js = fs.readFileSync(jsPath, 'utf8');
 
-    const sharedIdx = html.indexOf('../shared/rc-media-preloader.js');
     const coreScriptIdx = html.indexOf(`${game}-core.js`);
-    assert.ok(sharedIdx !== -1, `${game}.html must load ../shared/rc-media-preloader.js`);
-    assert.ok(sharedIdx < coreScriptIdx, `${game}.html must load rc-media-preloader.js before ${game}-core.js`);
-    assert.ok(js.includes('RCMedia.preloadAll'), `${game}.js must use RCMedia.preloadAll in its Page 1 preloader`);
+    if (game === 'jet-set-go') {
+      const dedicatedIdx = html.indexOf('jet-set-go-preloader.js');
+      assert.ok(dedicatedIdx !== -1, 'jet-set-go.html must load dedicated jet-set-go-preloader.js');
+      assert.ok(dedicatedIdx < coreScriptIdx, 'jet-set-go.html must load jet-set-go-preloader.js before jet-set-go-core.js');
+      assert.equal(html.includes('../shared/rc-media-preloader.js'), false, 'jet-set-go.html must not depend on shared rc-media-preloader.js');
+      assert.ok(js.includes('JetSetGoPreloader.preloadAll'), 'jet-set-go.js must use JetSetGoPreloader.preloadAll in its Page 1 preloader');
+    } else {
+      const sharedIdx = html.indexOf('../shared/rc-media-preloader.js');
+      assert.ok(sharedIdx !== -1, `${game}.html must load ../shared/rc-media-preloader.js`);
+      assert.ok(sharedIdx < coreScriptIdx, `${game}.html must load rc-media-preloader.js before ${game}-core.js`);
+      assert.ok(js.includes('RCMedia.preloadAll'), `${game}.js must use RCMedia.preloadAll in its Page 1 preloader`);
+    }
 
     const core = require(corePath);
     const manifest = core.ASSET_MANIFEST || core.ASSETS;

@@ -7,7 +7,7 @@
 
 ## 2. Screen Flow & Gameplay Loop
 1. **Portrait Orientation Lock**: On landscape launches/mobile/tablet viewports, an animated **Rotate to Portrait** overlay (`#rotate-overlay`) prompts the player to rotate vertically.
-2. **Title Screen**: Zero-lag preloader (`RCMedia.preloadAll`) downloads and decodes all audio (`mp3` into Web Audio `AudioBuffer`s), video (`jsg-play-video.webm` Blob), images (`webp`/`png`), and animations (`jsg-page-2-2-demo.gif`) to `100%` before revealing the `Next >` button (routes to Demo on first visit or Home Flight Plan afterward).
+2. **Title Screen**: Zero-lag dedicated preloader (`JetSetGoPreloader.preloadAll` in `jet-set-go-preloader.js`) downloads and decodes all audio (`mp3` into Web Audio `AudioBuffer`s), video (`jsg-play-video.webm` Blob), images (`webp`/`png`), and animations (`jsg-page-2-2-demo.gif`) to `100%` before revealing the `Next >` button (routes to Demo on first visit or Home Flight Plan afterward).
 3. **7-Step Demo**: Interactive walkthrough covering Route Progression, Choosing Answers Before Crash, Climb on Correct, Descend on Mistake, Altitude Recovery, Crash on 2 Consecutive Mistakes, and Daily Star Reward.
 4. **Flight Plan (Home)**: Displays randomized departure & destination IATA codes and total route distance (`km`), with `Play >` (plays takeoff video with smooth audio/visual crossfade into gameplay) and `Demo` replay.
 5. **Per-Question Gameplay Flow (`10` Questions)**:

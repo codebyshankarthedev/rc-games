@@ -173,3 +173,31 @@ test('Feed points calculation (5*2 to 0*0), session log accumulation, and multi-
   assert.equal(unit1PlayerA.feedPoints, 18);
   assert.equal(unit1PlayerA.feedLog.length, 2);
 });
+
+test('Jet Set Go standalone preloader isolation (zero ../shared/ runtime dependency)', () => {
+  const Preloader = require('../assets/jet-set-go-scripts/jet-set-go-preloader.js');
+  assert.equal(typeof Preloader.ZeroLagAudioEngine, 'function');
+  assert.equal(typeof Preloader.ZeroLagLoopChannel, 'function');
+  assert.equal(typeof Preloader.preloadAll, 'function');
+  assert.equal(typeof Preloader.preloadVisualAsset, 'function');
+  assert.equal(typeof Preloader.preloadVideoAsset, 'function');
+  assert.equal(
+    Preloader.resolveAssetUrl('assets/jet-set-go-assets/audio/game-bgm1.mp3'),
+    '../jet-set-go-assets/audio/game-bgm1.mp3'
+  );
+
+  const scriptFiles = [
+    'jet-set-go.html',
+    'jet-set-go.css',
+    'jet-set-go-preloader.js',
+    'jet-set-go-config.js',
+    'jet-set-go-core.js',
+    'jet-set-go-audio.js',
+    'jet-set-go.js'
+  ];
+  for (const name of scriptFiles) {
+    const src = fs.readFileSync(path.join(ROOT, 'assets/jet-set-go-scripts', name), 'utf8');
+    assert.equal(src.includes('../shared/'), false, `${name} must not reference ../shared/`);
+    assert.equal(src.includes('RCMedia'), false, `${name} must not depend on window.RCMedia`);
+  }
+});
