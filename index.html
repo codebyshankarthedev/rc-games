@@ -69,6 +69,7 @@
       letter-spacing: 0.6px;
       background: linear-gradient(90deg, #00d2d3, #9d4edd, #ffd32a);
       -webkit-background-clip: text;
+      background-clip: text;
       -webkit-text-fill-color: transparent;
       text-transform: uppercase;
     }
@@ -348,6 +349,10 @@
       display: block;
     }
 
+    #rc-game-gallery {
+      display: none !important;
+    }
+
     @media (max-width: 540px) {
       .search-input {
         width: 100%;
@@ -555,7 +560,7 @@
   </main>
 
   <!-- Hidden RC Game Gallery for compatibility and testing (no duplicates displayed) -->
-  <div id="rc-game-gallery" style="display: none !important;" aria-hidden="true">
+  <div id="rc-game-gallery" aria-hidden="true">
     <a class="game-poster poster-jet-set-go playable-poster"
       href="assets/jet-set-go-scripts/jet-set-go.html?v=61&amp;from=rc-games" aria-label="Play Jet Set Go">
       <div class="poster-card-wrap">
