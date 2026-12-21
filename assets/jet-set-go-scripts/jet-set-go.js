@@ -225,7 +225,9 @@
     targetScale: 0.94,
     mode: 'cruise',
     turbAmp: 0.25,
-    time: 0
+    time: 0,
+    crashAngle: 0,
+    crashSpeed: 0
   };
 
   function resetFlightPhysics() {
@@ -243,6 +245,8 @@
     flightPhys.scale = 0.94;
     flightPhys.targetScale = 0.94;
     flightPhys.mode = 'cruise';
+    flightPhys.crashAngle = 0;
+    flightPhys.crashSpeed = 0;
     flightPhys.turbAmp = 0.25;
     flightPhys.time = 0;
   }
@@ -389,6 +393,8 @@
       cancelAnimationFrame(crashRafId);
       crashRafId = 0;
     }
+    flightPhys.crashAngle = 0;
+    flightPhys.crashSpeed = 0;
     if (els.gameFrame) els.gameFrame.classList.remove('is-impact-shake', 'is-crashing');
     if (els.crashBgCanvas) {
       const bgCtx = els.crashBgCanvas.getContext('2d');
@@ -411,14 +417,16 @@
   function drawCrashTerrain(ctx, w, h, revealT, crater) {
     ctx.clearRect(0, 0, w, h);
     if (revealT <= 0) return;
-    const ease = 1 - Math.pow(1 - Math.min(1, revealT), 3);
-    const shiftY = (1 - ease) * h * 0.34;
+    const tClamped = Math.min(1, revealT);
+    const skyEase = 1 - Math.pow(1 - tClamped, 2);
+    const groundEase = Math.pow(tClamped, 1.45);
+    const shiftY = (1 - groundEase) * h * 0.42;
 
     // Atmospheric twilight-smoke sky gradient matching the crash landscape mood
     const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.85);
-    skyGrad.addColorStop(0, `rgba(6, 22, 54, ${(0.52 * ease).toFixed(3)})`);
-    skyGrad.addColorStop(0.58, `rgba(14, 46, 88, ${(0.64 * ease).toFixed(3)})`);
-    skyGrad.addColorStop(1, `rgba(38, 78, 92, ${(0.82 * ease).toFixed(3)})`);
+    skyGrad.addColorStop(0, `rgba(6, 22, 54, ${(0.52 * skyEase).toFixed(3)})`);
+    skyGrad.addColorStop(0.58, `rgba(14, 46, 88, ${(0.64 * skyEase).toFixed(3)})`);
+    skyGrad.addColorStop(1, `rgba(38, 78, 92, ${(0.82 * skyEase).toFixed(3)})`);
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, w, h);
 
@@ -537,7 +545,7 @@
       ? (els.jetSprite.naturalHeight / els.jetSprite.naturalWidth)
       : 0.34;
     const spriteH = spriteW * spriteAspect;
-    const groundY = 0.848 * h;
+    const groundY = 0.875 * h;
 
     const getWorldPoints = (xPct, yPct, angleDeg, scaleVal) => {
       const cx = (xPct / 100) * w;
@@ -558,16 +566,20 @@
     };
 
     const startX = flightPhys.xPct || 46;
-    const startY = Math.min(46, flightPhys.yPct || 40);
-    const startAngle = Math.max(12, flightPhys.pitch);
+    const startY = Math.min(48, flightPhys.yPct || 40);
+    const startAngle = Math.max(20, flightPhys.pitch);
+    const targetDiveSec = 2.0;
+    const initialVy = Math.max(4.4, (flightPhys.vy || 0) + 3.8);
+    const estCenterDrop = Math.max(16, 70.0 - startY);
+    const diveGravity = Math.max(6.8, (2 * (estCenterDrop - initialVy * targetDiveSec)) / (targetDiveSec * targetDiveSec));
     const phys = {
       xPct: startX,
       yPct: startY,
-      vx: 4.2,
-      vy: 0.8,
-      gravity: 7.2,
+      vx: 3.6,
+      vy: initialVy,
+      gravity: diveGravity,
       angle: startAngle,
-      targetAngle: 56,
+      targetAngle: 64,
       scale: flightPhys.scale || 0.94,
       opacity: 1,
       elapsed: 0,
@@ -582,6 +594,8 @@
       flashAlpha: 0,
       craterHeat: 0
     };
+    flightPhys.crashAngle = startAngle;
+    flightPhys.crashSpeed = 4.4;
     const crater = { active: false, x: 0, y: groundY, r: 78, alpha: 0 };
     const shockwaves = [];
     const dirt = [];
@@ -755,21 +769,23 @@
       prevTs = ts;
       phys.elapsed += dt;
 
-      // Render rising green terrain behind plane (~1.85s smooth reveal before impact)
-      const revealT = Math.min(1, phys.elapsed / 1.85);
+      // Render rising green terrain behind plane (~2.0s smooth accelerating reveal before impact)
+      const revealT = Math.min(1, phys.elapsed / 2.0);
       if (bgCtx) {
         drawCrashTerrain(bgCtx, w, h, revealT, crater);
       }
 
       if (!phys.impacted) {
         phys.vy += phys.gravity * dt;
-        phys.vx *= (1 - 0.35 * dt);
+        phys.vx *= (1 - 0.55 * dt);
         phys.xPct += phys.vx * dt;
         phys.yPct += phys.vy * dt;
-        phys.angle += (phys.targetAngle - phys.angle) * Math.min(1, dt * 1.45);
-        phys.scale = Math.max(0.84, phys.scale - 0.055 * dt);
+        phys.angle += (phys.targetAngle - phys.angle) * Math.min(1, dt * 2.45);
+        phys.scale = Math.max(0.84, phys.scale - 0.05 * dt);
+        flightPhys.crashAngle = phys.angle;
+        flightPhys.crashSpeed = Math.min(9.6, 4.4 + phys.elapsed * 2.6);
 
-        const wobble = Math.sin(phys.elapsed * 18) * 1.9;
+        const wobble = Math.sin(phys.elapsed * 20) * 1.6;
         els.planeStage.style.left = `${phys.xPct.toFixed(2)}%`;
         els.planeStage.style.top = `${phys.yPct.toFixed(2)}%`;
         els.planeStage.style.transform = `translate(-50%, -50%) rotate(${(phys.angle + wobble).toFixed(1)}deg) scale(${phys.scale.toFixed(3)})`;
@@ -777,7 +793,7 @@
         const pts = getWorldPoints(phys.xPct, phys.yPct, phys.angle + wobble, phys.scale);
         if (speedLinesLayer) {
           speedLinesLayer.style.transform = `rotate(${(phys.angle * 0.96).toFixed(2)}deg)`;
-          speedLinesLayer.style.opacity = '0.94';
+          speedLinesLayer.style.opacity = '0.96';
         }
 
         phys.trailAcc += dt;
@@ -1678,10 +1694,15 @@
     const correctCount = session ? session.correctCount : 0;
     if (turboBoost > 0) turboBoost = Math.max(0, turboBoost - dt * 0.72);
     const isWrecked = els.planeStage && els.planeStage.classList.contains('crash-wrecked');
-    const isPhysicsActive = !isWrecked && !(els.planeStage && els.planeStage.classList.contains('crash-physics'));
-    const pitchDeg = isPhysicsActive ? flightPhys.pitch : 0;
+    const isCrashing = !isWrecked && !!(els.planeStage && els.planeStage.classList.contains('crash-physics'));
+    const isPhysicsActive = !isWrecked && !isCrashing;
+    const pitchDeg = isPhysicsActive ? flightPhys.pitch : (isCrashing ? (flightPhys.crashAngle || 52) : 0);
     const pitchRad = (pitchDeg * Math.PI) / 180;
-    const physSpeed = isWrecked ? 0.28 : (isPhysicsActive ? flightPhys.airspeed + turboBoost * 0.55 : (1.5 + correctCount * 1.25));
+    const physSpeed = isWrecked
+      ? 0.28
+      : (isCrashing
+          ? (flightPhys.crashSpeed || 5.2)
+          : (isPhysicsActive ? flightPhys.airspeed + turboBoost * 0.55 : (1.5 + correctCount * 1.25)));
     visualSpeedMult += (physSpeed - visualSpeedMult) * Math.min(1, dt * 6.5);
 
     const sinPitch = Math.sin(pitchRad);
