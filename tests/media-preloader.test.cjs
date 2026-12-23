@@ -10,7 +10,6 @@ const GAMES = [
   'bomberman',
   'candy-drop',
   'conveyor-sorter',
-  'dissolution',
   'jet-set-go',
   'moisture-monster',
   'orbital-slingshot',

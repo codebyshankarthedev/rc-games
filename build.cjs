@@ -55,11 +55,6 @@ const criticalFiles = [
   'assets/moisture-monster-scripts/moisture-monster.js',
   'assets/moisture-monster-scripts/moisture-monster-core.js',
   'assets/moisture-monster-scripts/moisture-monster-audio.js',
-  // Dissolution
-  'assets/dissolution-scripts/dissolution.html',
-  'assets/dissolution-scripts/dissolution.js',
-  'assets/dissolution-scripts/dissolution-core.js',
-  'assets/dissolution-scripts/dissolution-audio.js',
   // Jet Set Go
   'assets/jet-set-go-scripts/jet-set-go.html',
   'assets/jet-set-go-scripts/jet-set-go-preloader.js',
@@ -113,10 +108,6 @@ const jsFilesToCheck = [
   'assets/moisture-monster-scripts/moisture-monster-core.js',
   'assets/moisture-monster-scripts/moisture-monster-audio.js',
   'assets/moisture-monster-scripts/moisture-monster.js',
-  // Dissolution
-  'assets/dissolution-scripts/dissolution-core.js',
-  'assets/dissolution-scripts/dissolution-audio.js',
-  'assets/dissolution-scripts/dissolution.js',
   // Jet Set Go
   'assets/jet-set-go-scripts/jet-set-go-preloader.js',
   'assets/jet-set-go-scripts/jet-set-go-config.js',
@@ -131,7 +122,7 @@ for (const f of jsFilesToCheck) {
 console.log('JavaScript syntax valid for all game scripts.');
 
 execSync(
-  'node --test tests/media-preloader.test.cjs tests/orbital-slingshot.test.cjs tests/tetris.test.cjs tests/conveyor-sorter.test.cjs tests/sst-solitaire.test.cjs tests/pinball.test.cjs tests/sst-hangman.test.cjs tests/candy-drop.test.cjs tests/bomberman.test.cjs tests/moisture-monster.test.cjs tests/jet-set-go.test.cjs tests/dissolution.test.cjs',
+  'node --test tests/media-preloader.test.cjs tests/orbital-slingshot.test.cjs tests/tetris.test.cjs tests/conveyor-sorter.test.cjs tests/sst-solitaire.test.cjs tests/pinball.test.cjs tests/sst-hangman.test.cjs tests/candy-drop.test.cjs tests/bomberman.test.cjs tests/moisture-monster.test.cjs tests/jet-set-go.test.cjs',
   { stdio: 'inherit' }
 );
 console.log('All unit tests passed successfully.');
