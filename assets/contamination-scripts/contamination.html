@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0a2748">
+  <title>Contamination: The Final War | RC Games</title>
+  <link rel="stylesheet" href="contamination.css?v=7">
+</head>
+<body>
+  <!-- Landscape-Only Orientation Blocker (Shown in Portrait Mode) -->
+  <div class="rotate-overlay" id="rotate-overlay" role="alert" aria-live="assertive">
+    <div class="rotate-card">
+      <div class="rotate-phone-anim" aria-hidden="true">
+        <svg viewBox="0 0 96 64" width="84" height="56" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="4" width="88" height="56" rx="12" fill="#0d3a7a" stroke="#7dd3fc" stroke-width="4"/>
+          <rect x="14" y="10" width="62" height="44" rx="4" fill="#061b40"/>
+          <rect x="22" y="18" width="46" height="28" rx="4" fill="#22c55e" fill-opacity="0.82"/>
+          <circle cx="83" cy="32" r="3.5" fill="#bae6fd"/>
+        </svg>
+      </div>
+      <h2 class="rotate-title">Rotate to Landscape</h2>
+      <p class="rotate-desc">Contamination: The Final War is designed for landscape battle view. Please rotate your device horizontally to play.</p>
+    </div>
+  </div>
+
+  <!-- Global Top Corner Controls -->
+  <div class="global-corners" id="global-corners">
+    <button type="button" class="corner-btn" id="btn-close" title="Exit to Gallery" aria-label="Exit">✕</button>
+    <button type="button" class="corner-btn" id="btn-mute" title="Toggle Audio" aria-label="Toggle Audio">🔊</button>
+  </div>
+
+  <main class="stage" id="app-stage">
+    <!-- PAGE 1: TITLE SCREEN -->
+    <section class="screen active" id="screen-title" aria-label="Title Screen">
+      <div class="scene-frame">
+        <img src="../contamination-assets/cfw-page-1-title/cfw-page-1-title-bg.webp" alt="Contamination: The Final War" class="bg-full">
+        <div class="preloader-card" id="preloader-card">
+          <div class="preloader-row"><span>Preloading Lab Defense Assets</span><span id="preloader-pct">0%</span></div>
+          <div class="preloader-track"><div class="preloader-fill" id="preloader-fill"></div></div>
+        </div>
+        <button type="button" class="img-btn title-next-btn hidden" id="btn-title-next" title="Next" aria-label="Next">
+          <img src="../contamination-assets/cfw-next-button.webp" alt="Next">
+        </button>
+      </div>
+    </section>
+
+    <!-- PAGE 2: 5-STEP INTERACTIVE DEMO -->
+    <section class="screen" id="screen-demo" aria-label="How to Play Demo">
+      <div class="scene-frame">
+        <img src="../contamination-assets/cfw-page-2-demo/cfw-demo-2-1.webp" alt="Demo Step" class="bg-full demo-bg-img" id="demo-img">
+        <div class="demo-dots" id="demo-dots" aria-hidden="true"></div>
+        <button type="button" class="demo-skip-btn" id="btn-demo-skip">Skip ▶</button>
+        <button type="button" class="img-btn demo-next-btn" id="btn-demo-next" title="Next Demo Step" aria-label="Next">
+          <img src="../contamination-assets/cfw-next-button.webp" alt="Next">
+        </button>
+      </div>
+    </section>
+
+    <!-- PAGE 3: HOME / MISSION BRIEF -->
+    <section class="screen" id="screen-home" aria-label="Mission Brief">
+      <div class="scene-frame">
+        <img src="../contamination-assets/cfw-page-3-home-page/cfw-page-3-home-page-bg.webp" alt="Mission Brief" class="bg-full">
+        <div class="home-cta-row">
+          <button type="button" class="img-btn home-cta-btn" id="btn-home-demo" title="Replay Demo" aria-label="Demo">
+            <img src="../contamination-assets/cfw-page-3-home-page/cfw-demo-button.webp" alt="Demo">
+          </button>
+          <button type="button" class="img-btn home-cta-btn" id="btn-home-play" title="Play Mission" aria-label="Play">
+            <img src="../contamination-assets/cfw-page-3-home-page/cfw-play-button.webp" alt="Play">
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 4.1: BRIEFING VIDEO SCREEN (Page 10) -->
+    <section class="screen" id="screen-video" aria-label="Mission Briefing Video">
+      <div class="scene-frame">
+        <img src="../contamination-assets/cfw-page-4-gameplay/cfw-page-4-1-gameplay-bg.webp" alt="Briefing Backdrop" class="bg-full">
+        <div class="video-panel-wrap">
+          <img src="../contamination-assets/cfw-page-4-gameplay/cfw-page-4-1-video-panel.webp" alt="" class="video-frame-img">
+          <canvas class="briefing-canvas" id="briefing-canvas" width="960" height="540"></canvas>
+          <button type="button" class="briefing-center-play" id="btn-briefing-toggle" aria-label="Play or Pause Briefing">▶</button>
+          <div class="briefing-controls">
+            <button type="button" class="briefing-mini-play" id="btn-briefing-mini" aria-label="Play/Pause">❚❚</button>
+            <div class="briefing-track" id="briefing-track" title="Briefing progress (watch in full to unlock NEXT)"><div class="briefing-fill" id="briefing-fill"></div></div>
+            <span class="briefing-time" id="briefing-time">00:00 / 00:12</span>
+            <span class="briefing-vol" id="briefing-vol">🔊</span>
+          </div>
+        </div>
+        <button type="button" class="img-btn video-next-btn is-disabled" id="btn-video-next" title="Watch full briefing to unlock" aria-label="Next" disabled>
+          <img src="../contamination-assets/cfw-next-button.webp" alt="Next">
+        </button>
+      </div>
+    </section>
+
+    <!-- PAGE 4.2: ACTIVE 5-LANE TACTICAL DEFENSE GAMEPLAY (Page 11) -->
+    <section class="screen" id="screen-game" aria-label="Lab Defense Gameplay">
+      <div class="scene-frame" id="game-frame">
+        <img src="../contamination-assets/cfw-page-4-gameplay/cfw-page-4-2-gameplay-bg.webp" alt="Lab Defense Field" class="bg-full">
+
+        <!-- Yellow/Black Biohazard Line -->
+        <img src="../contamination-assets/cfw-page-4-gameplay/cfw-hazard-line.webp" alt="" class="hazard-line-img" id="hazard-line-img">
+
+        <!-- Dynamic Enemies, Bullets, and Particle Effects Layers -->
+        <div class="enemies-layer" id="enemies-layer"></div>
+        <div class="bullets-layer" id="bullets-layer"></div>
+        <canvas class="fx-canvas" id="fx-canvas"></canvas>
+
+        <!-- 5 Lane Cannons & 5-Bullet Magazines -->
+        <div class="cannons-deck" id="cannons-deck"></div>
+
+        <!-- Clickable Lane Overlay Strips for Fast Tap-to-Fire / Tap-to-Reload -->
+        <div class="lane-hitboxes" id="lane-hitboxes" aria-hidden="true"></div>
+
+        <!-- 2-Second Proximity Red Emergency Splash Lights -->
+        <div class="danger-vignette hidden" id="danger-vignette" aria-hidden="true">
+          <div class="danger-splash danger-splash-tl"></div>
+          <div class="danger-splash danger-splash-tr"></div>
+          <div class="danger-splash danger-splash-bl"></div>
+          <div class="danger-splash danger-splash-br"></div>
+        </div>
+
+        <!-- PAGE 15: BOUNDARY BREACHED WARNING -->
+        <div class="breach-banner hidden" id="breach-banner" role="alert" aria-live="assertive">
+          <div class="breach-title">Safety boundary breached!</div>
+          <div class="breach-sub">A contaminant has reached the lab!</div>
+        </div>
+
+        <!-- PAGE 5: QUESTION & FEEDBACK POP-UP OVERLAY (Pages 12-14, bottom 40%, no dimming) -->
+        <div class="question-overlay hidden" id="question-overlay" role="dialog" aria-modal="true" aria-label="Reload Question">
+          <div class="question-popup-wrap">
+            <img src="../contamination-assets/cfw-page-5-pop-ups/cfw-page-5-2-correct-answer-panel.webp" alt="Answer Banner" class="feedback-banner-img hidden" id="feedback-banner-img">
+            <div class="question-panel-box">
+              <img src="../contamination-assets/cfw-page-5-pop-ups/cfw-page-5-1-question-panel.webp" alt="" class="question-panel-bg">
+              <div class="question-inner">
+                <p class="question-text" id="question-text">Which practice helps prevent contamination?</p>
+                <div class="options-row">
+                  <button type="button" class="opt-btn" id="btn-q-opt-0" data-opt="0">
+                    <img src="../contamination-assets/cfw-page-5-pop-ups/cfw-page-5-1-option-panel.webp" alt="" class="opt-panel-bg" id="img-q-opt-0">
+                    <span class="opt-status-icon hidden" id="icon-q-opt-0" aria-hidden="true"></span>
+                    <span class="opt-label" id="txt-q-opt-0">Option A</span>
+                  </button>
+                  <button type="button" class="opt-btn" id="btn-q-opt-1" data-opt="1">
+                    <img src="../contamination-assets/cfw-page-5-pop-ups/cfw-page-5-1-option-panel.webp" alt="" class="opt-panel-bg" id="img-q-opt-1">
+                    <span class="opt-status-icon hidden" id="icon-q-opt-1" aria-hidden="true"></span>
+                    <span class="opt-label" id="txt-q-opt-1">Option B</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 6: GAME OVER (Page 16) -->
+    <section class="screen" id="screen-gameover" aria-label="Game Over">
+      <div class="scene-frame">
+        <img src="../contamination-assets/cfw-page-6-game over/cfw-page-6-game-over-bg.webp" alt="Game Over" class="bg-full">
+        <button type="button" class="img-btn retry-btn" id="btn-retry" title="Retry" aria-label="Retry">
+          <img src="../contamination-assets/cfw-page-6-game over/cfw-retry-button.webp" alt="Retry">
+        </button>
+      </div>
+    </section>
+
+    <!-- PAGE 7: STAR EARNED / DAILY 10-STAR LIMIT (Pages 17 & 18) -->
+    <section class="screen" id="screen-star" aria-label="Mission Reward">
+      <div class="scene-frame">
+        <img src="../contamination-assets/cfw-page-7-star-earned/cfw-page-7-1-star-earned-bg.webp" alt="Mission Reward" class="bg-full" id="star-bg-img">
+        <div class="star-cap-subtitle hidden" id="star-cap-subtitle">You've earned all 10 stars for today!</div>
+        <div class="star-emblem-wrap" id="star-emblem-wrap">
+          <div class="star-aura" id="star-aura"></div>
+          <img src="../contamination-assets/cfw-page-7-star-earned/cfw-star.webp" alt="Star" class="star-img" id="star-img">
+        </div>
+        <div class="star-cta-row">
+          <button type="button" class="img-btn star-cta-btn" id="btn-star-home" title="Home" aria-label="Home">
+            <img src="../contamination-assets/cfw-page-7-star-earned/cfw-home-button.webp" alt="Home">
+          </button>
+          <button type="button" class="img-btn star-cta-btn" id="btn-star-play-again" title="Play Again" aria-label="Play Again">
+            <img src="../contamination-assets/cfw-page-7-star-earned/cfw-play-again-button.webp" alt="Play Again">
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../shared/rc-media-preloader.js?v=4"></script>
+  <script src="contamination-core.js?v=6"></script>
+  <script src="contamination-audio.js?v=2"></script>
+  <script src="contamination.js?v=7"></script>
+</body>
+</html>

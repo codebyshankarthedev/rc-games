@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 160">
+  <g stroke="#0b1c36" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Pedestal Mount -->
+    <rect x="26" y="42" width="88" height="72" rx="22" fill="#334155"/>
+    <rect x="34" y="48" width="72" height="58" rx="16" fill="#475569"/>
+    <rect x="20" y="54" width="16" height="36" rx="6" fill="#f59e0b"/>
+    <rect x="104" y="54" width="16" height="36" rx="6" fill="#f59e0b"/>
+    <!-- Blue Cannon Barrel pointing UP -->
+    <path d="M46 66 L52 14 Q70 8 88 14 L94 66 Z" fill="#38bdf8"/>
+    <rect x="47" y="10" width="46" height="14" rx="7" fill="#0284c7"/>
+    <rect x="45" y="34" width="50" height="10" rx="5" fill="#1d4ed8"/>
+    <!-- Scientist Arms & Lab Coat -->
+    <path d="M36 96 Q36 68 70 68 Q104 68 104 96 L108 118 Q70 128 32 118 Z" fill="#f8fafc"/>
+    <circle cx="44" cy="70" r="10" fill="#2563eb"/>
+    <circle cx="96" cy="70" r="10" fill="#2563eb"/>
+    <ellipse cx="70" cy="112" rx="14" ry="18" fill="#7c2d12" stroke="#0b1c36" stroke-width="5"/>
+    <!-- Head & Goggles from top-down -->
+    <circle cx="70" cy="94" r="24" fill="#92400e"/>
+    <rect x="48" y="68" width="20" height="14" rx="6" fill="#38bdf8"/>
+    <rect x="72" y="68" width="20" height="14" rx="6" fill="#38bdf8"/>
+    <rect x="66" y="72" width="8" height="6" fill="#0b1c36" stroke="none"/>
+  </g>
+</svg>

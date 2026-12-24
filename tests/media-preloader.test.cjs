@@ -9,6 +9,7 @@ const RCMedia = require('../assets/shared/rc-media-preloader.js');
 const GAMES = [
   'bomberman',
   'candy-drop',
+  'contamination',
   'conveyor-sorter',
   'jet-set-go',
   'moisture-monster',
