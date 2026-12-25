@@ -81,6 +81,7 @@
     questionOverlay: document.getElementById('question-overlay'),
     feedbackBannerImg: document.getElementById('feedback-banner-img'),
     questionText: document.getElementById('question-text'),
+    quizReloaderBadge: document.getElementById('quiz-reloader-badge'),
     btnQOpt0: document.getElementById('btn-q-opt-0'),
     btnQOpt1: document.getElementById('btn-q-opt-1'),
     imgQOpt0: document.getElementById('img-q-opt-0'),
@@ -116,6 +117,8 @@
   let qLock = false;
   let qTimer = 0;
   let breachTimer = 0;
+  let breachExplosionTimer = 0;
+  let breachRafId = 0;
   let preloadedImages = [];
   const preloadedBlobUrls = new Map();
   let cannonEls = [];
@@ -151,18 +154,24 @@
       : p;
   }
 
-  function resolveMedia(relOrRoot) {
+  function resolveMedia(relOrRoot, salt) {
     const htmlUrl = toHtmlSpriteUrl(relOrRoot);
     const rootRel = htmlUrl.startsWith('../contamination-assets/')
       ? '../../assets/contamination-assets/' + htmlUrl.slice('../contamination-assets/'.length)
       : htmlUrl;
-    return preloadedBlobUrls.get(rootRel) || preloadedBlobUrls.get(relOrRoot) || htmlUrl;
+    const base = preloadedBlobUrls.get(rootRel) || preloadedBlobUrls.get(relOrRoot) || htmlUrl;
+    if (salt && base && base.startsWith('blob:')) {
+      return `${base}#r=${salt}`;
+    }
+    return base;
   }
 
   function runPreloader() {
     const finish = () => {
       els.preloaderCard.classList.add('hidden');
       els.btnTitleNext.classList.remove('hidden');
+      // Arm menu BGM cleanly so first user tap unlocks and starts immediately on iOS/mobile
+      AudioMgr.playBgm('menu', 450);
     };
     if (window.RCMedia && typeof window.RCMedia.preloadAll === 'function') {
       const resolvedManifest = {
@@ -174,6 +183,9 @@
       window.RCMedia.preloadAll({
         manifest: resolvedManifest,
         audioMgr: AudioMgr,
+        concurrency: 4,
+        audioTimeoutMs: 25000,
+        imageTimeoutMs: 10000,
         onItem: (item, res) => {
           if (res && res.image) preloadedImages.push(res.image);
           if (res && res.blobUrl && item && item.rawSrc) {
@@ -395,9 +407,9 @@
         <div class="cannon-sprite-box">
           <img src="${resolveMedia(ASSETS.cannonIdle)}" alt="Cannon ${i + 1}" class="cannon-sprite">
         </div>
+        <div class="gun-reloader"><div class="gun-reloader-fill"></div></div>
         <div class="ammo-tray">
           ${Array.from({ length: Core.MAX_AMMO }, () => `<img src="${resolveMedia(ASSETS.bullet)}" alt="" class="ammo-pip">`).join('')}
-          <span class="ammo-infinity hidden" aria-label="Unlimited Ammo">∞</span>
         </div>
       `;
       slot.addEventListener('click', () => handleLaneTap(i));
@@ -413,9 +425,9 @@
         slot,
         reloadEl: slot.querySelector('.reload-callout'),
         spriteEl: slot.querySelector('.cannon-sprite'),
+        reloaderFillEl: slot.querySelector('.gun-reloader-fill'),
         trayEl: slot.querySelector('.ammo-tray'),
         pips: Array.from(slot.querySelectorAll('.ammo-pip')),
-        infinityEl: slot.querySelector('.ammo-infinity'),
         animState: 'idle',
         lastShotCount: 0
       });
@@ -636,12 +648,17 @@
     if (!session) return;
     const isUnlimited = !!session.unlimitedAmmo;
 
-    // Update cannons, firing/damage GIFs & bullet trays / unlimited infinity state
+    // Update cannons, firing/damage GIFs, animated gun reloaders & 5-bullet trays
     session.cannons.forEach((c, idx) => {
       const ui = cannonEls[idx];
       if (!ui) return;
-      const isEmpty = !isUnlimited && c.ammo <= 0;
+      const isActivelyLoading = c.reloadTarget > c.ammo;
+      const isEmpty = !isUnlimited && c.ammo <= 0 && !isActivelyLoading;
+      const hasReloaderPulse = !isActivelyLoading && c.reloaderPulse > 0;
+
       ui.slot.classList.toggle('is-empty', isEmpty);
+      ui.slot.classList.toggle('is-reloading', isActivelyLoading);
+      ui.slot.classList.toggle('is-reloader-pulse', hasReloaderPulse);
       ui.slot.classList.toggle('is-unlimited', isUnlimited);
       ui.reloadEl.classList.toggle('hidden', !isEmpty);
 
@@ -650,8 +667,7 @@
           ui.animState = 'damage';
           ui.spriteEl.classList.remove('is-firing');
           ui.spriteEl.classList.add('is-damaged');
-          ui.spriteEl.src = '';
-          ui.spriteEl.src = resolveMedia(ASSETS.cannonDamage);
+          ui.spriteEl.src = resolveMedia(ASSETS.cannonDamage, `d${session.elapsed.toFixed(1)}`);
         }
       } else if (c.fireAnimTimer > 0) {
         if (ui.animState !== 'fire' || ui.lastShotCount !== c.shotCount) {
@@ -659,8 +675,7 @@
           ui.lastShotCount = c.shotCount;
           ui.spriteEl.classList.remove('is-damaged');
           ui.spriteEl.classList.add('is-firing');
-          ui.spriteEl.src = '';
-          ui.spriteEl.src = resolveMedia(ASSETS.cannonFire);
+          ui.spriteEl.src = resolveMedia(ASSETS.cannonFire, `s${c.shotCount}`);
         }
       } else if (ui.animState !== 'idle') {
         ui.animState = 'idle';
@@ -672,10 +687,22 @@
       const squashY = (1 - c.recoil * 0.06).toFixed(3);
       ui.spriteEl.style.transform = `translateX(-50%) translateY(${kickY}px) scaleY(${squashY})`;
 
+      if (ui.reloaderFillEl) {
+        if (isActivelyLoading) {
+          const interval = Math.max(0.05, c.reloadIntervalSec || 0.22);
+          const pct = Math.max(0, Math.min(100, ((interval - Math.max(0, c.reloadTimer)) / interval) * 100));
+          ui.reloaderFillEl.style.width = `${pct.toFixed(0)}%`;
+        } else if (hasReloaderPulse) {
+          ui.reloaderFillEl.style.width = '100%';
+        } else {
+          ui.reloaderFillEl.style.width = isUnlimited ? '100%' : '0%';
+        }
+      }
+
       if (ui.trayEl) ui.trayEl.classList.toggle('is-unlimited', isUnlimited);
-      if (ui.infinityEl) ui.infinityEl.classList.toggle('hidden', !isUnlimited);
+      // Always display the 5 golden bullets cleanly (including after unlimited ammo unlocks!)
       ui.pips.forEach((pip, pIdx) => {
-        pip.classList.toggle('hidden', isUnlimited);
+        pip.classList.remove('hidden');
         pip.classList.toggle('spent', !isUnlimited && pIdx >= c.ammo);
       });
     });
@@ -689,7 +716,12 @@
         el = document.createElement('div');
         el.className = 'enemy-entity';
         if (e.tier === 'super') el.classList.add('is-super');
+        if (e.typeKey === 'greenSpiky' || e.typeKey === 'pinkSpiky' || e.typeKey === 'blueSlime') {
+          el.classList.add('is-gif-super');
+        }
         if (e.typeKey === 'greenSpiky') el.classList.add('is-spiky');
+        else if (e.typeKey === 'pinkSpiky') el.classList.add('is-char2');
+        else if (e.typeKey === 'blueSlime') el.classList.add('is-char3');
         el._animKey = 'walk';
         el._lastHitCount = 0;
         el.innerHTML = `
@@ -719,8 +751,7 @@
         if (el._animKey !== nextKey || (nextKey !== 'walk' && el._lastHitCount !== e.hitCount)) {
           el._animKey = nextKey;
           el._lastHitCount = e.hitCount;
-          if (nextKey !== 'walk') spriteImg.src = '';
-          spriteImg.src = resolveMedia(nextPath);
+          spriteImg.src = resolveMedia(nextPath, nextKey === 'walk' ? '' : `${nextKey}_${e.hitCount}`);
         }
       }
 
@@ -786,6 +817,20 @@
     fitTextToBox(els.txtQOpt1, 10);
   }
 
+  function updateQuizReloaderUi(isCorrectDone) {
+    const badge = els.quizReloaderBadge;
+    if (!badge || !session) return;
+    badge.classList.remove('is-fast', 'is-medium', 'is-slow', 'is-answered');
+    if (isCorrectDone) {
+      badge.classList.add('is-answered');
+      return;
+    }
+    const elapsedQ = Math.max(0, session.elapsed - (session.questionOpenElapsed || 0));
+    if (elapsedQ <= 2.5) badge.classList.add('is-fast');
+    else if (elapsedQ <= 5.0) badge.classList.add('is-medium');
+    else badge.classList.add('is-slow');
+  }
+
   function renderQuestionInPanel(q) {
     els.feedbackBannerImg.classList.add('hidden');
     els.questionText.textContent = q.prompt;
@@ -801,6 +846,7 @@
     els.btnQOpt1.classList.remove('is-correct-choice', 'is-wrong-choice');
     els.btnQOpt0.disabled = false;
     els.btnQOpt1.disabled = false;
+    updateQuizReloaderUi(false);
     els.questionOverlay.classList.remove('hidden');
     requestAnimationFrame(fitPopupTexts);
   }
@@ -829,6 +875,7 @@
     if (res.correct) {
       AudioMgr.playSfx('correct');
       AudioMgr.playSfx('reload');
+      updateQuizReloaderUi(true);
       pickedImg.src = ASSETS.optCorrect;
       pickedBtn.classList.add('is-correct-choice');
       pickedIcon.textContent = '✓';
@@ -908,27 +955,130 @@
     showScreen('star');
   }
 
-  function triggerBreachSequence() {
+  function spawnBreachExplosion(laneIdx) {
+    const xPct = Core.LANE_CENTERS_PCT[laneIdx >= 0 ? laneIdx : 2];
+    const yPct = 78.5;
+    // Bright fireball flash + shockwave ring
+    particles.push({
+      kind: 'flash',
+      xPct,
+      yPct,
+      dx: 0,
+      dy: 0,
+      vx: 0,
+      vy: -12,
+      r: 36,
+      color: '#fff7ed',
+      life: 0,
+      maxLife: 0.34
+    });
+    particles.push({
+      kind: 'ring',
+      xPct,
+      yPct,
+      dx: 0,
+      dy: 0,
+      vx: 0,
+      vy: 0,
+      r: 14,
+      grow: 120,
+      color: '#fb923c',
+      life: 0,
+      maxLife: 0.48
+    });
+    // Flying fiery embers & shrapnel debris
+    for (let i = 0; i < 18; i++) {
+      const ang = -Math.PI + Math.random() * Math.PI * 1.3;
+      const spd = 95 + Math.random() * 195;
+      particles.push({
+        kind: 'spark',
+        xPct,
+        yPct,
+        dx: (Math.random() - 0.5) * 14,
+        dy: (Math.random() - 0.5) * 8,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        r: 2.8 + Math.random() * 2.5,
+        color: i % 2 === 0 ? '#fde047' : '#fb923c',
+        life: 0,
+        maxLife: 0.55 + Math.random() * 0.35
+      });
+    }
+    // Thick rising cannon smoke plumes
+    for (let i = 0; i < 14; i++) {
+      const ang = -Math.PI / 2 + (Math.random() - 0.5) * 1.6;
+      const spd = 24 + Math.random() * 58;
+      particles.push({
+        kind: 'smoke',
+        xPct: xPct + (Math.random() - 0.5) * 3.5,
+        yPct: yPct + (Math.random() - 0.5) * 2.5,
+        dx: 0,
+        dy: 0,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        r: 12 + Math.random() * 12,
+        grow: 32 + Math.random() * 18,
+        color: i % 3 === 0 ? 'rgba(51, 65, 85, 0.78)' : 'rgba(100, 116, 139, 0.68)',
+        life: 0,
+        maxLife: 1.15 + Math.random() * 0.55
+      });
+    }
+  }
+
+  function triggerBreachSequence(breachedLane) {
     clearTimeout(qTimer);
     clearTimeout(breachTimer);
+    clearTimeout(breachExplosionTimer);
+    cancelAnimationFrame(breachRafId);
     qLock = true;
     updateDangerEffects(null);
     els.questionOverlay.classList.add('hidden');
     els.hazardLineImg.classList.add('is-breached');
     els.breachBanner.classList.remove('hidden');
-    AudioMgr.playSfx('gameover');
+
+    // Physically slam breaching germ onto the cannon & shake deck
+    if (session && session.breachedEnemy) {
+      const bEl = enemyDomMap.get(session.breachedEnemy.id);
+      if (bEl) bEl.classList.add('is-breacher');
+    }
+    if (els.gameFrame) els.gameFrame.classList.add('is-breaching', 'is-breach-shake');
+    AudioMgr.playSfx('smash');
+
+    // Staggered realistic cannon explosion fireball + smoke + SFX as germ slams cannon
+    breachExplosionTimer = setTimeout(() => {
+      if (activeScreen !== 'game') return;
+      AudioMgr.playSfx('gunDestroyed');
+      spawnBreachExplosion(breachedLane);
+    }, 210);
+
+    // Keep #fx-canvas particle simulation running smoothly for the full 2.2s breach watch window
+    let bPrev = 0;
+    const stepFx = (ts) => {
+      if (activeScreen !== 'game') return;
+      const dtFx = bPrev ? Math.min(0.05, (ts - bPrev) / 1000) : 0.016;
+      bPrev = ts;
+      renderParticles(dtFx);
+      breachRafId = requestAnimationFrame(stepFx);
+    };
+    breachRafId = requestAnimationFrame(stepFx);
+
     breachTimer = setTimeout(() => {
+      cancelAnimationFrame(breachRafId);
+      breachRafId = 0;
       if (activeScreen !== 'game') return;
       els.breachBanner.classList.add('hidden');
       els.hazardLineImg.classList.remove('is-breached');
+      if (els.gameFrame) els.gameFrame.classList.remove('is-breaching', 'is-breach-shake');
+      AudioMgr.playSfx('gameover');
       showScreen('gameover');
-    }, 1350);
+    }, 2200);
   }
 
   function spawnDyingCorpse(kill) {
     if (!kill || !kill.deathSprite) return;
     const holder = document.createElement('div');
     holder.className = 'dying-enemy';
+    if (kill.typeKey === 'pinkSpiky') holder.classList.add('is-char2');
     holder.style.left = `${kill.xPct.toFixed(2)}%`;
     holder.style.top = `${kill.yPct.toFixed(2)}%`;
     const img = document.createElement('img');
@@ -945,6 +1095,9 @@
   function clearBattleDom() {
     clearTimeout(qTimer);
     clearTimeout(breachTimer);
+    clearTimeout(breachExplosionTimer);
+    cancelAnimationFrame(breachRafId);
+    breachRafId = 0;
     dyingTimers.forEach((t) => clearTimeout(t));
     dyingTimers = [];
     qLock = false;
@@ -957,6 +1110,7 @@
     els.questionOverlay.classList.add('hidden');
     els.breachBanner.classList.add('hidden');
     els.hazardLineImg.classList.remove('is-breached');
+    if (els.gameFrame) els.gameFrame.classList.remove('is-breaching', 'is-breach-shake');
   }
 
   function startBattle(videoObj) {
@@ -994,11 +1148,26 @@
         spawnFxBurst(k.xPct, k.yPct, k.tier === 'super' ? '#c084fc' : '#84cc16', 20, k.tier === 'super' ? '#a855f7' : '#4ade80');
         spawnDyingCorpse(k);
       });
+      if (ev.loadedBullets && ev.loadedBullets.length) {
+        AudioMgr.playSfx('reload');
+        ev.loadedBullets.forEach((lb) => {
+          const ui = cannonEls[lb.lane];
+          const pip = ui && ui.pips && ui.pips[lb.ammo - 1];
+          if (pip) {
+            pip.classList.remove('just-loaded');
+            void pip.offsetWidth;
+            pip.classList.add('just-loaded');
+          }
+        });
+      }
       syncBattleDom();
       updateDangerEffects(session.danger);
+      if (session.status === 'reloading' && !qLock) {
+        updateQuizReloaderUi(false);
+      }
 
       if (ev.breached) {
-        triggerBreachSequence();
+        triggerBreachSequence(ev.breachedLane);
         rafId = 0;
         return;
       }

@@ -10,7 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#0a2748">
   <title>Contamination: The Final War | RC Games</title>
-  <link rel="stylesheet" href="contamination.css?v=7">
+  <link rel="stylesheet" href="contamination.css?v=10">
 </head>
 <body>
   <!-- Landscape-Only Orientation Blocker (Shown in Portrait Mode) -->
@@ -138,7 +138,31 @@
             <div class="question-panel-box">
               <img src="../contamination-assets/cfw-page-5-pop-ups/cfw-page-5-1-question-panel.webp" alt="" class="question-panel-bg">
               <div class="question-inner">
-                <p class="question-text" id="question-text">Which practice helps prevent contamination?</p>
+                <div class="question-top-row">
+                  <p class="question-text" id="question-text">Which practice helps prevent contamination?</p>
+                  <div class="quiz-reloader-badge is-fast" id="quiz-reloader-badge" title="Reload Speed Indicator" aria-hidden="true">
+                    <svg class="reloader-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                      <circle cx="50" cy="50" r="46" fill="rgba(255, 248, 225, 0.9)" stroke="#6d3a16" stroke-width="3.5"/>
+                      <!-- 3 Curved Rotating Reloader Arrows -->
+                      <g class="reloader-arrows-g">
+                        <path d="M22 36 A32 32 0 0 1 60 19" fill="none" stroke="currentColor" stroke-width="7.5" stroke-linecap="round"/>
+                        <polygon points="58,10 73,21 56,28" fill="currentColor"/>
+                        <path d="M77 32 A32 32 0 0 1 73 72" fill="none" stroke="currentColor" stroke-width="7.5" stroke-linecap="round"/>
+                        <polygon points="82,73 66,81 69,63" fill="currentColor"/>
+                        <path d="M55 81 A32 32 0 0 1 20 56" fill="none" stroke="currentColor" stroke-width="7.5" stroke-linecap="round"/>
+                        <polygon points="11,59 22,43 29,60" fill="currentColor"/>
+                      </g>
+                      <!-- 5 Upright Golden Bullets in Center -->
+                      <g stroke="#3a1909" stroke-width="1.4" fill="#facc15">
+                        <path d="M31 44 Q33.5 34 36 44 V65 H31 Z"/>
+                        <path d="M39 44 Q41.5 34 44 44 V65 H39 Z"/>
+                        <path d="M47.5 44 Q50 34 52.5 44 V65 H47.5 Z"/>
+                        <path d="M56 44 Q58.5 34 61 44 V65 H56 Z"/>
+                        <path d="M64 44 Q66.5 34 69 44 V65 H64 Z"/>
+                      </g>
+                    </svg>
+                  </div>
+                </div>
                 <div class="options-row">
                   <button type="button" class="opt-btn" id="btn-q-opt-0" data-opt="0">
                     <img src="../contamination-assets/cfw-page-5-pop-ups/cfw-page-5-1-option-panel.webp" alt="" class="opt-panel-bg" id="img-q-opt-0">
@@ -190,8 +214,8 @@
   </main>
 
   <script src="../shared/rc-media-preloader.js?v=4"></script>
-  <script src="contamination-core.js?v=6"></script>
-  <script src="contamination-audio.js?v=2"></script>
-  <script src="contamination.js?v=7"></script>
+  <script src="contamination-core.js?v=9"></script>
+  <script src="contamination-audio.js?v=3"></script>
+  <script src="contamination.js?v=10"></script>
 </body>
 </html>

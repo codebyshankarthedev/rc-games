@@ -24,38 +24,44 @@
       this.unlocked = false;
       this.currentTrack = null;
 
-      this.bgmMenuVolume = 0.28;
-      this.bgmBattleVolume = 0.30;
+      this.bgmMenuVolume = 0.30;
+      this.bgmBattleVolume = 0.32;
+      this.battleTrackIndex = 0;
 
       this.bgmTracks = {
-        menu: 'assets/contamination-assets/audio/bgm-menu.wav',
-        battle: 'assets/contamination-assets/audio/bgm-battle.wav'
+        menu: 'assets/contamination-assets/audio/menu-bgm.mp3',
+        battle: 'assets/contamination-assets/audio/game-bgm-1.mp3',
+        battleAlt: 'assets/contamination-assets/audio/game-bgm-2.mp3'
       };
 
       this.sfxTracks = {
         click: 'assets/contamination-assets/audio/sfx-click.wav',
-        shoot: 'assets/contamination-assets/audio/sfx-shoot.wav',
-        hit: 'assets/contamination-assets/audio/sfx-hit.wav',
-        splat: 'assets/contamination-assets/audio/sfx-splat.wav',
+        shoot: 'assets/contamination-assets/audio/bullet.mp3',
+        hit: 'assets/contamination-assets/audio/get-hit.mp3',
+        splat: 'assets/contamination-assets/audio/death-sfx.mp3',
         empty: 'assets/contamination-assets/audio/sfx-empty.wav',
-        reload: 'assets/contamination-assets/audio/sfx-reload.wav',
-        correct: 'assets/contamination-assets/audio/sfx-correct.wav',
-        wrong: 'assets/contamination-assets/audio/sfx-wrong.wav',
-        warning: 'assets/contamination-assets/audio/sfx-warning.wav',
-        gameover: 'assets/contamination-assets/audio/sfx-gameover.wav',
-        victory: 'assets/contamination-assets/audio/sfx-victory.wav'
+        reload: 'assets/contamination-assets/audio/bullets-reload.mp3',
+        correct: 'assets/contamination-assets/audio/correct-answer.mp3',
+        wrong: 'assets/contamination-assets/audio/wrong-answer.mp3',
+        warning: 'assets/contamination-assets/audio/alert-siren.mp3',
+        smash: 'assets/contamination-assets/audio/smashed-by-germ.mp3',
+        gunDestroyed: 'assets/contamination-assets/audio/gun-destroyed.mp3',
+        gameover: 'assets/contamination-assets/audio/level-failed.mp3',
+        victory: 'assets/contamination-assets/audio/star-earned.mp3'
       };
 
       this.sfxVolumes = {
-        click: 0.65,
-        shoot: 0.78,
-        hit: 0.62,
+        click: 0.55,
+        shoot: 0.72,
+        hit: 0.65,
         splat: 0.80,
-        empty: 0.70,
+        empty: 0.65,
         reload: 0.82,
         correct: 0.85,
         wrong: 0.82,
-        warning: 0.62,
+        warning: 0.58,
+        smash: 0.86,
+        gunDestroyed: 0.82,
         gameover: 0.88,
         victory: 0.90
       };
@@ -93,9 +99,14 @@
 
     playBgm(trackName, fadeInMs) {
       if (!this.isBrowser || !this.bgmChannel) return;
-      const track = this.bgmTracks[trackName] || this.bgmTracks.menu;
-      const vol = trackName === 'battle' ? this.bgmBattleVolume : this.bgmMenuVolume;
-      this.currentTrack = trackName || 'menu';
+      let resolvedName = trackName || 'menu';
+      if (resolvedName === 'battle') {
+        resolvedName = (this.battleTrackIndex % 2 === 1) ? 'battleAlt' : 'battle';
+        this.battleTrackIndex += 1;
+      }
+      const track = this.bgmTracks[resolvedName] || this.bgmTracks.menu;
+      const vol = (trackName === 'battle') ? this.bgmBattleVolume : this.bgmMenuVolume;
+      this.currentTrack = resolvedName;
       this.bgmChannel.play(resolveAudioUrl(track), vol, typeof fadeInMs === 'number' ? fadeInMs : 420);
     }
 

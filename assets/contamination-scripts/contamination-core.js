@@ -22,8 +22,8 @@
   const BULLET_SPEED_PCT = 86;
   const CANNON_MUZZLE_Y_PCT = 67.0;
   const HAZARD_Y_PCT = 67.5;
-  const ENEMY_SPAWN_Y_PCT = 4.0;
-  const DANGER_ETA_SEC = 2.0;
+  const ENEMY_SPAWN_Y_PCT = 8.0;
+  const DANGER_ETA_SEC = 3.0;
 
   const ASSET_MANIFEST = {
     images: [
@@ -74,27 +74,39 @@
       'assets/contamination-assets/sprites/green_spiky_left_hit.gif',
       'assets/contamination-assets/sprites/green_spiky_right_hit.gif',
       'assets/contamination-assets/sprites/green_spiky_death.gif',
-      'assets/contamination-assets/sprites/green_spiky_earth_attack.gif'
+      'assets/contamination-assets/sprites/green_spiky_earth_attack.gif',
+      'assets/contamination-assets/sprites/char2_walk.gif',
+      'assets/contamination-assets/sprites/char2_hit_left.gif',
+      'assets/contamination-assets/sprites/char2_hit_right.gif',
+      'assets/contamination-assets/sprites/char2_death.gif',
+      'assets/contamination-assets/sprites/char2_smash.gif',
+      'assets/contamination-assets/sprites/char3_walk.gif',
+      'assets/contamination-assets/sprites/char3_hit_left.gif',
+      'assets/contamination-assets/sprites/char3_hit_right.gif',
+      'assets/contamination-assets/sprites/char3_smash.gif'
     ],
     videos: [],
     audio: [
-      'assets/contamination-assets/audio/bgm-menu.wav',
-      'assets/contamination-assets/audio/bgm-battle.wav',
+      'assets/contamination-assets/audio/menu-bgm.mp3',
+      'assets/contamination-assets/audio/game-bgm-1.mp3',
+      'assets/contamination-assets/audio/game-bgm-2.mp3',
+      'assets/contamination-assets/audio/bullet.mp3',
+      'assets/contamination-assets/audio/get-hit.mp3',
+      'assets/contamination-assets/audio/death-sfx.mp3',
+      'assets/contamination-assets/audio/bullets-reload.mp3',
+      'assets/contamination-assets/audio/correct-answer.mp3',
+      'assets/contamination-assets/audio/wrong-answer.mp3',
+      'assets/contamination-assets/audio/alert-siren.mp3',
+      'assets/contamination-assets/audio/smashed-by-germ.mp3',
+      'assets/contamination-assets/audio/gun-destroyed.mp3',
+      'assets/contamination-assets/audio/level-failed.mp3',
+      'assets/contamination-assets/audio/star-earned.mp3',
       'assets/contamination-assets/audio/sfx-click.wav',
-      'assets/contamination-assets/audio/sfx-shoot.wav',
-      'assets/contamination-assets/audio/sfx-hit.wav',
-      'assets/contamination-assets/audio/sfx-splat.wav',
-      'assets/contamination-assets/audio/sfx-empty.wav',
-      'assets/contamination-assets/audio/sfx-reload.wav',
-      'assets/contamination-assets/audio/sfx-correct.wav',
-      'assets/contamination-assets/audio/sfx-wrong.wav',
-      'assets/contamination-assets/audio/sfx-warning.wav',
-      'assets/contamination-assets/audio/sfx-gameover.wav',
-      'assets/contamination-assets/audio/sfx-victory.wav'
+      'assets/contamination-assets/audio/sfx-empty.wav'
     ]
   };
 
-  // Both art families: animated Green Spiky Microbe + Microbe & Humanoid contaminants (2-hit standard vs 3/4-hit Super Germs)
+  // Both art families: 3 animated Super Germ GIF characters + Humanoid lab contaminants (2-hit standard vs 3/4-hit Super Germs)
   const ENEMY_TYPES = {
     greenSpiky: {
       id: 'greenSpiky',
@@ -110,10 +122,38 @@
       deathSprite: 'assets/contamination-assets/sprites/green_spiky_death.gif',
       attackSprite: 'assets/contamination-assets/sprites/green_spiky_earth_attack.gif'
     },
+    pinkSpiky: {
+      id: 'pinkSpiky',
+      name: 'Spiky Pink Super Germ',
+      family: 'microbe',
+      tier: 'super',
+      maxHp: 150,
+      altMaxHp: 200,
+      speedPct: 3.2,
+      sprite: 'assets/contamination-assets/sprites/char2_walk.gif',
+      hitLeftSprite: 'assets/contamination-assets/sprites/char2_hit_left.gif',
+      hitRightSprite: 'assets/contamination-assets/sprites/char2_hit_right.gif',
+      deathSprite: 'assets/contamination-assets/sprites/char2_death.gif',
+      attackSprite: 'assets/contamination-assets/sprites/char2_smash.gif'
+    },
+    blueSlime: {
+      id: 'blueSlime',
+      name: 'Blue Slime Super Germ',
+      family: 'microbe',
+      tier: 'super',
+      maxHp: 150,
+      altMaxHp: 200,
+      speedPct: 3.35,
+      sprite: 'assets/contamination-assets/sprites/char3_walk.gif',
+      hitLeftSprite: 'assets/contamination-assets/sprites/char3_hit_left.gif',
+      hitRightSprite: 'assets/contamination-assets/sprites/char3_hit_right.gif',
+      deathSprite: null,
+      attackSprite: 'assets/contamination-assets/sprites/char3_smash.gif'
+    },
     hazmat: { id: 'hazmat', name: 'Hazmat Mutant', family: 'humanoid', tier: 'standard', maxHp: 100, speedPct: 3.3, sprite: 'assets/contamination-assets/sprites/enemy-hazmat.svg' },
+    flask: { id: 'flask', name: 'Purple Flask Germ', family: 'humanoid', tier: 'standard', maxHp: 100, speedPct: 3.55, sprite: 'assets/contamination-assets/sprites/enemy-flask.svg' },
     microbeBlue: { id: 'microbeBlue', name: 'Blue Spiral Microbe', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.6, sprite: 'assets/contamination-assets/sprites/enemy-microbe-blue.svg' },
     beaker: { id: 'beaker', name: 'Super Acid Beaker', family: 'humanoid', tier: 'super', maxHp: 150, altMaxHp: 200, speedPct: 3.0, sprite: 'assets/contamination-assets/sprites/enemy-beaker.svg' },
-    flask: { id: 'flask', name: 'Super Purple Flask', family: 'humanoid', tier: 'super', maxHp: 150, altMaxHp: 200, speedPct: 3.3, sprite: 'assets/contamination-assets/sprites/enemy-flask.svg' },
     barrel: { id: 'barrel', name: 'Super Biohazard Barrel', family: 'humanoid', tier: 'super', maxHp: 200, speedPct: 2.6, sprite: 'assets/contamination-assets/sprites/enemy-barrel.svg' }
   };
 
@@ -296,20 +336,11 @@
     };
   }
 
-  function pickEnemyTypeForProgress(session, deterministic) {
-    const completed = session.completedIds.length;
-    const spawned = session.totalSpawned;
-    // Standard 2-bullet germs + larger 3/4-bullet Spiky Green & Humanoid Super Germs
-    const earlyPool = ['hazmat', 'greenSpiky', 'microbeBlue', 'beaker'];
-    const midPool = ['greenSpiky', 'beaker', 'microbeBlue', 'flask', 'hazmat', 'barrel'];
-    const latePool = ['greenSpiky', 'beaker', 'flask', 'barrel', 'microbeBlue'];
-    const pool = completed >= 3 ? latePool : (spawned >= 2 ? midPool : earlyPool);
-    if (deterministic) {
-      const fixed = ['hazmat', 'greenSpiky', 'microbeBlue', 'beaker', 'flask', 'barrel'];
-      return fixed[spawned % fixed.length];
-    }
-    return pool[Math.floor(Math.random() * pool.length)];
-  }
+  // Strict 1-2-3 column assignment for our 3 animated Super Germ characters (left->right or right->left)
+  const LANE_GERM_ORDERS = [
+    ['greenSpiky', 'pinkSpiky', 'blueSlime', 'greenSpiky', 'pinkSpiky'],
+    ['blueSlime', 'pinkSpiky', 'greenSpiky', 'pinkSpiky', 'greenSpiky']
+  ];
 
   function createBattleSession(options) {
     const opts = options || {};
@@ -319,6 +350,10 @@
       : selectRandomVideo(deterministic);
 
     const runId = opts.runId || `run_${Date.now()}_${Math.floor(Math.random() * 1e6)}`;
+
+    const laneEnemyTypes = (deterministic || Math.random() < 0.7)
+      ? LANE_GERM_ORDERS[0].slice()
+      : LANE_GERM_ORDERS[1].slice();
 
     const cannons = [];
     for (let i = 0; i < LANE_COUNT; i++) {
@@ -331,7 +366,12 @@
         recoil: 0,
         fireAnimTimer: 0,
         damageAnimTimer: 0,
-        shotCount: 0
+        shotCount: 0,
+        reloadTarget: 0,
+        reloadIntervalSec: 0.22,
+        reloadTimer: 0,
+        reloadJustPopped: 0,
+        reloaderPulse: 0
       });
     }
 
@@ -357,6 +397,8 @@
       elapsed: 0,
       videoId: videoEntry ? videoEntry.id : 'invalid',
       contentVersion: videoEntry ? videoEntry.contentVersion : 0,
+      laneEnemyTypes,
+      laneSpawnCounts: [0, 0, 0, 0, 0],
       cannons,
       enemies: [],
       bullets: [],
@@ -374,6 +416,8 @@
       missedQueue: [],
       completedIds: [],
       lastQuestionId: null,
+      questionOpenElapsed: 0,
+      lastReloadIntervalSec: 0.22,
       activeReloadLane: null,
       activeQuestion: null,
       breachedEnemy: null,
@@ -441,6 +485,10 @@
     if (!cannon) return { fired: false, empty: false };
 
     if (!session.unlimitedAmmo && cannon.ammo <= 0) {
+      // If cannon is already queued/mid-reload after answering, don't re-open a quiz
+      if (cannon.reloadTarget > 0) {
+        return { fired: false, empty: false, reloading: true, lane: laneIdx };
+      }
       return { fired: false, empty: true, lane: laneIdx };
     }
     if (cannon.cooldown > 0) {
@@ -502,11 +550,18 @@
     session.status = 'reloading';
     session.activeReloadLane = laneIdx;
     session.lastQuestionId = nextId;
+    session.questionOpenElapsed = session.elapsed;
     session.activeQuestion = cloneQuestion(session.questionsById[nextId], !session.deterministic);
     return session.activeQuestion;
   }
 
-  function answerReloadQuestion(session, chosenOptionId) {
+  function computeReloadIntervalSec(answerTimeSec) {
+    // Fast answers (<=0.5s) load quickly (~0.10s/bullet = 0.5s full); slower answers load slower (up to 0.55s/bullet)
+    const clamped = Math.max(0.15, Number(answerTimeSec) || 0.15);
+    return +Math.min(0.55, Math.max(0.09, 0.065 + clamped * 0.075)).toFixed(3);
+  }
+
+  function answerReloadQuestion(session, chosenOptionId, answerElapsedOverride) {
     if (!session || session.status !== 'reloading' || !session.activeQuestion) {
       return { valid: false };
     }
@@ -525,25 +580,46 @@
       session.missedQueue = session.missedQueue.filter((id) => id !== q.id);
       session.score += 50;
 
+      const answerTimeSec = typeof answerElapsedOverride === 'number'
+        ? Math.max(0.15, answerElapsedOverride)
+        : Math.max(0.15, session.elapsed - (session.questionOpenElapsed || 0));
+      // Fixed snappy post-answer bullet-adding cadence (independent of answer duration!)
+      const FIXED_BULLET_ADD_SEC = 0.11;
+      session.lastReloadIntervalSec = FIXED_BULLET_ADD_SEC;
+
       const allCompleted = session.completedIds.length >= session.totalQuestions;
       if (allCompleted) {
         session.unlimitedAmmo = true;
         session.spawningEnabled = false;
         session.cannons.forEach((c) => {
-          c.ammo = MAX_AMMO;
+          c.reloaderPulse = 1.0;
+          if (c.ammo < MAX_AMMO) {
+            c.reloadTarget = MAX_AMMO;
+            c.reloadIntervalSec = FIXED_BULLET_ADD_SEC;
+            c.reloadTimer = FIXED_BULLET_ADD_SEC;
+          }
         });
-      } else if (session.cannons[lane]) {
-        session.cannons[lane].ammo = MAX_AMMO;
+      } else {
+        // Animate gun reloaders across all 5 guns & feed bullets 1-by-1 right after right answer
+        session.cannons.forEach((c, idx) => {
+          c.reloaderPulse = 1.0;
+          if (idx === lane) {
+            c.reloadTarget = MAX_AMMO;
+            c.reloadIntervalSec = FIXED_BULLET_ADD_SEC;
+            c.reloadTimer = FIXED_BULLET_ADD_SEC;
+          }
+        });
       }
 
       session.activeReloadLane = null;
       session.activeQuestion = null;
-      // UI commits resume ('playing') / win resolution cleanly after brief feedback banner
       return {
         valid: true,
         correct: true,
         lane,
         questionId: q.id,
+        answerTimeSec,
+        reloadIntervalSec: FIXED_BULLET_ADD_SEC,
         reloaded: true,
         allCompleted,
         unlimitedUnlocked: allCompleted,
@@ -590,20 +666,46 @@
 
   function tickBattle(session, dtSec) {
     if (!session || (session.status !== 'playing' && session.status !== 'reloading') || session.paused) {
-      return { hits: [], kills: [], spawned: [], breached: false, won: false };
+      return { hits: [], kills: [], spawned: [], loadedBullets: [], breached: false, won: false };
     }
     const dt = Math.max(0, Math.min(0.1, Number(dtSec) || 0));
     session.elapsed += dt;
 
-    // Cannon fire cooldown, recoil & animation timers decay
+    // Cannon fire cooldown, recoil, animation timers & 1-by-1 bullet reload progression (runs once quiz overlay closes)
+    const loadedBullets = [];
     session.cannons.forEach((c) => {
       if (c.cooldown > 0) c.cooldown = Math.max(0, c.cooldown - dt);
       if (c.recoil > 0) c.recoil = Math.max(0, c.recoil - dt * 5.2);
       if (c.fireAnimTimer > 0) c.fireAnimTimer = Math.max(0, c.fireAnimTimer - dt);
       if (c.damageAnimTimer > 0) c.damageAnimTimer = Math.max(0, c.damageAnimTimer - dt);
+      if (c.reloadJustPopped > 0) c.reloadJustPopped = Math.max(0, c.reloadJustPopped - dt * 4.5);
+
+      if (session.status === 'playing') {
+        if (c.reloaderPulse > 0) c.reloaderPulse = Math.max(0, c.reloaderPulse - dt * 1.15);
+        if (c.reloadTarget > c.ammo) {
+          c.reloadTimer -= dt;
+          while (c.reloadTarget > c.ammo && c.reloadTimer <= 0) {
+            c.ammo += 1;
+            c.reloadJustPopped = 1.0;
+            c.reloaderPulse = Math.max(c.reloaderPulse, 0.85);
+            loadedBullets.push({ lane: c.lane, ammo: c.ammo });
+            if (c.ammo < c.reloadTarget) {
+              c.reloadTimer += Math.max(0.05, c.reloadIntervalSec || 0.22);
+            } else {
+              c.reloadTimer = 0;
+              c.reloadTarget = 0;
+            }
+          }
+        } else {
+          c.reloadTarget = 0;
+          c.reloadTimer = 0;
+        }
+      }
     });
 
     // Strict 1-per-lane Spawn Director (only active until 5 unique questions are solved)
+    // Mixes normal 2-hit germs (hazmat/flask) alongside each lane's dedicated 1-2-3 Super Germ!
+    const LANE_STANDARD_TYPES = ['hazmat', 'flask', 'hazmat', 'flask', 'hazmat'];
     const spawned = [];
     if (session.spawningEnabled && !session.unlimitedAmmo) {
       const noLivingEnemies = session.enemies.length === 0;
@@ -618,9 +720,15 @@
         }
         session.laneCooldowns[l] -= dt;
         if (session.laneCooldowns[l] <= 0) {
-          const typeKey = pickEnemyTypeForProgress(session, session.deterministic);
+          const count = session.laneSpawnCounts ? session.laneSpawnCounts[l] : 0;
+          // Lanes 0,1,2 open with 1-2-3 Super Germs then mix 2-hit germs; lanes 3,4 open with 2-hit germs then alternate lane's assigned Super Germ
+          const useSuper = l < 3 ? (count % 2 === 0) : (count % 2 === 1);
+          const typeKey = useSuper
+            ? ((session.laneEnemyTypes && session.laneEnemyTypes[l]) || LANE_GERM_ORDERS[0][l])
+            : LANE_STANDARD_TYPES[l];
           const created = spawnEnemy(session, typeKey, l);
           if (created) {
+            if (session.laneSpawnCounts) session.laneSpawnCounts[l] = count + 1;
             spawned.push(created);
             session.laneCooldowns[l] = session.deterministic
               ? postKillBase
@@ -738,9 +846,9 @@
       session.breachedEnemy = breachedEnemy;
       session.danger = { active: false, intensity: 0, minEtaSec: 0, lanes: [] };
       if (session.cannons[breachedEnemy.lane]) {
-        session.cannons[breachedEnemy.lane].damageAnimTimer = 1.4;
+        session.cannons[breachedEnemy.lane].damageAnimTimer = 2.25;
       }
-      return { hits, kills, spawned, breached: true, breachedLane: breachedEnemy.lane, won: false, dangerActive: false, dangerIntensity: 0, dangerLanes: [] };
+      return { hits, kills, spawned, loadedBullets, breached: true, breachedLane: breachedEnemy.lane, won: false, dangerActive: false, dangerIntensity: 0, dangerLanes: [] };
     }
 
     // Victory only when unlimited unlocked (all 5 unique questions correct), spawning stopped & field cleared
@@ -748,14 +856,14 @@
     if (won) {
       session.status = 'won';
       session.danger = { active: false, intensity: 0, minEtaSec: Infinity, lanes: [] };
-      return { hits, kills, spawned, breached: false, won: true, dangerActive: false, dangerIntensity: 0, dangerLanes: [] };
+      return { hits, kills, spawned, loadedBullets, breached: false, won: true, dangerActive: false, dangerIntensity: 0, dangerLanes: [] };
     }
 
     const dangerActive = dangerLanes.length > 0;
     const dangerIntensity = dangerActive ? Math.max(0, Math.min(1, (DANGER_ETA_SEC - minEtaSec) / DANGER_ETA_SEC)) : 0;
     session.danger = { active: dangerActive, intensity: dangerIntensity, minEtaSec, lanes: dangerLanes };
 
-    return { hits, kills, spawned, breached: false, won: false, dangerActive, dangerIntensity, minEtaSec, dangerLanes };
+    return { hits, kills, spawned, loadedBullets, breached: false, won: false, dangerActive, dangerIntensity, minEtaSec, dangerLanes };
   }
 
   function getDateKey(now) {
@@ -871,6 +979,8 @@
     BULLET_DAMAGE,
     CANNON_MUZZLE_Y_PCT,
     HAZARD_Y_PCT,
+    DANGER_ETA_SEC,
+    LANE_GERM_ORDERS,
     ASSET_MANIFEST,
     ENEMY_TYPES,
     VIDEO_CATALOG,
@@ -881,6 +991,7 @@
     spawnEnemy,
     fireCannon,
     openReloadQuestion,
+    computeReloadIntervalSec,
     answerReloadQuestion,
     resumeFromReload,
     tickBattle,

@@ -17,11 +17,11 @@ test('Contamination Asset Manifest & Data-Driven Video Catalog (VID-01 / DATA-01
     assert.ok(fs.existsSync(p), `Missing animation GIF asset: ${rel}`);
     assert.ok(fs.statSync(p).size > 0, `Empty animation GIF asset: ${rel}`);
   }
-  assert.equal(Core.ASSET_MANIFEST.animations.length, 7);
+  assert.equal(Core.ASSET_MANIFEST.animations.length, 16);
   for (const rel of Core.ASSET_MANIFEST.audio) {
     const p = path.join(ROOT, rel);
     assert.ok(fs.existsSync(p), `Missing audio asset: ${rel}`);
-    assert.ok(fs.statSync(p).size > 44, `Empty WAV audio: ${rel}`);
+    assert.ok(fs.statSync(p).size > 44, `Empty audio file: ${rel}`);
   }
   assert.ok(fs.existsSync(path.join(ROOT, 'assets/contamination-scripts/contamination-rules.md')));
   assert.ok(Core.VIDEO_CATALOG.length >= 2);
@@ -34,20 +34,31 @@ test('Contamination Asset Manifest & Data-Driven Video Catalog (VID-01 / DATA-01
 
 test('GDD Strict 1-Enemy-Per-Lane Occupancy & Spawn Cancellation on Unlimited (SPAWN-01..04)', () => {
   const s = Core.createBattleSession({ deterministic: true });
-  const e1 = Core.spawnEnemy(s, 'hazmat', 0);
+  const e1 = Core.spawnEnemy(s, 'greenSpiky', 0);
   assert.ok(e1);
   // Attempting to stack a second enemy in lane 0 is rejected
   const eStacked = Core.spawnEnemy(s, 'microbeBlue', 0);
   assert.equal(eStacked, null);
   assert.equal(s.enemies.length, 1);
 
-  // Advance simulation: never exceed 1 enemy per lane (max 5 overall)
-  for (let i = 0; i < 60; i++) {
+  // Advance simulation: never exceed 1 enemy per lane, 1-2-3 Super Germs stay lane-locked alongside 2-hit standard germs
+  assert.equal(new Set(s.laneEnemyTypes.slice(0, 3)).size, 3);
+  const seenStandardOrSuper = new Set();
+  for (let i = 0; i < 65; i++) {
     Core.tickBattle(s, 0.1);
     const lanes = s.enemies.map((e) => e.lane);
     assert.equal(new Set(lanes).size, lanes.length, 'More than 1 living enemy in the same lane');
     assert.ok(s.enemies.length <= 5);
+    s.enemies.forEach((e) => {
+      seenStandardOrSuper.add(e.tier);
+      if (e.tier === 'super') {
+        assert.equal(e.typeKey, s.laneEnemyTypes[e.lane]);
+      } else {
+        assert.equal(e.maxHp, 100);
+      }
+    });
   }
+  assert.ok(seenStandardOrSuper.has('super') && seenStandardOrSuper.has('standard'));
 });
 
 test('Quiz Rotation (Never-Asked First -> Missed FIFO), Continuous Movement, Unlimited Unlock & Breach Cancel (QUIZ-01..07 / LOSS-02)', () => {
@@ -80,14 +91,18 @@ test('Quiz Rotation (Never-Asked First -> Missed FIFO), Continuous Movement, Unl
   assert.equal(s.cannons[0].ammo, 0);
   assert.notEqual(wrongRes.nextQuestion.id, q1.id, 'Wrong answer must advance to next unasked question first');
 
-  // Answer remaining 4 never-asked questions (Q2..Q5) correctly, then revisit missed Q1
+  // Answer remaining 4 never-asked questions (Q2..Q5) correctly with varying answer durations -> same fixed post-answer bullet feed rate
+  const timings = [0.3, 6.2, 1.5, 4.8];
   for (let step = 0; step < 4; step++) {
     if (s.status === 'playing') Core.openReloadQuestion(s, 0);
     const cur = s.activeQuestion;
-    const okRes = Core.answerReloadQuestion(s, cur.correctOptionId);
+    const okRes = Core.answerReloadQuestion(s, cur.correctOptionId, timings[step]);
     assert.equal(okRes.correct, true);
+    assert.equal(okRes.reloadIntervalSec, 0.11);
     assert.equal(okRes.unlimitedUnlocked, false);
     Core.resumeFromReload(s);
+    for (let w = 0; w < 10; w++) Core.tickBattle(s, 0.08);
+    assert.equal(s.cannons[0].ammo, 5);
     for (let f = 0; f < 5; f++) {
       Core.fireCannon(s, 0);
       for (let t = 0; t < 3; t++) Core.tickBattle(s, 0.1);
@@ -97,14 +112,16 @@ test('Quiz Rotation (Never-Asked First -> Missed FIFO), Continuous Movement, Unl
   // Next open reload MUST serve missed Q1! Answering it unlocks unlimited ammo & stops spawns!
   const revisitQ1 = Core.openReloadQuestion(s, 0);
   assert.equal(revisitQ1.id, q1.id);
-  const finalOk = Core.answerReloadQuestion(s, revisitQ1.correctOptionId);
+  const finalOk = Core.answerReloadQuestion(s, revisitQ1.correctOptionId, 0.4);
   assert.equal(finalOk.correct, true);
   assert.equal(finalOk.allCompleted, true);
   assert.equal(finalOk.unlimitedUnlocked, true);
   assert.equal(s.spawningEnabled, false);
   Core.resumeFromReload(s);
+  for (let w = 0; w < 10; w++) Core.tickBattle(s, 0.08);
+  assert.equal(s.cannons[0].ammo, 5);
 
-  // Firing in unlimited mode does not consume ammo
+  // Firing in unlimited mode does not consume ammo (still shows 5 bullets!)
   assert.equal(Core.fireCannon(s, 0).fired, true);
   assert.equal(s.cannons[0].ammo, 5);
 
@@ -129,12 +146,17 @@ test('2-Hit Standard vs 3/4-Hit Super Germs (including Spiky Green) & Bullet Kno
   const stdGerm = Core.spawnEnemy(sGerm, 'hazmat', 1);
   stdGerm.yPct = 28.0;
   const superSpiky = Core.spawnEnemy(sGerm, 'greenSpiky', 4, 150);
+  const superPink = Core.spawnEnemy(sGerm, 'pinkSpiky', 0, 150);
+  const superBlue = Core.spawnEnemy(sGerm, 'blueSlime', 0, 150);
   const superGerm3 = Core.spawnEnemy(sGerm, 'beaker', 2, 150);
   const superGerm4 = Core.spawnEnemy(sGerm, 'barrel', 3, 200);
   assert.equal(stdGerm.maxHp, 100);
   assert.equal(stdGerm.tier, 'standard');
   assert.equal(superSpiky.maxHp, 150);
   assert.equal(superSpiky.tier, 'super');
+  assert.equal(superPink.maxHp, 150);
+  assert.equal(superPink.tier, 'super');
+  assert.equal(superBlue, null, 'Lane 0 already occupied by superPink');
   assert.equal(superGerm3.maxHp, 150);
   assert.equal(superGerm3.tier, 'super');
   assert.equal(superGerm4.maxHp, 200);
@@ -161,16 +183,17 @@ test('2-Hit Standard vs 3/4-Hit Super Germs (including Spiky Green) & Bullet Kno
   }
   assert.equal(killedStd, true);
 
-  // 2-Second Proximity Danger Alert turns on when ETA <= 2.0s and clears if knocked back / killed
+  // 3-Second Proximity Danger Alert turns on when ETA <= 3.0s and clears if knocked back / killed
+  assert.equal(Core.DANGER_ETA_SEC, 3.0);
   const sWarn = Core.createBattleSession({ deterministic: true });
   const closeEnemy = Core.spawnEnemy(sWarn, 'hazmat', 0);
   closeEnemy.speedPct = 4.0;
-  closeEnemy.yPct = Core.HAZARD_Y_PCT - 7.0; // ETA = 7.0 / 4.0 = 1.75s (<= 2.0s)
+  closeEnemy.yPct = Core.HAZARD_Y_PCT - 10.0; // ETA = 10.0 / 4.0 = 2.5s (<= 3.0s)
   const wEv = Core.tickBattle(sWarn, 0.05);
   assert.equal(wEv.dangerActive, true);
   assert.ok(wEv.dangerLanes.includes(0));
   assert.ok(wEv.dangerIntensity > 0);
-  closeEnemy.yPct = 20.0; // Pushed far back (> 2.0s away)
+  closeEnemy.yPct = 20.0; // Pushed far back (> 3.0s away)
   const wClear = Core.tickBattle(sWarn, 0.05);
   assert.equal(wClear.dangerActive, false);
 });
@@ -222,7 +245,13 @@ test('Landscape-only orientation lock, Breach Page 15, Check/Cross Icons & RC Ga
   assert.ok(css.includes('@media (orientation: portrait)'));
   assert.ok(css.includes('100dvh'));
   assert.ok(css.includes('-webkit-backdrop-filter'));
+  assert.ok(css.includes('.gun-reloader'));
+  assert.ok(css.includes('.quiz-reloader-badge'));
+  assert.ok(css.includes('.is-breacher'));
+  assert.ok(css.includes('.is-breaching'));
   assert.ok(css.includes('.ammo-tray.is-unlimited'));
+  assert.ok(html.includes('quiz-reloader-badge'));
+  assert.ok(!html.includes('ammo-infinity'));
   assert.ok(indexHtml.includes('poster-contamination'));
   assert.ok(swJs.includes('/assets/contamination-'));
 });
