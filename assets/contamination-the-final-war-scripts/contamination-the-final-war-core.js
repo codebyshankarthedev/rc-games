@@ -712,24 +712,17 @@
       if (allCompleted) {
         session.unlimitedAmmo = true;
         session.spawningEnabled = false;
-        session.cannons.forEach((c) => {
-          c.reloaderPulse = 1.0;
-          if (c.ammo < MAX_AMMO) {
-            c.reloadTarget = MAX_AMMO;
-            c.reloadIntervalSec = FIXED_BULLET_ADD_SEC;
-            c.reloadTimer = FIXED_BULLET_ADD_SEC;
-          }
-        });
-      } else {
-        // Animate gun reloaders across all 5 guns & feed bullets 1-by-1 right after right answer
-        session.cannons.forEach((c, idx) => {
-          c.reloaderPulse = 1.0;
-          if (idx === lane) {
-            c.reloadTarget = MAX_AMMO;
-            c.reloadIntervalSec = FIXED_BULLET_ADD_SEC;
-            c.reloadTimer = FIXED_BULLET_ADD_SEC;
-          }
-        });
+      }
+
+      // Reload & animate the reloader strictly on ONLY the gun that asked the question (never all 5 at once)
+      const targetCannon = session.cannons[lane];
+      if (targetCannon) {
+        targetCannon.reloaderPulse = 1.0;
+        if (targetCannon.ammo < MAX_AMMO) {
+          targetCannon.reloadTarget = MAX_AMMO;
+          targetCannon.reloadIntervalSec = FIXED_BULLET_ADD_SEC;
+          targetCannon.reloadTimer = FIXED_BULLET_ADD_SEC;
+        }
       }
 
       session.activeReloadLane = null;

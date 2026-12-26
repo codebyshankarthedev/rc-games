@@ -731,7 +731,7 @@
         } else if (hasReloaderPulse) {
           ui.reloaderFillEl.style.width = '100%';
         } else {
-          ui.reloaderFillEl.style.width = isUnlimited ? '100%' : '0%';
+          ui.reloaderFillEl.style.width = '0%';
         }
       }
 

@@ -127,7 +127,9 @@ test('Quiz Rotation (Never-Asked First -> Missed FIFO), Continuous Movement, Unl
     }
   }
 
-  // Next open reload MUST serve missed Q1! Answering it unlocks unlimited ammo & stops spawns!
+  // Next open reload MUST serve missed Q1! Answering it unlocks 5/5 auto-reload & ONLY reloads the active gun (cannon 0)
+  Core.fireCannon(s, 1); // Reduce cannon 1 to 4/5 beforehand to ensure answering for cannon 0 does NOT refill cannon 1
+  assert.equal(s.cannons[1].ammo, 4);
   const revisitQ1 = Core.openReloadQuestion(s, 0);
   assert.equal(revisitQ1.id, q1.id);
   const finalOk = Core.answerReloadQuestion(s, revisitQ1.correctOptionId, 0.4);
@@ -135,9 +137,12 @@ test('Quiz Rotation (Never-Asked First -> Missed FIFO), Continuous Movement, Unl
   assert.equal(finalOk.allCompleted, true);
   assert.equal(finalOk.unlimitedUnlocked, true);
   assert.equal(s.spawningEnabled, false);
+  assert.equal(s.cannons[1].reloadTarget, 0, 'Other guns must NOT start reloading when reloading cannon 0');
+  assert.equal(s.cannons[1].reloaderPulse, 0);
   Core.resumeFromReload(s);
   for (let w = 0; w < 10; w++) Core.tickBattle(s, 0.08);
   assert.equal(s.cannons[0].ammo, 5);
+  assert.equal(s.cannons[1].ammo, 4, 'Other guns keep their exact remaining ammo until they empty');
 
   // Firing mid-reload still consumes a bullet (never refunds spent shot back to 5)
   const sMid = Core.createBattleSession({ deterministic: true });
