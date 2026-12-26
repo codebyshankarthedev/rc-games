@@ -10,7 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#0a2748">
   <title>Contamination: The Final War | RC Games</title>
-  <link rel="stylesheet" href="contamination.css?v=10">
+  <link rel="stylesheet" href="contamination.css?v=12">
 </head>
 <body>
   <!-- Landscape-Only Orientation Blocker (Shown in Portrait Mode) -->
@@ -117,7 +117,14 @@
         <!-- Clickable Lane Overlay Strips for Fast Tap-to-Fire / Tap-to-Reload -->
         <div class="lane-hitboxes" id="lane-hitboxes" aria-hidden="true"></div>
 
-        <!-- 2-Second Proximity Red Emergency Splash Lights -->
+        <!-- Realistic Lab Breach Destruction Overlay (1.5s Impact, Scorch, Fracture & Blackout) -->
+        <div class="lab-destruction-overlay hidden" id="lab-destruction-overlay" aria-hidden="true">
+          <div class="lab-blast-flash"></div>
+          <div class="lab-crack-vignette"></div>
+          <div class="lab-scorch-band"></div>
+        </div>
+
+        <!-- 3-Second Proximity Red Emergency Splash Lights -->
         <div class="danger-vignette hidden" id="danger-vignette" aria-hidden="true">
           <div class="danger-splash danger-splash-tl"></div>
           <div class="danger-splash danger-splash-tr"></div>
@@ -214,8 +221,8 @@
   </main>
 
   <script src="../shared/rc-media-preloader.js?v=4"></script>
-  <script src="contamination-core.js?v=9"></script>
+  <script src="contamination-core.js?v=11"></script>
   <script src="contamination-audio.js?v=3"></script>
-  <script src="contamination.js?v=10"></script>
+  <script src="contamination.js?v=12"></script>
 </body>
 </html>

@@ -17,7 +17,7 @@ test('Contamination Asset Manifest & Data-Driven Video Catalog (VID-01 / DATA-01
     assert.ok(fs.existsSync(p), `Missing animation GIF asset: ${rel}`);
     assert.ok(fs.statSync(p).size > 0, `Empty animation GIF asset: ${rel}`);
   }
-  assert.equal(Core.ASSET_MANIFEST.animations.length, 16);
+  assert.equal(Core.ASSET_MANIFEST.animations.length, 27);
   for (const rel of Core.ASSET_MANIFEST.audio) {
     const p = path.join(ROOT, rel);
     assert.ok(fs.existsSync(p), `Missing audio asset: ${rel}`);
@@ -34,31 +34,40 @@ test('Contamination Asset Manifest & Data-Driven Video Catalog (VID-01 / DATA-01
 
 test('GDD Strict 1-Enemy-Per-Lane Occupancy & Spawn Cancellation on Unlimited (SPAWN-01..04)', () => {
   const s = Core.createBattleSession({ deterministic: true });
-  const e1 = Core.spawnEnemy(s, 'greenSpiky', 0);
+  const e1 = Core.spawnEnemy(s, 'pinkSpiky', 0);
   assert.ok(e1);
   // Attempting to stack a second enemy in lane 0 is rejected
   const eStacked = Core.spawnEnemy(s, 'microbeBlue', 0);
   assert.equal(eStacked, null);
   assert.equal(s.enemies.length, 1);
 
-  // Advance simulation: never exceed 1 enemy per lane, 1-2-3 Super Germs stay lane-locked alongside 2-hit standard germs
-  assert.equal(new Set(s.laneEnemyTypes.slice(0, 3)).size, 3);
-  const seenStandardOrSuper = new Set();
+  // Advance simulation: initial wave spawns ONLY normal 2-hit germs first across all 5 lanes
+  assert.equal(s.laneEnemyTypes.length, 5);
+  assert.equal(new Set(s.laneEnemyTypes).size, 5);
   for (let i = 0; i < 65; i++) {
     Core.tickBattle(s, 0.1);
     const lanes = s.enemies.map((e) => e.lane);
     assert.equal(new Set(lanes).size, lanes.length, 'More than 1 living enemy in the same lane');
     assert.ok(s.enemies.length <= 5);
     s.enemies.forEach((e) => {
-      seenStandardOrSuper.add(e.tier);
-      if (e.tier === 'super') {
-        assert.equal(e.typeKey, s.laneEnemyTypes[e.lane]);
-      } else {
+      if (e.lane !== 0) {
+        assert.equal(e.tier, 'standard', 'Wave 0 must spawn normal germs first');
         assert.equal(e.maxHp, 100);
       }
     });
   }
-  assert.ok(seenStandardOrSuper.has('super') && seenStandardOrSuper.has('standard'));
+  assert.equal(s.enemies.length, 5);
+
+  // Defeating the lane-1 normal germ (2 hits) spawns ONLY lane 1's color-locked Super Germ next
+  const lane1Enemy = s.enemies.find((e) => e.lane === 1);
+  assert.ok(lane1Enemy && lane1Enemy.tier === 'standard');
+  for (let hit = 0; hit < 2; hit++) {
+    Core.fireCannon(s, 1);
+    for (let t = 0; t < 6; t++) Core.tickBattle(s, 0.08);
+  }
+  for (let w = 0; w < 35; w++) Core.tickBattle(s, 0.1);
+  const nextLane1 = s.enemies.find((e) => e.lane === 1);
+  assert.ok(nextLane1 && nextLane1.tier === 'super' && nextLane1.typeKey === s.laneEnemyTypes[1]);
 });
 
 test('Quiz Rotation (Never-Asked First -> Missed FIFO), Continuous Movement, Unlimited Unlock & Breach Cancel (QUIZ-01..07 / LOSS-02)', () => {
@@ -139,30 +148,32 @@ test('Quiz Rotation (Never-Asked First -> Missed FIFO), Continuous Movement, Unl
   assert.equal(brEv.breached, true);
   assert.equal(sBreach.status, 'gameover');
   assert.equal(sBreach.activeQuestion, null);
+  sBreach.cannons.forEach((c, idx) => {
+    if (idx === brEv.breachedLane) {
+      assert.ok(c.damageAnimTimer > 0);
+    } else {
+      assert.equal(c.damageAnimTimer, 0);
+    }
+  });
 });
 
-test('2-Hit Standard vs 3/4-Hit Super Germs (including Spiky Green) & Bullet Knockback Physics', () => {
+test('2-Hit Standard vs 5 Color-Locked Super Germs & Bullet Knockback Physics', () => {
   const sGerm = Core.createBattleSession({ deterministic: true });
-  const stdGerm = Core.spawnEnemy(sGerm, 'hazmat', 1);
+  const stdGerm = Core.spawnEnemy(sGerm, 'hazmat', 0);
   stdGerm.yPct = 28.0;
-  const superSpiky = Core.spawnEnemy(sGerm, 'greenSpiky', 4, 150);
-  const superPink = Core.spawnEnemy(sGerm, 'pinkSpiky', 0, 150);
-  const superBlue = Core.spawnEnemy(sGerm, 'blueSlime', 0, 150);
-  const superGerm3 = Core.spawnEnemy(sGerm, 'beaker', 2, 150);
-  const superGerm4 = Core.spawnEnemy(sGerm, 'barrel', 3, 200);
+  const superPink = Core.spawnEnemy(sGerm, 'pinkSpiky', 1, 150);
+  const superPurple = Core.spawnEnemy(sGerm, 'purpleTentacle', 2, 150);
+  const superBlue = Core.spawnEnemy(sGerm, 'blueSlime', 3, 150);
+  const superYellow = Core.spawnEnemy(sGerm, 'yellowTickler', 4, 200);
+  const superDuplicateLane = Core.spawnEnemy(sGerm, 'orangeNacheee', 4, 150);
   assert.equal(stdGerm.maxHp, 100);
   assert.equal(stdGerm.tier, 'standard');
-  assert.equal(superSpiky.maxHp, 150);
-  assert.equal(superSpiky.tier, 'super');
   assert.equal(superPink.maxHp, 150);
   assert.equal(superPink.tier, 'super');
-  assert.equal(superBlue, null, 'Lane 0 already occupied by superPink');
-  assert.equal(superGerm3.maxHp, 150);
-  assert.equal(superGerm3.tier, 'super');
-  assert.equal(superGerm4.maxHp, 200);
-  assert.equal(superGerm4.tier, 'super');
+  assert.ok(superPurple.deathSprite && superBlue.deathSprite && superYellow.deathSprite);
+  assert.equal(superDuplicateLane, null, 'Lane 4 already occupied by superYellow');
 
-  assert.equal(Core.fireCannon(sGerm, 1).fired, true);
+  assert.equal(Core.fireCannon(sGerm, 0).fired, true);
   let hitEv = null;
   for (let t = 0; t < 10; t++) {
     const step = Core.tickBattle(sGerm, 0.05);
@@ -175,7 +186,7 @@ test('2-Hit Standard vs 3/4-Hit Super Germs (including Spiky Green) & Bullet Kno
   assert.equal(stdGerm.hp, 50);
 
   for (let t = 0; t < 6; t++) Core.tickBattle(sGerm, 0.05);
-  Core.fireCannon(sGerm, 1);
+  Core.fireCannon(sGerm, 0);
   let killedStd = false;
   for (let t = 0; t < 12; t++) {
     const step = Core.tickBattle(sGerm, 0.05);
@@ -249,6 +260,8 @@ test('Landscape-only orientation lock, Breach Page 15, Check/Cross Icons & RC Ga
   assert.ok(css.includes('.quiz-reloader-badge'));
   assert.ok(css.includes('.is-breacher'));
   assert.ok(css.includes('.is-breaching'));
+  assert.ok(css.includes('.lab-destruction-overlay'));
+  assert.ok(html.includes('lab-destruction-overlay'));
   assert.ok(css.includes('.ammo-tray.is-unlimited'));
   assert.ok(html.includes('quiz-reloader-badge'));
   assert.ok(!html.includes('ammo-infinity'));

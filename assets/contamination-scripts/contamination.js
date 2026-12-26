@@ -69,6 +69,7 @@
     // Gameplay
     gameFrame: document.getElementById('game-frame'),
     hazardLineImg: document.getElementById('hazard-line-img'),
+    labDestructionOverlay: document.getElementById('lab-destruction-overlay'),
     dangerVignette: document.getElementById('danger-vignette'),
     breachBanner: document.getElementById('breach-banner'),
     enemiesLayer: document.getElementById('enemies-layer'),
@@ -117,7 +118,7 @@
   let qLock = false;
   let qTimer = 0;
   let breachTimer = 0;
-  let breachExplosionTimer = 0;
+  let breachStageTimers = [];
   let breachRafId = 0;
   let preloadedImages = [];
   const preloadedBlobUrls = new Map();
@@ -593,6 +594,10 @@
       if (p.kind === 'smoke' || p.kind === 'vapor') {
         p.vx *= Math.exp(-3.5 * dt);
         p.vy *= Math.exp(-2.8 * dt);
+      } else if (p.kind === 'debris') {
+        p.vy += 320 * dt;
+        p.vx *= Math.exp(-0.9 * dt);
+        p.rot = (p.rot || 0) + (p.vrot || 4) * dt;
       }
       p.dx += p.vx * dt;
       p.dy += p.vy * dt;
@@ -619,6 +624,23 @@
         ctx.beginPath();
         ctx.arc(px, py, p.r + prog * (p.grow || 60), 0, Math.PI * 2);
         ctx.stroke();
+      } else if (p.kind === 'arc') {
+        ctx.globalAlpha = Math.max(0, alpha);
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        const midX = px + p.arcDx * 0.5 + (Math.random() - 0.5) * 14;
+        const midY = py + p.arcDy * 0.5 + (Math.random() - 0.5) * 14;
+        ctx.lineTo(midX, midY);
+        ctx.lineTo(px + p.arcDx, py + p.arcDy);
+        ctx.stroke();
+      } else if (p.kind === 'debris') {
+        ctx.globalAlpha = Math.max(0, alpha);
+        ctx.translate(px, py);
+        ctx.rotate(p.rot || 0);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.r, -p.r * 0.65, p.r * 2, p.r * 1.3);
       } else if (p.kind === 'spark') {
         ctx.globalAlpha = Math.max(0, alpha);
         ctx.strokeStyle = p.color;
@@ -716,12 +738,14 @@
         el = document.createElement('div');
         el.className = 'enemy-entity';
         if (e.tier === 'super') el.classList.add('is-super');
-        if (e.typeKey === 'greenSpiky' || e.typeKey === 'pinkSpiky' || e.typeKey === 'blueSlime') {
+        if (Core.SUPER_GERM_COLORS && Core.SUPER_GERM_COLORS.includes(e.typeKey)) {
           el.classList.add('is-gif-super');
         }
-        if (e.typeKey === 'greenSpiky') el.classList.add('is-spiky');
-        else if (e.typeKey === 'pinkSpiky') el.classList.add('is-char2');
+        if (e.typeKey === 'pinkSpiky') el.classList.add('is-char1');
+        else if (e.typeKey === 'purpleTentacle') el.classList.add('is-char2');
         else if (e.typeKey === 'blueSlime') el.classList.add('is-char3');
+        else if (e.typeKey === 'yellowTickler') el.classList.add('is-char4');
+        else if (e.typeKey === 'orangeNacheee') el.classList.add('is-char5');
         el._animKey = 'walk';
         el._lastHitCount = 0;
         el.innerHTML = `
@@ -955,10 +979,13 @@
     showScreen('star');
   }
 
-  function spawnBreachExplosion(laneIdx) {
+  function spawnBreachExplosion(laneIdx, stage) {
+    // Strictly confine all explosion VFX & smoke to the single breached gun lane (never spill onto nearby guns)
     const xPct = Core.LANE_CENTERS_PCT[laneIdx >= 0 ? laneIdx : 2];
-    const yPct = 78.5;
-    // Bright fireball flash + shockwave ring
+    const yPct = stage === 'final' ? 80.5 : 77.5;
+    const flashRadius = stage === 'final' ? 36 : stage === 'primary' ? 30 : 22;
+
+    // White-hot core fireball + shockwave ring tight on this gun
     particles.push({
       kind: 'flash',
       xPct,
@@ -967,10 +994,10 @@
       dy: 0,
       vx: 0,
       vy: -12,
-      r: 36,
+      r: flashRadius,
       color: '#fff7ed',
       life: 0,
-      maxLife: 0.34
+      maxLife: 0.3
     });
     particles.push({
       kind: 'ring',
@@ -980,55 +1007,102 @@
       dy: 0,
       vx: 0,
       vy: 0,
-      r: 14,
-      grow: 120,
-      color: '#fb923c',
+      r: 10,
+      grow: stage === 'final' ? 68 : 54,
+      color: stage === 'secondary' ? '#38bdf8' : '#fb923c',
       life: 0,
-      maxLife: 0.48
+      maxLife: 0.42
     });
-    // Flying fiery embers & shrapnel debris
-    for (let i = 0; i < 18; i++) {
-      const ang = -Math.PI + Math.random() * Math.PI * 1.3;
-      const spd = 95 + Math.random() * 195;
+
+    // Flying charred metal debris chunks staying mostly within the damaged cannon bay
+    const debrisCount = stage === 'final' ? 10 : 8;
+    for (let i = 0; i < debrisCount; i++) {
+      const ang = -Math.PI * 0.8 + Math.random() * Math.PI * 0.6;
+      const spd = 48 + Math.random() * 95;
       particles.push({
-        kind: 'spark',
-        xPct,
+        kind: 'debris',
+        xPct: xPct + (Math.random() - 0.5) * 3,
         yPct,
-        dx: (Math.random() - 0.5) * 14,
-        dy: (Math.random() - 0.5) * 8,
+        dx: 0,
+        dy: 0,
         vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd,
-        r: 2.8 + Math.random() * 2.5,
-        color: i % 2 === 0 ? '#fde047' : '#fb923c',
+        vy: Math.sin(ang) * spd - 45,
+        r: 2.8 + Math.random() * 3.0,
+        rot: Math.random() * 6.28,
+        vrot: (Math.random() - 0.5) * 14,
+        color: i % 3 === 0 ? '#94a3b8' : (i % 3 === 1 ? '#334155' : '#ea580c'),
         life: 0,
-        maxLife: 0.55 + Math.random() * 0.35
+        maxLife: 0.65 + Math.random() * 0.35
       });
     }
-    // Thick rising cannon smoke plumes
-    for (let i = 0; i < 14; i++) {
-      const ang = -Math.PI / 2 + (Math.random() - 0.5) * 1.6;
-      const spd = 24 + Math.random() * 58;
+
+    // Electrical short-circuit lightning arcs localized to this breached cannon
+    for (let i = 0; i < 5; i++) {
+      particles.push({
+        kind: 'arc',
+        xPct: xPct + (Math.random() - 0.5) * 4.5,
+        yPct: yPct + (Math.random() - 0.5) * 5,
+        dx: 0,
+        dy: 0,
+        vx: 0,
+        vy: 0,
+        arcDx: (Math.random() - 0.5) * 32,
+        arcDy: (Math.random() - 0.5) * 26,
+        color: i % 2 === 0 ? '#7dd3fc' : '#fef08a',
+        life: 0,
+        maxLife: 0.22 + Math.random() * 0.12
+      });
+    }
+
+    // Flying fiery embers
+    for (let i = 0; i < 12; i++) {
+      const ang = -Math.PI * 0.85 + Math.random() * Math.PI * 0.7;
+      const spd = 65 + Math.random() * 115;
+      particles.push({
+        kind: 'spark',
+        xPct: xPct + (Math.random() - 0.5) * 3,
+        yPct,
+        dx: 0,
+        dy: 0,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        r: 2.2 + Math.random() * 2.0,
+        color: i % 2 === 0 ? '#fde047' : '#fb923c',
+        life: 0,
+        maxLife: 0.45 + Math.random() * 0.3
+      });
+    }
+
+    // Rising smoke column strictly centered over the breached cannon (without obscuring neighbor cannons)
+    for (let i = 0; i < 9; i++) {
+      const ang = -Math.PI / 2 + (Math.random() - 0.5) * 0.55;
+      const spd = 28 + Math.random() * 52;
       particles.push({
         kind: 'smoke',
-        xPct: xPct + (Math.random() - 0.5) * 3.5,
+        xPct: xPct + (Math.random() - 0.5) * 2.6,
         yPct: yPct + (Math.random() - 0.5) * 2.5,
         dx: 0,
         dy: 0,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd,
-        r: 12 + Math.random() * 12,
-        grow: 32 + Math.random() * 18,
-        color: i % 3 === 0 ? 'rgba(51, 65, 85, 0.78)' : 'rgba(100, 116, 139, 0.68)',
+        r: 8 + Math.random() * 7,
+        grow: 18 + Math.random() * 12,
+        color: i % 2 === 0 ? 'rgba(30, 41, 59, 0.74)' : 'rgba(71, 85, 105, 0.62)',
         life: 0,
-        maxLife: 1.15 + Math.random() * 0.55
+        maxLife: 0.75 + Math.random() * 0.4
       });
     }
+  }
+
+  function clearBreachStageTimers() {
+    breachStageTimers.forEach((t) => clearTimeout(t));
+    breachStageTimers = [];
   }
 
   function triggerBreachSequence(breachedLane) {
     clearTimeout(qTimer);
     clearTimeout(breachTimer);
-    clearTimeout(breachExplosionTimer);
+    clearBreachStageTimers();
     cancelAnimationFrame(breachRafId);
     qLock = true;
     updateDangerEffects(null);
@@ -1036,22 +1110,44 @@
     els.hazardLineImg.classList.add('is-breached');
     els.breachBanner.classList.remove('hidden');
 
-    // Physically slam breaching germ onto the cannon & shake deck
+    const laneX = Core.LANE_CENTERS_PCT[breachedLane >= 0 ? breachedLane : 2];
+    if (els.labDestructionOverlay) {
+      els.labDestructionOverlay.style.setProperty('--breach-x', `${laneX}%`);
+      els.labDestructionOverlay.classList.remove('hidden');
+    }
+
+    // Stage 1 (0ms): Germ slams hazard wall & ONLY that lane's cannon, shockwave impact + shake
     if (session && session.breachedEnemy) {
       const bEl = enemyDomMap.get(session.breachedEnemy.id);
       if (bEl) bEl.classList.add('is-breacher');
     }
+    if (cannonEls[breachedLane] && cannonEls[breachedLane].slot) {
+      cannonEls[breachedLane].slot.classList.add('is-destroyed');
+    }
     if (els.gameFrame) els.gameFrame.classList.add('is-breaching', 'is-breach-shake');
     AudioMgr.playSfx('smash');
+    spawnFxBurst(laneX, 70, '#f97316', 14, '#fecaca');
 
-    // Staggered realistic cannon explosion fireball + smoke + SFX as germ slams cannon
-    breachExplosionTimer = setTimeout(() => {
+    // Stage 2 (170ms): Primary cannon fireball, sparks & smoke strictly on the breached gun
+    breachStageTimers.push(setTimeout(() => {
       if (activeScreen !== 'game') return;
       AudioMgr.playSfx('gunDestroyed');
-      spawnBreachExplosion(breachedLane);
-    }, 210);
+      spawnBreachExplosion(breachedLane, 'primary');
+    }, 170));
 
-    // Keep #fx-canvas particle simulation running smoothly for the full 2.2s breach watch window
+    // Stage 3 (540ms): Short-circuit sparks & secondary blast inside the SAME breached gun bay
+    breachStageTimers.push(setTimeout(() => {
+      if (activeScreen !== 'game') return;
+      spawnBreachExplosion(breachedLane, 'secondary');
+    }, 540));
+
+    // Stage 4 (940ms): Final rupture of ONLY that destroyed cannon before Game Over
+    breachStageTimers.push(setTimeout(() => {
+      if (activeScreen !== 'game') return;
+      spawnBreachExplosion(breachedLane, 'final');
+    }, 940));
+
+    // Smooth canvas particle simulation across the full 1.5s lab destruction window
     let bPrev = 0;
     const stepFx = (ts) => {
       if (activeScreen !== 'game') return;
@@ -1062,40 +1158,47 @@
     };
     breachRafId = requestAnimationFrame(stepFx);
 
+    // Exact 1.5s transition to Game Over screen
     breachTimer = setTimeout(() => {
       cancelAnimationFrame(breachRafId);
       breachRafId = 0;
+      clearBreachStageTimers();
       if (activeScreen !== 'game') return;
       els.breachBanner.classList.add('hidden');
+      if (els.labDestructionOverlay) els.labDestructionOverlay.classList.add('hidden');
       els.hazardLineImg.classList.remove('is-breached');
       if (els.gameFrame) els.gameFrame.classList.remove('is-breaching', 'is-breach-shake');
       AudioMgr.playSfx('gameover');
       showScreen('gameover');
-    }, 2200);
+    }, 1500);
   }
 
   function spawnDyingCorpse(kill) {
     if (!kill || !kill.deathSprite) return;
     const holder = document.createElement('div');
     holder.className = 'dying-enemy';
-    if (kill.typeKey === 'pinkSpiky') holder.classList.add('is-char2');
+    if (kill.typeKey === 'pinkSpiky') holder.classList.add('is-char1');
+    else if (kill.typeKey === 'purpleTentacle') holder.classList.add('is-char2');
+    else if (kill.typeKey === 'blueSlime') holder.classList.add('is-char3');
+    else if (kill.typeKey === 'yellowTickler') holder.classList.add('is-char4');
+    else if (kill.typeKey === 'orangeNacheee') holder.classList.add('is-char5');
     holder.style.left = `${kill.xPct.toFixed(2)}%`;
     holder.style.top = `${kill.yPct.toFixed(2)}%`;
     const img = document.createElement('img');
     img.alt = '';
-    img.src = resolveMedia(kill.deathSprite);
+    img.src = resolveMedia(kill.deathSprite, `death_${kill.id || Date.now()}`);
     holder.appendChild(img);
     els.enemiesLayer.appendChild(holder);
     const tid = setTimeout(() => {
       holder.remove();
-    }, 1450);
+    }, 1550);
     dyingTimers.push(tid);
   }
 
   function clearBattleDom() {
     clearTimeout(qTimer);
     clearTimeout(breachTimer);
-    clearTimeout(breachExplosionTimer);
+    clearBreachStageTimers();
     cancelAnimationFrame(breachRafId);
     breachRafId = 0;
     dyingTimers.forEach((t) => clearTimeout(t));
@@ -1109,6 +1212,7 @@
     particles = [];
     els.questionOverlay.classList.add('hidden');
     els.breachBanner.classList.add('hidden');
+    if (els.labDestructionOverlay) els.labDestructionOverlay.classList.add('hidden');
     els.hazardLineImg.classList.remove('is-breached');
     if (els.gameFrame) els.gameFrame.classList.remove('is-breaching', 'is-breach-shake');
   }
@@ -1141,11 +1245,11 @@
       const ev = Core.tickBattle(session, dt);
       ev.hits.forEach((h) => {
         AudioMgr.playSfx('hit');
-        spawnFxBurst(h.xPct, h.yPct, h.tier === 'super' ? '#e879f9' : '#fde047', 10, '#fef08a');
+        spawnFxBurst(h.xPct, h.yPct, h.burstColor || (h.tier === 'super' ? '#e879f9' : '#fde047'), 10, '#fef08a');
       });
       ev.kills.forEach((k) => {
         AudioMgr.playSfx('splat');
-        spawnFxBurst(k.xPct, k.yPct, k.tier === 'super' ? '#c084fc' : '#84cc16', 20, k.tier === 'super' ? '#a855f7' : '#4ade80');
+        spawnFxBurst(k.xPct, k.yPct, k.burstColor || (k.tier === 'super' ? '#c084fc' : '#84cc16'), 20, k.ringColor || (k.tier === 'super' ? '#a855f7' : '#4ade80'));
         spawnDyingCorpse(k);
       });
       if (ev.loadedBullets && ev.loadedBullets.length) {

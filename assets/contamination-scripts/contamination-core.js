@@ -70,11 +70,11 @@
     animations: [
       'assets/contamination-assets/sprites/cannon-fire.gif',
       'assets/contamination-assets/sprites/cannon-damage.gif',
-      'assets/contamination-assets/sprites/green_spiky_walk.gif',
-      'assets/contamination-assets/sprites/green_spiky_left_hit.gif',
-      'assets/contamination-assets/sprites/green_spiky_right_hit.gif',
-      'assets/contamination-assets/sprites/green_spiky_death.gif',
-      'assets/contamination-assets/sprites/green_spiky_earth_attack.gif',
+      'assets/contamination-assets/sprites/char1_walk.gif',
+      'assets/contamination-assets/sprites/char1_hit_left.gif',
+      'assets/contamination-assets/sprites/char1_hit_right.gif',
+      'assets/contamination-assets/sprites/char1_death.gif',
+      'assets/contamination-assets/sprites/char1_smash.gif',
       'assets/contamination-assets/sprites/char2_walk.gif',
       'assets/contamination-assets/sprites/char2_hit_left.gif',
       'assets/contamination-assets/sprites/char2_hit_right.gif',
@@ -83,7 +83,18 @@
       'assets/contamination-assets/sprites/char3_walk.gif',
       'assets/contamination-assets/sprites/char3_hit_left.gif',
       'assets/contamination-assets/sprites/char3_hit_right.gif',
-      'assets/contamination-assets/sprites/char3_smash.gif'
+      'assets/contamination-assets/sprites/char3_death.gif',
+      'assets/contamination-assets/sprites/char3_smash.gif',
+      'assets/contamination-assets/sprites/char4_walk.gif',
+      'assets/contamination-assets/sprites/char4_hit_left.gif',
+      'assets/contamination-assets/sprites/char4_hit_right.gif',
+      'assets/contamination-assets/sprites/char4_death.gif',
+      'assets/contamination-assets/sprites/char4_smash.gif',
+      'assets/contamination-assets/sprites/char5_walk.gif',
+      'assets/contamination-assets/sprites/char5_hit_left.gif',
+      'assets/contamination-assets/sprites/char5_hit_right.gif',
+      'assets/contamination-assets/sprites/char5_death.gif',
+      'assets/contamination-assets/sprites/char5_smash.gif'
     ],
     videos: [],
     audio: [
@@ -106,30 +117,36 @@
     ]
   };
 
-  // Both art families: 3 animated Super Germ GIF characters + Humanoid lab contaminants (2-hit standard vs 3/4-hit Super Germs)
+  // 5 distinct color-locked animated Super Germ characters (Characters 1-5) + 2-hit standard germs
   const ENEMY_TYPES = {
-    greenSpiky: {
-      id: 'greenSpiky',
-      name: 'Spiky Green Super Germ',
+    pinkSpiky: {
+      id: 'pinkSpiky',
+      name: 'Spiky Pink Super Germ',
+      color: 'pink',
       family: 'microbe',
       tier: 'super',
       maxHp: 150,
       altMaxHp: 200,
       speedPct: 3.15,
-      sprite: 'assets/contamination-assets/sprites/green_spiky_walk.gif',
-      hitLeftSprite: 'assets/contamination-assets/sprites/green_spiky_left_hit.gif',
-      hitRightSprite: 'assets/contamination-assets/sprites/green_spiky_right_hit.gif',
-      deathSprite: 'assets/contamination-assets/sprites/green_spiky_death.gif',
-      attackSprite: 'assets/contamination-assets/sprites/green_spiky_earth_attack.gif'
+      burstColor: '#f472b6',
+      ringColor: '#ec4899',
+      sprite: 'assets/contamination-assets/sprites/char1_walk.gif',
+      hitLeftSprite: 'assets/contamination-assets/sprites/char1_hit_left.gif',
+      hitRightSprite: 'assets/contamination-assets/sprites/char1_hit_right.gif',
+      deathSprite: 'assets/contamination-assets/sprites/char1_death.gif',
+      attackSprite: 'assets/contamination-assets/sprites/char1_smash.gif'
     },
-    pinkSpiky: {
-      id: 'pinkSpiky',
-      name: 'Spiky Pink Super Germ',
+    purpleTentacle: {
+      id: 'purpleTentacle',
+      name: 'Purple Tentacle Super Germ',
+      color: 'purple',
       family: 'microbe',
       tier: 'super',
       maxHp: 150,
       altMaxHp: 200,
       speedPct: 3.2,
+      burstColor: '#e879f9',
+      ringColor: '#c026d3',
       sprite: 'assets/contamination-assets/sprites/char2_walk.gif',
       hitLeftSprite: 'assets/contamination-assets/sprites/char2_hit_left.gif',
       hitRightSprite: 'assets/contamination-assets/sprites/char2_hit_right.gif',
@@ -138,23 +155,58 @@
     },
     blueSlime: {
       id: 'blueSlime',
-      name: 'Blue Slime Super Germ',
+      name: 'Blue Swirl Super Germ',
+      color: 'blue',
       family: 'microbe',
       tier: 'super',
       maxHp: 150,
       altMaxHp: 200,
       speedPct: 3.35,
+      burstColor: '#38bdf8',
+      ringColor: '#0284c7',
       sprite: 'assets/contamination-assets/sprites/char3_walk.gif',
       hitLeftSprite: 'assets/contamination-assets/sprites/char3_hit_left.gif',
       hitRightSprite: 'assets/contamination-assets/sprites/char3_hit_right.gif',
-      deathSprite: null,
+      deathSprite: 'assets/contamination-assets/sprites/char3_death.gif',
       attackSprite: 'assets/contamination-assets/sprites/char3_smash.gif'
     },
-    hazmat: { id: 'hazmat', name: 'Hazmat Mutant', family: 'humanoid', tier: 'standard', maxHp: 100, speedPct: 3.3, sprite: 'assets/contamination-assets/sprites/enemy-hazmat.svg' },
-    flask: { id: 'flask', name: 'Purple Flask Germ', family: 'humanoid', tier: 'standard', maxHp: 100, speedPct: 3.55, sprite: 'assets/contamination-assets/sprites/enemy-flask.svg' },
-    microbeBlue: { id: 'microbeBlue', name: 'Blue Spiral Microbe', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.6, sprite: 'assets/contamination-assets/sprites/enemy-microbe-blue.svg' },
-    beaker: { id: 'beaker', name: 'Super Acid Beaker', family: 'humanoid', tier: 'super', maxHp: 150, altMaxHp: 200, speedPct: 3.0, sprite: 'assets/contamination-assets/sprites/enemy-beaker.svg' },
-    barrel: { id: 'barrel', name: 'Super Biohazard Barrel', family: 'humanoid', tier: 'super', maxHp: 200, speedPct: 2.6, sprite: 'assets/contamination-assets/sprites/enemy-barrel.svg' }
+    yellowTickler: {
+      id: 'yellowTickler',
+      name: 'Yellow Tickler Super Germ',
+      color: 'yellow',
+      family: 'microbe',
+      tier: 'super',
+      maxHp: 150,
+      altMaxHp: 200,
+      speedPct: 3.25,
+      burstColor: '#facc15',
+      ringColor: '#eab308',
+      sprite: 'assets/contamination-assets/sprites/char4_walk.gif',
+      hitLeftSprite: 'assets/contamination-assets/sprites/char4_hit_left.gif',
+      hitRightSprite: 'assets/contamination-assets/sprites/char4_hit_right.gif',
+      deathSprite: 'assets/contamination-assets/sprites/char4_death.gif',
+      attackSprite: 'assets/contamination-assets/sprites/char4_smash.gif'
+    },
+    orangeNacheee: {
+      id: 'orangeNacheee',
+      name: 'Orange Nacheee Super Germ',
+      color: 'orange',
+      family: 'microbe',
+      tier: 'super',
+      maxHp: 150,
+      altMaxHp: 200,
+      speedPct: 3.3,
+      burstColor: '#fb923c',
+      ringColor: '#ea580c',
+      sprite: 'assets/contamination-assets/sprites/char5_walk.gif',
+      hitLeftSprite: 'assets/contamination-assets/sprites/char5_hit_left.gif',
+      hitRightSprite: 'assets/contamination-assets/sprites/char5_hit_right.gif',
+      deathSprite: 'assets/contamination-assets/sprites/char5_death.gif',
+      attackSprite: 'assets/contamination-assets/sprites/char5_smash.gif'
+    },
+    hazmat: { id: 'hazmat', name: 'Hazmat Mutant', family: 'humanoid', tier: 'standard', maxHp: 100, speedPct: 3.3, burstColor: '#84cc16', ringColor: '#4ade80', sprite: 'assets/contamination-assets/sprites/enemy-hazmat.svg' },
+    flask: { id: 'flask', name: 'Purple Flask Germ', family: 'humanoid', tier: 'standard', maxHp: 100, speedPct: 3.55, burstColor: '#a855f7', ringColor: '#c084fc', sprite: 'assets/contamination-assets/sprites/enemy-flask.svg' },
+    microbeBlue: { id: 'microbeBlue', name: 'Blue Spiral Microbe', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.6, burstColor: '#38bdf8', ringColor: '#0ea5e9', sprite: 'assets/contamination-assets/sprites/enemy-microbe-blue.svg' }
   };
 
   // GDD §9.2 Data-Driven Video Catalog (5 questions per video briefing)
@@ -336,11 +388,27 @@
     };
   }
 
-  // Strict 1-2-3 column assignment for our 3 animated Super Germ characters (left->right or right->left)
-  const LANE_GERM_ORDERS = [
-    ['greenSpiky', 'pinkSpiky', 'blueSlime', 'greenSpiky', 'pinkSpiky'],
-    ['blueSlime', 'pinkSpiky', 'greenSpiky', 'pinkSpiky', 'greenSpiky']
+  // Strictly 1 unique Super Germ color per lane across all 5 lanes (Pink, Purple, Blue, Yellow, Orange)
+  const SUPER_GERM_COLORS = [
+    'pinkSpiky',
+    'purpleTentacle',
+    'blueSlime',
+    'yellowTickler',
+    'orangeNacheee'
   ];
+
+  function buildLaneColorOrder(deterministic) {
+    const order = SUPER_GERM_COLORS.slice();
+    if (!deterministic) {
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = order[i];
+        order[i] = order[j];
+        order[j] = tmp;
+      }
+    }
+    return order;
+  }
 
   function createBattleSession(options) {
     const opts = options || {};
@@ -351,9 +419,7 @@
 
     const runId = opts.runId || `run_${Date.now()}_${Math.floor(Math.random() * 1e6)}`;
 
-    const laneEnemyTypes = (deterministic || Math.random() < 0.7)
-      ? LANE_GERM_ORDERS[0].slice()
-      : LANE_GERM_ORDERS[1].slice();
+    const laneEnemyTypes = buildLaneColorOrder(deterministic);
 
     const cannons = [];
     for (let i = 0; i < LANE_COUNT; i++) {
@@ -457,6 +523,8 @@
       hitRightSprite: def.hitRightSprite || null,
       deathSprite: def.deathSprite || null,
       attackSprite: def.attackSprite || null,
+      burstColor: def.burstColor || '#e879f9',
+      ringColor: def.ringColor || '#a855f7',
       lane: laneIdx,
       xPct: LANE_CENTERS_PCT[laneIdx],
       yPct: ENEMY_SPAWN_Y_PCT,
@@ -704,8 +772,8 @@
     });
 
     // Strict 1-per-lane Spawn Director (only active until 5 unique questions are solved)
-    // Mixes normal 2-hit germs (hazmat/flask) alongside each lane's dedicated 1-2-3 Super Germ!
-    const LANE_STANDARD_TYPES = ['hazmat', 'flask', 'hazmat', 'flask', 'hazmat'];
+    // Wave 0 spawns normal 2-hit germs first across lanes; Wave 1+ spawns each lane's single color-locked Super Germ!
+    const LANE_STANDARD_TYPES = ['hazmat', 'flask', 'microbeBlue', 'hazmat', 'flask'];
     const spawned = [];
     if (session.spawningEnabled && !session.unlimitedAmmo) {
       const noLivingEnemies = session.enemies.length === 0;
@@ -721,10 +789,9 @@
         session.laneCooldowns[l] -= dt;
         if (session.laneCooldowns[l] <= 0) {
           const count = session.laneSpawnCounts ? session.laneSpawnCounts[l] : 0;
-          // Lanes 0,1,2 open with 1-2-3 Super Germs then mix 2-hit germs; lanes 3,4 open with 2-hit germs then alternate lane's assigned Super Germ
-          const useSuper = l < 3 ? (count % 2 === 0) : (count % 2 === 1);
+          const useSuper = count >= 1;
           const typeKey = useSuper
-            ? ((session.laneEnemyTypes && session.laneEnemyTypes[l]) || LANE_GERM_ORDERS[0][l])
+            ? ((session.laneEnemyTypes && session.laneEnemyTypes[l]) || SUPER_GERM_COLORS[l])
             : LANE_STANDARD_TYPES[l];
           const created = spawnEnemy(session, typeKey, l);
           if (created) {
@@ -777,6 +844,7 @@
           enemyId: hitTarget.id,
           typeKey: hitTarget.typeKey,
           tier: hitTarget.tier,
+          burstColor: hitTarget.burstColor,
           knocked: true
         });
         session.bullets.splice(i, 1);
@@ -794,11 +862,14 @@
               : postKill + Math.random() * 0.85;
           }
           kills.push({
+            id: hitTarget.id,
             lane: hitTarget.lane,
             xPct: hitTarget.xPct,
             yPct: hitTarget.yPct,
             typeKey: hitTarget.typeKey,
             tier: hitTarget.tier,
+            burstColor: hitTarget.burstColor,
+            ringColor: hitTarget.ringColor,
             deathSprite: hitTarget.deathSprite || null
           });
         }
@@ -846,7 +917,7 @@
       session.breachedEnemy = breachedEnemy;
       session.danger = { active: false, intensity: 0, minEtaSec: 0, lanes: [] };
       if (session.cannons[breachedEnemy.lane]) {
-        session.cannons[breachedEnemy.lane].damageAnimTimer = 2.25;
+        session.cannons[breachedEnemy.lane].damageAnimTimer = 1.65;
       }
       return { hits, kills, spawned, loadedBullets, breached: true, breachedLane: breachedEnemy.lane, won: false, dangerActive: false, dangerIntensity: 0, dangerLanes: [] };
     }
@@ -980,7 +1051,7 @@
     CANNON_MUZZLE_Y_PCT,
     HAZARD_Y_PCT,
     DANGER_ETA_SEC,
-    LANE_GERM_ORDERS,
+    SUPER_GERM_COLORS,
     ASSET_MANIFEST,
     ENEMY_TYPES,
     VIDEO_CATALOG,
