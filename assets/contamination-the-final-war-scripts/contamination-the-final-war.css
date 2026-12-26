@@ -98,6 +98,13 @@ html, body {
   pointer-events: none;
 }
 
+.corner-right-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
 .corner-btn {
   pointer-events: auto;
   width: 38px;
@@ -117,13 +124,23 @@ html, body {
   touch-action: none;
 }
 .corner-btn:active { transform: scale(0.94); }
+.corner-btn.is-active {
+  border-color: #fde047;
+  background: rgba(14, 58, 122, 0.96);
+  color: #fde047;
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.48);
+}
+.fs-icon { display: block; }
 
-/* Edge-to-Edge Full-Screen Landscape Stage (Zero sidebars, zero image stretching via object-fit: cover) */
+/* Default: Native 16:9 (1920x1080) Uncropped & Unstretched Stage showing actual asset background */
 .stage {
   position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100dvh;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(100vw, calc(100dvh * 16 / 9));
+  height: min(100dvh, calc(100vw * 9 / 16));
+  aspect-ratio: 16 / 9;
   margin: 0;
   overflow: hidden;
   background: #07192f;
@@ -154,19 +171,28 @@ html, body {
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center;
+  object-fit: contain;
   display: block;
 }
 
-/* Per-screen focal alignment so object-fit: cover protects top banners, planks & cannons on wide mobile screens */
-#screen-title .bg-full { object-position: center top; }
-#screen-demo .bg-full { object-position: center 12%; }
-#screen-home .bg-full { object-position: center 35%; }
-#screen-video .bg-full { object-position: center top; }
-#screen-game .bg-full { object-position: center 54%; }
-#screen-gameover .bg-full { object-position: center top; }
-#screen-star .bg-full { object-position: center top; }
+/* Optional Full-Screen Stretch Toggle (Activated when player taps top-right #btn-fullscreen) */
+body.is-stretched-fullscreen .stage {
+  left: 0;
+  top: 0;
+  transform: none;
+  width: 100vw;
+  height: 100dvh;
+  aspect-ratio: auto;
+}
+body.is-stretched-fullscreen .bg-full {
+  object-fit: fill;
+}
+body.is-stretched-fullscreen .hazard-line-img {
+  top: 64.5%;
+  height: 5.5%;
+  aspect-ratio: auto;
+  object-fit: fill;
+}
 
 .img-btn {
   background: transparent;
@@ -235,7 +261,7 @@ html, body {
   left: 50%;
   bottom: 4.5%;
   transform: translateX(-50%);
-  width: min(22.5vw, 39dvh);
+  width: 22.5%;
   z-index: 12;
   animation: pulseSoft 2s ease-in-out infinite;
 }
@@ -286,7 +312,7 @@ html, body {
   position: absolute;
   right: 3.5%;
   bottom: 4%;
-  width: min(17vw, 30dvh);
+  width: 17%;
   z-index: 14;
 }
 
@@ -343,7 +369,7 @@ html, body {
   left: 50%;
   bottom: 4.0%;
   transform: translateX(-50%);
-  width: min(52vw, 90dvh);
+  width: 52%;
   display: flex;
   justify-content: center;
   gap: 6%;
@@ -357,9 +383,9 @@ html, body {
 .video-panel-wrap {
   position: absolute;
   left: 50%;
-  top: 53%;
+  top: 49%;
   transform: translate(-50%, -50%);
-  width: min(58vw, calc(64dvh * 1672 / 941));
+  width: 66%;
   aspect-ratio: 1672 / 941;
   z-index: 8;
 }
@@ -447,7 +473,7 @@ html, body {
   left: 50%;
   bottom: 2.2%;
   transform: translateX(-50%);
-  width: min(16vw, 27dvh);
+  width: 17.5%;
   z-index: 12;
 }
 .video-next-btn:active:not(:disabled) { transform: translateX(-50%) scale(0.95); }
@@ -456,11 +482,11 @@ html, body {
 .hazard-line-img {
   position: absolute;
   left: 0;
-  top: 61%;
+  top: 60%;
   width: 100%;
   height: auto;
   aspect-ratio: 1920 / 173;
-  object-fit: cover;
+  object-fit: contain;
   z-index: 8;
   pointer-events: none;
   transition: filter 0.2s ease;
@@ -660,10 +686,10 @@ html, body {
 .fx-canvas { z-index: 30; width: 100%; height: 100%; }
 .scene-frame.is-breaching .enemies-layer { z-index: 24; }
 
-/* Enemy Entities (Standard vs Larger Super Germs — proportionally locked across ultrawide/tablet screens) */
+/* Enemy Entities (Standard vs Larger Super Germs) */
 .enemy-entity {
   position: absolute;
-  width: min(10vw, 17.6dvh);
+  width: min(10%, 17.6dvh);
   transform: translate(-50%, -62%);
   display: flex;
   flex-direction: column;
@@ -671,22 +697,22 @@ html, body {
   will-change: left, top, transform;
 }
 .enemy-entity.is-super {
-  width: min(14.6vw, 25.8dvh);
+  width: min(14.6%, 25.8dvh);
 }
 .enemy-entity.is-super.is-char1 {
-  width: min(14.5vw, 25.6dvh);
+  width: min(14.5%, 25.6dvh);
 }
 .enemy-entity.is-super.is-char2 {
-  width: min(16.8vw, 30dvh);
+  width: min(16.8%, 30dvh);
 }
 .enemy-entity.is-super.is-char3 {
-  width: min(17.6vw, 31dvh);
+  width: min(17.6%, 31dvh);
 }
 .enemy-entity.is-super.is-char4 {
-  width: min(14.2vw, 25dvh);
+  width: min(14.2%, 25dvh);
 }
 .enemy-entity.is-super.is-char5 {
-  width: min(14.4vw, 25.4dvh);
+  width: min(14.4%, 25.4dvh);
 }
 .enemy-hp-wrap {
   position: relative;
@@ -759,14 +785,14 @@ html, body {
 }
 .dying-enemy {
   position: absolute;
-  width: min(16.6vw, 29.4dvh);
+  width: min(16.6%, 29.4dvh);
   transform: translate(-50%, -62%);
   pointer-events: none;
   z-index: 11;
   animation: dyingFade 1.55s ease-out forwards;
 }
 .dying-enemy.is-standard-blast {
-  width: min(10vw, 17.6dvh);
+  width: min(10%, 17.6dvh);
   animation: standardGermBlast 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 @keyframes standardGermBlast {
@@ -776,7 +802,7 @@ html, body {
 }
 .dying-enemy.is-char2,
 .dying-enemy.is-char3 {
-  width: min(17.6vw, 31dvh);
+  width: min(17.6%, 31dvh);
 }
 @keyframes dyingFade {
   0%, 76% { opacity: 1; transform: translate(-50%, -62%) scale(1); }
@@ -792,7 +818,7 @@ html, body {
 /* Flying Bullets (Glossy Golden Bullet 93x211) */
 .bullet-sprite {
   position: absolute;
-  width: min(2.35vw, 4.2dvh);
+  width: min(2.35%, 4.2dvh);
   aspect-ratio: 93 / 211;
   object-fit: contain;
   transform: translate(-50%, -50%);
@@ -811,7 +837,7 @@ html, body {
 .cannon-slot {
   position: absolute;
   top: 70%;
-  width: min(14vw, 24dvh);
+  width: min(14%, 24dvh);
   height: 27%;
   transform: translateX(-50%);
   display: flex;
@@ -985,9 +1011,9 @@ html, body {
 }
 .question-popup-wrap {
   position: relative;
-  width: min(88vw, calc(74dvh * 1951 / 806));
+  width: min(88%, calc(74dvh * 1951 / 806));
   max-width: 1120px;
-  margin-bottom: -3.5dvh;
+  margin-bottom: -3.5%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1177,7 +1203,7 @@ html, body {
   left: 50%;
   bottom: 5.5%;
   transform: translateX(-50%);
-  width: min(22.5vw, 39dvh);
+  width: 22.5%;
   z-index: 12;
 }
 .retry-btn:active { transform: translateX(-50%) scale(0.95); }
@@ -1207,7 +1233,7 @@ html, body {
   left: 50%;
   top: 47%;
   transform: translate(-50%, -50%);
-  width: min(21vw, 36dvh);
+  width: 21%;
   aspect-ratio: 1;
   display: grid;
   place-items: center;
@@ -1238,23 +1264,12 @@ html, body {
 .star-cta-row {
   position: absolute;
   left: 50%;
-  bottom: 3.8%;
+  bottom: 4.5%;
   transform: translateX(-50%);
-  width: min(50vw, 86dvh);
+  width: 50%;
   display: flex;
   justify-content: center;
   gap: 5%;
   z-index: 12;
 }
 .star-cta-btn { width: 46%; }
-
-@media (min-aspect-ratio: 19/10) {
-  .star-cap-subtitle {
-    top: 20.6%;
-    padding: 5px 26px;
-  }
-  .star-emblem-wrap {
-    top: 53%;
-    width: min(19vw, 33dvh);
-  }
-}

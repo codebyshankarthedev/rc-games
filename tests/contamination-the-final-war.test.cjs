@@ -340,8 +340,9 @@ test('Landscape-only orientation lock, Breach Page 15, Check/Cross Icons & RC Ga
   assert.ok(html.includes('star-cap-subtitle'));
   assert.ok(html.includes('<!-- TESTING ONLY: Uncomment #difficulty-picker'));
   assert.ok(css.includes('.difficulty-picker'));
-  assert.ok(css.includes('object-fit: cover;'));
-  assert.ok(!css.includes('object-fit: fill;'));
+  assert.ok(css.includes('aspect-ratio: 16 / 9;'));
+  assert.ok(css.includes('object-fit: contain;'));
+  assert.ok(css.includes('body.is-stretched-fullscreen'));
   assert.ok(!html.includes('hud-defeated'));
   assert.ok(css.includes('@media (orientation: portrait)'));
   assert.ok(css.includes('100dvh'));
@@ -357,9 +358,10 @@ test('Landscape-only orientation lock, Breach Page 15, Check/Cross Icons & RC Ga
   assert.ok(!html.includes('ammo-infinity'));
   const js = fs.readFileSync(path.join(ROOT, 'assets/contamination-the-final-war-scripts/contamination-the-final-war.js'), 'utf8');
   assert.ok(!html.includes('maximum-scale'));
-  assert.ok(!html.includes('btn-fullscreen'));
+  assert.ok(html.includes('btn-fullscreen'));
   assert.ok(css.includes('touch-action: none'));
   assert.ok(css.includes('-webkit-touch-callout: none'));
+  assert.ok(js.includes('toggleFullscreen'));
   assert.ok(js.includes('gesturestart'));
   assert.ok(js.includes('dismissMobileKeyboard'));
   assert.ok(indexHtml.includes('poster-contamination-the-final-war'));

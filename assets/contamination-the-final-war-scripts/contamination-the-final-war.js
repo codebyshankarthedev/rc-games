@@ -32,6 +32,7 @@
 
   const els = {
     btnClose: document.getElementById('btn-close'),
+    btnFullscreen: document.getElementById('btn-fullscreen'),
     btnMute: document.getElementById('btn-mute'),
     screens: {
       title: document.getElementById('screen-title'),
@@ -1436,6 +1437,30 @@
     if (ae && ae !== document.body && typeof ae.blur === 'function') {
       ae.blur();
     }
+  }
+
+  function toggleFullscreen() {
+    dismissMobileKeyboard();
+    const active = document.body.classList.toggle('is-stretched-fullscreen');
+    const btn = els.btnFullscreen;
+    if (btn) {
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.title = active ? 'Show Actual Asset Aspect (16:9)' : 'Stretch to Full Screen';
+      const enterIcon = btn.querySelector('.fs-enter');
+      const exitIcon = btn.querySelector('.fs-exit');
+      if (enterIcon) enterIcon.classList.toggle('hidden', active);
+      if (exitIcon) exitIcon.classList.toggle('hidden', !active);
+    }
+    fitPopupTexts();
+  }
+
+  if (els.btnFullscreen) {
+    els.btnFullscreen.addEventListener('click', () => {
+      AudioMgr.unlock();
+      AudioMgr.playSfx('click');
+      toggleFullscreen();
+    });
   }
 
   ['gesturestart', 'gesturechange', 'gestureend'].forEach((evtName) => {
