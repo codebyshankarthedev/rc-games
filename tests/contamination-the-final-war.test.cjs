@@ -337,7 +337,7 @@ test('Landscape-only orientation lock, Breach Page 15, Check/Cross Icons & RC Ga
   assert.ok(html.includes('Rotate to Landscape'));
   assert.ok(html.includes('breach-banner'));
   assert.ok(html.includes('opt-status-icon'));
-  assert.ok(html.includes('star-cap-subtitle'));
+  assert.ok(!html.includes('star-cap-subtitle'));
   assert.ok(html.includes('<!-- TESTING ONLY: Uncomment #difficulty-picker'));
   assert.ok(css.includes('.difficulty-picker'));
   assert.ok(css.includes('aspect-ratio: 16 / 9;'));
@@ -357,6 +357,11 @@ test('Landscape-only orientation lock, Breach Page 15, Check/Cross Icons & RC Ga
   assert.ok(html.includes('quiz-reloader-badge'));
   assert.ok(!html.includes('ammo-infinity'));
   const js = fs.readFileSync(path.join(ROOT, 'assets/contamination-the-final-war-scripts/contamination-the-final-war.js'), 'utf8');
+  assert.ok(html.includes('ambient-backdrop'));
+  assert.ok(html.includes('ambient-bg'));
+  assert.ok(css.includes('.ambient-bg'));
+  assert.ok(css.includes('object-fit: cover;'));
+  assert.ok(js.includes('syncAmbientBackdrop'));
   assert.ok(!html.includes('maximum-scale'));
   assert.ok(html.includes('btn-fullscreen'));
   assert.ok(css.includes('touch-action: none'));

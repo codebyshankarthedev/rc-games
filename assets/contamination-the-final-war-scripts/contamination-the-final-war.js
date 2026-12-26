@@ -31,6 +31,7 @@
   };
 
   const els = {
+    ambientBg: document.getElementById('ambient-bg'),
     btnClose: document.getElementById('btn-close'),
     btnFullscreen: document.getElementById('btn-fullscreen'),
     btnMute: document.getElementById('btn-mute'),
@@ -97,7 +98,6 @@
     // Game Over & Star
     btnRetry: document.getElementById('btn-retry'),
     starBgImg: document.getElementById('star-bg-img'),
-    starCapSubtitle: document.getElementById('star-cap-subtitle'),
     starAura: document.getElementById('star-aura'),
     starImg: document.getElementById('star-img'),
     btnStarHome: document.getElementById('btn-star-home'),
@@ -146,11 +146,22 @@
   }
   syncDifficultyUi();
 
+  function syncAmbientBackdrop(screenName) {
+    if (!els.ambientBg) return;
+    const screenEl = els.screens[screenName || activeScreen];
+    if (!screenEl) return;
+    const bgImg = screenEl.querySelector('.bg-full');
+    if (bgImg && bgImg.getAttribute('src') && els.ambientBg.getAttribute('src') !== bgImg.getAttribute('src')) {
+      els.ambientBg.setAttribute('src', bgImg.getAttribute('src'));
+    }
+  }
+
   function showScreen(name) {
     activeScreen = name;
     Object.keys(els.screens).forEach((k) => {
       if (els.screens[k]) els.screens[k].classList.toggle('active', k === name);
     });
+    syncAmbientBackdrop(name);
     if (name !== 'video') stopBriefing();
     if (name === 'game') {
       AudioMgr.playBgm('battle', 450);
@@ -223,6 +234,7 @@
     els.demoDots.innerHTML = ASSETS.demos
       .map((_, i) => `<span class="demo-dot${i === demoIndex ? ' active' : ''}"></span>`)
       .join('');
+    syncAmbientBackdrop('demo');
   }
 
   // Interactive Topic-Driven Briefing Gate on Page 4.1 (GDD §2.2, VID-01..VID-03)
@@ -1088,12 +1100,10 @@
 
     if (res.starEarnedNow) {
       els.starBgImg.src = ASSETS.starBgEarned;
-      els.starCapSubtitle.classList.add('hidden');
       els.starImg.classList.remove('is-greyed');
       els.starAura.classList.remove('hidden');
     } else {
       els.starBgImg.src = ASSETS.starBgLocked;
-      els.starCapSubtitle.classList.remove('hidden');
       els.starImg.classList.add('is-greyed');
       els.starAura.classList.add('hidden');
     }

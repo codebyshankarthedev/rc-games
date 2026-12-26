@@ -10,7 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#0a2748">
   <title>Contamination: The Final War | RC Games</title>
-  <link rel="stylesheet" href="contamination-the-final-war.css?v=19">
+  <link rel="stylesheet" href="contamination-the-final-war.css?v=22">
 </head>
 <body>
   <!-- Landscape-Only Orientation Blocker (Shown in Portrait Mode) -->
@@ -43,6 +43,11 @@
       </button>
       <button type="button" class="corner-btn" id="btn-mute" title="Toggle Audio" aria-label="Toggle Audio">🔊</button>
     </div>
+  </div>
+
+  <!-- Seamless Soft-Blended Ambient Side-Fill Backdrop (Zero dark bars on wide/tall viewports) -->
+  <div class="ambient-backdrop" aria-hidden="true">
+    <img src="../contamination-the-final-war-assets/cfw-page-1-title/cfw-page-1-title-bg.webp" alt="" class="ambient-bg" id="ambient-bg">
   </div>
 
   <main class="stage" id="app-stage">
@@ -220,7 +225,6 @@
     <section class="screen" id="screen-star" aria-label="Mission Reward">
       <div class="scene-frame">
         <img src="../contamination-the-final-war-assets/cfw-page-7-star-earned/cfw-page-7-1-star-earned-bg.webp" alt="Mission Reward" class="bg-full" id="star-bg-img">
-        <div class="star-cap-subtitle hidden" id="star-cap-subtitle">You've earned all 10 stars for today!</div>
         <div class="star-emblem-wrap" id="star-emblem-wrap">
           <div class="star-aura" id="star-aura"></div>
           <img src="../contamination-the-final-war-assets/cfw-page-7-star-earned/cfw-star.webp" alt="Star" class="star-img" id="star-img">
@@ -240,6 +244,6 @@
   <script src="../shared/rc-media-preloader.js?v=4"></script>
   <script src="contamination-the-final-war-core.js?v=19"></script>
   <script src="contamination-the-final-war-audio.js?v=4"></script>
-  <script src="contamination-the-final-war.js?v=20"></script>
+  <script src="contamination-the-final-war.js?v=22"></script>
 </body>
 </html>
