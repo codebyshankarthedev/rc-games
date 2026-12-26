@@ -159,7 +159,7 @@ test('Quiz Rotation (Never-Asked First -> Missed FIFO), Continuous Movement, Unl
   for (let w = 0; w < 6; w++) Core.tickBattle(sMid, 0.06);
   assert.equal(sMid.cannons[0].ammo, 4, 'Shooting mid-reload must consume the fired bullet (max 4 left, not 5)');
 
-  // Firing in 5/5 solved mode still decrements ammo visually and auto-reloads cleanly at 0
+  // Firing down to 0 after 5/5 solved MUST still ask a question on tap—never reload on tap without a right answer
   assert.equal(Core.fireCannon(s, 0).fired, true);
   assert.equal(s.cannons[0].ammo, 4);
   for (let k = 0; k < 4; k++) {
@@ -167,8 +167,16 @@ test('Quiz Rotation (Never-Asked First -> Missed FIFO), Continuous Movement, Unl
     assert.equal(Core.fireCannon(s, 0).fired, true);
   }
   assert.equal(s.cannons[0].ammo, 0);
-  assert.equal(s.cannons[0].reloadTarget, 5);
-  for (let w = 0; w < 8; w++) Core.tickBattle(s, 0.11);
+  assert.equal(s.cannons[0].reloadTarget, 0);
+  const emptyAfter5 = Core.fireCannon(s, 0);
+  assert.equal(emptyAfter5.fired, false);
+  assert.equal(emptyAfter5.empty, true, 'Empty gun must require a reload question even after 5/5 solved');
+  const qExtra = Core.openReloadQuestion(s, 0);
+  assert.ok(qExtra && qExtra.id !== revisitQ1.id, 'Follow-up reload must ask a question cleanly without immediate repeat');
+  assert.equal(s.status, 'reloading');
+  assert.equal(Core.answerReloadQuestion(s, qExtra.correctOptionId, 0.5).correct, true);
+  Core.resumeFromReload(s);
+  for (let w = 0; w < 10; w++) Core.tickBattle(s, 0.08);
   assert.equal(s.cannons[0].ammo, 5);
 
   // Hazard breach during active reload quiz cancels quiz & ends game immediately (LOSS-02)
@@ -332,8 +340,7 @@ test('Landscape-only orientation lock, Breach Page 15, Check/Cross Icons & RC Ga
   assert.ok(html.includes('star-cap-subtitle'));
   assert.ok(html.includes('<!-- TESTING ONLY: Uncomment #difficulty-picker'));
   assert.ok(css.includes('.difficulty-picker'));
-  assert.ok(css.includes('aspect-ratio: 16 / 9;'));
-  assert.ok(css.includes('object-fit: contain;'));
+  assert.ok(css.includes('object-fit: cover;'));
   assert.ok(!css.includes('object-fit: fill;'));
   assert.ok(!html.includes('hud-defeated'));
   assert.ok(css.includes('@media (orientation: portrait)'));
@@ -348,6 +355,13 @@ test('Landscape-only orientation lock, Breach Page 15, Check/Cross Icons & RC Ga
   assert.ok(css.includes('.ammo-tray.is-unlimited'));
   assert.ok(html.includes('quiz-reloader-badge'));
   assert.ok(!html.includes('ammo-infinity'));
+  const js = fs.readFileSync(path.join(ROOT, 'assets/contamination-the-final-war-scripts/contamination-the-final-war.js'), 'utf8');
+  assert.ok(!html.includes('maximum-scale'));
+  assert.ok(!html.includes('btn-fullscreen'));
+  assert.ok(css.includes('touch-action: none'));
+  assert.ok(css.includes('-webkit-touch-callout: none'));
+  assert.ok(js.includes('gesturestart'));
+  assert.ok(js.includes('dismissMobileKeyboard'));
   assert.ok(indexHtml.includes('poster-contamination-the-final-war'));
   assert.ok(swJs.includes('/assets/contamination-the-final-war-'));
 });

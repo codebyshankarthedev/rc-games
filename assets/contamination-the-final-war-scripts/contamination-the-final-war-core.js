@@ -606,15 +606,8 @@
     if (!cannon) return { fired: false, empty: false };
 
     if (cannon.ammo <= 0) {
-      // If cannon is already queued/mid-reload after answering, don't re-open a quiz
+      // Only skip opening quiz if this gun is already mid-reload right after a right answer
       if (cannon.reloadTarget > 0) {
-        return { fired: false, empty: false, reloading: true, lane: laneIdx };
-      }
-      if (session.unlimitedAmmo) {
-        cannon.reloadTarget = MAX_AMMO;
-        cannon.reloadIntervalSec = 0.11;
-        cannon.reloadTimer = 0.11;
-        cannon.reloaderPulse = 1.0;
         return { fired: false, empty: false, reloading: true, lane: laneIdx };
       }
       return { fired: false, empty: true, lane: laneIdx };
@@ -623,16 +616,10 @@
       return { fired: false, empty: false, cooldown: true };
     }
 
-    // Always consume 1 bullet per shot (even mid-reload or after 5/5 auto-reload unlocks)
+    // Strictly consume 1 bullet per shot; bullets are only ever restored by answering a question correctly
     cannon.ammo = Math.max(0, cannon.ammo - 1);
     if (cannon.reloadTarget > 0) {
       cannon.reloadTarget = Math.max(cannon.ammo, cannon.reloadTarget - 1);
-    }
-    if (session.unlimitedAmmo && cannon.ammo === 0 && cannon.reloadTarget === 0) {
-      cannon.reloadTarget = MAX_AMMO;
-      cannon.reloadIntervalSec = 0.11;
-      cannon.reloadTimer = 0.11;
-      cannon.reloaderPulse = 1.0;
     }
     cannon.cooldown = 0.25;
     cannon.recoil = 1.0;
@@ -666,19 +653,27 @@
     // GDD v1.1 Priority 2: FIFO missed questions (skip completed; avoid immediate repeat if another missed exists)
     const cleanMissed = session.missedQueue.filter((id) => !session.completedIds.includes(id));
     session.missedQueue = cleanMissed;
-    if (cleanMissed.length === 0) return null;
-
-    if (cleanMissed.length > 1 && cleanMissed[0] === session.lastQuestionId) {
-      const deferred = cleanMissed.shift();
-      cleanMissed.push(deferred);
+    if (cleanMissed.length > 0) {
+      if (cleanMissed.length > 1 && cleanMissed[0] === session.lastQuestionId) {
+        const deferred = cleanMissed.shift();
+        cleanMissed.push(deferred);
+      }
+      return cleanMissed.shift();
     }
-    return cleanMissed.shift();
+    // Priority 3: Once all 5 distinct questions are solved, continue asking questions from this video if a gun empties
+    const allIds = Object.keys(session.questionsById || {});
+    if (allIds.length === 0) return null;
+    const pool = allIds.length > 1 ? allIds.filter((id) => id !== session.lastQuestionId) : allIds;
+    if (session.deterministic) {
+      return pool[0];
+    }
+    return pool[Math.floor(Math.random() * pool.length)];
   }
 
   function openReloadQuestion(session, laneIdx) {
-    if (!session || session.status !== 'playing' || session.paused || session.unlimitedAmmo) return null;
+    if (!session || session.status !== 'playing' || session.paused) return null;
     const cannon = session.cannons[laneIdx];
-    if (!cannon || cannon.ammo > 0) return null;
+    if (!cannon || cannon.ammo > 0 || cannon.reloadTarget > 0) return null;
 
     const nextId = selectNextQuestionId(session);
     if (!nextId || !session.questionsById[nextId]) return null;
@@ -725,7 +720,6 @@
 
       const allCompleted = session.completedIds.length >= session.totalQuestions;
       if (allCompleted) {
-        session.unlimitedAmmo = true;
         session.spawningEnabled = false;
       }
 
@@ -787,7 +781,7 @@
     session.activeReloadLane = null;
     session.activeQuestion = null;
     session.status = 'playing';
-    if (session.unlimitedAmmo && !session.spawningEnabled && session.enemies.length === 0) {
+    if (session.completedIds.length >= session.totalQuestions && !session.spawningEnabled && session.enemies.length === 0) {
       session.status = 'won';
     }
     return true;
@@ -1031,8 +1025,8 @@
       return { hits, kills, spawned, loadedBullets, breached: true, breachedLane: breachedEnemy.lane, won: false, dangerActive: false, dangerIntensity: 0, dangerLanes: [] };
     }
 
-    // Victory only when unlimited unlocked (all 5 unique questions correct), spawning stopped & field cleared
-    const won = session.unlimitedAmmo && !session.spawningEnabled && session.enemies.length === 0 && session.status === 'playing';
+    // Victory once all 5 unique questions are solved, spawning stopped & field cleared
+    const won = session.completedIds.length >= session.totalQuestions && !session.spawningEnabled && session.enemies.length === 0 && session.status === 'playing';
     if (won) {
       session.status = 'won';
       session.danger = { active: false, intensity: 0, minEtaSec: Infinity, lanes: [] };

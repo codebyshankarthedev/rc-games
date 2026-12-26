@@ -1430,8 +1430,67 @@
     rafId = requestAnimationFrame(tickLoop);
   }
 
+  // Prevent mobile zoom-in lockups (iOS/Android pinch & rapid double-tap) and block accidental keypad/keyboard popups
+  function dismissMobileKeyboard() {
+    const ae = document.activeElement;
+    if (ae && ae !== document.body && typeof ae.blur === 'function') {
+      ae.blur();
+    }
+  }
+
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach((evtName) => {
+    document.addEventListener(evtName, (e) => {
+      e.preventDefault();
+    }, { passive: false });
+  });
+
+  document.addEventListener('touchstart', (e) => {
+    if (e.touches && e.touches.length > 1) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  document.addEventListener('touchmove', (e) => {
+    if (e.touches && e.touches.length > 1) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  let lastTouchEndTs = 0;
+  document.addEventListener('touchend', (e) => {
+    const now = Date.now();
+    const tapTarget = e.target && e.target.closest
+      ? e.target.closest('button, .cannon-slot, .lane-hitbox')
+      : null;
+    if (now - lastTouchEndTs < 420) {
+      e.preventDefault();
+      if (tapTarget && !tapTarget.disabled && typeof tapTarget.click === 'function') {
+        tapTarget.click();
+      }
+    }
+    lastTouchEndTs = now;
+    dismissMobileKeyboard();
+  }, { passive: false });
+
+  document.addEventListener('focusin', (e) => {
+    const t = e.target;
+    if (t && t.tagName !== 'INPUT' && t.tagName !== 'TEXTAREA') {
+      setTimeout(dismissMobileKeyboard, 0);
+    }
+  });
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => {
+      if (window.visualViewport.scale && window.visualViewport.scale > 1.01) {
+        window.scrollTo(0, 0);
+      }
+      fitPopupTexts();
+    });
+  }
+
   // Event Listeners
   els.btnMute.addEventListener('click', () => {
+    dismissMobileKeyboard();
     saveData.muted = AudioMgr.setMuted(!AudioMgr.muted);
     Core.saveGameData(window.localStorage, saveData);
     els.btnMute.textContent = AudioMgr.muted ? '🔇' : '🔊';
