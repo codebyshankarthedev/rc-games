@@ -27,97 +27,144 @@
 
   const ASSET_MANIFEST = {
     images: [
-      'assets/contamination-assets/cfw-game-preview-icon-500x500.webp',
-      'assets/contamination-assets/cfw-next-button.webp',
-      'assets/contamination-assets/cfw-push-notification.webp',
-      'assets/contamination-assets/cfw-page-1-title/cfw-page-1-title-bg.webp',
-      'assets/contamination-assets/cfw-page-2-demo/cfw-demo-2-1.webp',
-      'assets/contamination-assets/cfw-page-2-demo/cfw-demo-2-2.webp',
-      'assets/contamination-assets/cfw-page-2-demo/cfw-demo-2-3.webp',
-      'assets/contamination-assets/cfw-page-2-demo/cfw-demo-2-4.webp',
-      'assets/contamination-assets/cfw-page-2-demo/cfw-demo-2-5.webp',
-      'assets/contamination-assets/cfw-page-3-home-page/cfw-demo-button.webp',
-      'assets/contamination-assets/cfw-page-3-home-page/cfw-page-3-home-page-bg.webp',
-      'assets/contamination-assets/cfw-page-3-home-page/cfw-play-button.webp',
-      'assets/contamination-assets/cfw-page-4-gameplay/cfw-answer-to-reload-panel.webp',
-      'assets/contamination-assets/cfw-page-4-gameplay/cfw-bullet.webp',
-      'assets/contamination-assets/cfw-page-4-gameplay/cfw-hazard-line.webp',
-      'assets/contamination-assets/cfw-page-4-gameplay/cfw-health-bar-panel.webp',
-      'assets/contamination-assets/cfw-page-4-gameplay/cfw-page-4-1-gameplay-bg.webp',
-      'assets/contamination-assets/cfw-page-4-gameplay/cfw-page-4-1-video-panel.webp',
-      'assets/contamination-assets/cfw-page-4-gameplay/cfw-page-4-2-gameplay-bg.webp',
-      'assets/contamination-assets/cfw-page-5-pop-ups/cfw-page-5-1-option-panel.webp',
-      'assets/contamination-assets/cfw-page-5-pop-ups/cfw-page-5-1-question-panel.webp',
-      'assets/contamination-assets/cfw-page-5-pop-ups/cfw-page-5-2-correct-answer-panel.webp',
-      'assets/contamination-assets/cfw-page-5-pop-ups/cfw-page-5-2-correct-option-panel.webp',
-      'assets/contamination-assets/cfw-page-5-pop-ups/cfw-page-5-2-wrong-option-panel.webp',
-      'assets/contamination-assets/cfw-page-5-pop-ups/cfw-page-5-3-wrong-answer-panel.webp',
-      'assets/contamination-assets/cfw-page-6-game over/cfw-page-6-game-over-bg.webp',
-      'assets/contamination-assets/cfw-page-6-game over/cfw-retry-button.webp',
-      'assets/contamination-assets/cfw-page-7-star-earned/cfw-home-button.webp',
-      'assets/contamination-assets/cfw-page-7-star-earned/cfw-page-7-1-star-earned-bg.webp',
-      'assets/contamination-assets/cfw-page-7-star-earned/cfw-page-7-2-star-already-earned-bg.webp',
-      'assets/contamination-assets/cfw-page-7-star-earned/cfw-play-again-button.webp',
-      'assets/contamination-assets/cfw-page-7-star-earned/cfw-star.webp',
-      'assets/contamination-assets/sprites/cannon-idle.png',
-      'assets/contamination-assets/sprites/bullet-golden.png',
-      'assets/contamination-assets/sprites/enemy-hazmat.svg',
-      'assets/contamination-assets/sprites/enemy-microbe-blue.svg',
-      'assets/contamination-assets/sprites/enemy-barrel.svg',
-      'assets/contamination-assets/sprites/enemy-beaker.svg',
-      'assets/contamination-assets/sprites/enemy-flask.svg'
+      'assets/contamination-the-final-war-assets/cfw-game-preview-icon-500x500.webp',
+      'assets/contamination-the-final-war-assets/cfw-next-button.webp',
+      'assets/contamination-the-final-war-assets/cfw-push-notification.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-1-title/cfw-page-1-title-bg.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-2-demo/cfw-demo-2-1.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-2-demo/cfw-demo-2-2.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-2-demo/cfw-demo-2-3.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-2-demo/cfw-demo-2-4.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-2-demo/cfw-demo-2-5.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-3-home-page/cfw-demo-button.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-3-home-page/cfw-page-3-home-page-bg.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-3-home-page/cfw-play-button.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-4-gameplay/cfw-answer-to-reload-panel.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-4-gameplay/cfw-bullet.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-4-gameplay/cfw-hazard-line.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-4-gameplay/cfw-health-bar-panel.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-4-gameplay/cfw-page-4-1-gameplay-bg.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-4-gameplay/cfw-page-4-1-video-panel.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-4-gameplay/cfw-page-4-2-gameplay-bg.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-5-pop-ups/cfw-page-5-1-option-panel.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-5-pop-ups/cfw-page-5-1-question-panel.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-5-pop-ups/cfw-page-5-2-correct-answer-panel.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-5-pop-ups/cfw-page-5-2-correct-option-panel.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-5-pop-ups/cfw-page-5-2-wrong-option-panel.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-5-pop-ups/cfw-page-5-3-wrong-answer-panel.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-6-game over/cfw-page-6-game-over-bg.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-6-game over/cfw-retry-button.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-7-star-earned/cfw-home-button.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-7-star-earned/cfw-page-7-1-star-earned-bg.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-7-star-earned/cfw-page-7-2-star-already-earned-bg.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-7-star-earned/cfw-play-again-button.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-7-star-earned/cfw-star.webp',
+      'assets/contamination-the-final-war-assets/sprites/cannon-idle.png',
+      'assets/contamination-the-final-war-assets/sprites/bullet-golden.png',
+      'assets/contamination-the-final-war-assets/sprites/enemy-hazmat.svg',
+      'assets/contamination-the-final-war-assets/sprites/enemy-microbe-blue.svg',
+      'assets/contamination-the-final-war-assets/sprites/enemy-barrel.svg',
+      'assets/contamination-the-final-war-assets/sprites/enemy-beaker.svg',
+      'assets/contamination-the-final-war-assets/sprites/enemy-flask.svg'
     ],
     animations: [
-      'assets/contamination-assets/sprites/cannon-fire.gif',
-      'assets/contamination-assets/sprites/cannon-damage.gif',
-      'assets/contamination-assets/sprites/char1_walk.gif',
-      'assets/contamination-assets/sprites/char1_hit_left.gif',
-      'assets/contamination-assets/sprites/char1_hit_right.gif',
-      'assets/contamination-assets/sprites/char1_death.gif',
-      'assets/contamination-assets/sprites/char1_smash.gif',
-      'assets/contamination-assets/sprites/char2_walk.gif',
-      'assets/contamination-assets/sprites/char2_hit_left.gif',
-      'assets/contamination-assets/sprites/char2_hit_right.gif',
-      'assets/contamination-assets/sprites/char2_death.gif',
-      'assets/contamination-assets/sprites/char2_smash.gif',
-      'assets/contamination-assets/sprites/char3_walk.gif',
-      'assets/contamination-assets/sprites/char3_hit_left.gif',
-      'assets/contamination-assets/sprites/char3_hit_right.gif',
-      'assets/contamination-assets/sprites/char3_death.gif',
-      'assets/contamination-assets/sprites/char3_smash.gif',
-      'assets/contamination-assets/sprites/char4_walk.gif',
-      'assets/contamination-assets/sprites/char4_hit_left.gif',
-      'assets/contamination-assets/sprites/char4_hit_right.gif',
-      'assets/contamination-assets/sprites/char4_death.gif',
-      'assets/contamination-assets/sprites/char4_smash.gif',
-      'assets/contamination-assets/sprites/char5_walk.gif',
-      'assets/contamination-assets/sprites/char5_hit_left.gif',
-      'assets/contamination-assets/sprites/char5_hit_right.gif',
-      'assets/contamination-assets/sprites/char5_death.gif',
-      'assets/contamination-assets/sprites/char5_smash.gif'
+      'assets/contamination-the-final-war-assets/sprites/cannon-fire.gif',
+      'assets/contamination-the-final-war-assets/sprites/cannon-damage.gif',
+      'assets/contamination-the-final-war-assets/sprites/char1_walk.gif',
+      'assets/contamination-the-final-war-assets/sprites/char1_hit_left.gif',
+      'assets/contamination-the-final-war-assets/sprites/char1_hit_right.gif',
+      'assets/contamination-the-final-war-assets/sprites/char1_death.gif',
+      'assets/contamination-the-final-war-assets/sprites/char1_smash.gif',
+      'assets/contamination-the-final-war-assets/sprites/char2_walk.gif',
+      'assets/contamination-the-final-war-assets/sprites/char2_hit_left.gif',
+      'assets/contamination-the-final-war-assets/sprites/char2_hit_right.gif',
+      'assets/contamination-the-final-war-assets/sprites/char2_death.gif',
+      'assets/contamination-the-final-war-assets/sprites/char2_smash.gif',
+      'assets/contamination-the-final-war-assets/sprites/char3_walk.gif',
+      'assets/contamination-the-final-war-assets/sprites/char3_hit_left.gif',
+      'assets/contamination-the-final-war-assets/sprites/char3_hit_right.gif',
+      'assets/contamination-the-final-war-assets/sprites/char3_death.gif',
+      'assets/contamination-the-final-war-assets/sprites/char3_smash.gif',
+      'assets/contamination-the-final-war-assets/sprites/char4_walk.gif',
+      'assets/contamination-the-final-war-assets/sprites/char4_hit_left.gif',
+      'assets/contamination-the-final-war-assets/sprites/char4_hit_right.gif',
+      'assets/contamination-the-final-war-assets/sprites/char4_death.gif',
+      'assets/contamination-the-final-war-assets/sprites/char4_smash.gif',
+      'assets/contamination-the-final-war-assets/sprites/char5_walk.gif',
+      'assets/contamination-the-final-war-assets/sprites/char5_hit_left.gif',
+      'assets/contamination-the-final-war-assets/sprites/char5_hit_right.gif',
+      'assets/contamination-the-final-war-assets/sprites/char5_death.gif',
+      'assets/contamination-the-final-war-assets/sprites/char5_smash.gif'
     ],
     videos: [],
     audio: [
-      'assets/contamination-assets/audio/menu-bgm.mp3',
-      'assets/contamination-assets/audio/game-bgm-1.mp3',
-      'assets/contamination-assets/audio/game-bgm-2.mp3',
-      'assets/contamination-assets/audio/bullet.mp3',
-      'assets/contamination-assets/audio/get-hit.mp3',
-      'assets/contamination-assets/audio/death-sfx.mp3',
-      'assets/contamination-assets/audio/bullets-reload.mp3',
-      'assets/contamination-assets/audio/correct-answer.mp3',
-      'assets/contamination-assets/audio/wrong-answer.mp3',
-      'assets/contamination-assets/audio/alert-siren.mp3',
-      'assets/contamination-assets/audio/smashed-by-germ.mp3',
-      'assets/contamination-assets/audio/gun-destroyed.mp3',
-      'assets/contamination-assets/audio/level-failed.mp3',
-      'assets/contamination-assets/audio/star-earned.mp3',
-      'assets/contamination-assets/audio/sfx-click.wav',
-      'assets/contamination-assets/audio/sfx-empty.wav'
+      'assets/contamination-the-final-war-assets/audio/menu-bgm.mp3',
+      'assets/contamination-the-final-war-assets/audio/game-bgm-1.mp3',
+      'assets/contamination-the-final-war-assets/audio/game-bgm-2.mp3',
+      'assets/contamination-the-final-war-assets/audio/bullet.mp3',
+      'assets/contamination-the-final-war-assets/audio/get-hit.mp3',
+      'assets/contamination-the-final-war-assets/audio/death-sfx.mp3',
+      'assets/contamination-the-final-war-assets/audio/bullets-reload.mp3',
+      'assets/contamination-the-final-war-assets/audio/correct-answer.mp3',
+      'assets/contamination-the-final-war-assets/audio/wrong-answer.mp3',
+      'assets/contamination-the-final-war-assets/audio/alert-siren.mp3',
+      'assets/contamination-the-final-war-assets/audio/smashed-by-germ.mp3',
+      'assets/contamination-the-final-war-assets/audio/gun-destroyed.mp3',
+      'assets/contamination-the-final-war-assets/audio/level-failed.mp3',
+      'assets/contamination-the-final-war-assets/audio/star-earned.mp3',
+      'assets/contamination-the-final-war-assets/audio/sfx-click.wav',
+      'assets/contamination-the-final-war-assets/audio/sfx-empty.wav'
     ]
   };
 
-  // 5 distinct color-locked animated Super Germ characters (Characters 1-5) + 2-hit standard germs
+  // Difficulty Profiles (Default: 'normal' — lively balanced pace)
+  const DIFFICULTIES = {
+    easy: {
+      id: 'easy',
+      label: 'Easy',
+      speedMult: 0.80,
+      reloadingMarchFactor: 0.45,
+      waveGapMult: 1.25,
+      superCooldownMult: 1.30,
+      earlyMaxSupers: 1,
+      lateMaxSupers: 1,
+      superChance: 0.48,
+      altHpChance: 0.15,
+      diffBoostCap: 0.12
+    },
+    normal: {
+      id: 'normal',
+      label: 'Normal',
+      speedMult: 1.0,
+      reloadingMarchFactor: 0.65,
+      waveGapMult: 1.0,
+      superCooldownMult: 1.0,
+      earlyMaxSupers: 1,
+      lateMaxSupers: 2,
+      superChance: 0.65,
+      altHpChance: 0.28,
+      diffBoostCap: 0.20
+    },
+    hard: {
+      id: 'hard',
+      label: 'Hard',
+      speedMult: 1.22,
+      reloadingMarchFactor: 0.85,
+      waveGapMult: 0.82,
+      superCooldownMult: 0.72,
+      earlyMaxSupers: 2,
+      lateMaxSupers: 3,
+      superChance: 0.80,
+      altHpChance: 0.45,
+      diffBoostCap: 0.28
+    }
+  };
+
+  function resolveDifficulty(level) {
+    return DIFFICULTIES[level] || DIFFICULTIES.normal;
+  }
+
+  // 5 distinct color-locked animated Super Germ characters (Characters 1-5) + 2-hit standard germs (Normal baseline speed)
   const ENEMY_TYPES = {
     pinkSpiky: {
       id: 'pinkSpiky',
@@ -125,16 +172,15 @@
       color: 'pink',
       family: 'microbe',
       tier: 'super',
-      maxHp: 150,
-      altMaxHp: 200,
-      speedPct: 3.15,
+      maxHp: 200,
+      speedPct: 3.02,
       burstColor: '#f472b6',
       ringColor: '#ec4899',
-      sprite: 'assets/contamination-assets/sprites/char1_walk.gif',
-      hitLeftSprite: 'assets/contamination-assets/sprites/char1_hit_left.gif',
-      hitRightSprite: 'assets/contamination-assets/sprites/char1_hit_right.gif',
-      deathSprite: 'assets/contamination-assets/sprites/char1_death.gif',
-      attackSprite: 'assets/contamination-assets/sprites/char1_smash.gif'
+      sprite: 'assets/contamination-the-final-war-assets/sprites/char1_walk.gif',
+      hitLeftSprite: 'assets/contamination-the-final-war-assets/sprites/char1_hit_left.gif',
+      hitRightSprite: 'assets/contamination-the-final-war-assets/sprites/char1_hit_right.gif',
+      deathSprite: 'assets/contamination-the-final-war-assets/sprites/char1_death.gif',
+      attackSprite: 'assets/contamination-the-final-war-assets/sprites/char1_smash.gif'
     },
     purpleTentacle: {
       id: 'purpleTentacle',
@@ -142,16 +188,15 @@
       color: 'purple',
       family: 'microbe',
       tier: 'super',
-      maxHp: 150,
-      altMaxHp: 200,
-      speedPct: 3.2,
+      maxHp: 200,
+      speedPct: 3.08,
       burstColor: '#e879f9',
       ringColor: '#c026d3',
-      sprite: 'assets/contamination-assets/sprites/char2_walk.gif',
-      hitLeftSprite: 'assets/contamination-assets/sprites/char2_hit_left.gif',
-      hitRightSprite: 'assets/contamination-assets/sprites/char2_hit_right.gif',
-      deathSprite: 'assets/contamination-assets/sprites/char2_death.gif',
-      attackSprite: 'assets/contamination-assets/sprites/char2_smash.gif'
+      sprite: 'assets/contamination-the-final-war-assets/sprites/char2_walk.gif',
+      hitLeftSprite: 'assets/contamination-the-final-war-assets/sprites/char2_hit_left.gif',
+      hitRightSprite: 'assets/contamination-the-final-war-assets/sprites/char2_hit_right.gif',
+      deathSprite: 'assets/contamination-the-final-war-assets/sprites/char2_death.gif',
+      attackSprite: 'assets/contamination-the-final-war-assets/sprites/char2_smash.gif'
     },
     blueSlime: {
       id: 'blueSlime',
@@ -159,16 +204,15 @@
       color: 'blue',
       family: 'microbe',
       tier: 'super',
-      maxHp: 150,
-      altMaxHp: 200,
-      speedPct: 3.35,
+      maxHp: 200,
+      speedPct: 3.18,
       burstColor: '#38bdf8',
       ringColor: '#0284c7',
-      sprite: 'assets/contamination-assets/sprites/char3_walk.gif',
-      hitLeftSprite: 'assets/contamination-assets/sprites/char3_hit_left.gif',
-      hitRightSprite: 'assets/contamination-assets/sprites/char3_hit_right.gif',
-      deathSprite: 'assets/contamination-assets/sprites/char3_death.gif',
-      attackSprite: 'assets/contamination-assets/sprites/char3_smash.gif'
+      sprite: 'assets/contamination-the-final-war-assets/sprites/char3_walk.gif',
+      hitLeftSprite: 'assets/contamination-the-final-war-assets/sprites/char3_hit_left.gif',
+      hitRightSprite: 'assets/contamination-the-final-war-assets/sprites/char3_hit_right.gif',
+      deathSprite: 'assets/contamination-the-final-war-assets/sprites/char3_death.gif',
+      attackSprite: 'assets/contamination-the-final-war-assets/sprites/char3_smash.gif'
     },
     yellowTickler: {
       id: 'yellowTickler',
@@ -176,16 +220,15 @@
       color: 'yellow',
       family: 'microbe',
       tier: 'super',
-      maxHp: 150,
-      altMaxHp: 200,
-      speedPct: 3.25,
+      maxHp: 200,
+      speedPct: 3.1,
       burstColor: '#facc15',
       ringColor: '#eab308',
-      sprite: 'assets/contamination-assets/sprites/char4_walk.gif',
-      hitLeftSprite: 'assets/contamination-assets/sprites/char4_hit_left.gif',
-      hitRightSprite: 'assets/contamination-assets/sprites/char4_hit_right.gif',
-      deathSprite: 'assets/contamination-assets/sprites/char4_death.gif',
-      attackSprite: 'assets/contamination-assets/sprites/char4_smash.gif'
+      sprite: 'assets/contamination-the-final-war-assets/sprites/char4_walk.gif',
+      hitLeftSprite: 'assets/contamination-the-final-war-assets/sprites/char4_hit_left.gif',
+      hitRightSprite: 'assets/contamination-the-final-war-assets/sprites/char4_hit_right.gif',
+      deathSprite: 'assets/contamination-the-final-war-assets/sprites/char4_death.gif',
+      attackSprite: 'assets/contamination-the-final-war-assets/sprites/char4_smash.gif'
     },
     orangeNacheee: {
       id: 'orangeNacheee',
@@ -193,20 +236,19 @@
       color: 'orange',
       family: 'microbe',
       tier: 'super',
-      maxHp: 150,
-      altMaxHp: 200,
-      speedPct: 3.3,
+      maxHp: 200,
+      speedPct: 3.12,
       burstColor: '#fb923c',
       ringColor: '#ea580c',
-      sprite: 'assets/contamination-assets/sprites/char5_walk.gif',
-      hitLeftSprite: 'assets/contamination-assets/sprites/char5_hit_left.gif',
-      hitRightSprite: 'assets/contamination-assets/sprites/char5_hit_right.gif',
-      deathSprite: 'assets/contamination-assets/sprites/char5_death.gif',
-      attackSprite: 'assets/contamination-assets/sprites/char5_smash.gif'
+      sprite: 'assets/contamination-the-final-war-assets/sprites/char5_walk.gif',
+      hitLeftSprite: 'assets/contamination-the-final-war-assets/sprites/char5_hit_left.gif',
+      hitRightSprite: 'assets/contamination-the-final-war-assets/sprites/char5_hit_right.gif',
+      deathSprite: 'assets/contamination-the-final-war-assets/sprites/char5_death.gif',
+      attackSprite: 'assets/contamination-the-final-war-assets/sprites/char5_smash.gif'
     },
-    hazmat: { id: 'hazmat', name: 'Hazmat Mutant', family: 'humanoid', tier: 'standard', maxHp: 100, speedPct: 3.3, burstColor: '#84cc16', ringColor: '#4ade80', sprite: 'assets/contamination-assets/sprites/enemy-hazmat.svg' },
-    flask: { id: 'flask', name: 'Purple Flask Germ', family: 'humanoid', tier: 'standard', maxHp: 100, speedPct: 3.55, burstColor: '#a855f7', ringColor: '#c084fc', sprite: 'assets/contamination-assets/sprites/enemy-flask.svg' },
-    microbeBlue: { id: 'microbeBlue', name: 'Blue Spiral Microbe', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.6, burstColor: '#38bdf8', ringColor: '#0ea5e9', sprite: 'assets/contamination-assets/sprites/enemy-microbe-blue.svg' }
+    hazmat: { id: 'hazmat', name: 'Hazmat Mutant', family: 'humanoid', tier: 'standard', maxHp: 100, speedPct: 3.05, burstColor: '#84cc16', ringColor: '#4ade80', sprite: 'assets/contamination-the-final-war-assets/sprites/enemy-hazmat.svg' },
+    flask: { id: 'flask', name: 'Purple Flask Germ', family: 'humanoid', tier: 'standard', maxHp: 100, speedPct: 3.2, burstColor: '#a855f7', ringColor: '#c084fc', sprite: 'assets/contamination-the-final-war-assets/sprites/enemy-flask.svg' },
+    microbeBlue: { id: 'microbeBlue', name: 'Blue Spiral Microbe', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.25, burstColor: '#38bdf8', ringColor: '#0ea5e9', sprite: 'assets/contamination-the-final-war-assets/sprites/enemy-microbe-blue.svg' }
   };
 
   // GDD §9.2 Data-Driven Video Catalog (5 questions per video briefing)
@@ -418,6 +460,7 @@
       : selectRandomVideo(deterministic);
 
     const runId = opts.runId || `run_${Date.now()}_${Math.floor(Math.random() * 1e6)}`;
+    const diffProfile = resolveDifficulty(opts.difficulty);
 
     const laneEnemyTypes = buildLaneColorOrder(deterministic);
 
@@ -450,13 +493,9 @@
       });
     }
 
-    // Stagger initial empty-lane spawn cooldowns (0..4) for natural immediate entry without stacking
-    const laneCooldowns = deterministic
-      ? [0.45, 1.35, 2.25, 3.15, 4.05]
-      : [0.45, 1.15, 2.0, 2.85, 3.7];
-
     return {
       runId,
+      difficulty: diffProfile.id,
       status: 'playing', // 'playing' | 'reloading' | 'won' | 'gameover'
       deterministic,
       paused: false,
@@ -465,10 +504,13 @@
       contentVersion: videoEntry ? videoEntry.contentVersion : 0,
       laneEnemyTypes,
       laneSpawnCounts: [0, 0, 0, 0, 0],
+      waveSpawnCooldown: 0.45,
+      waveBatchIndex: 0,
+      superSpawnCooldown: +((deterministic ? 6.5 : (7.0 + Math.random() * 3.5)) * diffProfile.superCooldownMult).toFixed(2),
       cannons,
       enemies: [],
       bullets: [],
-      laneCooldowns,
+      laneCooldowns: [0, 0, 0, 0, 0],
       spawningEnabled: true,
       unlimitedAmmo: false,
       totalSpawned: 0,
@@ -501,16 +543,12 @@
     // Strict GDD v1.1 rule: at most ONE living contaminant per lane at any time
     if (isLaneOccupied(session, laneIdx)) return null;
 
+    const diffProfile = resolveDifficulty(session.difficulty);
     const def = ENEMY_TYPES[typeKey] || ENEMY_TYPES.hazmat;
-    let resolvedHp = def.maxHp;
-    if (typeof customHp === 'number' && customHp > 0) {
-      resolvedHp = customHp;
-    } else if (def.altMaxHp && !session.deterministic && Math.random() < 0.4) {
-      resolvedHp = def.altMaxHp;
-    }
+    const resolvedHp = (typeof customHp === 'number' && customHp > 0) ? customHp : def.maxHp;
 
-    // Progressive gentle speed scaling as run advances (internal elapsed / solved questions)
-    const diffBoost = 1 + Math.min(0.32, session.completedIds.length * 0.055 + session.elapsed * 0.0025);
+    // Difficulty-scaled speed + gentle wave progression
+    const diffBoost = 1 + Math.min(diffProfile.diffBoostCap, session.completedIds.length * 0.035 + session.elapsed * 0.0014);
 
     const enemy = {
       id: session.nextEnemyId++,
@@ -530,7 +568,7 @@
       yPct: ENEMY_SPAWN_Y_PCT,
       hp: resolvedHp,
       maxHp: resolvedHp,
-      speedPct: +(def.speedPct * diffBoost).toFixed(3),
+      speedPct: +(def.speedPct * diffProfile.speedMult * diffBoost).toFixed(3),
       hitFlash: 0,
       hitStun: 0,
       hitScale: 0,
@@ -552,9 +590,16 @@
     const cannon = session.cannons[laneIdx];
     if (!cannon) return { fired: false, empty: false };
 
-    if (!session.unlimitedAmmo && cannon.ammo <= 0) {
+    if (cannon.ammo <= 0) {
       // If cannon is already queued/mid-reload after answering, don't re-open a quiz
       if (cannon.reloadTarget > 0) {
+        return { fired: false, empty: false, reloading: true, lane: laneIdx };
+      }
+      if (session.unlimitedAmmo) {
+        cannon.reloadTarget = MAX_AMMO;
+        cannon.reloadIntervalSec = 0.11;
+        cannon.reloadTimer = 0.11;
+        cannon.reloaderPulse = 1.0;
         return { fired: false, empty: false, reloading: true, lane: laneIdx };
       }
       return { fired: false, empty: true, lane: laneIdx };
@@ -563,8 +608,16 @@
       return { fired: false, empty: false, cooldown: true };
     }
 
-    if (!session.unlimitedAmmo) {
-      cannon.ammo = Math.max(0, cannon.ammo - 1);
+    // Always consume 1 bullet per shot (even mid-reload or after 5/5 auto-reload unlocks)
+    cannon.ammo = Math.max(0, cannon.ammo - 1);
+    if (cannon.reloadTarget > 0) {
+      cannon.reloadTarget = Math.max(cannon.ammo, cannon.reloadTarget - 1);
+    }
+    if (session.unlimitedAmmo && cannon.ammo === 0 && cannon.reloadTarget === 0) {
+      cannon.reloadTarget = MAX_AMMO;
+      cannon.reloadIntervalSec = 0.11;
+      cannon.reloadTimer = 0.11;
+      cannon.reloaderPulse = 1.0;
     }
     cannon.cooldown = 0.25;
     cannon.recoil = 1.0;
@@ -771,36 +824,79 @@
       }
     });
 
-    // Strict 1-per-lane Spawn Director (only active until 5 unique questions are solved)
-    // Wave 0 spawns normal 2-hit germs first across lanes; Wave 1+ spawns each lane's single color-locked Super Germ!
+    // Strict 1-per-lane Batch Spawn Director:
+    // - Never lines up all 5 lanes evenly at once; instead randomly spawns 1, 2, or 3 germs per wave beat.
+    // - Normal 2-hit germs appear first; Super Germs filter in randomly (1-2 max active, 1 color per lane).
     const LANE_STANDARD_TYPES = ['hazmat', 'flask', 'microbeBlue', 'hazmat', 'flask'];
     const spawned = [];
+    if (session.superSpawnCooldown > 0) {
+      session.superSpawnCooldown = Math.max(0, session.superSpawnCooldown - dt);
+    }
     if (session.spawningEnabled && !session.unlimitedAmmo) {
-      const noLivingEnemies = session.enemies.length === 0;
-      const postKillBase = Math.max(1.2, 2.75 - session.completedIds.length * 0.25);
-      let expeditedOne = false;
-
+      const freeLanes = [];
       for (let l = 0; l < LANE_COUNT; l++) {
-        if (isLaneOccupied(session, l)) continue;
-        if (noLivingEnemies && !expeditedOne && session.laneCooldowns[l] > 0.45) {
-          session.laneCooldowns[l] = 0.45;
-          expeditedOne = true;
+        if (!isLaneOccupied(session, l)) freeLanes.push(l);
+      }
+
+      if (session.enemies.length === 0 && session.waveSpawnCooldown > 0.55) {
+        session.waveSpawnCooldown = 0.55;
+      }
+
+      session.waveSpawnCooldown -= dt;
+      if (session.waveSpawnCooldown <= 0 && freeLanes.length > 0) {
+        let batchSize;
+        if (session.deterministic) {
+          const detBatches = [2, 1, 2];
+          batchSize = detBatches[session.waveBatchIndex % detBatches.length];
+        } else {
+          // Random uneven batch size: 1 (single trickle), 2 (pair), or 3 (trio)
+          const r = Math.random();
+          batchSize = r < 0.38 ? 1 : (r < 0.76 ? 2 : 3);
+          for (let i = freeLanes.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = freeLanes[i];
+            freeLanes[i] = freeLanes[j];
+            freeLanes[j] = tmp;
+          }
         }
-        session.laneCooldowns[l] -= dt;
-        if (session.laneCooldowns[l] <= 0) {
+        session.waveBatchIndex = (session.waveBatchIndex || 0) + 1;
+
+        const diffProfile = resolveDifficulty(session.difficulty);
+        const maxActiveSupers = session.completedIds.length >= 3 ? diffProfile.lateMaxSupers : diffProfile.earlyMaxSupers;
+        const spawnCount = Math.min(batchSize, freeLanes.length);
+
+        for (let bi = 0; bi < spawnCount; bi++) {
+          const l = freeLanes[bi];
           const count = session.laneSpawnCounts ? session.laneSpawnCounts[l] : 0;
-          const useSuper = count >= 1;
-          const typeKey = useSuper
+          const activeSupers = session.enemies.filter((e) => e.tier === 'super').length;
+          const canSpawnSuper = count >= 1
+            && session.totalSpawned >= 3
+            && (session.superSpawnCooldown || 0) <= 0
+            && activeSupers < maxActiveSupers
+            && (session.deterministic || Math.random() < diffProfile.superChance);
+
+          const typeKey = canSpawnSuper
             ? ((session.laneEnemyTypes && session.laneEnemyTypes[l]) || SUPER_GERM_COLORS[l])
-            : LANE_STANDARD_TYPES[l];
+            : LANE_STANDARD_TYPES[session.deterministic ? l : Math.floor(Math.random() * LANE_STANDARD_TYPES.length)];
+
           const created = spawnEnemy(session, typeKey, l);
           if (created) {
             if (session.laneSpawnCounts) session.laneSpawnCounts[l] = count + 1;
+            if (created.tier === 'super') {
+              session.superSpawnCooldown = session.deterministic
+                ? 4.8 * diffProfile.superCooldownMult
+                : +((4.2 + Math.random() * 4.5) * diffProfile.superCooldownMult).toFixed(2);
+            }
             spawned.push(created);
-            session.laneCooldowns[l] = session.deterministic
-              ? postKillBase
-              : postKillBase + Math.random() * 0.9;
           }
+        }
+
+        // Wait proportional to batch size & difficulty so batches stay vertically separated
+        if (session.deterministic) {
+          session.waveSpawnCooldown = (spawnCount === 1 ? 2.2 : 2.8) * diffProfile.waveGapMult;
+        } else {
+          const baseGap = spawnCount === 1 ? 2.4 : (spawnCount === 2 ? 3.6 : 4.6);
+          session.waveSpawnCooldown = +((baseGap + Math.random() * 1.6) * diffProfile.waveGapMult).toFixed(2);
         }
       }
     }
@@ -833,10 +929,10 @@
         hitTarget.hp = Math.max(0, hitTarget.hp - b.damage);
         hitTarget.hitFlash = 1.0;
         hitTarget.hitScale = 1.0;
-        hitTarget.hitStun = 0.22;
+        hitTarget.hitStun = 0.28;
         hitTarget.hitCount = (hitTarget.hitCount || 0) + 1;
         hitTarget.hitAnimTimer = 0.86;
-        hitTarget.knockVelY = -36.0;
+        hitTarget.knockVelY = -40.0;
         hits.push({
           lane: b.lane,
           xPct: hitTarget.xPct,
@@ -854,12 +950,9 @@
           if (idx !== -1) session.enemies.splice(idx, 1);
           session.defeatedCount += 1;
           session.score += 100;
-          // Start post-kill lane replacement cooldown strictly after death (when spawning enabled)
-          if (session.spawningEnabled && !session.unlimitedAmmo) {
-            const postKill = Math.max(1.15, 2.5 - session.completedIds.length * 0.22);
-            session.laneCooldowns[hitTarget.lane] = session.deterministic
-              ? postKill
-              : postKill + Math.random() * 0.85;
+          // Bring next mini-wave sooner if the player cleared the last enemy on the board
+          if (session.spawningEnabled && !session.unlimitedAmmo && session.enemies.length === 0) {
+            session.waveSpawnCooldown = Math.min(session.waveSpawnCooldown || 0.55, 0.55);
           }
           kills.push({
             id: hitTarget.id,
@@ -876,7 +969,9 @@
       }
     }
 
-    // Advance enemies toward hazard line (continues during reloading & feedback!)
+    // Advance enemies toward hazard line (slowed gently during reload quiz according to selected difficulty)
+    const marchProfile = resolveDifficulty(session.difficulty);
+    const marchFactor = session.status === 'reloading' ? marchProfile.reloadingMarchFactor : 1.0;
     let breachedEnemy = null;
     let minEtaSec = Infinity;
     const dangerLanes = [];
@@ -891,8 +986,8 @@
       if (e.hitStun > 0) {
         e.hitStun = Math.max(0, e.hitStun - dt);
       } else {
-        e.yPct += e.speedPct * dt;
-        e.walkPhase += dt * 7.5;
+        e.yPct += e.speedPct * marchFactor * dt;
+        e.walkPhase += dt * 7.5 * marchFactor;
       }
       if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt * 5.0);
       if (e.hitScale > 0) e.hitScale = Math.max(0, e.hitScale - dt * 5.8);
@@ -953,6 +1048,7 @@
       bestScore: 0,
       muted: false,
       demoCompleted: false,
+      difficulty: 'normal',
       awardedRunIds: []
     };
     if (!storage) return fallback;
@@ -967,6 +1063,7 @@
         bestScore: Number(parsed.bestScore) || 0,
         muted: !!parsed.muted,
         demoCompleted: !!parsed.demoCompleted,
+        difficulty: DIFFICULTIES[parsed.difficulty] ? parsed.difficulty : 'normal',
         awardedRunIds: Array.isArray(parsed.awardedRunIds) ? parsed.awardedRunIds.slice(-30) : []
       };
     } catch (_e) {
@@ -1051,6 +1148,8 @@
     CANNON_MUZZLE_Y_PCT,
     HAZARD_Y_PCT,
     DANGER_ETA_SEC,
+    DIFFICULTIES,
+    resolveDifficulty,
     SUPER_GERM_COLORS,
     ASSET_MANIFEST,
     ENEMY_TYPES,

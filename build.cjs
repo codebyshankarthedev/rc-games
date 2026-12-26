@@ -55,11 +55,11 @@ const criticalFiles = [
   'assets/moisture-monster-scripts/moisture-monster.js',
   'assets/moisture-monster-scripts/moisture-monster-core.js',
   'assets/moisture-monster-scripts/moisture-monster-audio.js',
-  // Contamination
-  'assets/contamination-scripts/contamination.html',
-  'assets/contamination-scripts/contamination.js',
-  'assets/contamination-scripts/contamination-core.js',
-  'assets/contamination-scripts/contamination-audio.js',
+  // Contamination: The Final War
+  'assets/contamination-the-final-war-scripts/contamination-the-final-war.html',
+  'assets/contamination-the-final-war-scripts/contamination-the-final-war.js',
+  'assets/contamination-the-final-war-scripts/contamination-the-final-war-core.js',
+  'assets/contamination-the-final-war-scripts/contamination-the-final-war-audio.js',
   // Jet Set Go
   'assets/jet-set-go-scripts/jet-set-go.html',
   'assets/jet-set-go-scripts/jet-set-go-preloader.js',
@@ -113,10 +113,10 @@ const jsFilesToCheck = [
   'assets/moisture-monster-scripts/moisture-monster-core.js',
   'assets/moisture-monster-scripts/moisture-monster-audio.js',
   'assets/moisture-monster-scripts/moisture-monster.js',
-  // Contamination
-  'assets/contamination-scripts/contamination-core.js',
-  'assets/contamination-scripts/contamination-audio.js',
-  'assets/contamination-scripts/contamination.js',
+  // Contamination: The Final War
+  'assets/contamination-the-final-war-scripts/contamination-the-final-war-core.js',
+  'assets/contamination-the-final-war-scripts/contamination-the-final-war-audio.js',
+  'assets/contamination-the-final-war-scripts/contamination-the-final-war.js',
   // Jet Set Go
   'assets/jet-set-go-scripts/jet-set-go-preloader.js',
   'assets/jet-set-go-scripts/jet-set-go-config.js',
@@ -131,7 +131,7 @@ for (const f of jsFilesToCheck) {
 console.log('JavaScript syntax valid for all game scripts.');
 
 execSync(
-  'node --test tests/media-preloader.test.cjs tests/orbital-slingshot.test.cjs tests/tetris.test.cjs tests/conveyor-sorter.test.cjs tests/sst-solitaire.test.cjs tests/pinball.test.cjs tests/sst-hangman.test.cjs tests/candy-drop.test.cjs tests/bomberman.test.cjs tests/moisture-monster.test.cjs tests/jet-set-go.test.cjs tests/contamination.test.cjs',
+  'node --test tests/media-preloader.test.cjs tests/orbital-slingshot.test.cjs tests/tetris.test.cjs tests/conveyor-sorter.test.cjs tests/sst-solitaire.test.cjs tests/pinball.test.cjs tests/sst-hangman.test.cjs tests/candy-drop.test.cjs tests/bomberman.test.cjs tests/moisture-monster.test.cjs tests/jet-set-go.test.cjs tests/contamination-the-final-war.test.cjs',
   { stdio: 'inherit' }
 );
 console.log('All unit tests passed successfully.');

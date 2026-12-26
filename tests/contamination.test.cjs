@@ -41,11 +41,13 @@ test('GDD Strict 1-Enemy-Per-Lane Occupancy & Spawn Cancellation on Unlimited (S
   assert.equal(eStacked, null);
   assert.equal(s.enemies.length, 1);
 
-  // Advance simulation: initial wave spawns ONLY normal 2-hit germs first across all 5 lanes
+  // Verify initial waves never flood all 5 lanes at once (spawn in batches of 1-3 normal germs)
   assert.equal(s.laneEnemyTypes.length, 5);
   assert.equal(new Set(s.laneEnemyTypes).size, 5);
+  const batchSizes = [];
   for (let i = 0; i < 65; i++) {
-    Core.tickBattle(s, 0.1);
+    const step = Core.tickBattle(s, 0.1);
+    if (step.spawned.length) batchSizes.push(step.spawned.length);
     const lanes = s.enemies.map((e) => e.lane);
     assert.equal(new Set(lanes).size, lanes.length, 'More than 1 living enemy in the same lane');
     assert.ok(s.enemies.length <= 5);
@@ -56,18 +58,25 @@ test('GDD Strict 1-Enemy-Per-Lane Occupancy & Spawn Cancellation on Unlimited (S
       }
     });
   }
+  assert.ok(batchSizes.every((n) => n >= 1 && n <= 3), 'Each wave batch must spawn 1-3 germs, never all 5 in one line');
+  assert.ok(batchSizes.length >= 2);
   assert.equal(s.enemies.length, 5);
 
-  // Defeating the lane-1 normal germ (2 hits) spawns ONLY lane 1's color-locked Super Germ next
-  const lane1Enemy = s.enemies.find((e) => e.lane === 1);
-  assert.ok(lane1Enemy && lane1Enemy.tier === 'standard');
-  for (let hit = 0; hit < 2; hit++) {
-    Core.fireCannon(s, 1);
-    for (let t = 0; t < 6; t++) Core.tickBattle(s, 0.08);
-  }
-  for (let w = 0; w < 35; w++) Core.tickBattle(s, 0.1);
-  const nextLane1 = s.enemies.find((e) => e.lane === 1);
-  assert.ok(nextLane1 && nextLane1.tier === 'super' && nextLane1.typeKey === s.laneEnemyTypes[1]);
+  // Defeating normal germs in lanes 1 & 2 lets staggered Super Germs enter without flooding all 5 lanes
+  [1, 2].forEach((laneIdx) => {
+    const std = s.enemies.find((e) => e.lane === laneIdx);
+    assert.ok(std && std.tier === 'standard');
+    for (let hit = 0; hit < 2; hit++) {
+      Core.fireCannon(s, laneIdx);
+      for (let t = 0; t < 8; t++) Core.tickBattle(s, 0.08);
+    }
+  });
+  for (let w = 0; w < 100; w++) Core.tickBattle(s, 0.1);
+  const activeSupers = s.enemies.filter((e) => e.tier === 'super');
+  assert.ok(activeSupers.length >= 1 && activeSupers.length <= 2, 'Super germs must appear staggered without flooding all 5 lanes');
+  activeSupers.forEach((sup) => {
+    assert.equal(sup.typeKey, s.laneEnemyTypes[sup.lane]);
+  });
 });
 
 test('Quiz Rotation (Never-Asked First -> Missed FIFO), Continuous Movement, Unlimited Unlock & Breach Cancel (QUIZ-01..07 / LOSS-02)', () => {
@@ -241,6 +250,24 @@ test('Daily 10-Star Cap, Idempotency & Persistent Demo State (REW-01..04)', () =
   assert.equal(capRes.save.totalStars, 10);
 });
 
+test('Difficulty Profiles (Easy / Normal default / Hard) Scale Germ Speeds', () => {
+  const sDefault = Core.createBattleSession({ deterministic: true });
+  assert.equal(sDefault.difficulty, 'normal');
+
+  const sEasy = Core.createBattleSession({ deterministic: true, difficulty: 'easy' });
+  const sNormal = Core.createBattleSession({ deterministic: true, difficulty: 'normal' });
+  const sHard = Core.createBattleSession({ deterministic: true, difficulty: 'hard' });
+
+  const eEasy = Core.spawnEnemy(sEasy, 'hazmat', 0);
+  const eNorm = Core.spawnEnemy(sNormal, 'hazmat', 0);
+  const eHard = Core.spawnEnemy(sHard, 'hazmat', 0);
+  assert.ok(eEasy.speedPct < eNorm.speedPct && eNorm.speedPct < eHard.speedPct);
+
+  // Super germ Normal speed stays briskly between old Normal (<=2.9) and Hard (>=3.25)
+  const supPink = Core.ENEMY_TYPES.pinkSpiky;
+  assert.ok(supPink.speedPct >= 3.0 && supPink.speedPct < 3.25);
+});
+
 test('Landscape-only orientation lock, Breach Page 15, Check/Cross Icons & RC Games Integration', () => {
   const html = fs.readFileSync(path.join(ROOT, 'assets/contamination-scripts/contamination.html'), 'utf8');
   const css = fs.readFileSync(path.join(ROOT, 'assets/contamination-scripts/contamination.css'), 'utf8');
@@ -252,6 +279,11 @@ test('Landscape-only orientation lock, Breach Page 15, Check/Cross Icons & RC Ga
   assert.ok(html.includes('breach-banner'));
   assert.ok(html.includes('opt-status-icon'));
   assert.ok(html.includes('star-cap-subtitle'));
+  assert.ok(html.includes('<!-- TESTING ONLY: Uncomment #difficulty-picker'));
+  assert.ok(css.includes('.difficulty-picker'));
+  assert.ok(css.includes('aspect-ratio: 16 / 9;'));
+  assert.ok(css.includes('object-fit: contain;'));
+  assert.ok(!css.includes('object-fit: fill;'));
   assert.ok(!html.includes('hud-defeated'));
   assert.ok(css.includes('@media (orientation: portrait)'));
   assert.ok(css.includes('100dvh'));

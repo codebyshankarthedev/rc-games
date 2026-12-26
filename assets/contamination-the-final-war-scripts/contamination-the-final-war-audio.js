@@ -29,25 +29,25 @@
       this.battleTrackIndex = 0;
 
       this.bgmTracks = {
-        menu: 'assets/contamination-assets/audio/menu-bgm.mp3',
-        battle: 'assets/contamination-assets/audio/game-bgm-1.mp3',
-        battleAlt: 'assets/contamination-assets/audio/game-bgm-2.mp3'
+        menu: 'assets/contamination-the-final-war-assets/audio/menu-bgm.mp3',
+        battle: 'assets/contamination-the-final-war-assets/audio/game-bgm-1.mp3',
+        battleAlt: 'assets/contamination-the-final-war-assets/audio/game-bgm-2.mp3'
       };
 
       this.sfxTracks = {
-        click: 'assets/contamination-assets/audio/sfx-click.wav',
-        shoot: 'assets/contamination-assets/audio/bullet.mp3',
-        hit: 'assets/contamination-assets/audio/get-hit.mp3',
-        splat: 'assets/contamination-assets/audio/death-sfx.mp3',
-        empty: 'assets/contamination-assets/audio/sfx-empty.wav',
-        reload: 'assets/contamination-assets/audio/bullets-reload.mp3',
-        correct: 'assets/contamination-assets/audio/correct-answer.mp3',
-        wrong: 'assets/contamination-assets/audio/wrong-answer.mp3',
-        warning: 'assets/contamination-assets/audio/alert-siren.mp3',
-        smash: 'assets/contamination-assets/audio/smashed-by-germ.mp3',
-        gunDestroyed: 'assets/contamination-assets/audio/gun-destroyed.mp3',
-        gameover: 'assets/contamination-assets/audio/level-failed.mp3',
-        victory: 'assets/contamination-assets/audio/star-earned.mp3'
+        click: 'assets/contamination-the-final-war-assets/audio/sfx-click.wav',
+        shoot: 'assets/contamination-the-final-war-assets/audio/bullet.mp3',
+        hit: 'assets/contamination-the-final-war-assets/audio/get-hit.mp3',
+        splat: 'assets/contamination-the-final-war-assets/audio/death-sfx.mp3',
+        empty: 'assets/contamination-the-final-war-assets/audio/sfx-empty.wav',
+        reload: 'assets/contamination-the-final-war-assets/audio/bullets-reload.mp3',
+        correct: 'assets/contamination-the-final-war-assets/audio/correct-answer.mp3',
+        wrong: 'assets/contamination-the-final-war-assets/audio/wrong-answer.mp3',
+        warning: 'assets/contamination-the-final-war-assets/audio/alert-siren.mp3',
+        smash: 'assets/contamination-the-final-war-assets/audio/smashed-by-germ.mp3',
+        gunDestroyed: 'assets/contamination-the-final-war-assets/audio/gun-destroyed.mp3',
+        gameover: 'assets/contamination-the-final-war-assets/audio/level-failed.mp3',
+        victory: 'assets/contamination-the-final-war-assets/audio/star-earned.mp3'
       };
 
       this.sfxVolumes = {

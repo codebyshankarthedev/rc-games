@@ -9,25 +9,25 @@
 
   const ASSETS = {
     demos: [
-      '../contamination-assets/cfw-page-2-demo/cfw-demo-2-1.webp',
-      '../contamination-assets/cfw-page-2-demo/cfw-demo-2-2.webp',
-      '../contamination-assets/cfw-page-2-demo/cfw-demo-2-3.webp',
-      '../contamination-assets/cfw-page-2-demo/cfw-demo-2-4.webp',
-      '../contamination-assets/cfw-page-2-demo/cfw-demo-2-5.webp'
+      '../contamination-the-final-war-assets/cfw-page-2-demo/cfw-demo-2-1.webp',
+      '../contamination-the-final-war-assets/cfw-page-2-demo/cfw-demo-2-2.webp',
+      '../contamination-the-final-war-assets/cfw-page-2-demo/cfw-demo-2-3.webp',
+      '../contamination-the-final-war-assets/cfw-page-2-demo/cfw-demo-2-4.webp',
+      '../contamination-the-final-war-assets/cfw-page-2-demo/cfw-demo-2-5.webp'
     ],
-    bullet: '../contamination-assets/sprites/bullet-golden.png',
-    cannonIdle: '../contamination-assets/sprites/cannon-idle.png',
-    cannonFire: '../contamination-assets/sprites/cannon-fire.gif',
-    cannonDamage: '../contamination-assets/sprites/cannon-damage.gif',
-    healthFrame: '../contamination-assets/cfw-page-4-gameplay/cfw-health-bar-panel.webp',
-    reloadBadge: '../contamination-assets/cfw-page-4-gameplay/cfw-answer-to-reload-panel.webp',
-    optDefault: '../contamination-assets/cfw-page-5-pop-ups/cfw-page-5-1-option-panel.webp',
-    optCorrect: '../contamination-assets/cfw-page-5-pop-ups/cfw-page-5-2-correct-option-panel.webp',
-    optWrong: '../contamination-assets/cfw-page-5-pop-ups/cfw-page-5-2-wrong-option-panel.webp',
-    bannerCorrect: '../contamination-assets/cfw-page-5-pop-ups/cfw-page-5-2-correct-answer-panel.webp',
-    bannerWrong: '../contamination-assets/cfw-page-5-pop-ups/cfw-page-5-3-wrong-answer-panel.webp',
-    starBgEarned: '../contamination-assets/cfw-page-7-star-earned/cfw-page-7-1-star-earned-bg.webp',
-    starBgLocked: '../contamination-assets/cfw-page-7-star-earned/cfw-page-7-2-star-already-earned-bg.webp'
+    bullet: '../contamination-the-final-war-assets/sprites/bullet-golden.png',
+    cannonIdle: '../contamination-the-final-war-assets/sprites/cannon-idle.png',
+    cannonFire: '../contamination-the-final-war-assets/sprites/cannon-fire.gif',
+    cannonDamage: '../contamination-the-final-war-assets/sprites/cannon-damage.gif',
+    healthFrame: '../contamination-the-final-war-assets/cfw-page-4-gameplay/cfw-health-bar-panel.webp',
+    reloadBadge: '../contamination-the-final-war-assets/cfw-page-4-gameplay/cfw-answer-to-reload-panel.webp',
+    optDefault: '../contamination-the-final-war-assets/cfw-page-5-pop-ups/cfw-page-5-1-option-panel.webp',
+    optCorrect: '../contamination-the-final-war-assets/cfw-page-5-pop-ups/cfw-page-5-2-correct-option-panel.webp',
+    optWrong: '../contamination-the-final-war-assets/cfw-page-5-pop-ups/cfw-page-5-2-wrong-option-panel.webp',
+    bannerCorrect: '../contamination-the-final-war-assets/cfw-page-5-pop-ups/cfw-page-5-2-correct-answer-panel.webp',
+    bannerWrong: '../contamination-the-final-war-assets/cfw-page-5-pop-ups/cfw-page-5-3-wrong-answer-panel.webp',
+    starBgEarned: '../contamination-the-final-war-assets/cfw-page-7-star-earned/cfw-page-7-1-star-earned-bg.webp',
+    starBgLocked: '../contamination-the-final-war-assets/cfw-page-7-star-earned/cfw-page-7-2-star-already-earned-bg.webp'
   };
 
   const els = {
@@ -54,6 +54,7 @@
     btnDemoNext: document.getElementById('btn-demo-next'),
 
     // Home
+    difficultyPicker: document.getElementById('difficulty-picker'),
     btnHomeDemo: document.getElementById('btn-home-demo'),
     btnHomePlay: document.getElementById('btn-home-play'),
 
@@ -131,6 +132,19 @@
   AudioMgr.setMuted(!!saveData.muted);
   els.btnMute.textContent = AudioMgr.muted ? '🔇' : '🔊';
 
+  function syncDifficultyUi() {
+    if (!els.difficultyPicker) return;
+    const current = Core.resolveDifficulty(saveData.difficulty).id;
+    saveData.difficulty = current;
+    const btns = els.difficultyPicker.querySelectorAll('.diff-btn');
+    btns.forEach((b) => {
+      const active = b.dataset.difficulty === current;
+      b.classList.toggle('is-selected', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+  syncDifficultyUi();
+
   function showScreen(name) {
     activeScreen = name;
     Object.keys(els.screens).forEach((k) => {
@@ -150,15 +164,15 @@
 
   function toHtmlSpriteUrl(p) {
     if (!p) return '';
-    return p.startsWith('assets/contamination-assets/')
-      ? '../contamination-assets/' + p.slice('assets/contamination-assets/'.length)
+    return p.startsWith('assets/contamination-the-final-war-assets/')
+      ? '../contamination-the-final-war-assets/' + p.slice('assets/contamination-the-final-war-assets/'.length)
       : p;
   }
 
   function resolveMedia(relOrRoot, salt) {
     const htmlUrl = toHtmlSpriteUrl(relOrRoot);
-    const rootRel = htmlUrl.startsWith('../contamination-assets/')
-      ? '../../assets/contamination-assets/' + htmlUrl.slice('../contamination-assets/'.length)
+    const rootRel = htmlUrl.startsWith('../contamination-the-final-war-assets/')
+      ? '../../assets/contamination-the-final-war-assets/' + htmlUrl.slice('../contamination-the-final-war-assets/'.length)
       : htmlUrl;
     const base = preloadedBlobUrls.get(rootRel) || preloadedBlobUrls.get(relOrRoot) || htmlUrl;
     if (salt && base && base.startsWith('blob:')) {
@@ -722,10 +736,10 @@
       }
 
       if (ui.trayEl) ui.trayEl.classList.toggle('is-unlimited', isUnlimited);
-      // Always display the 5 golden bullets cleanly (including after unlimited ammo unlocks!)
+      // Reflect real-time ammo count on all 5 bullet pips (so every shot visibly decreases ammo)
       ui.pips.forEach((pip, pIdx) => {
         pip.classList.remove('hidden');
-        pip.classList.toggle('spent', !isUnlimited && pIdx >= c.ammo);
+        pip.classList.toggle('spent', pIdx >= c.ammo);
       });
     });
 
@@ -917,7 +931,7 @@
           showStarOutcome();
           rafId = 0;
         }
-      }, 820);
+      }, 580);
     } else {
       AudioMgr.playSfx('wrong');
       pickedImg.src = ASSETS.optWrong;
@@ -931,7 +945,7 @@
         if (!session || session.status !== 'reloading' || !session.activeQuestion) return;
         qLock = false;
         renderQuestionInPanel(session.activeQuestion);
-      }, 920);
+      }, 750);
     }
   }
 
@@ -1224,7 +1238,11 @@
     selectedVideo = vid;
     clearBattleDom();
     buildDeck();
-    session = Core.createBattleSession({ videoEntry: vid });
+    // Launch always uses 'normal' unless the commented #difficulty-picker testing UI is enabled
+    session = Core.createBattleSession({
+      videoEntry: vid,
+      difficulty: els.difficultyPicker ? (saveData.difficulty || 'normal') : 'normal'
+    });
     showScreen('game');
     syncBattleDom();
     lastTs = 0;
@@ -1337,6 +1355,19 @@
     AudioMgr.playSfx('click');
     showScreen('home');
   });
+
+  // Testing-only Difficulty Selector listener (active when #difficulty-picker is uncommented in contamination-the-final-war.html)
+  if (els.difficultyPicker) {
+    els.difficultyPicker.addEventListener('click', (e) => {
+      const btn = e.target.closest('.diff-btn');
+      if (!btn) return;
+      AudioMgr.unlock();
+      AudioMgr.playSfx('click');
+      saveData.difficulty = Core.resolveDifficulty(btn.dataset.difficulty).id;
+      Core.saveGameData(window.localStorage, saveData);
+      syncDifficultyUi();
+    });
+  }
 
   els.btnHomeDemo.addEventListener('click', () => {
     AudioMgr.unlock();
