@@ -61,11 +61,16 @@
       'assets/contamination-the-final-war-assets/cfw-page-7-star-earned/cfw-star.webp',
       'assets/contamination-the-final-war-assets/sprites/cannon-idle.png',
       'assets/contamination-the-final-war-assets/sprites/bullet-golden.png',
-      'assets/contamination-the-final-war-assets/sprites/enemy-hazmat.svg',
-      'assets/contamination-the-final-war-assets/sprites/enemy-microbe-blue.svg',
-      'assets/contamination-the-final-war-assets/sprites/enemy-barrel.svg',
-      'assets/contamination-the-final-war-assets/sprites/enemy-beaker.svg',
-      'assets/contamination-the-final-war-assets/sprites/enemy-flask.svg'
+      'assets/contamination-the-final-war-assets/sprites/normal-germ-1.png',
+      'assets/contamination-the-final-war-assets/sprites/normal-germ-2.png',
+      'assets/contamination-the-final-war-assets/sprites/normal-germ-3.png',
+      'assets/contamination-the-final-war-assets/sprites/normal-germ-4.png',
+      'assets/contamination-the-final-war-assets/sprites/normal-germ-5.png',
+      'assets/contamination-the-final-war-assets/sprites/normal-germ-6.png',
+      'assets/contamination-the-final-war-assets/sprites/normal-germ-7.png',
+      'assets/contamination-the-final-war-assets/sprites/normal-germ-8.png',
+      'assets/contamination-the-final-war-assets/sprites/normal-germ-9.png',
+      'assets/contamination-the-final-war-assets/sprites/normal-germ-10.png'
     ],
     animations: [
       'assets/contamination-the-final-war-assets/sprites/cannon-fire.gif',
@@ -246,9 +251,19 @@
       deathSprite: 'assets/contamination-the-final-war-assets/sprites/char5_death.gif',
       attackSprite: 'assets/contamination-the-final-war-assets/sprites/char5_smash.gif'
     },
-    hazmat: { id: 'hazmat', name: 'Hazmat Mutant', family: 'humanoid', tier: 'standard', maxHp: 100, speedPct: 3.05, burstColor: '#84cc16', ringColor: '#4ade80', sprite: 'assets/contamination-the-final-war-assets/sprites/enemy-hazmat.svg' },
-    flask: { id: 'flask', name: 'Purple Flask Germ', family: 'humanoid', tier: 'standard', maxHp: 100, speedPct: 3.2, burstColor: '#a855f7', ringColor: '#c084fc', sprite: 'assets/contamination-the-final-war-assets/sprites/enemy-flask.svg' },
-    microbeBlue: { id: 'microbeBlue', name: 'Blue Spiral Microbe', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.25, burstColor: '#38bdf8', ringColor: '#0ea5e9', sprite: 'assets/contamination-the-final-war-assets/sprites/enemy-microbe-blue.svg' }
+    normalGerm1: { id: 'normalGerm1', name: 'Purple Flask Germ', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.12, burstColor: '#a855f7', ringColor: '#c084fc', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-1.png' },
+    normalGerm2: { id: 'normalGerm2', name: 'Cyan Pill Microbe', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.18, burstColor: '#06b6d4', ringColor: '#22d3ee', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-2.png' },
+    normalGerm3: { id: 'normalGerm3', name: 'Blue Spiky Virus', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.22, burstColor: '#3b82f6', ringColor: '#60a5fa', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-3.png' },
+    normalGerm4: { id: 'normalGerm4', name: 'Green Tube Microbe', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.10, burstColor: '#22c55e', ringColor: '#4ade80', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-4.png' },
+    normalGerm5: { id: 'normalGerm5', name: 'Orange Worm Germ', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.20, burstColor: '#f97316', ringColor: '#fb923c', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-5.png' },
+    normalGerm6: { id: 'normalGerm6', name: 'Yellow Hazmat Microbe', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.05, burstColor: '#eab308', ringColor: '#facc15', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-6.png' },
+    normalGerm7: { id: 'normalGerm7', name: 'Magenta Bubble Germ', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.15, burstColor: '#ec4899', ringColor: '#f472b6', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-7.png' },
+    normalGerm8: { id: 'normalGerm8', name: 'Purple Crystal Virus', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.24, burstColor: '#8b5cf6', ringColor: '#a78bfa', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-8.png' },
+    normalGerm9: { id: 'normalGerm9', name: 'Biohazard Barrel Germ', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.08, burstColor: '#84cc16', ringColor: '#a3e635', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-9.png' },
+    normalGerm10: { id: 'normalGerm10', name: 'Pink Tip Virus', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.16, burstColor: '#f43f5e', ringColor: '#fb7185', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-10.png' },
+    hazmat: { id: 'hazmat', name: 'Yellow Hazmat Microbe', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.05, burstColor: '#eab308', ringColor: '#facc15', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-6.png' },
+    flask: { id: 'flask', name: 'Purple Flask Germ', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.12, burstColor: '#a855f7', ringColor: '#c084fc', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-1.png' },
+    microbeBlue: { id: 'microbeBlue', name: 'Blue Spiky Virus', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.22, burstColor: '#3b82f6', ringColor: '#60a5fa', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-3.png' }
   };
 
   // GDD §9.2 Data-Driven Video Catalog (5 questions per video briefing)
@@ -819,8 +834,11 @@
 
     // Strict 1-per-lane Batch Spawn Director:
     // - Never lines up all 5 lanes evenly at once; instead randomly spawns 1, 2, or 3 germs per wave beat.
-    // - Normal 2-hit germs appear first; Super Germs filter in randomly (1-2 max active, 1 color per lane).
-    const LANE_STANDARD_TYPES = ['hazmat', 'flask', 'microbeBlue', 'hazmat', 'flask'];
+    // - Normal 2-hit germs (all 10 variants) appear randomly in any of the 5 lanes; Super Germs filter in randomly (1-2 max active, 1 color per lane).
+    const STANDARD_GERM_TYPES = [
+      'normalGerm1', 'normalGerm2', 'normalGerm3', 'normalGerm4', 'normalGerm5',
+      'normalGerm6', 'normalGerm7', 'normalGerm8', 'normalGerm9', 'normalGerm10'
+    ];
     const spawned = [];
     if (session.superSpawnCooldown > 0) {
       session.superSpawnCooldown = Math.max(0, session.superSpawnCooldown - dt);
@@ -870,7 +888,9 @@
 
           const typeKey = canSpawnSuper
             ? ((session.laneEnemyTypes && session.laneEnemyTypes[l]) || SUPER_GERM_COLORS[l])
-            : LANE_STANDARD_TYPES[session.deterministic ? l : Math.floor(Math.random() * LANE_STANDARD_TYPES.length)];
+            : STANDARD_GERM_TYPES[session.deterministic
+              ? ((l + count) % STANDARD_GERM_TYPES.length)
+              : Math.floor(Math.random() * STANDARD_GERM_TYPES.length)];
 
           const created = spawnEnemy(session, typeKey, l);
           if (created) {
@@ -956,6 +976,7 @@
             tier: hitTarget.tier,
             burstColor: hitTarget.burstColor,
             ringColor: hitTarget.ringColor,
+            sprite: hitTarget.sprite || null,
             deathSprite: hitTarget.deathSprite || null
           });
         }

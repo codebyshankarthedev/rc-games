@@ -505,6 +505,109 @@
     }
   }
 
+  function spawnHitFireBurst(xPct, yPct, color) {
+    // Fiery bullet-impact flash + ring + hot sparks (gives normal & super germs visible fire impact)
+    particles.push({
+      kind: 'flash',
+      xPct,
+      yPct,
+      dx: 0,
+      dy: 0,
+      vx: 0,
+      vy: -8,
+      r: 18,
+      color: '#fff7ed',
+      life: 0,
+      maxLife: 0.18
+    });
+    spawnFxBurst(xPct, yPct, color || '#fde047', 10, '#fb923c');
+    for (let i = 0; i < 8; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 70 + Math.random() * 140;
+      particles.push({
+        kind: 'spark',
+        xPct,
+        yPct,
+        dx: (Math.random() - 0.5) * 4,
+        dy: (Math.random() - 0.5) * 4,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        r: 2.2 + Math.random() * 2.2,
+        color: i % 2 === 0 ? '#fde047' : '#f97316',
+        life: 0,
+        maxLife: 0.28 + Math.random() * 0.16
+      });
+    }
+  }
+
+  function spawnGermBlastExplosion(kill) {
+    const xPct = kill.xPct;
+    const yPct = kill.yPct;
+    particles.push({
+      kind: 'flash',
+      xPct,
+      yPct,
+      dx: 0,
+      dy: 0,
+      vx: 0,
+      vy: -6,
+      r: 26,
+      color: '#fff7ed',
+      life: 0,
+      maxLife: 0.26
+    });
+    particles.push({
+      kind: 'ring',
+      xPct,
+      yPct,
+      dx: 0,
+      dy: 0,
+      vx: 0,
+      vy: 0,
+      r: 10,
+      grow: 112,
+      color: '#fb923c',
+      life: 0,
+      maxLife: 0.36
+    });
+    spawnFxBurst(xPct, yPct, kill.burstColor || '#fb923c', 22, kill.ringColor || '#fde047');
+    for (let i = 0; i < 12; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 85 + Math.random() * 170;
+      particles.push({
+        kind: 'spark',
+        xPct,
+        yPct,
+        dx: (Math.random() - 0.5) * 5,
+        dy: (Math.random() - 0.5) * 5,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        r: 2.4 + Math.random() * 2.4,
+        color: i % 3 === 0 ? '#fff7ed' : (i % 2 === 0 ? '#fde047' : '#ef4444'),
+        life: 0,
+        maxLife: 0.38 + Math.random() * 0.22
+      });
+    }
+    for (let i = 0; i < 6; i++) {
+      const ang = -Math.PI / 2 + (Math.random() - 0.5) * 1.8;
+      const spd = 18 + Math.random() * 44;
+      particles.push({
+        kind: 'smoke',
+        xPct: xPct + (Math.random() - 0.5) * 2.5,
+        yPct: yPct + (Math.random() - 0.5) * 2.0,
+        dx: 0,
+        dy: 0,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        r: 9 + Math.random() * 8,
+        grow: 24 + Math.random() * 12,
+        color: 'rgba(251, 146, 60, 0.52)',
+        life: 0,
+        maxLife: 0.55 + Math.random() * 0.25
+      });
+    }
+  }
+
   function spawnFxBurst(xPct, yPct, color, count, ringColor) {
     if (ringColor) {
       particles.push({
@@ -801,6 +904,9 @@
       el.style.top = `${e.yPct.toFixed(2)}%`;
       el.style.transform = `translate(-50%, -62%) rotate(${waddle.toFixed(1)}deg) scale(${sx}, ${sy})`;
       el.classList.toggle('is-hit', e.hitFlash > 0.15);
+      const useFallbackHitAnim = e.hitAnimTimer > 0 && !e.hitLeftSprite && !e.hitRightSprite;
+      el.classList.toggle('is-hit-left', useFallbackHitAnim && (e.hitCount % 2) === 1);
+      el.classList.toggle('is-hit-right', useFallbackHitAnim && (e.hitCount % 2) === 0);
       const fill = el.querySelector('.enemy-hp-fill');
       if (fill) {
         fill.style.width = `${Math.max(0, Math.min(100, (e.hp / e.maxHp) * 100)).toFixed(1)}%`;
@@ -1188,7 +1294,24 @@
   }
 
   function spawnDyingCorpse(kill) {
-    if (!kill || !kill.deathSprite) return;
+    if (!kill) return;
+    if (!kill.deathSprite) {
+      if (!kill.sprite) return;
+      const holder = document.createElement('div');
+      holder.className = 'dying-enemy is-standard-blast';
+      holder.style.left = `${kill.xPct.toFixed(2)}%`;
+      holder.style.top = `${kill.yPct.toFixed(2)}%`;
+      const img = document.createElement('img');
+      img.alt = '';
+      img.src = resolveMedia(kill.sprite);
+      holder.appendChild(img);
+      els.enemiesLayer.appendChild(holder);
+      const tid = setTimeout(() => {
+        holder.remove();
+      }, 480);
+      dyingTimers.push(tid);
+      return;
+    }
     const holder = document.createElement('div');
     holder.className = 'dying-enemy';
     if (kill.typeKey === 'pinkSpiky') holder.classList.add('is-char1');
@@ -1263,11 +1386,15 @@
       const ev = Core.tickBattle(session, dt);
       ev.hits.forEach((h) => {
         AudioMgr.playSfx('hit');
-        spawnFxBurst(h.xPct, h.yPct, h.burstColor || (h.tier === 'super' ? '#e879f9' : '#fde047'), 10, '#fef08a');
+        spawnHitFireBurst(h.xPct, h.yPct, h.burstColor || (h.tier === 'super' ? '#e879f9' : '#fde047'));
       });
       ev.kills.forEach((k) => {
         AudioMgr.playSfx('splat');
-        spawnFxBurst(k.xPct, k.yPct, k.burstColor || (k.tier === 'super' ? '#c084fc' : '#84cc16'), 20, k.ringColor || (k.tier === 'super' ? '#a855f7' : '#4ade80'));
+        if (k.deathSprite) {
+          spawnFxBurst(k.xPct, k.yPct, k.burstColor || (k.tier === 'super' ? '#c084fc' : '#84cc16'), 20, k.ringColor || (k.tier === 'super' ? '#a855f7' : '#4ade80'));
+        } else {
+          spawnGermBlastExplosion(k);
+        }
         spawnDyingCorpse(k);
       });
       if (ev.loadedBullets && ev.loadedBullets.length) {
