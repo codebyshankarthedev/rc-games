@@ -140,14 +140,37 @@ test('Shared 10-Bullet Revolver, Non-Repeating 98-Question Rotation, Reload & Br
   const q1WrongOpt = q1.options.find((o) => o.id !== q1.correctOptionId).id;
   const wrongRes = Core.answerReloadQuestion(s, q1WrongOpt);
   assert.equal(wrongRes.correct, false);
+  assert.equal(wrongRes.wrongAnswerCount, 1);
   assert.equal(wrongRes.reloaded, false);
   assert.equal(s.ammo, 0);
   assert.notEqual(wrongRes.nextQuestion.id, q1.id, 'Wrong answer must advance to a fresh unseen question');
 
+  // 1st wrong answer keeps germs slow; 2nd & 3rd wrong answers progressively increase germ speed
+  const yAfterWrong1Start = eQuiz.yPct;
+  Core.tickBattle(s, 0.1);
+  const movedWrong1 = eQuiz.yPct - yAfterWrong1Start;
+  assert.ok(movedWrong1 < eQuiz.speedPct * 0.1 * 0.5, 'First wrong answer keeps germs slow');
+
+  const q2 = s.activeQuestion;
+  const wrong2Res = Core.answerReloadQuestion(s, q2.options.find((o) => o.id !== q2.correctOptionId).id);
+  assert.equal(wrong2Res.wrongAnswerCount, 2);
+  const yAfterWrong2Start = eQuiz.yPct;
+  Core.tickBattle(s, 0.1);
+  const movedWrong2 = eQuiz.yPct - yAfterWrong2Start;
+  assert.ok(movedWrong2 > movedWrong1, 'Second wrong answer increases germ speed');
+
+  const q3 = s.activeQuestion;
+  const wrong3Res = Core.answerReloadQuestion(s, q3.options.find((o) => o.id !== q3.correctOptionId).id);
+  assert.equal(wrong3Res.wrongAnswerCount, 3);
+  const yAfterWrong3Start = eQuiz.yPct;
+  Core.tickBattle(s, 0.1);
+  const movedWrong3 = eQuiz.yPct - yAfterWrong3Start;
+  assert.ok(movedWrong3 > movedWrong2, 'Third wrong answer further increases germ speed');
+
   // Clear battlefield & hold auto-spawns while stepping right answers to reach 10/10 completion
   s.enemies = [];
   s.spawningEnabled = false;
-  const seenIds = new Set([q1.id, wrongRes.nextQuestion.id]);
+  const seenIds = new Set([q1.id, wrongRes.nextQuestion.id, q2.id, q3.id, wrong3Res.nextQuestion.id]);
 
   // Answer Q2..Q11 right -> each right answer reloads shared magazine back to 10 bullets without ever repeating!
   for (let step = 0; step < 10; step++) {

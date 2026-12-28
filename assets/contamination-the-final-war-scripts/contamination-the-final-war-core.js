@@ -559,6 +559,7 @@
       missedQueue: [],
       completedIds: [],
       askedIds: [],
+      wrongAnswerCount: 0,
       usedQuestionIds: Array.isArray(opts.usedQuestionIds) ? opts.usedQuestionIds.slice() : [],
       lastQuestionId: null,
       questionOpenElapsed: 0,
@@ -825,6 +826,7 @@
     }
 
     // Wrong answer: do NOT reload bullets, NEVER repeat the same question — swap immediately to a fresh unseen question
+    session.wrongAnswerCount = (session.wrongAnswerCount || 0) + 1;
     if (!session.completedIds.includes(q.id) && !session.missedQueue.includes(q.id)) {
       session.missedQueue.push(q.id);
     }
@@ -845,6 +847,7 @@
       correct: false,
       lane,
       questionId: q.id,
+      wrongAnswerCount: session.wrongAnswerCount,
       reloaded: false,
       unlimitedUnlocked: false,
       nextQuestion: session.activeQuestion
@@ -1055,9 +1058,15 @@
       }
     }
 
-    // Advance enemies toward hazard line (slowed gently during reload quiz according to selected difficulty)
+    // Advance enemies toward hazard line:
+    // - 0 or 1 wrong answer: germs stay slow during reload (0.30x) and normal pace in battle (1.0x)
+    // - 2nd, 3rd, ... wrong answers: escalate speed smoothly on every additional wrong answer
     const marchProfile = resolveDifficulty(session.difficulty);
-    const marchFactor = session.status === 'reloading' ? marchProfile.reloadingMarchFactor : 1.0;
+    const wrongCount = session.wrongAnswerCount || 0;
+    const extraWrongSteps = Math.max(0, wrongCount - 1);
+    const battleSpeedScale = Math.min(1.65, 1.0 + extraWrongSteps * 0.12);
+    const reloadMarchScale = Math.min(2.0, marchProfile.reloadingMarchFactor + extraWrongSteps * 0.26);
+    const marchFactor = session.status === 'reloading' ? reloadMarchScale : battleSpeedScale;
     const knockMinY = Math.min(-4.0, typeof session.spawnYPct === 'number' ? session.spawnYPct : -4.0);
     for (let j = 0; j < session.enemies.length; j++) {
       const e = session.enemies[j];
@@ -1086,7 +1095,7 @@
     const dangerLanes = [];
     for (let j = 0; j < session.enemies.length; j++) {
       const e = session.enemies[j];
-      const etaSec = Math.max(0, (HAZARD_Y_PCT - e.yPct) / Math.max(0.5, e.speedPct));
+      const etaSec = Math.max(0, (HAZARD_Y_PCT - e.yPct) / Math.max(0.5, e.speedPct * battleSpeedScale));
       if (etaSec < minEtaSec) minEtaSec = etaSec;
       if (etaSec <= DANGER_ETA_SEC) {
         dangerLanes.push(e.lane);
