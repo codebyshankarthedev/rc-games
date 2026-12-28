@@ -362,7 +362,8 @@ test('Portrait-only orientation lock, 15-Bullet Revolver, Reference Quiz & RC Ga
 
   assert.ok(html.includes('rotate-overlay'));
   assert.ok(html.includes('Rotate to Portrait'));
-  assert.ok(html.includes('user-scalable=no'));
+  assert.ok(!html.includes('user-scalable'));
+  assert.ok(!html.includes('theme-color'));
   assert.ok(html.includes('scene-core'));
   assert.ok(!html.includes('screen-video'), 'Video section must be removed');
   assert.ok(!html.includes('ambient-backdrop'), 'Ambient backdrop must be removed');
