@@ -28,166 +28,180 @@ test('Contamination Asset Manifest & Data-Driven Video Catalog (VID-01 / DATA-01
   Core.VIDEO_CATALOG.forEach((v) => {
     const check = Core.validateVideoEntry(v);
     assert.equal(check.valid, true, `Invalid video catalog entry ${v.id}: ${check.reason}`);
-    assert.equal(v.questions.length, 5);
+    assert.equal(v.questions.length, 10);
   });
+  assert.equal(Core.REQUIRED_CORRECT_ANSWERS, 10);
 });
 
-test('GDD Strict 1-Enemy-Per-Lane Occupancy & Spawn Cancellation on Unlimited (SPAWN-01..04)', () => {
+test('Spaced Lane Occupancy (<=2/lane, <=7 total) & Mixed Even/Random Wave Spawning (SPAWN-01..04)', () => {
   const s = Core.createBattleSession({ deterministic: true });
   const e1 = Core.spawnEnemy(s, 'pinkSpiky', 0);
   assert.ok(e1);
-  // Attempting to stack a second enemy in lane 0 is rejected
+  // Attempting to stack a second enemy directly on top at spawn entry is rejected
   const eStacked = Core.spawnEnemy(s, 'microbeBlue', 0);
   assert.equal(eStacked, null);
   assert.equal(s.enemies.length, 1);
 
-  // Verify initial waves never flood all 5 lanes at once (spawn in batches of 1-3 normal germs)
-  assert.equal(s.laneEnemyTypes.length, 5);
-  assert.equal(new Set(s.laneEnemyTypes).size, 5);
+  // Verify waves mix batch sizes (1..4) with vertical clearance up to 7 active enemies cleanly
+  assert.equal(s.laneEnemyTypes.length, 4);
+  assert.equal(new Set(s.laneEnemyTypes).size, 4);
   const batchSizes = [];
-  for (let i = 0; i < 65; i++) {
+  for (let i = 0; i < 85; i++) {
     const step = Core.tickBattle(s, 0.1);
     if (step.spawned.length) batchSizes.push(step.spawned.length);
-    const lanes = s.enemies.map((e) => e.lane);
-    assert.equal(new Set(lanes).size, lanes.length, 'More than 1 living enemy in the same lane');
-    assert.ok(s.enemies.length <= 5);
-    s.enemies.forEach((e) => {
-      if (e.lane !== 0) {
-        assert.equal(e.tier, 'standard', 'Wave 0 must spawn normal germs first');
-        assert.equal(e.maxHp, 100);
-      }
-    });
+    for (let l = 0; l < Core.LANE_COUNT; l++) {
+      const inLane = s.enemies.filter((e) => e.lane === l);
+      assert.ok(inLane.length <= 2, 'At most 2 vertically spaced enemies per lane');
+    }
+    assert.ok(s.enemies.length <= 7);
+    if (s.totalSpawned <= 3) {
+      s.enemies.forEach((e) => {
+        if (e.lane !== 0) {
+          assert.equal(e.tier, 'standard', 'Opening wave must spawn normal germs first');
+          assert.equal(e.maxHp, 100);
+        }
+      });
+    }
   }
-  assert.ok(batchSizes.every((n) => n >= 1 && n <= 3), 'Each wave batch must spawn 1-3 germs, never all 5 in one line');
+  assert.ok(batchSizes.every((n) => n >= 1 && n <= 4), 'Each wave batch must spawn 1-4 germs cleanly');
   assert.ok(batchSizes.length >= 2);
-  assert.equal(s.enemies.length, 5);
+  assert.ok(s.enemies.length >= 4 && s.enemies.length <= 7);
 
-  // Defeating normal germs in lanes 1 & 2 lets staggered Super Germs enter without flooding all 5 lanes
+  // Defeating front normal germs lets staggered Super Germs enter without flooding the screen
   [1, 2].forEach((laneIdx) => {
-    const std = s.enemies.find((e) => e.lane === laneIdx);
-    assert.ok(std && std.tier === 'standard');
-    for (let hit = 0; hit < 2; hit++) {
-      Core.fireCannon(s, laneIdx);
-      for (let t = 0; t < 8; t++) Core.tickBattle(s, 0.08);
+    const std = s.enemies.find((e) => e.lane === laneIdx && e.tier === 'standard');
+    if (std) {
+      for (let hit = 0; hit < 2; hit++) {
+        Core.fireCannon(s, laneIdx);
+        for (let t = 0; t < 8; t++) Core.tickBattle(s, 0.08);
+      }
     }
   });
-  for (let w = 0; w < 100; w++) Core.tickBattle(s, 0.1);
+  for (let w = 0; w < 60; w++) Core.tickBattle(s, 0.1);
   const activeSupers = s.enemies.filter((e) => e.tier === 'super');
-  assert.ok(activeSupers.length >= 1 && activeSupers.length <= 2, 'Super germs must appear staggered without flooding all 5 lanes');
+  assert.ok(activeSupers.length >= 1 && activeSupers.length <= 2, 'Super germs must appear staggered without flooding');
   activeSupers.forEach((sup) => {
     assert.equal(sup.typeKey, s.laneEnemyTypes[sup.lane]);
   });
 });
 
-test('Quiz Rotation (Never-Asked First -> Missed FIFO), Continuous Movement, Unlimited Unlock & Breach Cancel (QUIZ-01..07 / LOSS-02)', () => {
+test('Shared 15-Bullet Revolver, Always-Live Quiz Rotation (Never-Asked -> Missed FIFO), Reload & Breach Cancel (QUIZ-01..07 / LOSS-02)', () => {
   const s = Core.createBattleSession({ deterministic: true });
   const e0 = Core.spawnEnemy(s, 'microbeBlue', 2);
   e0.yPct = 20.0;
 
-  // Empty cannon 0
-  for (let i = 0; i < 5; i++) {
-    assert.equal(Core.fireCannon(s, 0).fired, true);
-    for (let t = 0; t < 3; t++) Core.tickBattle(s, 0.1);
-  }
-  assert.equal(Core.fireCannon(s, 0).empty, true);
+  // Firing all 15 bullets across lanes 0 & 1 drains shared revolver to 0 (e0 in lane 2 untouched)
+  assert.equal(Core.MAX_AMMO, 15);
+  assert.equal(s.ammo, 15);
+  assert.equal(s.status, 'playing');
 
-  // Ask Q1 and answer WRONG -> cannon stays 0, advances to Q2 (never-asked first!)
+  for (let i = 0; i < 15; i++) {
+    const lane = i % 2;
+    assert.equal(Core.fireCannon(s, lane).fired, true);
+    for (let t = 0; t < 2; t++) Core.tickBattle(s, 0.12);
+  }
+  assert.equal(s.ammo, 0);
+  assert.equal(Core.fireCannon(s, 0).empty, true);
+  assert.equal(Core.fireCannon(s, 1).empty, true, 'All cannons share the 15-bullet revolver');
+
+  // Ask Q1 via openReloadQuestion -> enters 'reloading' quiz mode inside bottom bay (cannons wait while enemies keep marching)
+  const eQuiz = s.enemies.find((e) => e.id === e0.id) || Core.spawnEnemy(s, 'microbeBlue', 2);
+  eQuiz.hitStun = 0;
+  eQuiz.knockVelY = 0;
   const q1 = Core.openReloadQuestion(s, 0);
   assert.equal(s.status, 'reloading');
-  // Firing while reloading is locked (QUIZ-01)
   assert.equal(Core.fireCannon(s, 1).fired, false);
 
-  // Enemies keep moving while question is open (QUIZ-01)
-  const yBeforeQuizTick = e0.yPct;
+  const yBeforeQuizTick = eQuiz.yPct;
   Core.tickBattle(s, 0.1);
-  assert.ok(e0.yPct > yBeforeQuizTick, 'Enemy should keep moving while quiz panel is active');
+  const movedDuringQuiz = eQuiz.yPct - yBeforeQuizTick;
+  assert.ok(movedDuringQuiz > 0, 'Enemy keeps advancing smoothly while quiz panel is active');
+  assert.ok(movedDuringQuiz < eQuiz.speedPct * 0.1 * 0.5, 'Enemy slows down noticeably while reload quiz is open');
 
   const q1WrongOpt = q1.options.find((o) => o.id !== q1.correctOptionId).id;
   const wrongRes = Core.answerReloadQuestion(s, q1WrongOpt);
   assert.equal(wrongRes.correct, false);
   assert.equal(wrongRes.reloaded, false);
-  assert.equal(s.cannons[0].ammo, 0);
+  assert.equal(s.ammo, 0);
   assert.notEqual(wrongRes.nextQuestion.id, q1.id, 'Wrong answer must advance to next unasked question first');
 
-  // Answer remaining 4 never-asked questions (Q2..Q5) correctly with varying answer durations -> same fixed post-answer bullet feed rate
-  const timings = [0.3, 6.2, 1.5, 4.8];
-  for (let step = 0; step < 4; step++) {
+  // Clear battlefield & hold auto-spawns while stepping Q2..Q10 fire/reload cycles
+  s.enemies = [];
+  s.spawningEnabled = false;
+
+  // Answer Q2..Q10 right -> each right answer reloads shared magazine back to 15 bullets!
+  for (let step = 0; step < 9; step++) {
     if (s.status === 'playing') Core.openReloadQuestion(s, 0);
     const cur = s.activeQuestion;
-    const okRes = Core.answerReloadQuestion(s, cur.correctOptionId, timings[step]);
+    const okRes = Core.answerReloadQuestion(s, cur.correctOptionId, 1.0);
     assert.equal(okRes.correct, true);
-    assert.equal(okRes.reloadIntervalSec, 0.11);
+    assert.equal(okRes.reloaded, true);
     assert.equal(okRes.unlimitedUnlocked, false);
     Core.resumeFromReload(s);
-    for (let w = 0; w < 10; w++) Core.tickBattle(s, 0.08);
-    assert.equal(s.cannons[0].ammo, 5);
-    for (let f = 0; f < 5; f++) {
-      Core.fireCannon(s, 0);
-      for (let t = 0; t < 3; t++) Core.tickBattle(s, 0.1);
+    for (let w = 0; w < 20; w++) Core.tickBattle(s, 0.05);
+    assert.equal(s.ammo, 15, 'Right answer must reload shared revolver to 15 bullets');
+    for (let f = 0; f < 15; f++) {
+      Core.fireCannon(s, f % Core.LANE_COUNT);
+      for (let t = 0; t < 2; t++) Core.tickBattle(s, 0.12);
     }
+    assert.equal(s.ammo, 0);
   }
 
-  // Next open reload MUST serve missed Q1! Answering it unlocks 5/5 auto-reload & ONLY reloads the active gun (cannon 0)
-  Core.fireCannon(s, 1); // Reduce cannon 1 to 4/5 beforehand to ensure answering for cannon 0 does NOT refill cannon 1
-  assert.equal(s.cannons[1].ammo, 4);
+  // Next active question MUST serve missed Q1! Answering all 10 right stops spawns
+  const guardEnemy = Core.spawnEnemy(s, 'hazmat', 3);
+  guardEnemy.yPct = 8.0;
   const revisitQ1 = Core.openReloadQuestion(s, 0);
   assert.equal(revisitQ1.id, q1.id);
   const finalOk = Core.answerReloadQuestion(s, revisitQ1.correctOptionId, 0.4);
   assert.equal(finalOk.correct, true);
+  assert.equal(finalOk.completedCount, 10);
   assert.equal(finalOk.allCompleted, true);
-  assert.equal(finalOk.unlimitedUnlocked, true);
   assert.equal(s.spawningEnabled, false);
-  assert.equal(s.cannons[1].reloadTarget, 0, 'Other guns must NOT start reloading when reloading cannon 0');
-  assert.equal(s.cannons[1].reloaderPulse, 0);
   Core.resumeFromReload(s);
-  for (let w = 0; w < 10; w++) Core.tickBattle(s, 0.08);
-  assert.equal(s.cannons[0].ammo, 5);
-  assert.equal(s.cannons[1].ammo, 4, 'Other guns keep their exact remaining ammo until they empty');
+  for (let w = 0; w < 20; w++) Core.tickBattle(s, 0.05);
+  assert.equal(s.ammo, 15);
 
-  // Firing mid-reload still consumes a bullet (never refunds spent shot back to 5)
+  // Shooting mid-reload consumes a bullet (never refunds spent shot past 15)
   const sMid = Core.createBattleSession({ deterministic: true });
-  for (let i = 0; i < 5; i++) {
-    Core.fireCannon(sMid, 0);
-    for (let t = 0; t < 3; t++) Core.tickBattle(sMid, 0.1);
+  sMid.spawningEnabled = false;
+  for (let i = 0; i < 15; i++) {
+    Core.fireCannon(sMid, i % Core.LANE_COUNT);
+    for (let t = 0; t < 2; t++) Core.tickBattle(sMid, 0.12);
   }
-  const qMid = Core.openReloadQuestion(sMid, 0);
-  Core.answerReloadQuestion(sMid, qMid.correctOptionId, 0.5);
+  assert.equal(sMid.ammo, 0);
+  Core.openReloadQuestion(sMid, 0);
+  Core.answerReloadQuestion(sMid, sMid.activeQuestion.correctOptionId, 0.5);
   Core.resumeFromReload(sMid);
-  for (let w = 0; w < 6; w++) Core.tickBattle(sMid, 0.06); // 0.36s -> 3 bullets loaded (0.11, 0.22, 0.33)
-  assert.equal(sMid.cannons[0].ammo, 3);
-  assert.equal(Core.fireCannon(sMid, 0).fired, true); // 3 -> 2
-  for (let w = 0; w < 6; w++) Core.tickBattle(sMid, 0.06);
-  assert.equal(sMid.cannons[0].ammo, 4, 'Shooting mid-reload must consume the fired bullet (max 4 left, not 5)');
+  for (let w = 0; w < 5; w++) Core.tickBattle(sMid, 0.045); // ~5 bullets loaded
+  const loadedBeforeShot = sMid.ammo;
+  assert.ok(loadedBeforeShot > 0 && loadedBeforeShot < 15);
+  assert.equal(Core.fireCannon(sMid, 0).fired, true);
+  for (let w = 0; w < 25; w++) Core.tickBattle(sMid, 0.045);
+  assert.equal(sMid.ammo, 14, 'Shooting mid-reload must consume the fired bullet (max 14 left, not 15)');
 
-  // Firing down to 0 after 5/5 solved MUST still ask a question on tap—never reload on tap without a right answer
-  assert.equal(Core.fireCannon(s, 0).fired, true);
-  assert.equal(s.cannons[0].ammo, 4);
-  for (let k = 0; k < 4; k++) {
-    for (let w = 0; w < 3; w++) Core.tickBattle(s, 0.1);
-    assert.equal(Core.fireCannon(s, 0).fired, true);
+  // Firing all 15 bullets down to 0 across lanes 0 & 1 after 5/5 solved still requires answering a question to reload
+  for (let k = 0; k < 15; k++) {
+    for (let w = 0; w < 2; w++) Core.tickBattle(s, 0.12);
+    assert.equal(Core.fireCannon(s, k % 2).fired, true);
   }
-  assert.equal(s.cannons[0].ammo, 0);
-  assert.equal(s.cannons[0].reloadTarget, 0);
-  const emptyAfter5 = Core.fireCannon(s, 0);
-  assert.equal(emptyAfter5.fired, false);
-  assert.equal(emptyAfter5.empty, true, 'Empty gun must require a reload question even after 5/5 solved');
+  assert.equal(s.ammo, 0);
+  assert.equal(Core.fireCannon(s, 0).empty, true, 'Empty revolver must require answering quiz even after 5/5 solved');
   const qExtra = Core.openReloadQuestion(s, 0);
-  assert.ok(qExtra && qExtra.id !== revisitQ1.id, 'Follow-up reload must ask a question cleanly without immediate repeat');
-  assert.equal(s.status, 'reloading');
+  assert.ok(qExtra && qExtra.id !== revisitQ1.id, 'Follow-up reload question must not immediately repeat');
   assert.equal(Core.answerReloadQuestion(s, qExtra.correctOptionId, 0.5).correct, true);
   Core.resumeFromReload(s);
-  for (let w = 0; w < 10; w++) Core.tickBattle(s, 0.08);
-  assert.equal(s.cannons[0].ammo, 5);
+  for (let w = 0; w < 20; w++) Core.tickBattle(s, 0.05);
+  assert.equal(s.ammo, 15);
 
-  // Hazard breach during active reload quiz cancels quiz & ends game immediately (LOSS-02)
+  // Hazard breach cancels live quiz & ends game immediately (LOSS-02)
   const sBreach = Core.createBattleSession({ deterministic: true });
-  for (let i = 0; i < 5; i++) {
-    Core.fireCannon(sBreach, 0);
-    for (let t = 0; t < 3; t++) Core.tickBattle(sBreach, 0.1);
+  for (let i = 0; i < 15; i++) {
+    Core.fireCannon(sBreach, i % Core.LANE_COUNT);
+    for (let t = 0; t < 2; t++) Core.tickBattle(sBreach, 0.12);
   }
   Core.openReloadQuestion(sBreach, 0);
   assert.equal(sBreach.status, 'reloading');
-  const brEnemy = sBreach.enemies[0] || Core.spawnEnemy(sBreach, 'hazmat', 4);
+  const brEnemy = sBreach.enemies[0] || Core.spawnEnemy(sBreach, 'hazmat', 3);
   brEnemy.yPct = Core.HAZARD_Y_PCT - 0.05;
   const brEv = Core.tickBattle(sBreach, 0.1);
   assert.equal(brEv.breached, true);
@@ -209,17 +223,15 @@ test('Strict 2-Hit Normal Germs & 4-Hit Color-Locked Super Germs + Bullet Knockb
   const superPink = Core.spawnEnemy(sGerm, 'pinkSpiky', 1);
   const superPurple = Core.spawnEnemy(sGerm, 'purpleTentacle', 2);
   const superBlue = Core.spawnEnemy(sGerm, 'blueSlime', 3);
-  const superYellow = Core.spawnEnemy(sGerm, 'yellowTickler', 4);
-  const superDuplicateLane = Core.spawnEnemy(sGerm, 'orangeNacheee', 4);
+  const superDuplicateLane = Core.spawnEnemy(sGerm, 'yellowTickler', 3);
   assert.equal(stdGerm.maxHp, 100);
   assert.equal(stdGerm.tier, 'standard');
   assert.equal(superPink.maxHp, 200);
   assert.equal(superPurple.maxHp, 200);
   assert.equal(superBlue.maxHp, 200);
-  assert.equal(superYellow.maxHp, 200);
   assert.equal(superPink.tier, 'super');
-  assert.ok(superPurple.deathSprite && superBlue.deathSprite && superYellow.deathSprite);
-  assert.equal(superDuplicateLane, null, 'Lane 4 already occupied by superYellow');
+  assert.ok(superPurple.deathSprite && superBlue.deathSprite);
+  assert.equal(superDuplicateLane, null, 'Lane 3 already occupied by superBlue');
 
   // Verify Super Germ takes strictly 4 bullet hits (survives 3 hits, killed on 4th)
   for (let h = 1; h <= 3; h++) {
@@ -275,6 +287,21 @@ test('Strict 2-Hit Normal Germs & 4-Hit Color-Locked Super Germs + Bullet Knockb
   closeEnemy.yPct = 20.0; // Pushed far back (> 3.0s away)
   const wClear = Core.tickBattle(sWarn, 0.05);
   assert.equal(wClear.dangerActive, false);
+
+  // Top extended row germs (negative yPct on tall portrait viewports) must get hit & knocked back properly
+  const sTop = Core.createBattleSession({ deterministic: true, spawnYPct: -28 });
+  sTop.spawningEnabled = false;
+  const topGerm = Core.spawnEnemy(sTop, 'pinkSpiky', 2);
+  topGerm.yPct = -20.0;
+  assert.equal(Core.fireCannon(sTop, 2).fired, true);
+  let topHit = false;
+  for (let t = 0; t < 25; t++) {
+    const step = Core.tickBattle(sTop, 0.05);
+    if (step.hits.length) { topHit = true; break; }
+  }
+  assert.equal(topHit, true, 'Bullets must reach & hit germs in top extended row (yPct < -6)');
+  assert.equal(topGerm.hp, 150);
+  assert.ok(topGerm.yPct < -19.0, 'Top-row germ knockback must stay negative instead of snapping down to +2%');
 });
 
 test('Daily 10-Star Cap, Idempotency & Persistent Demo State (REW-01..04)', () => {
@@ -327,47 +354,59 @@ test('Difficulty Profiles (Easy / Normal default / Hard) Scale Germ Speeds', () 
   assert.ok(supPink.speedPct >= 3.0 && supPink.speedPct < 3.25);
 });
 
-test('Landscape-only orientation lock, Breach Page 15, Check/Cross Icons & RC Games Integration', () => {
+test('Portrait-only orientation lock, 15-Bullet Revolver, Reference Quiz & RC Games Integration', () => {
   const html = fs.readFileSync(path.join(ROOT, 'assets/contamination-the-final-war-scripts/contamination-the-final-war.html'), 'utf8');
   const css = fs.readFileSync(path.join(ROOT, 'assets/contamination-the-final-war-scripts/contamination-the-final-war.css'), 'utf8');
   const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const swJs = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 
   assert.ok(html.includes('rotate-overlay'));
-  assert.ok(html.includes('Rotate to Landscape'));
+  assert.ok(html.includes('Rotate to Portrait'));
+  assert.ok(html.includes('user-scalable=no'));
+  assert.ok(html.includes('scene-core'));
+  assert.ok(!html.includes('screen-video'), 'Video section must be removed');
+  assert.ok(!html.includes('ambient-backdrop'), 'Ambient backdrop must be removed');
+  assert.ok(!html.includes('btn-fullscreen'), 'Stretch toggle must be removed');
+  assert.ok(html.includes('cfw-page-4-gameplay-bg.webp'));
+  assert.ok(html.includes('revolver-hud'));
+  assert.ok(html.includes('revolver-slots'));
+  assert.ok(html.includes('cfw-revolver-bullet-holder.webp'));
+  assert.ok(html.includes('btn-answer-to-reload'));
+  assert.ok(html.includes('question-count-badge'));
   assert.ok(html.includes('breach-banner'));
-  assert.ok(html.includes('opt-status-icon'));
   assert.ok(!html.includes('star-cap-subtitle'));
   assert.ok(html.includes('<!-- TESTING ONLY: Uncomment #difficulty-picker'));
   assert.ok(css.includes('.difficulty-picker'));
-  assert.ok(css.includes('aspect-ratio: 16 / 9;'));
+  assert.ok(css.includes('aspect-ratio: 9 / 16;'));
+  assert.ok(css.includes('.edge-fill'));
   assert.ok(css.includes('object-fit: contain;'));
-  assert.ok(css.includes('body.is-stretched-fullscreen'));
+  assert.ok(!css.includes('ambient-backdrop'));
+  assert.ok(!css.includes('object-fit: cover'));
   assert.ok(!html.includes('hud-defeated'));
-  assert.ok(css.includes('@media (orientation: portrait)'));
+  assert.ok(css.includes('@media (orientation: landscape)'));
   assert.ok(css.includes('100dvh'));
   assert.ok(css.includes('-webkit-backdrop-filter'));
-  assert.ok(css.includes('.gun-reloader'));
-  assert.ok(css.includes('.quiz-reloader-badge'));
+  assert.ok(css.includes('.revolver-slot'));
   assert.ok(css.includes('.is-breacher'));
   assert.ok(css.includes('.is-breaching'));
   assert.ok(css.includes('.lab-destruction-overlay'));
   assert.ok(html.includes('lab-destruction-overlay'));
-  assert.ok(css.includes('.ammo-tray.is-unlimited'));
-  assert.ok(html.includes('quiz-reloader-badge'));
   assert.ok(!html.includes('ammo-infinity'));
   const js = fs.readFileSync(path.join(ROOT, 'assets/contamination-the-final-war-scripts/contamination-the-final-war.js'), 'utf8');
-  assert.ok(html.includes('ambient-backdrop'));
-  assert.ok(html.includes('ambient-bg'));
-  assert.ok(css.includes('.ambient-bg'));
-  assert.ok(css.includes('object-fit: cover;'));
-  assert.ok(js.includes('syncAmbientBackdrop'));
+  const audioJs = fs.readFileSync(path.join(ROOT, 'assets/contamination-the-final-war-scripts/contamination-the-final-war-audio.js'), 'utf8');
+  assert.ok(audioJs.includes('setHeartbeat'));
+  assert.ok(audioJs.includes('heartbeat.mp3'));
+  assert.ok(js.includes('initEdgeExtensions'));
+  assert.ok(js.includes('questionCountBadge'));
+  assert.ok(js.includes('setHeartbeat'));
+  assert.ok(!js.includes('startBriefing'));
+  assert.ok(!js.includes('syncAmbientBackdrop'));
+  assert.ok(js.includes('tryEnterFullscreen'));
   assert.ok(!html.includes('maximum-scale'));
-  assert.ok(html.includes('btn-fullscreen'));
   assert.ok(css.includes('touch-action: none'));
   assert.ok(css.includes('-webkit-touch-callout: none'));
-  assert.ok(js.includes('toggleFullscreen'));
   assert.ok(js.includes('gesturestart'));
+  assert.ok(js.includes('selectstart'));
   assert.ok(js.includes('dismissMobileKeyboard'));
   assert.ok(indexHtml.includes('poster-contamination-the-final-war'));
   assert.ok(swJs.includes('/assets/contamination-the-final-war-'));

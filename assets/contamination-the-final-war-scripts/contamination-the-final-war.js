@@ -16,6 +16,7 @@
       '../contamination-the-final-war-assets/cfw-page-2-demo/cfw-demo-2-5.webp'
     ],
     bullet: '../contamination-the-final-war-assets/sprites/bullet-golden.png',
+    revolverBullet: '../contamination-the-final-war-assets/cfw-page-4-gameplay/cfw-bullet-1.webp',
     cannonIdle: '../contamination-the-final-war-assets/sprites/cannon-idle.png',
     cannonFire: '../contamination-the-final-war-assets/sprites/cannon-fire.gif',
     cannonDamage: '../contamination-the-final-war-assets/sprites/cannon-damage.gif',
@@ -31,15 +32,12 @@
   };
 
   const els = {
-    ambientBg: document.getElementById('ambient-bg'),
     btnClose: document.getElementById('btn-close'),
-    btnFullscreen: document.getElementById('btn-fullscreen'),
     btnMute: document.getElementById('btn-mute'),
     screens: {
       title: document.getElementById('screen-title'),
       demo: document.getElementById('screen-demo'),
       home: document.getElementById('screen-home'),
-      video: document.getElementById('screen-video'),
       game: document.getElementById('screen-game'),
       gameover: document.getElementById('screen-gameover'),
       star: document.getElementById('screen-star')
@@ -60,15 +58,6 @@
     btnHomeDemo: document.getElementById('btn-home-demo'),
     btnHomePlay: document.getElementById('btn-home-play'),
 
-    // Video Briefing
-    briefingCanvas: document.getElementById('briefing-canvas'),
-    btnBriefingToggle: document.getElementById('btn-briefing-toggle'),
-    btnBriefingMini: document.getElementById('btn-briefing-mini'),
-    briefingTrack: document.getElementById('briefing-track'),
-    briefingFill: document.getElementById('briefing-fill'),
-    briefingTime: document.getElementById('briefing-time'),
-    btnVideoNext: document.getElementById('btn-video-next'),
-
     // Gameplay
     gameFrame: document.getElementById('game-frame'),
     hazardLineImg: document.getElementById('hazard-line-img'),
@@ -81,17 +70,21 @@
     cannonsDeck: document.getElementById('cannons-deck'),
     laneHitboxes: document.getElementById('lane-hitboxes'),
 
-    // Reload Question Overlay
+    // Shared 15-Bullet Revolver HUD (Pages 4-1 & 4-2)
+    revolverHud: document.getElementById('revolver-hud'),
+    revolverWheel: document.getElementById('revolver-wheel'),
+    revolverSlots: document.getElementById('revolver-slots'),
+    revolverCount: document.getElementById('revolver-count'),
+    btnAnswerToReload: document.getElementById('btn-answer-to-reload'),
+
+    // Reload Quiz Dock (Pages 5-1, 5-2, 5-3 + 1/10 Count Badge)
     questionOverlay: document.getElementById('question-overlay'),
-    feedbackBannerImg: document.getElementById('feedback-banner-img'),
+    questionCountBadge: document.getElementById('question-count-badge'),
     questionText: document.getElementById('question-text'),
-    quizReloaderBadge: document.getElementById('quiz-reloader-badge'),
     btnQOpt0: document.getElementById('btn-q-opt-0'),
     btnQOpt1: document.getElementById('btn-q-opt-1'),
     imgQOpt0: document.getElementById('img-q-opt-0'),
     imgQOpt1: document.getElementById('img-q-opt-1'),
-    iconQOpt0: document.getElementById('icon-q-opt-0'),
-    iconQOpt1: document.getElementById('icon-q-opt-1'),
     txtQOpt0: document.getElementById('txt-q-opt-0'),
     txtQOpt1: document.getElementById('txt-q-opt-1'),
 
@@ -108,15 +101,9 @@
   let activeScreen = 'title';
   let demoIndex = 0;
   let selectedVideo = null;
-  let sessionVideoCompleted = false;
-  let videoWatchedComplete = false;
-  let watchedMaxSec = 0;
   let session = null;
   let rafId = 0;
   let lastTs = 0;
-  let briefingRafId = 0;
-  let briefingPlaying = false;
-  let briefingTime = 0;
   let qLock = false;
   let qTimer = 0;
   let breachTimer = 0;
@@ -125,6 +112,7 @@
   let preloadedImages = [];
   const preloadedBlobUrls = new Map();
   let cannonEls = [];
+  let revolverSlotEls = [];
   let enemyDomMap = new Map();
   let bulletDomMap = new Map();
   let dyingTimers = [];
@@ -146,27 +134,31 @@
   }
   syncDifficultyUi();
 
-  function syncAmbientBackdrop(screenName) {
-    if (!els.ambientBg) return;
-    const screenEl = els.screens[screenName || activeScreen];
-    if (!screenEl) return;
-    const bgImg = screenEl.querySelector('.bg-full');
-    if (bgImg && bgImg.getAttribute('src') && els.ambientBg.getAttribute('src') !== bgImg.getAttribute('src')) {
-      els.ambientBg.setAttribute('src', bgImg.getAttribute('src'));
-    }
-  }
-
   function showScreen(name) {
     activeScreen = name;
+    document.body.setAttribute('data-screen', name);
     Object.keys(els.screens).forEach((k) => {
       if (els.screens[k]) els.screens[k].classList.toggle('active', k === name);
     });
-    syncAmbientBackdrop(name);
-    if (name !== 'video') stopBriefing();
     if (name === 'game') {
       AudioMgr.playBgm('battle', 450);
     } else {
       AudioMgr.playBgm('menu', 450);
+    }
+  }
+
+  function tryEnterFullscreen() {
+    try {
+      const rootEl = document.documentElement;
+      if (document.fullscreenElement || document.webkitFullscreenElement) return;
+      if (rootEl.requestFullscreen) {
+        const p = rootEl.requestFullscreen({ navigationUI: 'hide' });
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } else if (rootEl.webkitRequestFullscreen) {
+        rootEl.webkitRequestFullscreen();
+      }
+    } catch (_e) {
+      // iOS Safari or restricted embeds ignore cleanly
     }
   }
 
@@ -234,192 +226,9 @@
     els.demoDots.innerHTML = ASSETS.demos
       .map((_, i) => `<span class="demo-dot${i === demoIndex ? ' active' : ''}"></span>`)
       .join('');
-    syncAmbientBackdrop('demo');
   }
 
-  // Interactive Topic-Driven Briefing Gate on Page 4.1 (GDD §2.2, VID-01..VID-03)
-  function stopBriefing() {
-    briefingPlaying = false;
-    cancelAnimationFrame(briefingRafId);
-    briefingRafId = 0;
-  }
-
-  function formatSec(sec) {
-    const s = Math.max(0, Math.floor(sec));
-    const m = Math.floor(s / 60);
-    const rem = s % 60;
-    return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
-  }
-
-  function setVideoNextUnlocked(unlocked) {
-    videoWatchedComplete = !!unlocked;
-    els.btnVideoNext.disabled = !videoWatchedComplete;
-    els.btnVideoNext.classList.toggle('is-disabled', !videoWatchedComplete);
-    els.btnVideoNext.title = videoWatchedComplete
-      ? 'Start Battle'
-      : 'Watch full briefing to unlock';
-  }
-
-  function drawBriefingFrame(progress) {
-    const c = els.briefingCanvas;
-    if (!c) return;
-    const ctx = c.getContext('2d');
-    const w = c.width;
-    const h = c.height;
-    ctx.clearRect(0, 0, w, h);
-
-    const vid = selectedVideo || Core.VIDEO_CATALOG[0];
-    const grad = ctx.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, '#0f294d');
-    grad.addColorStop(1, '#08172d');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h);
-
-    // Subtle checkered defense grid preview in background
-    const cols = 5;
-    const rows = 4;
-    const cw = w / cols;
-    const ch = (h * 0.62) / rows;
-    ctx.save();
-    ctx.globalAlpha = 0.25;
-    for (let r = 0; r < rows; r++) {
-      for (let col = 0; col < cols; col++) {
-        ctx.fillStyle = (r + col) % 2 === 0 ? '#166534' : '#15803d';
-        ctx.fillRect(col * cw, r * ch + h * 0.14, cw + 1, ch + 1);
-      }
-    }
-    ctx.restore();
-
-    // Header badge with assigned random briefing module
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-    ctx.fillRect(42, 24, w - 84, 78);
-    ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(42, 24, w - 84, 78);
-
-    ctx.fillStyle = '#fde047';
-    ctx.font = 'bold 26px Trebuchet MS, Arial, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(`TRAINING BRIEFING: ${vid.title.toUpperCase()}`, w / 2, 58);
-
-    ctx.fillStyle = '#bae6fd';
-    ctx.font = 'bold 17px Trebuchet MS, Arial, sans-serif';
-    ctx.fillText(vid.topic, w / 2, 86);
-
-    // Current SOP point across 3 timed segments
-    const keyIdx = Math.min(vid.keyPoints.length - 1, Math.floor(progress * vid.keyPoints.length));
-    const point = vid.keyPoints[keyIdx] || '';
-
-    ctx.fillStyle = 'rgba(255, 247, 230, 0.96)';
-    ctx.fillRect(68, h * 0.31, w - 136, 114);
-    ctx.strokeStyle = '#9a5822';
-    ctx.lineWidth = 6;
-    ctx.strokeRect(68, h * 0.31, w - 136, 114);
-
-    ctx.fillStyle = '#7c2d12';
-    ctx.font = 'bold 18px Trebuchet MS, Arial, sans-serif';
-    ctx.fillText(`KEY TAKEAWAY ${keyIdx + 1} OF ${vid.keyPoints.length}`, w / 2, h * 0.31 + 36);
-
-    ctx.fillStyle = '#1f1104';
-    ctx.font = 'bold 24px Trebuchet MS, Arial, sans-serif';
-    ctx.fillText(point, w / 2, h * 0.31 + 80);
-
-    // Animated microbe targets + defense lasers below card
-    for (let i = 0; i < 5; i++) {
-      const cx = (i + 0.5) * cw;
-      const pulse = Math.sin(progress * Math.PI * 6 + i * 1.3) * 8;
-      ctx.fillStyle = ['#38bdf8', '#f43f5e', '#a3e635', '#c084fc', '#fb923c'][i];
-      ctx.beginPath();
-      ctx.arc(cx, h * 0.66 + pulse, 18, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      ctx.fillStyle = '#facc15';
-      ctx.beginPath();
-      ctx.arc(cx, h * 0.77 - ((progress * 190 + i * 35) % 90), 5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Bottom status text
-    ctx.fillStyle = videoWatchedComplete ? '#4ade80' : '#facc15';
-    ctx.font = 'bold 18px Trebuchet MS, Arial, sans-serif';
-    ctx.fillText(
-      videoWatchedComplete
-        ? 'Briefing complete! Press NEXT to begin defense!'
-        : `Watch the full briefing to unlock cannons (${Math.min(100, Math.round(progress * 100))}%)`,
-      w / 2,
-      h - 86
-    );
-  }
-
-  function updateBriefingUi() {
-    const dur = (selectedVideo && selectedVideo.durationSec) || 12;
-    const pct = Math.min(100, Math.max(0, (briefingTime / dur) * 100));
-    els.briefingFill.style.width = `${pct.toFixed(1)}%`;
-    if (els.briefingTime) {
-      els.briefingTime.textContent = `${formatSec(briefingTime)} / ${formatSec(dur)}`;
-    }
-    if (!videoWatchedComplete && watchedMaxSec >= dur - 0.05) {
-      setVideoNextUnlocked(true);
-    }
-    drawBriefingFrame(briefingTime / dur);
-  }
-
-  function runBriefingTick() {
-    let prev = 0;
-    const step = (ts) => {
-      if (!briefingPlaying || activeScreen !== 'video') return;
-      const dt = prev ? Math.min(0.05, (ts - prev) / 1000) : 0.016;
-      prev = ts;
-      const dur = (selectedVideo && selectedVideo.durationSec) || 12;
-      briefingTime = Math.min(dur, briefingTime + dt);
-      if (briefingTime > watchedMaxSec) {
-        watchedMaxSec = briefingTime;
-      }
-      updateBriefingUi();
-      if (briefingTime >= dur) {
-        briefingPlaying = false;
-        els.btnBriefingToggle.classList.remove('is-playing');
-        els.btnBriefingMini.textContent = '▶';
-        return;
-      }
-      briefingRafId = requestAnimationFrame(step);
-    };
-    briefingRafId = requestAnimationFrame(step);
-  }
-
-  function startBriefing() {
-    stopBriefing();
-    briefingTime = 0;
-    watchedMaxSec = 0;
-    setVideoNextUnlocked(false);
-    briefingPlaying = true;
-    els.btnBriefingToggle.classList.add('is-playing');
-    els.btnBriefingMini.textContent = '❚❚';
-    updateBriefingUi();
-    runBriefingTick();
-  }
-
-  function toggleBriefing() {
-    AudioMgr.playSfx('click');
-    const dur = (selectedVideo && selectedVideo.durationSec) || 12;
-    if (briefingPlaying) {
-      briefingPlaying = false;
-      cancelAnimationFrame(briefingRafId);
-      els.btnBriefingToggle.classList.remove('is-playing');
-      els.btnBriefingMini.textContent = '▶';
-    } else {
-      if (briefingTime >= dur) briefingTime = 0;
-      briefingPlaying = true;
-      els.btnBriefingToggle.classList.add('is-playing');
-      els.btnBriefingMini.textContent = '❚❚';
-      runBriefingTick();
-    }
-  }
-
-  // Build 5 Cannons + Hitboxes
+  // Build 4 Portrait Cannons + Hitboxes + 15-Slot Revolver Magazine
   function buildDeck() {
     els.cannonsDeck.innerHTML = '';
     els.laneHitboxes.innerHTML = '';
@@ -431,13 +240,8 @@
       slot.className = 'cannon-slot';
       slot.style.left = `${leftPct}%`;
       slot.innerHTML = `
-        <img src="${ASSETS.reloadBadge}" alt="Answer to reload" class="reload-callout hidden">
         <div class="cannon-sprite-box">
           <img src="${resolveMedia(ASSETS.cannonIdle)}" alt="Cannon ${i + 1}" class="cannon-sprite">
-        </div>
-        <div class="gun-reloader"><div class="gun-reloader-fill"></div></div>
-        <div class="ammo-tray">
-          ${Array.from({ length: Core.MAX_AMMO }, () => `<img src="${resolveMedia(ASSETS.bullet)}" alt="" class="ammo-pip">`).join('')}
         </div>
       `;
       slot.addEventListener('click', () => handleLaneTap(i));
@@ -451,14 +255,31 @@
 
       cannonEls.push({
         slot,
-        reloadEl: slot.querySelector('.reload-callout'),
         spriteEl: slot.querySelector('.cannon-sprite'),
-        reloaderFillEl: slot.querySelector('.gun-reloader-fill'),
-        trayEl: slot.querySelector('.ammo-tray'),
-        pips: Array.from(slot.querySelectorAll('.ammo-pip')),
         animState: 'idle',
         lastShotCount: 0
       });
+    }
+
+    if (els.revolverSlots) {
+      els.revolverSlots.innerHTML = '';
+      revolverSlotEls = [];
+      const cx = 50.0;
+      const cy = 50.2;
+      const radiusPct = 30.7;
+      for (let i = 0; i < Core.MAX_AMMO; i++) {
+        const rad = (-90 + i * (360 / Core.MAX_AMMO)) * Math.PI / 180;
+        const px = cx + radiusPct * Math.cos(rad);
+        const py = cy + radiusPct * Math.sin(rad);
+        const img = document.createElement('img');
+        img.src = resolveMedia(ASSETS.revolverBullet);
+        img.alt = '';
+        img.className = 'revolver-slot';
+        img.style.left = `${px.toFixed(2)}%`;
+        img.style.top = `${py.toFixed(2)}%`;
+        els.revolverSlots.appendChild(img);
+        revolverSlotEls.push(img);
+      }
     }
   }
 
@@ -799,20 +620,16 @@
   function syncBattleDom() {
     if (!session) return;
     const isUnlimited = !!session.unlimitedAmmo;
+    const ammo = session.ammo || 0;
+    const isReloadingQuiz = session.status === 'reloading';
+    const isActivelyLoading = (session.reloadTarget || 0) > ammo;
+    const isEmpty = !isUnlimited && ammo <= 0 && !isActivelyLoading;
 
-    // Update cannons, firing/damage GIFs, animated gun reloaders & 5-bullet trays
+    // Update 4 portrait cannons (firing/damage GIFs & shared empty state)
     session.cannons.forEach((c, idx) => {
       const ui = cannonEls[idx];
       if (!ui) return;
-      const isActivelyLoading = c.reloadTarget > c.ammo;
-      const isEmpty = !isUnlimited && c.ammo <= 0 && !isActivelyLoading;
-      const hasReloaderPulse = !isActivelyLoading && c.reloaderPulse > 0;
-
       ui.slot.classList.toggle('is-empty', isEmpty);
-      ui.slot.classList.toggle('is-reloading', isActivelyLoading);
-      ui.slot.classList.toggle('is-reloader-pulse', hasReloaderPulse);
-      ui.slot.classList.toggle('is-unlimited', isUnlimited);
-      ui.reloadEl.classList.toggle('hidden', !isEmpty);
 
       if (c.damageAnimTimer > 0) {
         if (ui.animState !== 'damage') {
@@ -838,25 +655,23 @@
       const kickY = (c.recoil * 10).toFixed(1);
       const squashY = (1 - c.recoil * 0.06).toFixed(3);
       ui.spriteEl.style.transform = `translateX(-50%) translateY(${kickY}px) scaleY(${squashY})`;
+    });
 
-      if (ui.reloaderFillEl) {
-        if (isActivelyLoading) {
-          const interval = Math.max(0.05, c.reloadIntervalSec || 0.22);
-          const pct = Math.max(0, Math.min(100, ((interval - Math.max(0, c.reloadTimer)) / interval) * 100));
-          ui.reloaderFillEl.style.width = `${pct.toFixed(0)}%`;
-        } else if (hasReloaderPulse) {
-          ui.reloaderFillEl.style.width = '100%';
-        } else {
-          ui.reloaderFillEl.style.width = '0%';
-        }
-      }
-
-      if (ui.trayEl) ui.trayEl.classList.toggle('is-unlimited', isUnlimited);
-      // Reflect real-time ammo count on all 5 bullet pips (so every shot visibly decreases ammo)
-      ui.pips.forEach((pip, pIdx) => {
-        pip.classList.remove('hidden');
-        pip.classList.toggle('spent', pIdx >= c.ammo);
-      });
+    // Switch seamlessly between Revolver (4-1 / 4-2) and Quiz Panel (5-1..5-3) inside the bottom bay
+    if (els.revolverHud) {
+      els.revolverHud.classList.toggle('hidden', isReloadingQuiz);
+      els.revolverHud.classList.toggle('is-empty', isEmpty);
+      els.revolverHud.classList.toggle('is-reloading', isActivelyLoading);
+    }
+    if (els.revolverCount) {
+      els.revolverCount.textContent = ammo > 0 ? String(ammo) : '';
+      els.revolverCount.classList.toggle('hidden', isEmpty);
+    }
+    if (els.btnAnswerToReload) {
+      els.btnAnswerToReload.classList.toggle('hidden', !isEmpty || isReloadingQuiz);
+    }
+    revolverSlotEls.forEach((slotEl, pIdx) => {
+      slotEl.classList.toggle('spent', pIdx >= ammo);
     });
 
     // Sync Enemies (animated GIFs for walk/hit/attack + knockback recoil)
@@ -974,37 +789,70 @@
     fitTextToBox(els.txtQOpt1, 10);
   }
 
-  function updateQuizReloaderUi(isCorrectDone) {
-    const badge = els.quizReloaderBadge;
-    if (!badge || !session) return;
-    badge.classList.remove('is-fast', 'is-medium', 'is-slow', 'is-answered');
-    if (isCorrectDone) {
-      badge.classList.add('is-answered');
-      return;
-    }
-    const elapsedQ = Math.max(0, session.elapsed - (session.questionOpenElapsed || 0));
-    if (elapsedQ <= 2.5) badge.classList.add('is-fast');
-    else if (elapsedQ <= 5.0) badge.classList.add('is-medium');
-    else badge.classList.add('is-slow');
+  function initEdgeExtensions() {
+    document.querySelectorAll('.scene-core').forEach((coreEl) => {
+      if (coreEl.querySelector('.edge-fill, .edge-fill-clip-top')) return;
+      const mainBg = coreEl.querySelector('.bg-full');
+      if (!mainBg) return;
+      const src = mainBg.getAttribute('src');
+      if (coreEl.id === 'game-frame') {
+        const clipWrap = document.createElement('div');
+        clipWrap.className = 'edge-fill-clip-top';
+        clipWrap.setAttribute('aria-hidden', 'true');
+        const topImg = document.createElement('img');
+        topImg.src = src;
+        topImg.alt = '';
+        clipWrap.appendChild(topImg);
+        coreEl.insertBefore(clipWrap, mainBg);
+        return;
+      }
+      const topWrap = document.createElement('div');
+      topWrap.className = 'edge-fill edge-fill-top';
+      topWrap.setAttribute('aria-hidden', 'true');
+      const topClone = document.createElement('img');
+      topClone.src = src;
+      topClone.alt = '';
+      topWrap.appendChild(topClone);
+
+      const botWrap = document.createElement('div');
+      botWrap.className = 'edge-fill edge-fill-bottom';
+      botWrap.setAttribute('aria-hidden', 'true');
+      const botClone = document.createElement('img');
+      botClone.src = src;
+      botClone.alt = '';
+      botWrap.appendChild(botClone);
+
+      coreEl.insertBefore(botWrap, mainBg);
+      coreEl.insertBefore(topWrap, mainBg);
+    });
+  }
+
+  function syncStarEdgeExtensions(src) {
+    const core = els.starBgImg ? els.starBgImg.closest('.scene-core') : null;
+    if (!core) return;
+    core.querySelectorAll('.edge-fill img').forEach((img) => {
+      img.src = src;
+    });
   }
 
   function renderQuestionInPanel(q) {
-    els.feedbackBannerImg.classList.add('hidden');
+    if (els.questionCountBadge && session) {
+      const totalQ = Math.max(1, session.totalQuestions || Core.REQUIRED_CORRECT_ANSWERS || 10);
+      const qNum = Math.min(totalQ, (session.completedIds ? session.completedIds.length : 0) + 1);
+      els.questionCountBadge.textContent = `${qNum}/${totalQ}`;
+    }
     els.questionText.textContent = q.prompt;
     els.txtQOpt0.textContent = q.options[0].text;
     els.txtQOpt1.textContent = q.options[1].text;
     els.imgQOpt0.src = ASSETS.optDefault;
     els.imgQOpt1.src = ASSETS.optDefault;
-    els.iconQOpt0.classList.add('hidden');
-    els.iconQOpt1.classList.add('hidden');
-    els.iconQOpt0.textContent = '';
-    els.iconQOpt1.textContent = '';
     els.btnQOpt0.classList.remove('is-correct-choice', 'is-wrong-choice');
     els.btnQOpt1.classList.remove('is-correct-choice', 'is-wrong-choice');
     els.btnQOpt0.disabled = false;
     els.btnQOpt1.disabled = false;
-    updateQuizReloaderUi(false);
+    if (els.revolverHud) els.revolverHud.classList.add('hidden');
     els.questionOverlay.classList.remove('hidden');
+    AudioMgr.setHeartbeat(true);
     requestAnimationFrame(fitPopupTexts);
   }
 
@@ -1014,35 +862,35 @@
     const q = Core.openReloadQuestion(session, laneIdx);
     if (!q) return;
     renderQuestionInPanel(q);
+    syncBattleDom();
   }
 
   function handleOptionAnswer(chosenIdx) {
-    if (qLock || !session || session.status !== 'reloading') return;
+    if (qLock || !session || session.status !== 'reloading' || !session.activeQuestion) return;
     qLock = true;
+    dismissMobileKeyboard();
     const res = Core.answerReloadQuestion(session, chosenIdx);
-    if (!res.valid) return;
+    if (!res.valid) {
+      qLock = false;
+      return;
+    }
 
     els.btnQOpt0.disabled = true;
     els.btnQOpt1.disabled = true;
 
     const pickedImg = chosenIdx === 0 ? els.imgQOpt0 : els.imgQOpt1;
     const pickedBtn = chosenIdx === 0 ? els.btnQOpt0 : els.btnQOpt1;
-    const pickedIcon = chosenIdx === 0 ? els.iconQOpt0 : els.iconQOpt1;
 
     if (res.correct) {
+      AudioMgr.setHeartbeat(false);
       AudioMgr.playSfx('correct');
       AudioMgr.playSfx('reload');
-      updateQuizReloaderUi(true);
       pickedImg.src = ASSETS.optCorrect;
       pickedBtn.classList.add('is-correct-choice');
-      pickedIcon.textContent = '✓';
-      pickedIcon.classList.remove('hidden');
-      els.feedbackBannerImg.src = ASSETS.bannerCorrect;
-      els.feedbackBannerImg.classList.remove('hidden');
-      syncBattleDom();
 
       qTimer = setTimeout(() => {
         if (!session || session.status === 'gameover') return;
+        qLock = false;
         Core.resumeFromReload(session);
         els.questionOverlay.classList.add('hidden');
         syncBattleDom();
@@ -1050,21 +898,17 @@
           showStarOutcome();
           rafId = 0;
         }
-      }, 580);
+      }, 480);
     } else {
       AudioMgr.playSfx('wrong');
       pickedImg.src = ASSETS.optWrong;
       pickedBtn.classList.add('is-wrong-choice');
-      pickedIcon.textContent = '✕';
-      pickedIcon.classList.remove('hidden');
-      els.feedbackBannerImg.src = ASSETS.bannerWrong;
-      els.feedbackBannerImg.classList.remove('hidden');
 
       qTimer = setTimeout(() => {
         if (!session || session.status !== 'reloading' || !session.activeQuestion) return;
         qLock = false;
         renderQuestionInPanel(session.activeQuestion);
-      }, 750);
+      }, 650);
     }
   }
 
@@ -1098,22 +942,24 @@
     Core.saveGameData(window.localStorage, saveData);
     AudioMgr.playSfx('victory');
 
+    const starBg = res.starEarnedNow ? ASSETS.starBgEarned : ASSETS.starBgLocked;
+    els.starBgImg.src = starBg;
+    syncStarEdgeExtensions(starBg);
     if (res.starEarnedNow) {
-      els.starBgImg.src = ASSETS.starBgEarned;
       els.starImg.classList.remove('is-greyed');
       els.starAura.classList.remove('hidden');
     } else {
-      els.starBgImg.src = ASSETS.starBgLocked;
       els.starImg.classList.add('is-greyed');
       els.starAura.classList.add('hidden');
     }
+    AudioMgr.setHeartbeat(false);
     showScreen('star');
   }
 
   function spawnBreachExplosion(laneIdx, stage) {
     // Strictly confine all explosion VFX & smoke to the single breached gun lane (never spill onto nearby guns)
-    const xPct = Core.LANE_CENTERS_PCT[laneIdx >= 0 ? laneIdx : 2];
-    const yPct = stage === 'final' ? 80.5 : 77.5;
+    const xPct = Core.LANE_CENTERS_PCT[laneIdx >= 0 ? laneIdx : 1];
+    const yPct = stage === 'final' ? 63.5 : 61.0;
     const flashRadius = stage === 'final' ? 36 : stage === 'primary' ? 30 : 22;
 
     // White-hot core fireball + shockwave ring tight on this gun
@@ -1236,12 +1082,13 @@
     clearBreachStageTimers();
     cancelAnimationFrame(breachRafId);
     qLock = true;
+    AudioMgr.setHeartbeat(false);
     updateDangerEffects(null);
     els.questionOverlay.classList.add('hidden');
     els.hazardLineImg.classList.add('is-breached');
     els.breachBanner.classList.remove('hidden');
 
-    const laneX = Core.LANE_CENTERS_PCT[breachedLane >= 0 ? breachedLane : 2];
+    const laneX = Core.LANE_CENTERS_PCT[breachedLane >= 0 ? breachedLane : 1];
     if (els.labDestructionOverlay) {
       els.labDestructionOverlay.style.setProperty('--breach-x', `${laneX}%`);
       els.labDestructionOverlay.classList.remove('hidden');
@@ -1257,7 +1104,7 @@
     }
     if (els.gameFrame) els.gameFrame.classList.add('is-breaching', 'is-breach-shake');
     AudioMgr.playSfx('smash');
-    spawnFxBurst(laneX, 70, '#f97316', 14, '#fecaca');
+    spawnFxBurst(laneX, 55.5, '#f97316', 14, '#fecaca');
 
     // Stage 2 (170ms): Primary cannon fireball, sparks & smoke strictly on the breached gun
     breachStageTimers.push(setTimeout(() => {
@@ -1352,6 +1199,7 @@
     dyingTimers.forEach((t) => clearTimeout(t));
     dyingTimers = [];
     qLock = false;
+    AudioMgr.setHeartbeat(false);
     updateDangerEffects(null);
     els.enemiesLayer.innerHTML = '';
     els.bulletsLayer.innerHTML = '';
@@ -1372,12 +1220,17 @@
     selectedVideo = vid;
     clearBattleDom();
     buildDeck();
+    showScreen('game');
+    const frameRect = els.gameFrame ? els.gameFrame.getBoundingClientRect() : null;
+    const topGapPct = frameRect && frameRect.height > 0
+      ? Math.max(4, Math.ceil((frameRect.top / frameRect.height) * 100) + 4)
+      : 4;
     // Launch always uses 'normal' unless the commented #difficulty-picker testing UI is enabled
     session = Core.createBattleSession({
       videoEntry: vid,
-      difficulty: els.difficultyPicker ? (saveData.difficulty || 'normal') : 'normal'
+      difficulty: els.difficultyPicker ? (saveData.difficulty || 'normal') : 'normal',
+      spawnYPct: -topGapPct
     });
-    showScreen('game');
     syncBattleDom();
     lastTs = 0;
     if (rafId) cancelAnimationFrame(rafId);
@@ -1392,7 +1245,6 @@
     const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
     lastTs = ts;
 
-    // GDD §3.1 & §3.4: Enemies continue advancing even while reload question / feedback panel is open!
     if ((session.status === 'playing' || session.status === 'reloading') && !session.paused) {
       const ev = Core.tickBattle(session, dt);
       ev.hits.forEach((h) => {
@@ -1411,20 +1263,16 @@
       if (ev.loadedBullets && ev.loadedBullets.length) {
         AudioMgr.playSfx('reload');
         ev.loadedBullets.forEach((lb) => {
-          const ui = cannonEls[lb.lane];
-          const pip = ui && ui.pips && ui.pips[lb.ammo - 1];
-          if (pip) {
-            pip.classList.remove('just-loaded');
-            void pip.offsetWidth;
-            pip.classList.add('just-loaded');
+          const slotEl = revolverSlotEls[lb.ammo - 1];
+          if (slotEl) {
+            slotEl.classList.remove('just-loaded');
+            void slotEl.offsetWidth;
+            slotEl.classList.add('just-loaded');
           }
         });
       }
       syncBattleDom();
       updateDangerEffects(session.danger);
-      if (session.status === 'reloading' && !qLock) {
-        updateQuizReloaderUi(false);
-      }
 
       if (ev.breached) {
         triggerBreachSequence(ev.breachedLane);
@@ -1449,35 +1297,24 @@
     }
   }
 
-  function toggleFullscreen() {
-    dismissMobileKeyboard();
-    const active = document.body.classList.toggle('is-stretched-fullscreen');
-    const btn = els.btnFullscreen;
-    if (btn) {
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-      btn.title = active ? 'Show Actual Asset Aspect (16:9)' : 'Stretch to Full Screen';
-      const enterIcon = btn.querySelector('.fs-enter');
-      const exitIcon = btn.querySelector('.fs-exit');
-      if (enterIcon) enterIcon.classList.toggle('hidden', active);
-      if (exitIcon) exitIcon.classList.toggle('hidden', !active);
-    }
-    fitPopupTexts();
-  }
-
-  if (els.btnFullscreen) {
-    els.btnFullscreen.addEventListener('click', () => {
-      AudioMgr.unlock();
-      AudioMgr.playSfx('click');
-      toggleFullscreen();
-    });
-  }
-
-  ['gesturestart', 'gesturechange', 'gestureend'].forEach((evtName) => {
+  ['gesturestart', 'gesturechange', 'gestureend', 'selectstart', 'contextmenu'].forEach((evtName) => {
     document.addEventListener(evtName, (e) => {
       e.preventDefault();
     }, { passive: false });
   });
+
+  document.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  document.addEventListener('pointerdown', (e) => {
+    if (e.isPrimary === false) {
+      e.preventDefault();
+    }
+    setTimeout(dismissMobileKeyboard, 0);
+  }, { passive: false });
 
   document.addEventListener('touchstart', (e) => {
     if (e.touches && e.touches.length > 1) {
@@ -1486,18 +1323,16 @@
   }, { passive: false });
 
   document.addEventListener('touchmove', (e) => {
-    if (e.touches && e.touches.length > 1) {
-      e.preventDefault();
-    }
+    e.preventDefault();
   }, { passive: false });
 
   let lastTouchEndTs = 0;
   document.addEventListener('touchend', (e) => {
     const now = Date.now();
     const tapTarget = e.target && e.target.closest
-      ? e.target.closest('button, .cannon-slot, .lane-hitbox')
+      ? e.target.closest('button, .cannon-slot, .lane-hitbox, .revolver-wheel')
       : null;
-    if (now - lastTouchEndTs < 420) {
+    if (now - lastTouchEndTs < 450) {
       e.preventDefault();
       if (tapTarget && !tapTarget.disabled && typeof tapTarget.click === 'function') {
         tapTarget.click();
@@ -1523,6 +1358,8 @@
     });
   }
 
+  initEdgeExtensions();
+
   // Event Listeners
   els.btnMute.addEventListener('click', () => {
     dismissMobileKeyboard();
@@ -1535,8 +1372,7 @@
     clearBattleDom();
     cancelAnimationFrame(rafId);
     rafId = 0;
-    stopBriefing();
-    if (activeScreen === 'game' || activeScreen === 'video' || activeScreen === 'gameover' || activeScreen === 'star') {
+    if (activeScreen === 'game' || activeScreen === 'gameover' || activeScreen === 'star') {
       showScreen('home');
     } else if (activeScreen === 'home' || activeScreen === 'demo') {
       showScreen('title');
@@ -1549,7 +1385,8 @@
   els.btnTitleNext.addEventListener('click', () => {
     AudioMgr.unlock();
     AudioMgr.playSfx('click');
-    // GDD §2.1 NAV-01/NAV-02: First opening -> Demo; Subsequent launches -> Home directly
+    tryEnterFullscreen();
+    // First opening -> Demo; Subsequent launches -> Home directly
     if (!saveData.demoCompleted) {
       demoIndex = 0;
       els.btnDemoSkip.classList.add('hidden');
@@ -1602,49 +1439,37 @@
   els.btnHomePlay.addEventListener('click', () => {
     AudioMgr.unlock();
     AudioMgr.playSfx('click');
-    if (sessionVideoCompleted && selectedVideo) {
-      startBattle(selectedVideo);
-      return;
-    }
+    tryEnterFullscreen();
     selectedVideo = Core.selectRandomVideo(false, selectedVideo ? selectedVideo.id : null);
-    showScreen('video');
-    startBriefing();
+    startBattle(selectedVideo);
   });
 
-  els.btnBriefingToggle.addEventListener('click', toggleBriefing);
-  els.btnBriefingMini.addEventListener('click', toggleBriefing);
+  if (els.btnAnswerToReload) {
+    els.btnAnswerToReload.addEventListener('click', () => {
+      if (!session || activeScreen !== 'game' || session.status !== 'playing') return;
+      AudioMgr.playSfx('click');
+      showReloadQuestion(0);
+    });
+  }
 
-  // Allow rewinding to already-watched portion of video, block forward skipping past watchedMaxSec
-  if (els.briefingTrack) {
-    els.briefingTrack.addEventListener('click', (e) => {
-      if (!selectedVideo) return;
-      const r = els.briefingTrack.getBoundingClientRect();
-      const frac = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width)));
-      const targetSec = frac * (selectedVideo.durationSec || 12);
-      if (targetSec <= watchedMaxSec) {
-        briefingTime = targetSec;
-        updateBriefingUi();
+  if (els.revolverWheel) {
+    els.revolverWheel.addEventListener('click', () => {
+      if (!session || activeScreen !== 'game' || session.status !== 'playing') return;
+      if ((session.ammo || 0) < Core.MAX_AMMO) {
+        AudioMgr.playSfx('click');
+        showReloadQuestion(0);
       }
     });
   }
 
-  els.btnVideoNext.addEventListener('click', () => {
-    if (!videoWatchedComplete) return;
-    AudioMgr.playSfx('click');
-    sessionVideoCompleted = true;
-    startBattle(selectedVideo);
-  });
-
   els.btnQOpt0.addEventListener('click', () => handleOptionAnswer(0));
   els.btnQOpt1.addEventListener('click', () => handleOptionAnswer(1));
 
-  // GDD §2.1 RET-01: Retry restarts same video/bank immediately without rewatching video
   els.btnRetry.addEventListener('click', () => {
     AudioMgr.playSfx('click');
     startBattle(selectedVideo);
   });
 
-  // GDD §2.1 RET-02: Both Home and Play Again return to Home so next Play picks a fresh video
   els.btnStarHome.addEventListener('click', () => {
     AudioMgr.playSfx('click');
     showScreen('home');
@@ -1655,15 +1480,19 @@
     showScreen('home');
   });
 
-  // GDD §9.3 PERF-01: Prevent elapsed-time jumps when tab hidden/minimized or blurred
+  // Prevent elapsed-time jumps when tab hidden/minimized or blurred
   document.addEventListener('visibilitychange', () => {
     if (!session) return;
     if (document.hidden) {
       session.paused = true;
       updateDangerEffects(null);
+      AudioMgr.setHeartbeat(false);
     } else {
       session.paused = false;
       lastTs = 0;
+      if (activeScreen === 'game' && session.status === 'reloading' && !qLock) {
+        AudioMgr.setHeartbeat(true);
+      }
     }
   });
 
@@ -1673,7 +1502,7 @@
     const k = e.key.toLowerCase();
     if (k === 'm') els.btnMute.click();
     else if (k === 'escape') els.btnClose.click();
-    else if (activeScreen === 'game' && ['1', '2', '3', '4', '5'].includes(k)) {
+    else if (activeScreen === 'game' && ['1', '2', '3', '4'].includes(k)) {
       handleLaneTap(Number(k) - 1);
     }
   });

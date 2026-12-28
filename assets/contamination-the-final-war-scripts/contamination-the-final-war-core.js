@@ -13,16 +13,19 @@
   const STORAGE_KEY = 'rc_contamination_save_v1';
   const DAILY_STAR_CAP = 10;
   const STARS_PER_WIN = 1;
-  const TOTAL_QUESTIONS_PER_VIDEO = 5;
+  const TOTAL_QUESTIONS_PER_VIDEO = 10;
+  const REQUIRED_CORRECT_ANSWERS = 10;
 
-  const LANE_COUNT = 5;
-  const LANE_CENTERS_PCT = [15.8, 32.9, 50.0, 67.1, 84.2];
-  const MAX_AMMO = 5;
+  const LANE_COUNT = 4;
+  const LANE_CENTERS_PCT = [18.0, 39.5, 60.5, 82.0];
+  const MAX_AMMO = 15;
   const BULLET_DAMAGE = 50;
   const BULLET_SPEED_PCT = 86;
-  const CANNON_MUZZLE_Y_PCT = 67.0;
-  const HAZARD_Y_PCT = 67.5;
-  const ENEMY_SPAWN_Y_PCT = 8.0;
+  const CANNON_MUZZLE_Y_PCT = 55.8;
+  const HAZARD_Y_PCT = 53.5;
+  const ENEMY_SPAWN_Y_PCT = -4.0;
+  const MIN_LANE_SPAWN_GAP_PCT = 16.5;
+  const MAX_ACTIVE_ENEMIES = 7;
   const DANGER_ETA_SEC = 3.0;
 
   const ASSET_MANIFEST = {
@@ -41,11 +44,11 @@
       'assets/contamination-the-final-war-assets/cfw-page-3-home-page/cfw-play-button.webp',
       'assets/contamination-the-final-war-assets/cfw-page-4-gameplay/cfw-answer-to-reload-panel.webp',
       'assets/contamination-the-final-war-assets/cfw-page-4-gameplay/cfw-bullet.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-4-gameplay/cfw-bullet-1.webp',
       'assets/contamination-the-final-war-assets/cfw-page-4-gameplay/cfw-hazard-line.webp',
       'assets/contamination-the-final-war-assets/cfw-page-4-gameplay/cfw-health-bar-panel.webp',
-      'assets/contamination-the-final-war-assets/cfw-page-4-gameplay/cfw-page-4-1-gameplay-bg.webp',
-      'assets/contamination-the-final-war-assets/cfw-page-4-gameplay/cfw-page-4-1-video-panel.webp',
-      'assets/contamination-the-final-war-assets/cfw-page-4-gameplay/cfw-page-4-2-gameplay-bg.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-4-gameplay/cfw-page-4-gameplay-bg.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-4-gameplay/cfw-revolver-bullet-holder.webp',
       'assets/contamination-the-final-war-assets/cfw-page-5-pop-ups/cfw-page-5-1-option-panel.webp',
       'assets/contamination-the-final-war-assets/cfw-page-5-pop-ups/cfw-page-5-1-question-panel.webp',
       'assets/contamination-the-final-war-assets/cfw-page-5-pop-ups/cfw-page-5-2-correct-answer-panel.webp',
@@ -113,6 +116,7 @@
       'assets/contamination-the-final-war-assets/audio/correct-answer.mp3',
       'assets/contamination-the-final-war-assets/audio/wrong-answer.mp3',
       'assets/contamination-the-final-war-assets/audio/alert-siren.mp3',
+      'assets/contamination-the-final-war-assets/audio/heartbeat.mp3',
       'assets/contamination-the-final-war-assets/audio/smashed-by-germ.mp3',
       'assets/contamination-the-final-war-assets/audio/gun-destroyed.mp3',
       'assets/contamination-the-final-war-assets/audio/level-failed.mp3',
@@ -122,13 +126,13 @@
     ]
   };
 
-  // Difficulty Profiles (Default: 'normal' — lively balanced pace)
+  // Difficulty Profiles (Default: 'normal' — lively balanced pace, noticeably slowed during reload quiz)
   const DIFFICULTIES = {
     easy: {
       id: 'easy',
       label: 'Easy',
       speedMult: 0.80,
-      reloadingMarchFactor: 0.45,
+      reloadingMarchFactor: 0.22,
       waveGapMult: 1.25,
       superCooldownMult: 1.30,
       earlyMaxSupers: 1,
@@ -141,7 +145,7 @@
       id: 'normal',
       label: 'Normal',
       speedMult: 1.0,
-      reloadingMarchFactor: 0.65,
+      reloadingMarchFactor: 0.30,
       waveGapMult: 1.0,
       superCooldownMult: 1.0,
       earlyMaxSupers: 1,
@@ -154,7 +158,7 @@
       id: 'hard',
       label: 'Hard',
       speedMult: 1.22,
-      reloadingMarchFactor: 0.85,
+      reloadingMarchFactor: 0.45,
       waveGapMult: 0.82,
       superCooldownMult: 0.72,
       earlyMaxSupers: 2,
@@ -266,11 +270,11 @@
     microbeBlue: { id: 'microbeBlue', name: 'Blue Spiky Virus', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.22, burstColor: '#3b82f6', ringColor: '#60a5fa', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-3.png' }
   };
 
-  // GDD §9.2 Data-Driven Video Catalog (5 questions per video briefing)
+  // GDD §9.2 Data-Driven Mission Question Catalog (10 unique questions per mission bank)
   const VIDEO_CATALOG = [
     {
       id: 'vid-cleanroom-sop',
-      contentVersion: 1,
+      contentVersion: 2,
       title: 'Cleanroom & Glassware Protocol',
       topic: 'Sterile preparation, gowning & contamination control',
       durationSec: 12,
@@ -309,12 +313,42 @@
           prompt: 'When entering a cleanroom, you must:',
           options: [{ id: 'a', text: 'Follow gowning SOP' }, { id: 'b', text: 'Walk straight in' }],
           correctOptionId: 'a'
+        },
+        {
+          id: 'cr-q6',
+          prompt: 'How should cleanroom wipes be used on a bench?',
+          options: [{ id: 'a', text: 'Clean-to-dirty strokes' }, { id: 'b', text: 'Reuse dry paper towels' }],
+          correctOptionId: 'a'
+        },
+        {
+          id: 'cr-q7',
+          prompt: 'If sterile gloves tear during testing:',
+          options: [{ id: 'a', text: 'Keep working until done' }, { id: 'b', text: 'Change gloves at once' }],
+          correctOptionId: 'b'
+        },
+        {
+          id: 'cr-q8',
+          prompt: 'Where should sterile petri plates be opened?',
+          options: [{ id: 'a', text: 'Inside certified hood' }, { id: 'b', text: 'Next to open hallway' }],
+          correctOptionId: 'a'
+        },
+        {
+          id: 'cr-q9',
+          prompt: 'Why sanitize gloves with 70% IPA regularly?',
+          options: [{ id: 'a', text: 'Reduce surface microbes' }, { id: 'b', text: 'DRY hands faster' }],
+          correctOptionId: 'a'
+        },
+        {
+          id: 'cr-q10',
+          prompt: 'Before bringing supplies into a cleanroom:',
+          options: [{ id: 'a', text: 'Carry cardboard boxes in' }, { id: 'b', text: 'Wipe down outer wrap' }],
+          correctOptionId: 'b'
         }
       ]
     },
     {
       id: 'vid-sample-qc',
-      contentVersion: 1,
+      contentVersion: 2,
       title: 'Sample Integrity & Traceability',
       topic: 'Pipette hygiene, unlabeled reagents & calibration',
       durationSec: 12,
@@ -353,12 +387,42 @@
           prompt: 'When transferring sterile solution:',
           options: [{ id: 'a', text: 'Work cleanly in hood' }, { id: 'b', text: 'Blow across the flask' }],
           correctOptionId: 'a'
+        },
+        {
+          id: 'sq-q6',
+          prompt: 'When should samples be labeled?',
+          options: [{ id: 'a', text: 'Before collection/fill' }, { id: 'b', text: 'Next day from memory' }],
+          correctOptionId: 'a'
+        },
+        {
+          id: 'sq-q7',
+          prompt: 'If a reagent passes its expiry date:',
+          options: [{ id: 'a', text: 'Use double the volume' }, { id: 'b', text: 'Reject and discard' }],
+          correctOptionId: 'b'
+        },
+        {
+          id: 'sq-q8',
+          prompt: 'What prevents aerosol formation when pipetting?',
+          options: [{ id: 'a', text: 'Slow gentle dispensing' }, { id: 'b', text: 'Forceful fast blowout' }],
+          correctOptionId: 'a'
+        },
+        {
+          id: 'sq-q9',
+          prompt: 'Why check biosafety cabinet pressure gauge?',
+          options: [{ id: 'a', text: 'Confirm proper airflow' }, { id: 'b', text: 'Check room humidity' }],
+          correctOptionId: 'a'
+        },
+        {
+          id: 'sq-q10',
+          prompt: 'How must primary sample records be logged?',
+          options: [{ id: 'a', text: 'Write on loose scraps' }, { id: 'b', text: 'Record live in protocol' }],
+          correctOptionId: 'b'
         }
       ]
     },
     {
       id: 'vid-biohazard-control',
-      contentVersion: 1,
+      contentVersion: 2,
       title: 'Spill Containment & Sterilization',
       topic: 'Biohazard disposal, autoclaves & hygiene discipline',
       durationSec: 12,
@@ -397,6 +461,36 @@
           prompt: 'After finishing lab work, what comes first?',
           options: [{ id: 'a', text: 'Wash hands thoroughly' }, { id: 'b', text: 'Touch face with gloves' }],
           correctOptionId: 'a'
+        },
+        {
+          id: 'bh-q6',
+          prompt: 'Where do used needles and glass slides go?',
+          options: [{ id: 'a', text: 'Puncture-proof sharps bin' }, { id: 'b', text: 'Soft plastic trash bag' }],
+          correctOptionId: 'a'
+        },
+        {
+          id: 'bh-q7',
+          prompt: 'Before opening a biological spill site:',
+          options: [{ id: 'a', text: 'Let absorbent contact act' }, { id: 'b', text: 'Sweep fast with broom' }],
+          correctOptionId: 'a'
+        },
+        {
+          id: 'bh-q8',
+          prompt: 'Why avoid wearing lab coats in cafeterias?',
+          options: [{ id: 'a', text: 'Keep clothes wrinkle-free' }, { id: 'b', text: 'Prevent spreading germs' }],
+          correctOptionId: 'b'
+        },
+        {
+          id: 'bh-q9',
+          prompt: 'What contact time does disinfectant need?',
+          options: [{ id: 'a', text: 'Validated wet contact time' }, { id: 'b', text: 'Wipe dry in 1 second' }],
+          correctOptionId: 'a'
+        },
+        {
+          id: 'bh-q10',
+          prompt: 'When an incubator door is left ajar:',
+          options: [{ id: 'a', text: 'Leave for next shift' }, { id: 'b', text: 'Close & check temp/CO2' }],
+          correctOptionId: 'b'
         }
       ]
     }
@@ -406,7 +500,7 @@
 
   function validateVideoEntry(video) {
     if (!video || !video.id || !Array.isArray(video.questions) || video.questions.length !== TOTAL_QUESTIONS_PER_VIDEO) {
-      return { valid: false, reason: 'Video must include exactly 5 valid questions.' };
+      return { valid: false, reason: `Mission bank must include ${TOTAL_QUESTIONS_PER_VIDEO} valid questions.` };
     }
     const qIds = new Set();
     for (let i = 0; i < video.questions.length; i++) {
@@ -445,7 +539,7 @@
     };
   }
 
-  // Strictly 1 unique Super Germ color per lane across all 5 lanes (Pink, Purple, Blue, Yellow, Orange)
+  // Strictly 1 unique Super Germ color per lane across all 4 portrait lanes
   const SUPER_GERM_COLORS = [
     'pinkSpiky',
     'purpleTentacle',
@@ -464,7 +558,7 @@
         order[j] = tmp;
       }
     }
-    return order;
+    return order.slice(0, LANE_COUNT);
   }
 
   function createBattleSession(options) {
@@ -484,18 +578,11 @@
       cannons.push({
         id: `cannon-${i}`,
         lane: i,
-        ammo: MAX_AMMO,
-        maxAmmo: MAX_AMMO,
         cooldown: 0,
         recoil: 0,
         fireAnimTimer: 0,
         damageAnimTimer: 0,
-        shotCount: 0,
-        reloadTarget: 0,
-        reloadIntervalSec: 0.22,
-        reloadTimer: 0,
-        reloadJustPopped: 0,
-        reloaderPulse: 0
+        shotCount: 0
       });
     }
 
@@ -508,24 +595,32 @@
       });
     }
 
-    return {
+    const session = {
       runId,
       difficulty: diffProfile.id,
       status: 'playing', // 'playing' | 'reloading' | 'won' | 'gameover'
       deterministic,
       paused: false,
       elapsed: 0,
+      spawnYPct: typeof opts.spawnYPct === 'number' ? opts.spawnYPct : ENEMY_SPAWN_Y_PCT,
       videoId: videoEntry ? videoEntry.id : 'invalid',
       contentVersion: videoEntry ? videoEntry.contentVersion : 0,
       laneEnemyTypes,
-      laneSpawnCounts: [0, 0, 0, 0, 0],
-      waveSpawnCooldown: 0.45,
+      laneSpawnCounts: new Array(LANE_COUNT).fill(0),
+      waveSpawnCooldown: 0.25,
       waveBatchIndex: 0,
       superSpawnCooldown: +((deterministic ? 6.5 : (7.0 + Math.random() * 3.5)) * diffProfile.superCooldownMult).toFixed(2),
+      ammo: MAX_AMMO,
+      maxAmmo: MAX_AMMO,
+      reloadTarget: 0,
+      reloadIntervalSec: 0.045,
+      reloadTimer: 0,
+      reloadJustPopped: 0,
+      reloaderPulse: 0,
       cannons,
       enemies: [],
       bullets: [],
-      laneCooldowns: [0, 0, 0, 0, 0],
+      laneCooldowns: new Array(LANE_COUNT).fill(0),
       spawningEnabled: true,
       unlimitedAmmo: false,
       totalSpawned: 0,
@@ -540,23 +635,28 @@
       completedIds: [],
       lastQuestionId: null,
       questionOpenElapsed: 0,
-      lastReloadIntervalSec: 0.22,
+      lastReloadIntervalSec: 0.045,
       activeReloadLane: null,
       activeQuestion: null,
       breachedEnemy: null,
       danger: { active: false, intensity: 0, minEtaSec: Infinity, lanes: [] }
     };
+
+    return session;
   }
 
-  function isLaneOccupied(session, laneIdx) {
-    return session.enemies.some((e) => e.lane === laneIdx);
+  function hasLaneClearance(session, laneIdx) {
+    const laneEnemies = session.enemies.filter((e) => e.lane === laneIdx);
+    if (laneEnemies.length >= 2) return false;
+    const spawnY = typeof session.spawnYPct === 'number' ? session.spawnYPct : ENEMY_SPAWN_Y_PCT;
+    return !laneEnemies.some((e) => Math.abs(e.yPct - spawnY) < MIN_LANE_SPAWN_GAP_PCT);
   }
 
   function spawnEnemy(session, typeKey, lane, customHp) {
     if (!session || session.status === 'gameover' || session.status === 'won') return null;
     const laneIdx = Math.max(0, Math.min(LANE_COUNT - 1, lane));
-    // Strict GDD v1.1 rule: at most ONE living contaminant per lane at any time
-    if (isLaneOccupied(session, laneIdx)) return null;
+    // Require clear vertical gap from spawn entry and cap max 2 living germs per lane (no overlapping sprites)
+    if (!hasLaneClearance(session, laneIdx)) return null;
 
     const diffProfile = resolveDifficulty(session.difficulty);
     const def = ENEMY_TYPES[typeKey] || ENEMY_TYPES.hazmat;
@@ -580,7 +680,7 @@
       ringColor: def.ringColor || '#a855f7',
       lane: laneIdx,
       xPct: LANE_CENTERS_PCT[laneIdx],
-      yPct: ENEMY_SPAWN_Y_PCT,
+      yPct: typeof session.spawnYPct === 'number' ? session.spawnYPct : ENEMY_SPAWN_Y_PCT,
       hp: resolvedHp,
       maxHp: resolvedHp,
       speedPct: +(def.speedPct * diffProfile.speedMult * diffBoost).toFixed(3),
@@ -598,16 +698,14 @@
   }
 
   function fireCannon(session, laneIdx) {
-    // GDD §3.4: All cannon firing is disabled while quiz/feedback panel ('reloading') or terminal state is active
     if (!session || session.status !== 'playing' || session.paused) {
       return { fired: false, empty: false, locked: session ? session.status === 'reloading' : false };
     }
     const cannon = session.cannons[laneIdx];
     if (!cannon) return { fired: false, empty: false };
 
-    if (cannon.ammo <= 0) {
-      // Only skip opening quiz if this gun is already mid-reload right after a right answer
-      if (cannon.reloadTarget > 0) {
+    if ((session.ammo || 0) <= 0) {
+      if ((session.reloadTarget || 0) > 0) {
         return { fired: false, empty: false, reloading: true, lane: laneIdx };
       }
       return { fired: false, empty: true, lane: laneIdx };
@@ -616,12 +714,12 @@
       return { fired: false, empty: false, cooldown: true };
     }
 
-    // Strictly consume 1 bullet per shot; bullets are only ever restored by answering a question correctly
-    cannon.ammo = Math.max(0, cannon.ammo - 1);
-    if (cannon.reloadTarget > 0) {
-      cannon.reloadTarget = Math.max(cannon.ammo, cannon.reloadTarget - 1);
+    // Strictly consume 1 shared bullet per shot; bullets are restored only after answering a question right
+    session.ammo = Math.max(0, (session.ammo || 0) - 1);
+    if ((session.reloadTarget || 0) > session.ammo) {
+      session.reloadTarget = Math.max(session.ammo, session.reloadTarget - 1);
     }
-    cannon.cooldown = 0.25;
+    cannon.cooldown = 0.22;
     cannon.recoil = 1.0;
     cannon.fireAnimTimer = 0.39;
     cannon.shotCount = (cannon.shotCount || 0) + 1;
@@ -638,19 +736,19 @@
       fired: true,
       empty: false,
       unlimited: session.unlimitedAmmo,
-      nowEmpty: !session.unlimitedAmmo && cannon.ammo === 0,
+      nowEmpty: session.ammo === 0,
       lane: laneIdx,
-      ammoLeft: cannon.ammo,
+      ammoLeft: session.ammo,
       bullet
     };
   }
 
   function selectNextQuestionId(session) {
-    // GDD v1.1 Priority 1: never-asked questions first
+    // Priority 1: never-asked questions first
     if (session.unaskedQueue.length > 0) {
       return session.unaskedQueue.shift();
     }
-    // GDD v1.1 Priority 2: FIFO missed questions (skip completed; avoid immediate repeat if another missed exists)
+    // Priority 2: FIFO missed questions (skip completed; avoid immediate repeat if another missed exists)
     const cleanMissed = session.missedQueue.filter((id) => !session.completedIds.includes(id));
     session.missedQueue = cleanMissed;
     if (cleanMissed.length > 0) {
@@ -660,7 +758,7 @@
       }
       return cleanMissed.shift();
     }
-    // Priority 3: Once all 5 distinct questions are solved, continue asking questions from this video if a gun empties
+    // Priority 3: Once all 5 distinct questions are solved, continue serving questions so players can always reload 15 bullets
     const allIds = Object.keys(session.questionsById || {});
     if (allIds.length === 0) return null;
     const pool = allIds.length > 1 ? allIds.filter((id) => id !== session.lastQuestionId) : allIds;
@@ -670,30 +768,32 @@
     return pool[Math.floor(Math.random() * pool.length)];
   }
 
-  function openReloadQuestion(session, laneIdx) {
-    if (!session || session.status !== 'playing' || session.paused) return null;
-    const cannon = session.cannons[laneIdx];
-    if (!cannon || cannon.ammo > 0 || cannon.reloadTarget > 0) return null;
-
+  function ensureActiveQuestion(session) {
+    if (!session || session.status === 'gameover' || session.status === 'won') return null;
+    if (session.activeQuestion) return session.activeQuestion;
     const nextId = selectNextQuestionId(session);
     if (!nextId || !session.questionsById[nextId]) return null;
-
-    session.status = 'reloading';
-    session.activeReloadLane = laneIdx;
     session.lastQuestionId = nextId;
     session.questionOpenElapsed = session.elapsed;
     session.activeQuestion = cloneQuestion(session.questionsById[nextId], !session.deterministic);
     return session.activeQuestion;
   }
 
+  function openReloadQuestion(session, laneIdx) {
+    if (!session || session.status !== 'playing' || session.paused) return null;
+    if ((session.ammo || 0) >= MAX_AMMO || (session.reloadTarget || 0) > (session.ammo || 0)) return null;
+    session.status = 'reloading';
+    session.activeReloadLane = typeof laneIdx === 'number' ? laneIdx : 0;
+    return ensureActiveQuestion(session);
+  }
+
   function computeReloadIntervalSec(answerTimeSec) {
-    // Fast answers (<=0.5s) load quickly (~0.10s/bullet = 0.5s full); slower answers load slower (up to 0.55s/bullet)
     const clamped = Math.max(0.15, Number(answerTimeSec) || 0.15);
-    return +Math.min(0.55, Math.max(0.09, 0.065 + clamped * 0.075)).toFixed(3);
+    return +Math.min(0.15, Math.max(0.035, 0.035 + clamped * 0.02)).toFixed(3);
   }
 
   function answerReloadQuestion(session, chosenOptionId, answerElapsedOverride) {
-    if (!session || session.status !== 'reloading' || !session.activeQuestion) {
+    if (!session || (session.status !== 'playing' && session.status !== 'reloading') || !session.activeQuestion) {
       return { valid: false };
     }
     const q = session.activeQuestion;
@@ -714,8 +814,7 @@
       const answerTimeSec = typeof answerElapsedOverride === 'number'
         ? Math.max(0.15, answerElapsedOverride)
         : Math.max(0.15, session.elapsed - (session.questionOpenElapsed || 0));
-      // Fixed snappy post-answer bullet-adding cadence (independent of answer duration!)
-      const FIXED_BULLET_ADD_SEC = 0.11;
+      const FIXED_BULLET_ADD_SEC = 0.045;
       session.lastReloadIntervalSec = FIXED_BULLET_ADD_SEC;
 
       const allCompleted = session.completedIds.length >= session.totalQuestions;
@@ -723,19 +822,19 @@
         session.spawningEnabled = false;
       }
 
-      // Reload & animate the reloader strictly on ONLY the gun that asked the question (never all 5 at once)
-      const targetCannon = session.cannons[lane];
-      if (targetCannon) {
-        targetCannon.reloaderPulse = 1.0;
-        if (targetCannon.ammo < MAX_AMMO) {
-          targetCannon.reloadTarget = MAX_AMMO;
-          targetCannon.reloadIntervalSec = FIXED_BULLET_ADD_SEC;
-          targetCannon.reloadTimer = FIXED_BULLET_ADD_SEC;
-        }
+      session.reloaderPulse = 1.0;
+      if ((session.ammo || 0) < MAX_AMMO) {
+        session.reloadTarget = MAX_AMMO;
+        session.reloadIntervalSec = FIXED_BULLET_ADD_SEC;
+        session.reloadTimer = FIXED_BULLET_ADD_SEC;
+      } else {
+        session.reloadTarget = 0;
+        session.reloadTimer = 0;
       }
 
       session.activeReloadLane = null;
       session.activeQuestion = null;
+
       return {
         valid: true,
         correct: true,
@@ -744,6 +843,7 @@
         answerTimeSec,
         reloadIntervalSec: FIXED_BULLET_ADD_SEC,
         reloaded: true,
+        newAmmoTarget: MAX_AMMO,
         allCompleted,
         unlimitedUnlocked: allCompleted,
         completedCount: session.completedIds.length,
@@ -751,7 +851,7 @@
       };
     }
 
-    // Wrong answer: record in missedQueue (FIFO), select next unasked (or missed) without leaving reloading state
+    // Wrong answer: record in missedQueue (FIFO), do NOT reload bullets, immediately swap next question
     if (!session.completedIds.includes(q.id) && !session.missedQueue.includes(q.id)) {
       session.missedQueue.push(q.id);
     }
@@ -762,6 +862,7 @@
       : null;
     if (nextQ) {
       session.lastQuestionId = nextQ.id;
+      session.questionOpenElapsed = session.elapsed;
       session.activeQuestion = nextQ;
     }
 
@@ -794,37 +895,40 @@
     const dt = Math.max(0, Math.min(0.1, Number(dtSec) || 0));
     session.elapsed += dt;
 
-    // Cannon fire cooldown, recoil, animation timers & 1-by-1 bullet reload progression (runs once quiz overlay closes)
-    const loadedBullets = [];
+    // Cannon fire cooldown, recoil & animation timers
     session.cannons.forEach((c) => {
       if (c.cooldown > 0) c.cooldown = Math.max(0, c.cooldown - dt);
       if (c.recoil > 0) c.recoil = Math.max(0, c.recoil - dt * 5.2);
       if (c.fireAnimTimer > 0) c.fireAnimTimer = Math.max(0, c.fireAnimTimer - dt);
       if (c.damageAnimTimer > 0) c.damageAnimTimer = Math.max(0, c.damageAnimTimer - dt);
-      if (c.reloadJustPopped > 0) c.reloadJustPopped = Math.max(0, c.reloadJustPopped - dt * 4.5);
+    });
 
-      if (session.status === 'playing') {
-        if (c.reloaderPulse > 0) c.reloaderPulse = Math.max(0, c.reloaderPulse - dt * 1.15);
-        if (c.reloadTarget > c.ammo) {
-          c.reloadTimer -= dt;
-          while (c.reloadTarget > c.ammo && c.reloadTimer <= 0) {
-            c.ammo += 1;
-            c.reloadJustPopped = 1.0;
-            c.reloaderPulse = Math.max(c.reloaderPulse, 0.85);
-            loadedBullets.push({ lane: c.lane, ammo: c.ammo });
-            if (c.ammo < c.reloadTarget) {
-              c.reloadTimer += Math.max(0.05, c.reloadIntervalSec || 0.22);
-            } else {
-              c.reloadTimer = 0;
-              c.reloadTarget = 0;
-            }
-          }
+    // Shared 15-bullet Revolver chamber progressive refill after a right answer
+    const loadedBullets = [];
+    if (session.reloadJustPopped > 0) {
+      session.reloadJustPopped = Math.max(0, session.reloadJustPopped - dt * 5.0);
+    }
+    if (session.reloaderPulse > 0) {
+      session.reloaderPulse = Math.max(0, session.reloaderPulse - dt * 1.35);
+    }
+    if ((session.reloadTarget || 0) > (session.ammo || 0)) {
+      session.reloadTimer -= dt;
+      while ((session.reloadTarget || 0) > (session.ammo || 0) && session.reloadTimer <= 0) {
+        session.ammo += 1;
+        session.reloadJustPopped = 1.0;
+        session.reloaderPulse = Math.max(session.reloaderPulse || 0, 0.85);
+        loadedBullets.push({ ammo: session.ammo });
+        if (session.ammo < session.reloadTarget) {
+          session.reloadTimer += Math.max(0.025, session.reloadIntervalSec || 0.045);
         } else {
-          c.reloadTarget = 0;
-          c.reloadTimer = 0;
+          session.reloadTimer = 0;
+          session.reloadTarget = 0;
         }
       }
-    });
+    } else {
+      session.reloadTarget = 0;
+      session.reloadTimer = 0;
+    }
 
     // Strict 1-per-lane Batch Spawn Director:
     // - Never lines up all 5 lanes evenly at once; instead randomly spawns 1, 2, or 3 germs per wave beat.
@@ -837,26 +941,27 @@
     if (session.superSpawnCooldown > 0) {
       session.superSpawnCooldown = Math.max(0, session.superSpawnCooldown - dt);
     }
-    if (session.spawningEnabled && !session.unlimitedAmmo) {
+    if (session.spawningEnabled && !session.unlimitedAmmo && session.enemies.length < MAX_ACTIVE_ENEMIES) {
       const freeLanes = [];
       for (let l = 0; l < LANE_COUNT; l++) {
-        if (!isLaneOccupied(session, l)) freeLanes.push(l);
+        if (hasLaneClearance(session, l)) freeLanes.push(l);
       }
 
-      if (session.enemies.length === 0 && session.waveSpawnCooldown > 0.55) {
-        session.waveSpawnCooldown = 0.55;
+      if (session.enemies.length === 0 && session.waveSpawnCooldown > 0.45) {
+        session.waveSpawnCooldown = 0.45;
       }
 
       session.waveSpawnCooldown -= dt;
       if (session.waveSpawnCooldown <= 0 && freeLanes.length > 0) {
+        const roomLeft = MAX_ACTIVE_ENEMIES - session.enemies.length;
         let batchSize;
         if (session.deterministic) {
-          const detBatches = [2, 1, 2];
+          const detBatches = [2, 1, 3, 2];
           batchSize = detBatches[session.waveBatchIndex % detBatches.length];
         } else {
-          // Random uneven batch size: 1 (single trickle), 2 (pair), or 3 (trio)
+          // Varied batches: random trickle (1, 2, 3) or occasional even line (4)
           const r = Math.random();
-          batchSize = r < 0.38 ? 1 : (r < 0.76 ? 2 : 3);
+          batchSize = r < 0.24 ? 1 : (r < 0.58 ? 2 : (r < 0.84 ? 3 : 4));
           for (let i = freeLanes.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             const tmp = freeLanes[i];
@@ -868,7 +973,7 @@
 
         const diffProfile = resolveDifficulty(session.difficulty);
         const maxActiveSupers = session.completedIds.length >= 3 ? diffProfile.lateMaxSupers : diffProfile.earlyMaxSupers;
-        const spawnCount = Math.min(batchSize, freeLanes.length);
+        const spawnCount = Math.min(batchSize, freeLanes.length, roomLeft);
 
         for (let bi = 0; bi < spawnCount; bi++) {
           const l = freeLanes[bi];
@@ -891,19 +996,19 @@
             if (session.laneSpawnCounts) session.laneSpawnCounts[l] = count + 1;
             if (created.tier === 'super') {
               session.superSpawnCooldown = session.deterministic
-                ? 4.8 * diffProfile.superCooldownMult
-                : +((4.2 + Math.random() * 4.5) * diffProfile.superCooldownMult).toFixed(2);
+                ? 4.6 * diffProfile.superCooldownMult
+                : +((3.8 + Math.random() * 3.8) * diffProfile.superCooldownMult).toFixed(2);
             }
             spawned.push(created);
           }
         }
 
-        // Wait proportional to batch size & difficulty so batches stay vertically separated
+        // Slightly brisker randomized pacing so the taller field stays active without flooding
         if (session.deterministic) {
-          session.waveSpawnCooldown = (spawnCount === 1 ? 2.2 : 2.8) * diffProfile.waveGapMult;
+          session.waveSpawnCooldown = (spawnCount === 1 ? 1.9 : 2.5) * diffProfile.waveGapMult;
         } else {
-          const baseGap = spawnCount === 1 ? 2.4 : (spawnCount === 2 ? 3.6 : 4.6);
-          session.waveSpawnCooldown = +((baseGap + Math.random() * 1.6) * diffProfile.waveGapMult).toFixed(2);
+          const baseGap = spawnCount === 1 ? 1.65 : (spawnCount === 2 ? 2.35 : (spawnCount === 3 ? 3.0 : 3.7));
+          session.waveSpawnCooldown = +((baseGap + Math.random() * 1.2) * diffProfile.waveGapMult).toFixed(2);
         }
       }
     }
@@ -911,15 +1016,12 @@
     const hits = [];
     const kills = [];
 
-    // Advance bullets & collide with the sole living occupant in lane (swept-safe hit check)
+    // Advance bullets & collide with the sole living occupant in lane (swept-safe hit check across full extended top row)
+    const bulletDespawnY = Math.min(-8, (typeof session.spawnYPct === 'number' ? session.spawnYPct : -8) - 8);
     for (let i = session.bullets.length - 1; i >= 0; i--) {
       const b = session.bullets[i];
       const prevY = b.yPct;
       b.yPct -= BULLET_SPEED_PCT * dt;
-      if (b.yPct < -6) {
-        session.bullets.splice(i, 1);
-        continue;
-      }
 
       let hitTarget = null;
       for (let j = 0; j < session.enemies.length; j++) {
@@ -974,19 +1076,22 @@
             deathSprite: hitTarget.deathSprite || null
           });
         }
+      } else if (b.yPct < bulletDespawnY) {
+        session.bullets.splice(i, 1);
       }
     }
 
     // Advance enemies toward hazard line (slowed gently during reload quiz according to selected difficulty)
     const marchProfile = resolveDifficulty(session.difficulty);
     const marchFactor = session.status === 'reloading' ? marchProfile.reloadingMarchFactor : 1.0;
+    const knockMinY = Math.min(-4.0, typeof session.spawnYPct === 'number' ? session.spawnYPct : -4.0);
     let breachedEnemy = null;
     let minEtaSec = Infinity;
     const dangerLanes = [];
     for (let j = 0; j < session.enemies.length; j++) {
       const e = session.enemies[j];
       if (e.knockVelY < -0.15) {
-        e.yPct = Math.max(2.0, e.yPct + e.knockVelY * dt);
+        e.yPct = Math.max(knockMinY, e.yPct + e.knockVelY * dt);
         e.knockVelY *= Math.exp(-10.5 * dt);
       } else {
         e.knockVelY = 0;
@@ -1149,6 +1254,7 @@
     DAILY_STAR_CAP,
     STARS_PER_WIN,
     TOTAL_QUESTIONS_PER_VIDEO,
+    REQUIRED_CORRECT_ANSWERS,
     LANE_COUNT,
     LANE_CENTERS_PCT,
     MAX_AMMO,
@@ -1168,6 +1274,7 @@
     createBattleSession,
     spawnEnemy,
     fireCannon,
+    ensureActiveQuestion,
     openReloadQuestion,
     computeReloadIntervalSec,
     answerReloadQuestion,

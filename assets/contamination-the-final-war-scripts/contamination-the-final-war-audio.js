@@ -44,6 +44,7 @@
         correct: 'assets/contamination-the-final-war-assets/audio/correct-answer.mp3',
         wrong: 'assets/contamination-the-final-war-assets/audio/wrong-answer.mp3',
         warning: 'assets/contamination-the-final-war-assets/audio/alert-siren.mp3',
+        heartbeat: 'assets/contamination-the-final-war-assets/audio/heartbeat.mp3',
         smash: 'assets/contamination-the-final-war-assets/audio/smashed-by-germ.mp3',
         gunDestroyed: 'assets/contamination-the-final-war-assets/audio/gun-destroyed.mp3',
         gameover: 'assets/contamination-the-final-war-assets/audio/level-failed.mp3',
@@ -74,14 +75,18 @@
       if (this.engine) {
         this.bgmChannel = this.engine.createLoopChannel({ volume: this.bgmMenuVolume });
         this.warningChannel = this.engine.createLoopChannel({ volume: 0.45 });
+        this.heartbeatChannel = this.engine.createLoopChannel({ volume: 0.78 });
         this.warningActive = false;
+        this.heartbeatActive = false;
         this.engine.onUnlock(() => {
           this.unlocked = true;
         });
       } else {
         this.bgmChannel = null;
         this.warningChannel = null;
+        this.heartbeatChannel = null;
         this.warningActive = false;
+        this.heartbeatActive = false;
       }
     }
 
@@ -91,6 +96,7 @@
 
     setMuted(muted) {
       this.muted = !!muted;
+      if (this.muted) this.setHeartbeat(false);
       if (this.engine) {
         this.engine.setMuted(this.muted, 90);
       }
@@ -116,6 +122,21 @@
         this.bgmChannel.stop(typeof fadeOutMs === 'number' ? fadeOutMs : 320);
       }
       this.setDangerWarning(false);
+      this.setHeartbeat(false);
+    }
+
+    setHeartbeat(active) {
+      if (!this.isBrowser || !this.heartbeatChannel) return;
+      const shouldPlay = !!(active && !this.muted);
+      if (shouldPlay) {
+        if (!this.heartbeatActive) {
+          this.heartbeatActive = true;
+          this.heartbeatChannel.play(resolveAudioUrl(this.sfxTracks.heartbeat), 0.78, 90);
+        }
+      } else if (this.heartbeatActive) {
+        this.heartbeatActive = false;
+        this.heartbeatChannel.stop(140);
+      }
     }
 
     setDangerWarning(active, intensity) {
