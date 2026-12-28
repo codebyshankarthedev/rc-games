@@ -24,16 +24,19 @@ test('Contamination Asset Manifest & Data-Driven Video Catalog (VID-01 / DATA-01
     assert.ok(fs.statSync(p).size > 44, `Empty audio file: ${rel}`);
   }
   assert.ok(fs.existsSync(path.join(ROOT, 'assets/contamination-the-final-war-scripts/contamination-the-final-war-rules.md')));
-  assert.ok(Core.VIDEO_CATALOG.length >= 2);
+  assert.equal(Core.QUESTION_BANK.length, 98, 'Sheet question bank must contain all 98 questions');
+  assert.ok(Core.VIDEO_CATALOG.length >= 10);
   Core.VIDEO_CATALOG.forEach((v) => {
     const check = Core.validateVideoEntry(v);
     assert.equal(check.valid, true, `Invalid video catalog entry ${v.id}: ${check.reason}`);
     assert.equal(v.questions.length, 10);
   });
+  const sampled = Core.selectRandomVideo(false);
+  assert.equal(Core.validateVideoEntry(sampled).valid, true);
   assert.equal(Core.REQUIRED_CORRECT_ANSWERS, 10);
 });
 
-test('Spaced Lane Occupancy (<=2/lane, <=7 total) & Mixed Even/Random Wave Spawning (SPAWN-01..04)', () => {
+test('Spaced Lane Occupancy (<=2/lane, <=7 total, Zero Overlap) & Mixed Even/Random Wave Spawning (SPAWN-01..04)', () => {
   const s = Core.createBattleSession({ deterministic: true });
   const e1 = Core.spawnEnemy(s, 'pinkSpiky', 0);
   assert.ok(e1);
@@ -83,26 +86,42 @@ test('Spaced Lane Occupancy (<=2/lane, <=7 total) & Mixed Even/Random Wave Spawn
   activeSupers.forEach((sup) => {
     assert.equal(sup.typeKey, s.laneEnemyTypes[sup.lane]);
   });
+
+  // Verify fast small germ trailing a slower super germ in the SAME lane never overlaps even during knockback
+  const sGap = Core.createBattleSession({ deterministic: true });
+  sGap.spawningEnabled = false;
+  const frontSuper = Core.spawnEnemy(sGap, 'pinkSpiky', 0);
+  frontSuper.yPct = 28.0;
+  const backFast = Core.spawnEnemy(sGap, 'normalGerm8', 0);
+  assert.ok(backFast, 'Spawning rear germ behind distant front super must succeed');
+  backFast.yPct = 15.0; // closer than 18.5% -> tickBattle must separate cleanly
+  for (let k = 0; k < 45; k++) {
+    Core.tickBattle(sGap, 0.1);
+    const lane0 = sGap.enemies.filter((e) => e.lane === 0).sort((a, b) => b.yPct - a.yPct);
+    if (lane0.length === 2) {
+      assert.ok((lane0[0].yPct - lane0[1].yPct) >= 18.49, 'Rear fast small germ must never overlap front super germ');
+    }
+  }
 });
 
-test('Shared 15-Bullet Revolver, Always-Live Quiz Rotation (Never-Asked -> Missed FIFO), Reload & Breach Cancel (QUIZ-01..07 / LOSS-02)', () => {
+test('Shared 10-Bullet Revolver, Non-Repeating 98-Question Rotation, Reload & Breach Cancel (QUIZ-01..07 / LOSS-02)', () => {
   const s = Core.createBattleSession({ deterministic: true });
   const e0 = Core.spawnEnemy(s, 'microbeBlue', 2);
   e0.yPct = 20.0;
 
-  // Firing all 15 bullets across lanes 0 & 1 drains shared revolver to 0 (e0 in lane 2 untouched)
-  assert.equal(Core.MAX_AMMO, 15);
-  assert.equal(s.ammo, 15);
+  // Firing all 10 bullets across lanes 0 & 1 drains shared revolver to 0 (e0 in lane 2 untouched)
+  assert.equal(Core.MAX_AMMO, 10);
+  assert.equal(s.ammo, 10);
   assert.equal(s.status, 'playing');
 
-  for (let i = 0; i < 15; i++) {
+  for (let i = 0; i < 10; i++) {
     const lane = i % 2;
     assert.equal(Core.fireCannon(s, lane).fired, true);
     for (let t = 0; t < 2; t++) Core.tickBattle(s, 0.12);
   }
   assert.equal(s.ammo, 0);
   assert.equal(Core.fireCannon(s, 0).empty, true);
-  assert.equal(Core.fireCannon(s, 1).empty, true, 'All cannons share the 15-bullet revolver');
+  assert.equal(Core.fireCannon(s, 1).empty, true, 'All cannons share the 10-bullet revolver');
 
   // Ask Q1 via openReloadQuestion -> enters 'reloading' quiz mode inside bottom bay (cannons wait while enemies keep marching)
   const eQuiz = s.enemies.find((e) => e.id === e0.id) || Core.spawnEnemy(s, 'microbeBlue', 2);
@@ -123,48 +142,56 @@ test('Shared 15-Bullet Revolver, Always-Live Quiz Rotation (Never-Asked -> Misse
   assert.equal(wrongRes.correct, false);
   assert.equal(wrongRes.reloaded, false);
   assert.equal(s.ammo, 0);
-  assert.notEqual(wrongRes.nextQuestion.id, q1.id, 'Wrong answer must advance to next unasked question first');
+  assert.notEqual(wrongRes.nextQuestion.id, q1.id, 'Wrong answer must advance to a fresh unseen question');
 
-  // Clear battlefield & hold auto-spawns while stepping Q2..Q10 fire/reload cycles
+  // Clear battlefield & hold auto-spawns while stepping right answers to reach 10/10 completion
   s.enemies = [];
   s.spawningEnabled = false;
+  const seenIds = new Set([q1.id, wrongRes.nextQuestion.id]);
 
-  // Answer Q2..Q10 right -> each right answer reloads shared magazine back to 15 bullets!
-  for (let step = 0; step < 9; step++) {
+  // Answer Q2..Q11 right -> each right answer reloads shared magazine back to 10 bullets without ever repeating!
+  for (let step = 0; step < 10; step++) {
+    if (step === 9) {
+      const guardEnemy = Core.spawnEnemy(s, 'hazmat', 3);
+      guardEnemy.yPct = 8.0;
+    }
     if (s.status === 'playing') Core.openReloadQuestion(s, 0);
     const cur = s.activeQuestion;
+    seenIds.add(cur.id);
     const okRes = Core.answerReloadQuestion(s, cur.correctOptionId, 1.0);
     assert.equal(okRes.correct, true);
     assert.equal(okRes.reloaded, true);
-    assert.equal(okRes.unlimitedUnlocked, false);
+    assert.equal(okRes.unlimitedUnlocked, step === 9);
     Core.resumeFromReload(s);
     for (let w = 0; w < 20; w++) Core.tickBattle(s, 0.05);
-    assert.equal(s.ammo, 15, 'Right answer must reload shared revolver to 15 bullets');
-    for (let f = 0; f < 15; f++) {
-      Core.fireCannon(s, f % Core.LANE_COUNT);
-      for (let t = 0; t < 2; t++) Core.tickBattle(s, 0.12);
+    assert.equal(s.ammo, 10, 'Right answer must reload shared revolver to 10 bullets');
+    if (step < 9) {
+      for (let f = 0; f < 10; f++) {
+        Core.fireCannon(s, f % Core.LANE_COUNT);
+        for (let t = 0; t < 2; t++) Core.tickBattle(s, 0.12);
+      }
+      assert.equal(s.ammo, 0);
     }
-    assert.equal(s.ammo, 0);
   }
-
-  // Next active question MUST serve missed Q1! Answering all 10 right stops spawns
-  const guardEnemy = Core.spawnEnemy(s, 'hazmat', 3);
-  guardEnemy.yPct = 8.0;
-  const revisitQ1 = Core.openReloadQuestion(s, 0);
-  assert.equal(revisitQ1.id, q1.id);
-  const finalOk = Core.answerReloadQuestion(s, revisitQ1.correctOptionId, 0.4);
-  assert.equal(finalOk.correct, true);
-  assert.equal(finalOk.completedCount, 10);
-  assert.equal(finalOk.allCompleted, true);
+  assert.equal(s.completedIds.length, 10);
   assert.equal(s.spawningEnabled, false);
-  Core.resumeFromReload(s);
-  for (let w = 0; w < 20; w++) Core.tickBattle(s, 0.05);
-  assert.equal(s.ammo, 15);
+  assert.ok(!s.completedIds.includes(q1.id), 'Wrong question was not repeated inside the same session');
 
-  // Shooting mid-reload consumes a bullet (never refunds spent shot past 15)
+  // Across runs: drawing unseen decks covers all 98 questions without repeating before exhausting pool
+  const usedAcross = [];
+  for (let run = 0; run < 9; run++) {
+    const deck = Core.selectRandomVideo(false, null, usedAcross);
+    deck.questions.forEach((dq) => {
+      assert.ok(!usedAcross.includes(dq.id), `Question ${dq.id} repeated early across runs`);
+      usedAcross.push(dq.id);
+    });
+  }
+  assert.equal(usedAcross.length, 90);
+
+  // Shooting mid-reload consumes a bullet (never refunds spent shot past 10)
   const sMid = Core.createBattleSession({ deterministic: true });
   sMid.spawningEnabled = false;
-  for (let i = 0; i < 15; i++) {
+  for (let i = 0; i < 10; i++) {
     Core.fireCannon(sMid, i % Core.LANE_COUNT);
     for (let t = 0; t < 2; t++) Core.tickBattle(sMid, 0.12);
   }
@@ -172,30 +199,30 @@ test('Shared 15-Bullet Revolver, Always-Live Quiz Rotation (Never-Asked -> Misse
   Core.openReloadQuestion(sMid, 0);
   Core.answerReloadQuestion(sMid, sMid.activeQuestion.correctOptionId, 0.5);
   Core.resumeFromReload(sMid);
-  for (let w = 0; w < 5; w++) Core.tickBattle(sMid, 0.045); // ~5 bullets loaded
+  for (let w = 0; w < 5; w++) Core.tickBattle(sMid, 0.055); // ~5 bullets loaded
   const loadedBeforeShot = sMid.ammo;
-  assert.ok(loadedBeforeShot > 0 && loadedBeforeShot < 15);
+  assert.ok(loadedBeforeShot > 0 && loadedBeforeShot < 10);
   assert.equal(Core.fireCannon(sMid, 0).fired, true);
-  for (let w = 0; w < 25; w++) Core.tickBattle(sMid, 0.045);
-  assert.equal(sMid.ammo, 14, 'Shooting mid-reload must consume the fired bullet (max 14 left, not 15)');
+  for (let w = 0; w < 25; w++) Core.tickBattle(sMid, 0.055);
+  assert.equal(sMid.ammo, 9, 'Shooting mid-reload must consume the fired bullet (max 9 left, not 10)');
 
-  // Firing all 15 bullets down to 0 across lanes 0 & 1 after 5/5 solved still requires answering a question to reload
-  for (let k = 0; k < 15; k++) {
+  // Firing all 10 bullets down to 0 across lanes 0 & 1 after 10/10 solved pulls fresh unseen question from remaining 88
+  for (let k = 0; k < 10; k++) {
     for (let w = 0; w < 2; w++) Core.tickBattle(s, 0.12);
     assert.equal(Core.fireCannon(s, k % 2).fired, true);
   }
   assert.equal(s.ammo, 0);
-  assert.equal(Core.fireCannon(s, 0).empty, true, 'Empty revolver must require answering quiz even after 5/5 solved');
+  assert.equal(Core.fireCannon(s, 0).empty, true, 'Empty revolver must require answering quiz even after 10/10 solved');
   const qExtra = Core.openReloadQuestion(s, 0);
-  assert.ok(qExtra && qExtra.id !== revisitQ1.id, 'Follow-up reload question must not immediately repeat');
+  assert.ok(qExtra && !seenIds.has(qExtra.id), 'Follow-up reload question must come fresh from remaining 98-question bank');
   assert.equal(Core.answerReloadQuestion(s, qExtra.correctOptionId, 0.5).correct, true);
   Core.resumeFromReload(s);
   for (let w = 0; w < 20; w++) Core.tickBattle(s, 0.05);
-  assert.equal(s.ammo, 15);
+  assert.equal(s.ammo, 10);
 
   // Hazard breach cancels live quiz & ends game immediately (LOSS-02)
   const sBreach = Core.createBattleSession({ deterministic: true });
-  for (let i = 0; i < 15; i++) {
+  for (let i = 0; i < 10; i++) {
     Core.fireCannon(sBreach, i % Core.LANE_COUNT);
     for (let t = 0; t < 2; t++) Core.tickBattle(sBreach, 0.12);
   }
@@ -274,17 +301,17 @@ test('Strict 2-Hit Normal Germs & 4-Hit Color-Locked Super Germs + Bullet Knockb
   }
   assert.equal(killedStd, true);
 
-  // 3-Second Proximity Danger Alert turns on when ETA <= 3.0s and clears if knocked back / killed
-  assert.equal(Core.DANGER_ETA_SEC, 3.0);
+  // 5-Second Proximity Danger Alert turns on when ETA <= 5.0s and clears if knocked back / killed
+  assert.equal(Core.DANGER_ETA_SEC, 5.0);
   const sWarn = Core.createBattleSession({ deterministic: true });
   const closeEnemy = Core.spawnEnemy(sWarn, 'hazmat', 0);
   closeEnemy.speedPct = 4.0;
-  closeEnemy.yPct = Core.HAZARD_Y_PCT - 10.0; // ETA = 10.0 / 4.0 = 2.5s (<= 3.0s)
+  closeEnemy.yPct = Core.HAZARD_Y_PCT - 18.0; // ETA = 18.0 / 4.0 = 4.5s (<= 5.0s)
   const wEv = Core.tickBattle(sWarn, 0.05);
   assert.equal(wEv.dangerActive, true);
   assert.ok(wEv.dangerLanes.includes(0));
   assert.ok(wEv.dangerIntensity > 0);
-  closeEnemy.yPct = 20.0; // Pushed far back (> 3.0s away)
+  closeEnemy.yPct = 20.0; // Pushed far back (33.5 / 4.0 = 8.38s > 5.0s away)
   const wClear = Core.tickBattle(sWarn, 0.05);
   assert.equal(wClear.dangerActive, false);
 
@@ -349,12 +376,13 @@ test('Difficulty Profiles (Easy / Normal default / Hard) Scale Germ Speeds', () 
   const eHard = Core.spawnEnemy(sHard, 'hazmat', 0);
   assert.ok(eEasy.speedPct < eNorm.speedPct && eNorm.speedPct < eHard.speedPct);
 
-  // Super germ Normal speed stays briskly between old Normal (<=2.9) and Hard (>=3.25)
+  // Super germ Normal speed stays briskly between 3.0 and 3.25; small germs are noticeably faster (>= 3.9)
   const supPink = Core.ENEMY_TYPES.pinkSpiky;
   assert.ok(supPink.speedPct >= 3.0 && supPink.speedPct < 3.25);
+  assert.ok(Core.ENEMY_TYPES.normalGerm1.speedPct >= 3.9 && Core.ENEMY_TYPES.normalGerm1.speedPct > supPink.speedPct);
 });
 
-test('Portrait-only orientation lock, 15-Bullet Revolver, Reference Quiz & RC Games Integration', () => {
+test('Portrait-only orientation lock, 10-Bullet Revolver, Memorize Showcase & RC Games Integration', () => {
   const html = fs.readFileSync(path.join(ROOT, 'assets/contamination-the-final-war-scripts/contamination-the-final-war.html'), 'utf8');
   const css = fs.readFileSync(path.join(ROOT, 'assets/contamination-the-final-war-scripts/contamination-the-final-war.css'), 'utf8');
   const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
@@ -374,6 +402,11 @@ test('Portrait-only orientation lock, 15-Bullet Revolver, Reference Quiz & RC Ga
   assert.ok(html.includes('cfw-revolver-bullet-holder.webp'));
   assert.ok(html.includes('btn-answer-to-reload'));
   assert.ok(html.includes('question-count-badge'));
+  assert.ok(html.includes('danger-edge-top'));
+  assert.ok(html.includes('danger-edge-right'));
+  assert.ok(css.includes('.danger-edge-left'));
+  assert.ok(html.includes('memorize-answer-overlay'));
+  assert.ok(html.includes('memorize-pill-text'));
   assert.ok(html.includes('breach-banner'));
   assert.ok(!html.includes('star-cap-subtitle'));
   assert.ok(html.includes('<!-- TESTING ONLY: Uncomment #difficulty-picker'));
@@ -397,7 +430,13 @@ test('Portrait-only orientation lock, 15-Bullet Revolver, Reference Quiz & RC Ga
   const audioJs = fs.readFileSync(path.join(ROOT, 'assets/contamination-the-final-war-scripts/contamination-the-final-war-audio.js'), 'utf8');
   assert.ok(audioJs.includes('setHeartbeat'));
   assert.ok(audioJs.includes('heartbeat.mp3'));
+  assert.ok(audioJs.includes('get-hit-super.mp3'));
+  assert.ok(audioJs.includes('hitSuper'));
+  assert.ok(audioJs.includes('this.bgmChannel.fadeTo(0'));
   assert.ok(js.includes('initEdgeExtensions'));
+  assert.ok(js.includes('hitSuper'));
+  assert.ok(js.includes('launchMemorizeAnswerShowcase'));
+  assert.ok(js.includes('sharedFont'));
   assert.ok(js.includes('questionCountBadge'));
   assert.ok(js.includes('setHeartbeat'));
   assert.ok(!js.includes('startBriefing'));

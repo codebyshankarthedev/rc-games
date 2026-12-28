@@ -48,7 +48,7 @@ html, body {
 }
 
 body[data-screen="title"] { background: linear-gradient(180deg, #1a7ff6 0%, #1a7ff6 48%, #2c6003 52%, #2c6003 100%); }
-body[data-screen="demo"] { background: #07192f; }
+body[data-screen="demo"] { background: linear-gradient(180deg, #062b04 0%, #062b04 50%, #0a1f3c 54%, #0a1f3c 100%); }
 body[data-screen="home"] { background: linear-gradient(180deg, #098bfa 0%, #098bfa 48%, #3c7011 52%, #2b5908 100%); }
 body[data-screen="game"] { background: linear-gradient(180deg, #005e09 0%, #005e09 50%, #18294a 54%, #18294a 100%); }
 body[data-screen="gameover"] { background: linear-gradient(180deg, #02203a 0%, #02203a 48%, #08365b 52%, #08365b 100%); }
@@ -349,60 +349,25 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
   50% { transform: translateX(-50%) scale(1.03); }
 }
 
-/* Page 2: Portrait Demo (Displays 16:9 guide cards cleanly without cropping or stretching) */
-.demo-scene-frame {
-  background: radial-gradient(circle at 50% 44%, #103261, #07192f 75%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-.demo-header-pill {
-  position: absolute;
-  top: 10%;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 6px 18px;
-  border-radius: 999px;
-  background: rgba(8, 25, 52, 0.9);
-  border: 2px solid #9a5822;
-  color: #fde047;
-  font-size: clamp(0.85rem, 3.6vw, 1.15rem);
-  font-weight: 900;
-  letter-spacing: 0.04em;
-  z-index: 12;
-}
-.demo-stage-wrap {
-  width: 96%;
-  aspect-ratio: 16 / 9;
-  border-radius: 16px;
-  overflow: hidden;
-  border: 3px solid #9a5822;
-  background: #061529;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
-  z-index: 8;
-}
-.demo-bg-img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-}
+/* Page 2: Portrait 9:16 Demo Slides (Full screen unstretched via .scene-core + seamless edge extensions) */
 .demo-dots {
   position: absolute;
-  bottom: 16.5%;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 5.5%;
+  bottom: 3.4%;
   display: flex;
-  gap: 10px;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(7, 25, 47, 0.72);
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
   z-index: 12;
 }
 .demo-dot {
-  width: 11px;
-  height: 11px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.35);
-  border: 2px solid #0b1c36;
+  border: 1.5px solid #0b1c36;
 }
 .demo-dot.active {
   background: #facc15;
@@ -425,13 +390,12 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
 }
 .demo-next-btn {
   position: absolute;
-  left: 50%;
-  bottom: 4.5%;
-  transform: translateX(-50%);
-  width: 42%;
+  right: 4.5%;
+  bottom: 1.8%;
+  width: 33%;
   z-index: 14;
 }
-.demo-next-btn:active { transform: translateX(-50%) scale(0.95); }
+.demo-next-btn:active { transform: scale(0.95); }
 
 /* Page 3: Home Mission Brief & Testing-Only Difficulty Selector (Commented out in contamination-the-final-war.html for launch) */
 .difficulty-picker {
@@ -613,46 +577,64 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
   50% { filter: drop-shadow(0 0 18px rgba(239, 68, 68, 1)) brightness(1.15); }
 }
 
-/* 2-Second Proximity Red Siren Splash Lights Around Screen */
+/* 5-Second Proximity Red Siren Splash Lights Confined Strictly to 4 Outer Edge Strips */
 .danger-vignette {
   position: absolute;
   inset: 0;
   z-index: 55;
   pointer-events: none;
-  border: 4px solid rgba(239, 68, 68, 0.85);
-  background: radial-gradient(
-    ellipse at center,
-    transparent 44%,
-    rgba(185, 28, 28, 0.44) 76%,
-    rgba(220, 38, 38, 0.86) 100%
-  );
-  box-shadow: inset 0 0 84px 20px rgba(220, 38, 38, 0.94);
+  border: 3px solid rgba(239, 68, 68, 0.92);
+  box-shadow: inset 0 0 18px 2px rgba(220, 38, 38, 0.85);
   animation: dangerBorderPulse 0.48s ease-in-out infinite;
 }
-.danger-splash {
+.danger-edge {
   position: absolute;
-  width: 42%;
-  height: 52%;
-  border-radius: 50%;
   pointer-events: none;
-  background: radial-gradient(circle, rgba(239, 68, 68, 0.88) 0%, rgba(220, 38, 38, 0.52) 48%, transparent 74%);
 }
-.danger-splash-tl { left: -14%; top: -18%; animation: sirenFlashA 0.52s ease-in-out infinite; }
-.danger-splash-br { right: -14%; bottom: -18%; animation: sirenFlashA 0.52s ease-in-out infinite; }
-.danger-splash-tr { right: -14%; top: -18%; animation: sirenFlashB 0.52s ease-in-out infinite; }
-.danger-splash-bl { left: -14%; bottom: -18%; animation: sirenFlashB 0.52s ease-in-out infinite; }
+.danger-edge-top {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 7.4%;
+  background: linear-gradient(180deg, rgba(220, 38, 38, 0.92) 0%, rgba(239, 68, 68, 0.58) 55%, rgba(220, 38, 38, 0) 100%);
+  animation: sirenFlashA 0.48s ease-in-out infinite;
+}
+.danger-edge-bottom {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6.4%;
+  background: linear-gradient(0deg, rgba(220, 38, 38, 0.92) 0%, rgba(239, 68, 68, 0.58) 55%, rgba(220, 38, 38, 0) 100%);
+  animation: sirenFlashA 0.48s ease-in-out infinite;
+}
+.danger-edge-left {
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 7.2%;
+  background: linear-gradient(90deg, rgba(220, 38, 38, 0.92) 0%, rgba(239, 68, 68, 0.54) 52%, rgba(220, 38, 38, 0) 100%);
+  animation: sirenFlashB 0.48s ease-in-out infinite;
+}
+.danger-edge-right {
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 7.2%;
+  background: linear-gradient(270deg, rgba(220, 38, 38, 0.92) 0%, rgba(239, 68, 68, 0.54) 52%, rgba(220, 38, 38, 0) 100%);
+  animation: sirenFlashB 0.48s ease-in-out infinite;
+}
 
 @keyframes dangerBorderPulse {
-  0%, 100% { opacity: 0.68; }
+  0%, 100% { opacity: 0.72; }
   50% { opacity: 1; }
 }
 @keyframes sirenFlashA {
-  0%, 100% { opacity: 0.45; transform: scale(0.95); }
-  50% { opacity: 1; transform: scale(1.16); }
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
 }
 @keyframes sirenFlashB {
-  0%, 100% { opacity: 1; transform: scale(1.16); }
-  50% { opacity: 0.45; transform: scale(0.95); }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
 }
 
 /* Page 15: Safety Boundary Breached Warning */
@@ -922,7 +904,7 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
   cursor: pointer;
 }
 
-/* Shared 15-Bullet Revolver Magazine (Uncropped & Centered cleanly inside 70.6%..98.5% Bottom Bay) */
+/* Shared 10-Bullet Revolver Magazine (Uncropped & Centered cleanly inside 70.6%..98.5% Bottom Bay) */
 .revolver-hud {
   position: absolute;
   left: 50%;
@@ -960,11 +942,11 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
 }
 .revolver-slot {
   position: absolute;
-  width: 18.0%;
-  height: 18.0%;
+  width: 14.8%;
+  height: 14.8%;
   transform: translate(-50%, -50%) scale(1);
   object-fit: contain;
-  transition: opacity 0.12s ease, transform 0.16s ease;
+  transition: opacity 0.14s ease, transform 0.18s ease;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.65));
 }
 .revolver-slot.spent {
@@ -1012,14 +994,19 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
   50% { transform: translateX(-50%) translateY(-4px); }
 }
 
-/* Bottom Bay Quiz Overlay (Pages 5-1, 5-2, 5-3 Reference: exact full-width wood plaque + Option A + Option B) */
+/* Bottom Bay Quiz Overlay (Pages 5-1, 5-2, 5-3 Reference: adaptive wood plaque + synchronized Option A & B capsules) */
 .question-overlay {
   position: absolute;
   left: 0;
   right: 0;
-  top: 70.6%;
+  top: 68.8%;
   bottom: 0;
   z-index: 44;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0 0 clamp(6px, 1.3dvh, 14px);
   animation: popUpIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @keyframes popUpIn {
@@ -1028,18 +1015,19 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
 }
 
 .question-panel-box {
-  position: absolute;
-  left: 50%;
-  top: -7.5%;
-  width: 92.0%;
+  position: relative;
+  width: 92.5%;
   aspect-ratio: 1074 / 444;
-  transform: translateX(-50%);
+  margin-top: -5.4%;
+  margin-bottom: -4.2%;
+  flex: 0 0 auto;
   overflow: visible;
 }
 .question-panel-bg {
   width: 100%;
-  height: auto;
+  height: 100%;
   display: block;
+  object-fit: fill;
   pointer-events: none;
 }
 .question-count-badge {
@@ -1065,66 +1053,62 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
 }
 .question-inner {
   position: absolute;
-  left: 8.6%;
-  right: 8.6%;
-  top: 38.2%;
-  bottom: 28.4%;
-  padding: 2px 8px;
+  left: 10.2%;
+  right: 10.2%;
+  top: 37.8%;
+  bottom: 27.6%;
+  padding: 6px 12px;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
   z-index: 2;
 }
 .question-text {
+  display: block;
   width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2px 8px;
+  height: auto;
   font-family: 'Arial Rounded MT Bold', 'Nunito', 'Segoe UI', system-ui, sans-serif;
-  font-size: clamp(0.92rem, min(4.0vw, 2.2dvh), 1.52rem);
+  font-size: clamp(1.04rem, min(4.3vw, 2.35dvh), 1.54rem);
   font-weight: 900;
   color: #2b1003;
-  -webkit-text-stroke: 0.55px #2b1003;
+  -webkit-text-stroke: 0.5px #2b1003;
   paint-order: stroke fill;
   text-align: center;
-  line-height: 1.16;
+  line-height: 1.15;
   letter-spacing: -0.01em;
+  word-break: normal;
+  overflow-wrap: break-word;
   overflow: hidden;
 }
 
 .opt-btn {
-  position: absolute;
-  left: 50%;
-  width: 83.5%;
-  transform: translateX(-50%);
+  position: relative;
+  width: 85.5%;
+  height: 20.5%;
+  padding: 5px 8%;
+  flex: 0 0 auto;
+  margin-top: 2.0%;
   background: transparent;
   border: none;
-  padding: 0;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 999px;
   overflow: visible;
-  transition: transform 0.1s ease;
+  transition: transform 0.1s ease, width 0.12s ease, height 0.12s ease;
 }
 .opt-btn-0 {
-  top: 52.0%;
-  height: 18.8%;
+  margin-top: 1.2%;
 }
-.opt-btn-1 {
-  top: 73.2%;
-  height: 18.8%;
-}
-.opt-btn:active:not(:disabled) { transform: translateX(-50%) scale(0.97); }
+.opt-btn:active:not(:disabled) { transform: scale(0.97); }
 .opt-panel-bg {
   position: absolute;
   left: 50%;
   top: 50%;
   width: 100%;
-  height: 196%;
+  height: 222%;
   transform: translate(-50%, -50%);
   object-fit: fill;
   border-radius: 999px;
@@ -1133,20 +1117,146 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
 .opt-label {
   position: relative;
   z-index: 2;
-  width: 86%;
-  height: 84%;
-  padding: 2px 10px;
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 0;
+  font-family: 'Arial Rounded MT Bold', 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  font-size: clamp(1.0rem, min(4.2vw, 2.28dvh), 1.44rem);
+  font-weight: 900;
+  color: #160a02;
+  -webkit-text-stroke: 0.45px #160a02;
+  paint-order: stroke fill;
+  text-align: center;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  word-break: normal;
+  overflow-wrap: break-word;
+  overflow: hidden;
+  transition: color 0.16s ease;
+}
+.opt-btn.is-correct-choice .opt-label {
+  color: #ffffff;
+  -webkit-text-stroke: 0.7px #053e04;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+}
+.opt-btn.is-wrong-choice .opt-label {
+  color: #ffffff;
+  -webkit-text-stroke: 0.7px #450a0a;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+}
+.opt-btn.is-wrong-choice {
+  animation: wrongOptShake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+.opt-btn.is-correct-choice {
+  filter: drop-shadow(0 0 12px rgba(34, 197, 94, 0.75));
+}
+@keyframes wrongOptShake {
+  0%, 100% { transform: translateX(0); }
+  22% { transform: translateX(-7px); }
+  48% { transform: translateX(7px); }
+  74% { transform: translateX(-4px); }
+}
+
+/* Wrong Answer -> Green Right Answer Center-Screen Memorize Showcase */
+.memorize-answer-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 62;
+  pointer-events: none;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+.memorize-backdrop {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(6, 78, 59, 0.36) 0%, rgba(2, 6, 23, 0.66) 100%);
+  opacity: 0;
+  transition: opacity 0.34s ease;
+}
+.memorize-backdrop.is-visible {
+  opacity: 1;
+}
+.memorize-card {
+  position: relative;
+  z-index: 2;
+  width: min(92%, 51.75dvh);
+  margin-top: -18%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: center center;
+  opacity: 0.96;
+  will-change: transform, opacity;
+}
+.memorize-card.is-visible {
+  opacity: 1;
+}
+.memorize-card.is-exiting {
+  opacity: 0;
+  transform: translate3d(0, -10px, 0) scale(0.92) !important;
+  transition: transform 0.24s ease-in, opacity 0.24s ease-in !important;
+}
+.memorize-tag {
+  margin-bottom: 10px;
+  padding: 5px 16px;
+  border-radius: 999px;
+  border: 2px solid #bbf7d0;
+  background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+  color: #ffffff;
   font-family: 'Arial Rounded MT Bold', 'Nunito', 'Segoe UI', system-ui, sans-serif;
-  font-size: clamp(0.86rem, min(3.8vw, 2.1dvh), 1.38rem);
+  font-size: clamp(0.76rem, min(3.1vw, 1.65dvh), 1.05rem);
   font-weight: 900;
-  color: #160a02;
-  -webkit-text-stroke: 0.5px #160a02;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 14px rgba(74, 222, 128, 0.55);
+  opacity: 0;
+  transform: translateY(8px) scale(0.9);
+  transition: opacity 0.28s ease 0.22s, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.22s;
+}
+.memorize-card.is-visible .memorize-tag {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.memorize-pill {
+  position: relative;
+  width: 100%;
+  height: clamp(68px, min(19vw, 11.4dvh), 116px);
+  padding: 8px 8.5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  filter: drop-shadow(0 0 24px rgba(34, 197, 94, 0.78)) drop-shadow(0 16px 30px rgba(0, 0, 0, 0.65));
+}
+.memorize-pill-bg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100%;
+  height: 222%;
+  transform: translate(-50%, -50%);
+  object-fit: fill;
+  border-radius: 999px;
+  pointer-events: none;
+}
+.memorize-pill-text {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 0;
+  font-family: 'Arial Rounded MT Bold', 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  font-size: clamp(1.16rem, min(5.1vw, 2.9dvh), 1.78rem);
+  font-weight: 900;
+  color: #ffffff;
+  -webkit-text-stroke: 0.75px #053e04;
   paint-order: stroke fill;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.48);
   text-align: center;
-  line-height: 1.08;
+  line-height: 1.12;
   letter-spacing: -0.01em;
   overflow: hidden;
 }

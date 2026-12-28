@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <title>Contamination: The Final War | RC Games</title>
-  <link rel="stylesheet" href="contamination-the-final-war.css?v=27">
+  <link rel="stylesheet" href="contamination-the-final-war.css?v=30">
 </head>
 <body data-screen="title">
   <!-- Portrait-Only Orientation Blocker (Shown in Landscape Mode) -->
@@ -53,12 +53,11 @@
       </div>
     </section>
 
-    <!-- PAGE 2: 5-STEP INTERACTIVE DEMO -->
+    <!-- PAGE 2: 5-STEP PORTRAIT INTERACTIVE DEMO -->
     <section class="screen" id="screen-demo" aria-label="How to Play Demo">
-      <div class="scene-frame demo-scene-frame">
-        <div class="demo-header-pill">HOW TO PLAY</div>
-        <div class="demo-stage-wrap">
-          <img src="../contamination-the-final-war-assets/cfw-page-2-demo/cfw-demo-2-1.webp" alt="Demo Step" class="demo-bg-img" id="demo-img">
+      <div class="scene-frame">
+        <div class="scene-core">
+          <img src="../contamination-the-final-war-assets/cfw-page-2-demo/cfw-demo-2-1.webp" alt="Demo Step" class="bg-full" id="demo-img">
         </div>
         <div class="demo-dots" id="demo-dots" aria-hidden="true"></div>
         <button type="button" class="demo-skip-btn" id="btn-demo-skip">Skip ▶</button>
@@ -118,12 +117,12 @@
             <div class="breach-sub">A contaminant has reached the lab!</div>
           </div>
 
-          <!-- SHARED 15-BULLET REVOLVER DOCK (Page 4-1 & Page 4-2 Reference) -->
-          <div class="revolver-hud" id="revolver-hud" aria-label="15-Bullet Revolver Magazine">
+          <!-- SHARED 10-BULLET REVOLVER DOCK (Page 4-1 & Page 4-2 Reference) -->
+          <div class="revolver-hud" id="revolver-hud" aria-label="10-Bullet Revolver Magazine">
             <div class="revolver-wheel" id="revolver-wheel">
               <img src="../contamination-the-final-war-assets/cfw-page-4-gameplay/cfw-revolver-bullet-holder.webp" alt="" class="revolver-holder-img">
               <div class="revolver-slots" id="revolver-slots" aria-hidden="true"></div>
-              <div class="revolver-center-count" id="revolver-count">15</div>
+              <div class="revolver-center-count" id="revolver-count">10</div>
             </div>
             <button type="button" class="img-btn revolver-reload-btn hidden" id="btn-answer-to-reload" aria-label="Answer to reload">
               <img src="../contamination-the-final-war-assets/cfw-page-4-gameplay/cfw-answer-to-reload-panel.webp" alt="Answer to reload">
@@ -132,10 +131,10 @@
 
           <!-- LIVE QUIZ PANEL OVER BOTTOM BAY (With Top Question Count Tab 1/10) -->
           <div class="question-overlay hidden" id="question-overlay" role="region" aria-label="Reload Quiz">
-            <div class="question-panel-box">
+            <div class="question-panel-box" id="question-panel-box">
               <img src="../contamination-the-final-war-assets/cfw-page-5-pop-ups/cfw-page-5-1-question-panel.webp" alt="" class="question-panel-bg">
               <div class="question-count-badge" id="question-count-badge">1/10</div>
-              <div class="question-inner">
+              <div class="question-inner" id="question-inner">
                 <p class="question-text" id="question-text">Question appears here</p>
               </div>
             </div>
@@ -150,6 +149,18 @@
           </div>
         </div>
 
+        <!-- WRONG ANSWER -> GREEN RIGHT ANSWER CENTER MEMORIZE SHOWCASE -->
+        <div class="memorize-answer-overlay hidden" id="memorize-answer-overlay" aria-live="polite" aria-hidden="true">
+          <div class="memorize-backdrop" id="memorize-backdrop"></div>
+          <div class="memorize-card" id="memorize-card">
+            <div class="memorize-tag">RIGHT ANSWER</div>
+            <div class="memorize-pill" id="memorize-pill">
+              <img src="../contamination-the-final-war-assets/cfw-page-5-pop-ups/cfw-page-5-2-correct-option-panel.webp" alt="" class="memorize-pill-bg">
+              <span class="memorize-pill-text" id="memorize-pill-text"></span>
+            </div>
+          </div>
+        </div>
+
         <!-- Full-Viewport Lab Breach & 4-Edge Red Danger Lights -->
         <div class="lab-destruction-overlay hidden" id="lab-destruction-overlay" aria-hidden="true">
           <div class="lab-blast-flash"></div>
@@ -158,10 +169,10 @@
         </div>
 
         <div class="danger-vignette hidden" id="danger-vignette" aria-hidden="true">
-          <div class="danger-splash danger-splash-tl"></div>
-          <div class="danger-splash danger-splash-tr"></div>
-          <div class="danger-splash danger-splash-bl"></div>
-          <div class="danger-splash danger-splash-br"></div>
+          <div class="danger-edge danger-edge-top"></div>
+          <div class="danger-edge danger-edge-bottom"></div>
+          <div class="danger-edge danger-edge-left"></div>
+          <div class="danger-edge danger-edge-right"></div>
         </div>
       </div>
     </section>
@@ -201,8 +212,8 @@
   </main>
 
   <script src="../shared/rc-media-preloader.js?v=4"></script>
-  <script src="contamination-the-final-war-core.js?v=26"></script>
-  <script src="contamination-the-final-war-audio.js?v=6"></script>
-  <script src="contamination-the-final-war.js?v=27"></script>
+  <script src="contamination-the-final-war-core.js?v=30"></script>
+  <script src="contamination-the-final-war-audio.js?v=8"></script>
+  <script src="contamination-the-final-war.js?v=31"></script>
 </body>
 </html>

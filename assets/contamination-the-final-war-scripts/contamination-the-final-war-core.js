@@ -18,15 +18,17 @@
 
   const LANE_COUNT = 4;
   const LANE_CENTERS_PCT = [18.0, 39.5, 60.5, 82.0];
-  const MAX_AMMO = 15;
+  const MAX_AMMO = 10;
   const BULLET_DAMAGE = 50;
   const BULLET_SPEED_PCT = 86;
   const CANNON_MUZZLE_Y_PCT = 55.8;
   const HAZARD_Y_PCT = 53.5;
   const ENEMY_SPAWN_Y_PCT = -4.0;
-  const MIN_LANE_SPAWN_GAP_PCT = 16.5;
+  const MIN_LANE_SPAWN_GAP_PCT = 18.0;
+  const MIN_STD_LANE_GAP_PCT = 15.0;
+  const MIN_SUPER_LANE_GAP_PCT = 18.5;
   const MAX_ACTIVE_ENEMIES = 7;
-  const DANGER_ETA_SEC = 3.0;
+  const DANGER_ETA_SEC = 5.0;
 
   const ASSET_MANIFEST = {
     images: [
@@ -111,6 +113,7 @@
       'assets/contamination-the-final-war-assets/audio/game-bgm-2.mp3',
       'assets/contamination-the-final-war-assets/audio/bullet.mp3',
       'assets/contamination-the-final-war-assets/audio/get-hit.mp3',
+      'assets/contamination-the-final-war-assets/audio/get-hit-super.mp3',
       'assets/contamination-the-final-war-assets/audio/death-sfx.mp3',
       'assets/contamination-the-final-war-assets/audio/bullets-reload.mp3',
       'assets/contamination-the-final-war-assets/audio/correct-answer.mp3',
@@ -255,248 +258,138 @@
       deathSprite: 'assets/contamination-the-final-war-assets/sprites/char5_death.gif',
       attackSprite: 'assets/contamination-the-final-war-assets/sprites/char5_smash.gif'
     },
-    normalGerm1: { id: 'normalGerm1', name: 'Purple Flask Germ', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.12, burstColor: '#a855f7', ringColor: '#c084fc', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-1.png' },
-    normalGerm2: { id: 'normalGerm2', name: 'Cyan Pill Microbe', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.18, burstColor: '#06b6d4', ringColor: '#22d3ee', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-2.png' },
-    normalGerm3: { id: 'normalGerm3', name: 'Blue Spiky Virus', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.22, burstColor: '#3b82f6', ringColor: '#60a5fa', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-3.png' },
-    normalGerm4: { id: 'normalGerm4', name: 'Green Tube Microbe', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.10, burstColor: '#22c55e', ringColor: '#4ade80', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-4.png' },
-    normalGerm5: { id: 'normalGerm5', name: 'Orange Worm Germ', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.20, burstColor: '#f97316', ringColor: '#fb923c', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-5.png' },
-    normalGerm6: { id: 'normalGerm6', name: 'Yellow Hazmat Microbe', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.05, burstColor: '#eab308', ringColor: '#facc15', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-6.png' },
-    normalGerm7: { id: 'normalGerm7', name: 'Magenta Bubble Germ', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.15, burstColor: '#ec4899', ringColor: '#f472b6', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-7.png' },
-    normalGerm8: { id: 'normalGerm8', name: 'Purple Crystal Virus', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.24, burstColor: '#8b5cf6', ringColor: '#a78bfa', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-8.png' },
-    normalGerm9: { id: 'normalGerm9', name: 'Biohazard Barrel Germ', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.08, burstColor: '#84cc16', ringColor: '#a3e635', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-9.png' },
-    normalGerm10: { id: 'normalGerm10', name: 'Pink Tip Virus', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.16, burstColor: '#f43f5e', ringColor: '#fb7185', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-10.png' },
-    hazmat: { id: 'hazmat', name: 'Yellow Hazmat Microbe', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.05, burstColor: '#eab308', ringColor: '#facc15', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-6.png' },
-    flask: { id: 'flask', name: 'Purple Flask Germ', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.12, burstColor: '#a855f7', ringColor: '#c084fc', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-1.png' },
-    microbeBlue: { id: 'microbeBlue', name: 'Blue Spiky Virus', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.22, burstColor: '#3b82f6', ringColor: '#60a5fa', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-3.png' }
+    normalGerm1: { id: 'normalGerm1', name: 'Purple Flask Germ', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 4.02, burstColor: '#a855f7', ringColor: '#c084fc', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-1.png' },
+    normalGerm2: { id: 'normalGerm2', name: 'Cyan Pill Microbe', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 4.10, burstColor: '#06b6d4', ringColor: '#22d3ee', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-2.png' },
+    normalGerm3: { id: 'normalGerm3', name: 'Blue Spiky Virus', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 4.18, burstColor: '#3b82f6', ringColor: '#60a5fa', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-3.png' },
+    normalGerm4: { id: 'normalGerm4', name: 'Green Tube Microbe', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.98, burstColor: '#22c55e', ringColor: '#4ade80', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-4.png' },
+    normalGerm5: { id: 'normalGerm5', name: 'Orange Worm Germ', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 4.14, burstColor: '#f97316', ringColor: '#fb923c', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-5.png' },
+    normalGerm6: { id: 'normalGerm6', name: 'Yellow Hazmat Microbe', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.95, burstColor: '#eab308', ringColor: '#facc15', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-6.png' },
+    normalGerm7: { id: 'normalGerm7', name: 'Magenta Bubble Germ', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 4.08, burstColor: '#ec4899', ringColor: '#f472b6', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-7.png' },
+    normalGerm8: { id: 'normalGerm8', name: 'Purple Crystal Virus', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 4.22, burstColor: '#8b5cf6', ringColor: '#a78bfa', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-8.png' },
+    normalGerm9: { id: 'normalGerm9', name: 'Biohazard Barrel Germ', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.96, burstColor: '#84cc16', ringColor: '#a3e635', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-9.png' },
+    normalGerm10: { id: 'normalGerm10', name: 'Pink Tip Virus', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 4.12, burstColor: '#f43f5e', ringColor: '#fb7185', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-10.png' },
+    hazmat: { id: 'hazmat', name: 'Yellow Hazmat Microbe', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.95, burstColor: '#eab308', ringColor: '#facc15', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-6.png' },
+    flask: { id: 'flask', name: 'Purple Flask Germ', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 4.02, burstColor: '#a855f7', ringColor: '#c084fc', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-1.png' },
+    microbeBlue: { id: 'microbeBlue', name: 'Blue Spiky Virus', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 4.18, burstColor: '#3b82f6', ringColor: '#60a5fa', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-3.png' }
   };
 
-  // GDD §9.2 Data-Driven Mission Question Catalog (10 unique questions per mission bank)
-  const VIDEO_CATALOG = [
-    {
-      id: 'vid-cleanroom-sop',
-      contentVersion: 2,
-      title: 'Cleanroom & Glassware Protocol',
-      topic: 'Sterile preparation, gowning & contamination control',
-      durationSec: 12,
-      keyPoints: [
-        'Sanitize workbenches & inspect glassware before every assay.',
-        'Wear certified lab coat & sterile gloves inside cleanrooms.',
-        'Cap reagent & media vessels immediately after dispensing.'
-      ],
-      questions: [
-        {
-          id: 'cr-q1',
-          prompt: 'Which practice helps prevent contamination?',
-          options: [{ id: 'a', text: 'Use clean glassware' }, { id: 'b', text: 'Leave items open' }],
-          correctOptionId: 'a'
-        },
-        {
-          id: 'cr-q2',
-          prompt: 'What should be worn inside a sterile lab?',
-          options: [{ id: 'a', text: 'Casual street clothes' }, { id: 'b', text: 'Gloves and lab coat' }],
-          correctOptionId: 'b'
-        },
-        {
-          id: 'cr-q3',
-          prompt: 'Before starting an assay, what must you check?',
-          options: [{ id: 'a', text: 'Bench is sanitized' }, { id: 'b', text: 'Skip surface cleaning' }],
-          correctOptionId: 'a'
-        },
-        {
-          id: 'cr-q4',
-          prompt: 'When should media containers be capped?',
-          options: [{ id: 'a', text: 'Leave uncapped overnight' }, { id: 'b', text: 'Immediately after use' }],
-          correctOptionId: 'b'
-        },
-        {
-          id: 'cr-q5',
-          prompt: 'When entering a cleanroom, you must:',
-          options: [{ id: 'a', text: 'Follow gowning SOP' }, { id: 'b', text: 'Walk straight in' }],
-          correctOptionId: 'a'
-        },
-        {
-          id: 'cr-q6',
-          prompt: 'How should cleanroom wipes be used on a bench?',
-          options: [{ id: 'a', text: 'Clean-to-dirty strokes' }, { id: 'b', text: 'Reuse dry paper towels' }],
-          correctOptionId: 'a'
-        },
-        {
-          id: 'cr-q7',
-          prompt: 'If sterile gloves tear during testing:',
-          options: [{ id: 'a', text: 'Keep working until done' }, { id: 'b', text: 'Change gloves at once' }],
-          correctOptionId: 'b'
-        },
-        {
-          id: 'cr-q8',
-          prompt: 'Where should sterile petri plates be opened?',
-          options: [{ id: 'a', text: 'Inside certified hood' }, { id: 'b', text: 'Next to open hallway' }],
-          correctOptionId: 'a'
-        },
-        {
-          id: 'cr-q9',
-          prompt: 'Why sanitize gloves with 70% IPA regularly?',
-          options: [{ id: 'a', text: 'Reduce surface microbes' }, { id: 'b', text: 'DRY hands faster' }],
-          correctOptionId: 'a'
-        },
-        {
-          id: 'cr-q10',
-          prompt: 'Before bringing supplies into a cleanroom:',
-          options: [{ id: 'a', text: 'Carry cardboard boxes in' }, { id: 'b', text: 'Wipe down outer wrap' }],
-          correctOptionId: 'b'
-        }
-      ]
-    },
-    {
-      id: 'vid-sample-qc',
-      contentVersion: 2,
-      title: 'Sample Integrity & Traceability',
-      topic: 'Pipette hygiene, unlabeled reagents & calibration',
-      durationSec: 12,
-      keyPoints: [
-        'Always swap sterile pipette tips between distinct samples.',
-        'Quarantine any unlabeled bottle immediately — never guess.',
-        'Verify instrument calibration & hood airflow prior to testing.'
-      ],
-      questions: [
-        {
-          id: 'sq-q1',
-          prompt: 'How do we avoid cross-contamination between samples?',
-          options: [{ id: 'a', text: 'Use fresh sterile tips' }, { id: 'b', text: 'Reuse the same pipette' }],
-          correctOptionId: 'a'
-        },
-        {
-          id: 'sq-q2',
-          prompt: 'What if a reagent bottle has no label?',
-          options: [{ id: 'a', text: 'Guess and pour anyway' }, { id: 'b', text: 'Quarantine and report it' }],
-          correctOptionId: 'b'
-        },
-        {
-          id: 'sq-q3',
-          prompt: 'Why calibrate instruments before testing?',
-          options: [{ id: 'a', text: 'Ensure accurate results' }, { id: 'b', text: 'Save electricity only' }],
-          correctOptionId: 'a'
-        },
-        {
-          id: 'sq-q4',
-          prompt: 'If a glass vessel shows a hairline crack:',
-          options: [{ id: 'a', text: 'Heat it gently anyway' }, { id: 'b', text: 'Replace it immediately' }],
-          correctOptionId: 'b'
-        },
-        {
-          id: 'sq-q5',
-          prompt: 'When transferring sterile solution:',
-          options: [{ id: 'a', text: 'Work cleanly in hood' }, { id: 'b', text: 'Blow across the flask' }],
-          correctOptionId: 'a'
-        },
-        {
-          id: 'sq-q6',
-          prompt: 'When should samples be labeled?',
-          options: [{ id: 'a', text: 'Before collection/fill' }, { id: 'b', text: 'Next day from memory' }],
-          correctOptionId: 'a'
-        },
-        {
-          id: 'sq-q7',
-          prompt: 'If a reagent passes its expiry date:',
-          options: [{ id: 'a', text: 'Use double the volume' }, { id: 'b', text: 'Reject and discard' }],
-          correctOptionId: 'b'
-        },
-        {
-          id: 'sq-q8',
-          prompt: 'What prevents aerosol formation when pipetting?',
-          options: [{ id: 'a', text: 'Slow gentle dispensing' }, { id: 'b', text: 'Forceful fast blowout' }],
-          correctOptionId: 'a'
-        },
-        {
-          id: 'sq-q9',
-          prompt: 'Why check biosafety cabinet pressure gauge?',
-          options: [{ id: 'a', text: 'Confirm proper airflow' }, { id: 'b', text: 'Check room humidity' }],
-          correctOptionId: 'a'
-        },
-        {
-          id: 'sq-q10',
-          prompt: 'How must primary sample records be logged?',
-          options: [{ id: 'a', text: 'Write on loose scraps' }, { id: 'b', text: 'Record live in protocol' }],
-          correctOptionId: 'b'
-        }
-      ]
-    },
-    {
-      id: 'vid-biohazard-control',
-      contentVersion: 2,
-      title: 'Spill Containment & Sterilization',
-      topic: 'Biohazard disposal, autoclaves & hygiene discipline',
-      durationSec: 12,
-      keyPoints: [
-        'Contain chemical & bio spills immediately using spill kits.',
-        'Dispose biohazard consumables strictly in labeled bins.',
-        'Verify autoclave indicator strips & wash hands after work.'
-      ],
-      questions: [
-        {
-          id: 'bh-q1',
-          prompt: 'How do you handle a chemical spill?',
-          options: [{ id: 'a', text: 'Contain and clean safely' }, { id: 'b', text: 'Ignore until end of shift' }],
-          correctOptionId: 'a'
-        },
-        {
-          id: 'bh-q2',
-          prompt: 'Where should biohazard waste be disposed?',
-          options: [{ id: 'a', text: 'Regular office trash' }, { id: 'b', text: 'Labeled biohazard bin' }],
-          correctOptionId: 'b'
-        },
-        {
-          id: 'bh-q3',
-          prompt: 'How do you verify autoclave sterilization?',
-          options: [{ id: 'a', text: 'Check indicator strip' }, { id: 'b', text: 'Guess by vessel warmth' }],
-          correctOptionId: 'a'
-        },
-        {
-          id: 'bh-q4',
-          prompt: 'Food and drinks inside the testing lab are:',
-          options: [{ id: 'a', text: 'Allowed near balances' }, { id: 'b', text: 'Strictly prohibited' }],
-          correctOptionId: 'b'
-        },
-        {
-          id: 'bh-q5',
-          prompt: 'After finishing lab work, what comes first?',
-          options: [{ id: 'a', text: 'Wash hands thoroughly' }, { id: 'b', text: 'Touch face with gloves' }],
-          correctOptionId: 'a'
-        },
-        {
-          id: 'bh-q6',
-          prompt: 'Where do used needles and glass slides go?',
-          options: [{ id: 'a', text: 'Puncture-proof sharps bin' }, { id: 'b', text: 'Soft plastic trash bag' }],
-          correctOptionId: 'a'
-        },
-        {
-          id: 'bh-q7',
-          prompt: 'Before opening a biological spill site:',
-          options: [{ id: 'a', text: 'Let absorbent contact act' }, { id: 'b', text: 'Sweep fast with broom' }],
-          correctOptionId: 'a'
-        },
-        {
-          id: 'bh-q8',
-          prompt: 'Why avoid wearing lab coats in cafeterias?',
-          options: [{ id: 'a', text: 'Keep clothes wrinkle-free' }, { id: 'b', text: 'Prevent spreading germs' }],
-          correctOptionId: 'b'
-        },
-        {
-          id: 'bh-q9',
-          prompt: 'What contact time does disinfectant need?',
-          options: [{ id: 'a', text: 'Validated wet contact time' }, { id: 'b', text: 'Wipe dry in 1 second' }],
-          correctOptionId: 'a'
-        },
-        {
-          id: 'bh-q10',
-          prompt: 'When an incubator door is left ajar:',
-          options: [{ id: 'a', text: 'Leave for next shift' }, { id: 'b', text: 'Close & check temp/CO2' }],
-          correctOptionId: 'b'
-        }
-      ]
-    }
+  // Curated 98-Question Laboratory Contamination Control Bank (from Questions sheet No. 1-98)
+  const SHEET_QUESTIONS = [
+    { id: 'q1', topic: 'Sample', prompt: 'What should we use for each new sample?', options: [{ id: 'a', text: 'A tool kept only for it' }, { id: 'b', text: 'A freshly wiped tool' }], correctOptionId: 'a' },
+    { id: 'q2', topic: 'Sample', prompt: 'What decides where a sample should be stored?', options: [{ id: 'a', text: 'The condition on its label' }, { id: 'b', text: 'The test it is waiting for' }], correctOptionId: 'a' },
+    { id: 'q3', topic: 'Sample', prompt: 'When should a sample go back into storage?', options: [{ id: 'a', text: 'After the portion is taken' }, { id: 'b', text: 'After the test is complete' }], correctOptionId: 'a' },
+    { id: 'q4', topic: 'Sample', prompt: 'Two samples, same product. How should we handle them?', options: [{ id: 'a', text: 'One by one, same tool' }, { id: 'b', text: 'One by one, separate tools' }], correctOptionId: 'b' },
+    { id: 'q5', topic: 'Sample', prompt: 'A used tool looks clean. What should we do?', options: [{ id: 'a', text: 'Use it once more' }, { id: 'b', text: 'Clean it as per SOP' }], correctOptionId: 'b' },
+    { id: 'q6', topic: 'Sample', prompt: 'How should a sample wait for testing?', options: [{ id: 'a', text: 'Closed, on the work bench' }, { id: 'b', text: 'Closed, in correct storage' }], correctOptionId: 'b' },
+    { id: 'q7', topic: 'Glassware', prompt: 'What proves that glassware cleaning is complete?', options: [{ id: 'a', text: 'Every checklist step is done' }, { id: 'b', text: 'The glass looks clear' }], correctOptionId: 'a' },
+    { id: 'q8', topic: 'Glassware', prompt: 'What should follow the tap water rinse?', options: [{ id: 'a', text: 'Careful drying' }, { id: 'b', text: 'A DI water rinse' }], correctOptionId: 'b' },
+    { id: 'q9', topic: 'Glassware', prompt: 'Two flasks are clean. Which one should we choose?', options: [{ id: 'a', text: 'The one dedicated to the test' }, { id: 'b', text: 'The one cleaned most recently' }], correctOptionId: 'a' },
+    { id: 'q10', topic: 'Glassware', prompt: 'Glassware is washed and rinsed. When is it ready?', options: [{ id: 'a', text: 'Once it looks clear' }, { id: 'b', text: 'Once it is fully dry' }], correctOptionId: 'b' },
+    { id: 'q11', topic: 'Glassware', prompt: 'What removes the last trace of detergent?', options: [{ id: 'a', text: 'A good rinse with DI water' }, { id: 'b', text: 'One more wash with hot water' }], correctOptionId: 'a' },
+    { id: 'q12', topic: 'Glassware', prompt: 'When should a cleaning step be ticked?', options: [{ id: 'a', text: 'As soon as that step is done' }, { id: 'b', text: 'Once all steps are complete' }], correctOptionId: 'a' },
+    { id: 'q13', topic: 'Glassware', prompt: 'How should clean glassware be arranged?', options: [{ id: 'a', text: 'By its size and shape' }, { id: 'b', text: 'By its dedicated use' }], correctOptionId: 'b' },
+    { id: 'q14', topic: 'Glassware', prompt: 'A beaker comes from the clean rack. What comes first?', options: [{ id: 'a', text: 'Fill it, as it is clean' }, { id: 'b', text: 'Check it is clean and dry' }], correctOptionId: 'b' },
+    { id: 'q15', topic: 'Glassware', prompt: 'On a busy day, how should we clean glassware?', options: [{ id: 'a', text: 'The key steps, done well' }, { id: 'b', text: 'All the steps, as usual' }], correctOptionId: 'b' },
+    { id: 'q16', topic: 'Glassware', prompt: 'A flask was used for one minute. Where should it go?', options: [{ id: 'a', text: 'To the used-glassware area' }, { id: 'b', text: 'Back to its dedicated place' }], correctOptionId: 'a' },
+    { id: 'q17', topic: 'HPLC', prompt: 'What prepares the mobile phase for use?', options: [{ id: 'a', text: 'Filtering and degassing' }, { id: 'b', text: 'Filtering and mixing' }], correctOptionId: 'a' },
+    { id: 'q18', topic: 'HPLC', prompt: 'Mobile phase is freshly filtered. What comes next?', options: [{ id: 'a', text: 'Degas it' }, { id: 'b', text: 'Load it' }], correctOptionId: 'a' },
+    { id: 'q19', topic: 'HPLC', prompt: 'What gives the next run a clean start?', options: [{ id: 'a', text: 'Completing the wash steps' }, { id: 'b', text: 'Restarting the system' }], correctOptionId: 'a' },
+    { id: 'q20', topic: 'HPLC', prompt: 'A run is complete. What should come next?', options: [{ id: 'a', text: 'Save data and switch off' }, { id: 'b', text: 'Wash the system as per SOP' }], correctOptionId: 'b' },
+    { id: 'q21', topic: 'HPLC', prompt: 'What helps to prevent carryover between injections?', options: [{ id: 'a', text: 'Changing the vial' }, { id: 'b', text: 'Washing the needle' }], correctOptionId: 'b' },
+    { id: 'q22', topic: 'HPLC', prompt: 'What confirms that the HPLC system is clean?', options: [{ id: 'a', text: 'A blank run' }, { id: 'b', text: 'A standard run' }], correctOptionId: 'a' },
+    { id: 'q23', topic: 'HPLC', prompt: 'Which column should we choose for clear peaks?', options: [{ id: 'a', text: 'A fresh, clean one' }, { id: 'b', text: 'One that worked well before' }], correctOptionId: 'a' },
+    { id: 'q24', topic: 'HPLC', prompt: 'HPLC is running well. When should we maintain it?', options: [{ id: 'a', text: 'When the peaks change' }, { id: 'b', text: 'On the planned date' }], correctOptionId: 'b' },
+    { id: 'q25', topic: 'Reagent', prompt: 'When should we check the expiry date?', options: [{ id: 'a', text: 'When the bottle is opened' }, { id: 'b', text: 'Before every use' }], correctOptionId: 'b' },
+    { id: 'q26', topic: 'Reagent', prompt: 'A reagent is in date. What else should we check?', options: [{ id: 'a', text: 'Its purity' }, { id: 'b', text: 'Its quantity' }], correctOptionId: 'a' },
+    { id: 'q27', topic: 'Reagent', prompt: 'Two reagent bottles are open. Which one should we choose?', options: [{ id: 'a', text: 'The one in date and pure' }, { id: 'b', text: 'The one opened most recently' }], correctOptionId: 'a' },
+    { id: 'q28', topic: 'Reagent', prompt: 'Same reagent, new bottle. Which dispenser is right?', options: [{ id: 'a', text: 'The one from the old bottle' }, { id: 'b', text: 'A clean one' }], correctOptionId: 'b' },
+    { id: 'q29', topic: 'Reagent', prompt: 'Two clear reagents to transfer. What should we use?', options: [{ id: 'a', text: 'A dispenser for each one' }, { id: 'b', text: 'One wiped dispenser' }], correctOptionId: 'a' },
+    { id: 'q30', topic: 'Reagent', prompt: 'How should a dispenser be before it touches a reagent?', options: [{ id: 'a', text: 'Freshly rinsed' }, { id: 'b', text: 'Fully clean and dry' }], correctOptionId: 'b' },
+    { id: 'q31', topic: 'Reagent', prompt: 'When should a new reagent be labelled?', options: [{ id: 'a', text: 'Before it goes on the shelf' }, { id: 'b', text: 'As soon as it is prepared' }], correctOptionId: 'b' },
+    { id: 'q32', topic: 'Reagent', prompt: 'What helps to trust a bottle?', options: [{ id: 'a', text: 'A complete, readable label' }, { id: 'b', text: 'A well-known brand name' }], correctOptionId: 'a' },
+    { id: 'q33', topic: 'Reagent', prompt: 'What makes a reagent label complete?', options: [{ id: 'a', text: 'Name, date and expiry' }, { id: 'b', text: 'Name, colour and quantity' }], correctOptionId: 'a' },
+    { id: 'q34', topic: 'Reagent', prompt: 'A bottle has lost its label. What should we do?', options: [{ id: 'a', text: 'Write a new label for it' }, { id: 'b', text: 'Set it aside and report it' }], correctOptionId: 'b' },
+    { id: 'q35', topic: 'Water', prompt: 'DI water looks clear. What shows it is good to use?', options: [{ id: 'a', text: 'Its clear, clean look' }, { id: 'b', text: 'The latest monitoring record' }], correctOptionId: 'b' },
+    { id: 'q36', topic: 'Water', prompt: 'When should we monitor DI water?', options: [{ id: 'a', text: 'At regular intervals' }, { id: 'b', text: 'If a result changes' }], correctOptionId: 'a' },
+    { id: 'q37', topic: 'Water', prompt: 'What decides how long stored water can be used?', options: [{ id: 'a', text: 'Its holding time' }, { id: 'b', text: 'How well it is closed' }], correctOptionId: 'a' },
+    { id: 'q38', topic: 'Water', prompt: 'Holding time ended an hour ago. What should we do?', options: [{ id: 'a', text: 'Use it after a quick look' }, { id: 'b', text: 'Take fresh water' }], correctOptionId: 'b' },
+    { id: 'q39', topic: 'Water', prompt: 'Fresh DI water is collected. What should we write?', options: [{ id: 'a', text: 'Date and time' }, { id: 'b', text: 'Date and quantity' }], correctOptionId: 'a' },
+    { id: 'q40', topic: 'Water', prompt: 'A water container is empty. What should come next?', options: [{ id: 'a', text: 'Refill it, then close it' }, { id: 'b', text: 'Clean it, then refill it' }], correctOptionId: 'b' },
+    { id: 'q41', topic: 'Analyst', prompt: 'What should we wear for a two-minute task?', options: [{ id: 'a', text: 'Gloves and full PPE' }, { id: 'b', text: 'Gloves alone' }], correctOptionId: 'a' },
+    { id: 'q42', topic: 'Analyst', prompt: 'What protects a sample from direct contact?', options: [{ id: 'a', text: 'Well-washed hands' }, { id: 'b', text: 'A pair of clean gloves' }], correctOptionId: 'b' },
+    { id: 'q43', topic: 'Analyst', prompt: 'When should gloves be changed?', options: [{ id: 'a', text: 'When they look used' }, { id: 'b', text: 'Every time the task changes' }], correctOptionId: 'b' },
+    { id: 'q44', topic: 'Analyst', prompt: 'Gloved hands touch a door handle. What comes next?', options: [{ id: 'a', text: 'Change to a fresh pair' }, { id: 'b', text: 'Continue the work' }], correctOptionId: 'a' },
+    { id: 'q45', topic: 'Analyst', prompt: 'A cough is coming. What should we do first?', options: [{ id: 'a', text: 'Cover the mouth with a glove' }, { id: 'b', text: 'Step away from the sample' }], correctOptionId: 'b' },
+    { id: 'q46', topic: 'Analyst', prompt: 'A teammate asks a question. When should we answer?', options: [{ id: 'a', text: 'Right away, in a low voice' }, { id: 'b', text: 'After the sample is closed' }], correctOptionId: 'b' },
+    { id: 'q47', topic: 'Analyst', prompt: 'Where should we hold a clean spatula?', options: [{ id: 'a', text: 'Near the tip, for control' }, { id: 'b', text: 'At the handle end' }], correctOptionId: 'b' },
+    { id: 'q48', topic: 'Analyst', prompt: 'A glove has a tiny tear. What should we do?', options: [{ id: 'a', text: 'Change it now' }, { id: 'b', text: 'Wear another glove over it' }], correctOptionId: 'a' },
+    { id: 'q49', topic: 'Analyst', prompt: 'After a short break, which gloves should we wear?', options: [{ id: 'a', text: 'A fresh pair' }, { id: 'b', text: 'The pair kept safely aside' }], correctOptionId: 'a' },
+    { id: 'q50', topic: 'Instrument', prompt: 'What should we follow to clean an instrument?', options: [{ id: 'a', text: 'The general cleaning method' }, { id: 'b', text: 'Its own cleaning SOP' }], correctOptionId: 'b' },
+    { id: 'q51', topic: 'Instrument', prompt: 'When should an instrument be cleaned?', options: [{ id: 'a', text: 'At the end of the day' }, { id: 'b', text: 'After every single use' }], correctOptionId: 'b' },
+    { id: 'q52', topic: 'Instrument', prompt: 'A reading is recorded. What should come next?', options: [{ id: 'a', text: 'Clean the instrument' }, { id: 'b', text: 'Switch off the instrument' }], correctOptionId: 'a' },
+    { id: 'q53', topic: 'Instrument', prompt: 'Powder falls on the balance. When should we clean it?', options: [{ id: 'a', text: 'After this weighing' }, { id: 'b', text: 'Right away' }], correctOptionId: 'b' },
+    { id: 'q54', topic: 'Instrument', prompt: 'When should instrument cleaning be recorded?', options: [{ id: 'a', text: 'Right after cleaning' }, { id: 'b', text: 'At the end of the shift' }], correctOptionId: 'a' },
+    { id: 'q55', topic: 'Instrument', prompt: 'What confirms that there is no carryover?', options: [{ id: 'a', text: 'A repeat sample reading' }, { id: 'b', text: 'A blank reading' }], correctOptionId: 'b' },
+    { id: 'q56', topic: 'Instrument', prompt: 'The instrument is clean. What else should be clean?', options: [{ id: 'a', text: 'Its accessories' }, { id: 'b', text: 'Its outer cover' }], correctOptionId: 'a' },
+    { id: 'q57', topic: 'Instrument', prompt: 'Gloves are on. Which side of a cuvette should we hold?', options: [{ id: 'a', text: 'Either side' }, { id: 'b', text: 'The frosted side' }], correctOptionId: 'b' },
+    { id: 'q58', topic: 'Instrument', prompt: 'Where should a clean cuvette be kept?', options: [{ id: 'a', text: 'In its covered holder' }, { id: 'b', text: 'On a clean tissue' }], correctOptionId: 'a' },
+    { id: 'q59', topic: 'Environment', prompt: 'The workspace bench looks clean. How should we begin?', options: [{ id: 'a', text: 'Clean it, then start' }, { id: 'b', text: 'Start, then clean it' }], correctOptionId: 'a' },
+    { id: 'q60', topic: 'Environment', prompt: 'When should we clean the workspace?', options: [{ id: 'a', text: 'After the work is over' }, { id: 'b', text: 'Before and after work' }], correctOptionId: 'b' },
+    { id: 'q61', topic: 'Environment', prompt: 'What should stay on the bench during work?', options: [{ id: 'a', text: 'Items for the present task' }, { id: 'b', text: 'Items for the whole day' }], correctOptionId: 'a' },
+    { id: 'q62', topic: 'Environment', prompt: 'A few drops spill on the bench. What comes first?', options: [{ id: 'a', text: 'Clean it as per SOP' }, { id: 'b', text: 'Finish the step in hand' }], correctOptionId: 'a' },
+    { id: 'q63', topic: 'Environment', prompt: 'A container is open for a short time. What is right?', options: [{ id: 'a', text: 'Keep it in sight' }, { id: 'b', text: 'Keep it covered' }], correctOptionId: 'b' },
+    { id: 'q64', topic: 'Environment', prompt: 'Clean items are in the cupboard. What else is needed?', options: [{ id: 'a', text: 'A daily rinse' }, { id: 'b', text: 'A proper cover' }], correctOptionId: 'b' },
+    { id: 'q65', topic: 'Environment', prompt: 'Which habit keeps the lab air flow steady?', options: [{ id: 'a', text: 'Keeping the doors closed' }, { id: 'b', text: 'Opening doors for fresh air' }], correctOptionId: 'a' },
+    { id: 'q66', topic: 'Environment', prompt: 'Where should fine powder be handled?', options: [{ id: 'a', text: 'In a quiet corner of the lab' }, { id: 'b', text: 'Under controlled air flow' }], correctOptionId: 'b' },
+    { id: 'q67', topic: 'Environment', prompt: 'What helps the hood to work well?', options: [{ id: 'a', text: 'A clear air path' }, { id: 'b', text: 'Bottles lined up at the back' }], correctOptionId: 'a' },
+    { id: 'q68', topic: 'Best practices', prompt: 'A task is done every day. What should we follow?', options: [{ id: 'a', text: 'Hands-on experience' }, { id: 'b', text: 'The SOP, step by step' }], correctOptionId: 'b' },
+    { id: 'q69', topic: 'Best practices', prompt: 'Used items are labelled. Where should we keep them?', options: [{ id: 'a', text: 'Next to the clean items' }, { id: 'b', text: 'Away from the clean items' }], correctOptionId: 'b' },
+    { id: 'q70', topic: 'Best practices', prompt: 'What makes a label clear to everyone?', options: [{ id: 'a', text: 'Common team codes' }, { id: 'b', text: 'Full and readable details' }], correctOptionId: 'b' },
+    { id: 'q71', topic: 'Best practices', prompt: 'The lab looks clean. When should we clean it?', options: [{ id: 'a', text: 'On the planned schedule' }, { id: 'b', text: 'When dust can be seen' }], correctOptionId: 'a' },
+    { id: 'q72', topic: 'Best practices', prompt: 'What is the best sign of good housekeeping?', options: [{ id: 'a', text: 'Every item in its place' }, { id: 'b', text: 'Every item within reach' }], correctOptionId: 'a' },
+    { id: 'q73', topic: 'Best practices', prompt: 'When should lab skills be refreshed?', options: [{ id: 'a', text: 'At regular intervals' }, { id: 'b', text: 'After an error' }], correctOptionId: 'a' },
+    { id: 'q74', topic: 'Best practices', prompt: 'A step seems unclear. What should we do?', options: [{ id: 'a', text: 'Copy what a teammate does' }, { id: 'b', text: 'Ask a trained person' }], correctOptionId: 'b' },
+    { id: 'q75', topic: 'Best practices', prompt: 'What brings accurate and reliable results?', options: [{ id: 'a', text: 'Care at every step' }, { id: 'b', text: 'Care at the final step' }], correctOptionId: 'a' },
+    { id: 'q76', topic: 'HPLC', prompt: 'A new method starts today. Which column should we fit?', options: [{ id: 'a', text: 'The one already fitted' }, { id: 'b', text: 'A fresh one for the method' }], correctOptionId: 'b' },
+    { id: 'q77', topic: 'HPLC', prompt: 'A fresh column is fitted. What should come next?', options: [{ id: 'a', text: 'Flush it as per SOP' }, { id: 'b', text: 'Inject the first sample' }], correctOptionId: 'a' },
+    { id: 'q78', topic: 'HPLC', prompt: 'A used column gave good peaks. How should we store it?', options: [{ id: 'a', text: 'As it is, with ends closed' }, { id: 'b', text: 'Washed, with ends closed' }], correctOptionId: 'b' },
+    { id: 'q79', topic: 'HPLC', prompt: 'What shows that a column is fit to use?', options: [{ id: 'a', text: 'A passed system check' }, { id: 'b', text: 'A clean outer look' }], correctOptionId: 'a' },
+    { id: 'q80', topic: 'HPLC', prompt: 'Extra peaks appear in a blank. What should we check?', options: [{ id: 'a', text: 'The weight of the sample' }, { id: 'b', text: 'The column and the needle' }], correctOptionId: 'b' },
+    { id: 'q81', topic: 'HPLC', prompt: 'The needle looks clean. When should we wash it?', options: [{ id: 'a', text: 'Between all injections' }, { id: 'b', text: 'After the full sample set' }], correctOptionId: 'a' },
+    { id: 'q82', topic: 'HPLC', prompt: 'Which wash solvent suits the needle best?', options: [{ id: 'a', text: 'One that dissolves the sample' }, { id: 'b', text: 'One that dries quickly' }], correctOptionId: 'a' },
+    { id: 'q83', topic: 'HPLC', prompt: 'What should be kept clean along with the needle?', options: [{ id: 'a', text: 'The vial tray' }, { id: 'b', text: 'The injector' }], correctOptionId: 'b' },
+    { id: 'q84', topic: 'HPLC', prompt: 'A strong sample was just injected. What comes next?', options: [{ id: 'a', text: 'Needle wash and a blank' }, { id: 'b', text: 'The next sample, run twice' }], correctOptionId: 'a' },
+    { id: 'q85', topic: 'HPLC', prompt: 'The needle wash bottle is low. What should we do?', options: [{ id: 'a', text: 'Top up the same bottle' }, { id: 'b', text: 'Fill a clean bottle afresh' }], correctOptionId: 'b' },
+    { id: 'q86', topic: 'Instrument', prompt: 'The last sample was colourless. How should we clean?', options: [{ id: 'a', text: 'Fully, as per SOP' }, { id: 'b', text: 'Lightly, as it was clear' }], correctOptionId: 'a' },
+    { id: 'q87', topic: 'Instrument', prompt: 'Where should we look for hidden sample traces?', options: [{ id: 'a', text: 'On the front panel' }, { id: 'b', text: 'In the corners and joints' }], correctOptionId: 'b' },
+    { id: 'q88', topic: 'Instrument', prompt: 'What removes sample traces from an instrument?', options: [{ id: 'a', text: 'The strongest solvent' }, { id: 'b', text: 'The solvent named in the SOP' }], correctOptionId: 'b' },
+    { id: 'q89', topic: 'Instrument', prompt: 'The next sample is the same product. What comes first?', options: [{ id: 'a', text: 'Clean the instrument' }, { id: 'b', text: 'Load it, as it matches' }], correctOptionId: 'a' },
+    { id: 'q90', topic: 'Instrument', prompt: 'When are sample traces easiest to remove?', options: [{ id: 'a', text: 'Right after the reading' }, { id: 'b', text: 'Once they are fully dry' }], correctOptionId: 'a' },
+    { id: 'q91', topic: 'Weighing balance', prompt: 'The balance pan looks clean. What comes first?', options: [{ id: 'a', text: 'Tare it and start' }, { id: 'b', text: 'Clean it as per SOP' }], correctOptionId: 'b' },
+    { id: 'q92', topic: 'Weighing balance', prompt: 'Two powders to weigh. What should we do in between?', options: [{ id: 'a', text: 'Press tare and continue' }, { id: 'b', text: 'Clean the pan and the area' }], correctOptionId: 'b' },
+    { id: 'q93', topic: 'Weighing balance', prompt: 'How should we clean powder from the balance?', options: [{ id: 'a', text: 'Gently, with a soft brush' }, { id: 'b', text: 'Quickly, with a puff of air' }], correctOptionId: 'a' },
+    { id: 'q94', topic: 'Weighing balance', prompt: 'What should we weigh the powder in?', options: [{ id: 'a', text: 'A clean weighing vessel' }, { id: 'b', text: 'The clean pan, directly' }], correctOptionId: 'a' },
+    { id: 'q95', topic: 'Weighing balance', prompt: 'Extra powder is on the spatula. Where should it go?', options: [{ id: 'a', text: 'Back into the same bottle' }, { id: 'b', text: 'To the waste, as per SOP' }], correctOptionId: 'b' },
+    { id: 'q96', topic: 'Weighing balance', prompt: 'Powder is taken out. When should we close the bottle?', options: [{ id: 'a', text: 'Right away' }, { id: 'b', text: 'Once the weight is noted' }], correctOptionId: 'a' },
+    { id: 'q97', topic: 'Weighing balance', prompt: 'When is the weight ready to be noted?', options: [{ id: 'a', text: 'Doors closed, reading steady' }, { id: 'b', text: 'As soon as a number shows' }], correctOptionId: 'a' },
+    { id: 'q98', topic: 'Weighing balance', prompt: 'The last weighing is over. What should come next?', options: [{ id: 'a', text: 'Switch it off and cover it' }, { id: 'b', text: 'Clean it and fill the log' }], correctOptionId: 'b' }
   ];
 
-  const QUESTION_BANK = VIDEO_CATALOG.reduce((acc, v) => acc.concat(v.questions), []);
+  // GDD §9.2 Data-Driven Mission Question Catalog (10 themed banks covering all 98 sheet questions)
+  const VIDEO_CATALOG = [
+    { id: 'vid-sample-glassware', contentVersion: 3, title: 'Sample Tools & Glassware Prep', topic: 'Dedicated sample tools & checklist cleaning', durationSec: 12, keyPoints: ['Use dedicated tools for every sample.', 'Store samples per label conditions.', 'Rinse glassware thoroughly with DI water.'], questions: SHEET_QUESTIONS.slice(0, 10) },
+    { id: 'vid-glassware-hplc', contentVersion: 3, title: 'Glassware Drying & HPLC Start', topic: 'Cleanroom glassware & mobile phase readiness', durationSec: 12, keyPoints: ['Confirm glassware is clean and dry before use.', 'Filter and degas HPLC mobile phase.', 'Follow checklist steps without skipping.'], questions: SHEET_QUESTIONS.slice(10, 20) },
+    { id: 'vid-hplc-reagent', contentVersion: 3, title: 'HPLC Hygiene & Reagent Checks', topic: 'Blank verification, expiry & purity checks', durationSec: 12, keyPoints: ['Run blanks to confirm clean baseline.', 'Verify reagent expiry and purity before every use.', 'Use fresh columns and planned maintenance.'], questions: SHEET_QUESTIONS.slice(20, 30) },
+    { id: 'vid-reagent-water', contentVersion: 3, title: 'Labelling & DI Water Monitoring', topic: 'Complete labels & water holding limits', durationSec: 12, keyPoints: ['Label new reagents immediately with expiry.', 'Report any unlabelled bottle cleanly.', 'Follow DI water monitoring and holding times.'], questions: SHEET_QUESTIONS.slice(30, 40) },
+    { id: 'vid-analyst-sop', contentVersion: 3, title: 'Analyst PPE & Aseptic Technique', topic: 'Glove discipline & aseptic handling', durationSec: 12, keyPoints: ['Wear gloves and full PPE even for short tasks.', 'Change gloves whenever tasks or contact change.', 'Hold spatulas cleanly at the handle end.'], questions: SHEET_QUESTIONS.slice(40, 50) },
+    { id: 'vid-instrument-care', contentVersion: 3, title: 'Instrument Cleaning & Carryover', topic: 'Post-use cleaning & blank checks', durationSec: 12, keyPoints: ['Clean every instrument right after use.', 'Record cleaning immediately in the log.', 'Check cuvettes and accessories for cleanliness.'], questions: SHEET_QUESTIONS.slice(50, 60) },
+    { id: 'vid-environment-airflow', contentVersion: 3, title: 'Bench Control & Lab Airflow', topic: 'Workspace order, spills & controlled airflow', durationSec: 12, keyPoints: ['Keep only current-task items on bench.', 'Clean spills right away per SOP.', 'Maintain unobstructed hood airflow.'], questions: SHEET_QUESTIONS.slice(60, 70) },
+    { id: 'vid-best-practices-hplc', contentVersion: 3, title: 'Housekeeping & HPLC Column Prep', topic: 'Good housekeeping & column flushing', durationSec: 12, keyPoints: ['Follow SOPs step by step.', 'Separate used items away from clean items.', 'Flush fresh HPLC columns before sample runs.'], questions: SHEET_QUESTIONS.slice(70, 80) },
+    { id: 'vid-hplc-carryover-clean', contentVersion: 3, title: 'Needle Wash & Trace Removal', topic: 'Between-injection wash & hidden traces', durationSec: 12, keyPoints: ['Wash the needle between every injection.', 'Dissolve traces with SOP-approved solvents.', 'Check corners and joints for hidden residue.'], questions: SHEET_QUESTIONS.slice(80, 90) },
+    { id: 'vid-balance-mastery', contentVersion: 3, title: 'Weighing Balance & Final Control', topic: 'Balance hygiene, static air & waste control', durationSec: 12, keyPoints: ['Clean the balance pan before and between weighings.', 'Never return extra powder to stock bottles.', 'Read steady weights with balance doors closed.'], questions: SHEET_QUESTIONS.slice(88, 98) }
+  ];
+
+  const QUESTION_BANK = SHEET_QUESTIONS.slice();
 
   function validateVideoEntry(video) {
     if (!video || !video.id || !Array.isArray(video.questions) || video.questions.length !== TOTAL_QUESTIONS_PER_VIDEO) {
@@ -517,11 +410,43 @@
     return { valid: true };
   }
 
-  function selectRandomVideo(deterministic, prevVideoId) {
+  function shuffleCopy(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function selectRandomVideo(deterministic, _prevVideoId, usedIds) {
     const validCatalog = VIDEO_CATALOG.filter((v) => validateVideoEntry(v).valid);
     if (!validCatalog.length) return null;
     if (deterministic) return validCatalog[0];
-    // True random selection across all valid videos (GDD allows repeating the same video)
+    // Prioritize unseen questions across all 98 SOP scenarios before recycling any question
+    if (QUESTION_BANK.length >= TOTAL_QUESTIONS_PER_VIDEO) {
+      const seenSet = new Set(Array.isArray(usedIds) ? usedIds : []);
+      const unseen = shuffleCopy(QUESTION_BANK.filter((q) => !seenSet.has(q.id)));
+      let chosen;
+      if (unseen.length >= TOTAL_QUESTIONS_PER_VIDEO) {
+        chosen = unseen.slice(0, TOTAL_QUESTIONS_PER_VIDEO);
+      } else {
+        const pickedIds = new Set(unseen.map((q) => q.id));
+        const recycled = shuffleCopy(QUESTION_BANK.filter((q) => !pickedIds.has(q.id)));
+        chosen = unseen.concat(recycled).slice(0, TOTAL_QUESTIONS_PER_VIDEO);
+      }
+      return {
+        id: 'sheet-mission-mix',
+        contentVersion: 3,
+        title: 'Contamination Control Challenge',
+        topic: 'Randomized 10-question deck across 98 SOP scenarios',
+        durationSec: 12,
+        keyPoints: validCatalog[0].keyPoints,
+        questions: chosen
+      };
+    }
     const idx = Math.floor(Math.random() * validCatalog.length);
     return validCatalog[idx];
   }
@@ -566,7 +491,7 @@
     const deterministic = !!opts.deterministic;
     const videoEntry = opts.videoEntry && validateVideoEntry(opts.videoEntry).valid
       ? opts.videoEntry
-      : selectRandomVideo(deterministic);
+      : selectRandomVideo(deterministic, null, opts.usedQuestionIds);
 
     const runId = opts.runId || `run_${Date.now()}_${Math.floor(Math.random() * 1e6)}`;
     const diffProfile = resolveDifficulty(opts.difficulty);
@@ -613,7 +538,7 @@
       ammo: MAX_AMMO,
       maxAmmo: MAX_AMMO,
       reloadTarget: 0,
-      reloadIntervalSec: 0.045,
+      reloadIntervalSec: 0.055,
       reloadTimer: 0,
       reloadJustPopped: 0,
       reloaderPulse: 0,
@@ -633,9 +558,11 @@
       unaskedQueue,
       missedQueue: [],
       completedIds: [],
+      askedIds: [],
+      usedQuestionIds: Array.isArray(opts.usedQuestionIds) ? opts.usedQuestionIds.slice() : [],
       lastQuestionId: null,
       questionOpenElapsed: 0,
-      lastReloadIntervalSec: 0.045,
+      lastReloadIntervalSec: 0.055,
       activeReloadLane: null,
       activeQuestion: null,
       breachedEnemy: null,
@@ -645,11 +572,40 @@
     return session;
   }
 
+  function getLanePairGapPct(frontEnemy, backEnemy) {
+    if ((frontEnemy && frontEnemy.tier === 'super') || (backEnemy && backEnemy.tier === 'super')) {
+      return MIN_SUPER_LANE_GAP_PCT;
+    }
+    return MIN_STD_LANE_GAP_PCT;
+  }
+
   function hasLaneClearance(session, laneIdx) {
     const laneEnemies = session.enemies.filter((e) => e.lane === laneIdx);
     if (laneEnemies.length >= 2) return false;
     const spawnY = typeof session.spawnYPct === 'number' ? session.spawnYPct : ENEMY_SPAWN_Y_PCT;
-    return !laneEnemies.some((e) => Math.abs(e.yPct - spawnY) < MIN_LANE_SPAWN_GAP_PCT);
+    return !laneEnemies.some((e) => (e.yPct - spawnY) < MIN_LANE_SPAWN_GAP_PCT);
+  }
+
+  function enforceLaneSpacing(session, minYPct) {
+    for (let l = 0; l < LANE_COUNT; l++) {
+      const inLane = [];
+      for (let i = 0; i < session.enemies.length; i++) {
+        if (session.enemies[i].lane === l) inLane.push(session.enemies[i]);
+      }
+      if (inLane.length < 2) continue;
+      inLane.sort((a, b) => b.yPct - a.yPct);
+      for (let k = 1; k < inLane.length; k++) {
+        const front = inLane[k - 1];
+        const back = inLane[k];
+        const reqGap = getLanePairGapPct(front, back);
+        if (back.yPct > front.yPct - reqGap) {
+          back.yPct = Math.max(minYPct - reqGap, front.yPct - reqGap);
+          if (front.knockVelY < back.knockVelY) {
+            back.knockVelY = front.knockVelY;
+          }
+        }
+      }
+    }
   }
 
   function spawnEnemy(session, typeKey, lane, customHp) {
@@ -743,29 +699,45 @@
     };
   }
 
+  function recordAskedQuestion(session, qId) {
+    if (!session || !qId) return;
+    if (!session.askedIds) session.askedIds = [];
+    if (!session.askedIds.includes(qId)) session.askedIds.push(qId);
+    if (!session.usedQuestionIds) session.usedQuestionIds = [];
+    if (!session.usedQuestionIds.includes(qId)) session.usedQuestionIds.push(qId);
+  }
+
   function selectNextQuestionId(session) {
-    // Priority 1: never-asked questions first
-    if (session.unaskedQueue.length > 0) {
-      return session.unaskedQueue.shift();
-    }
-    // Priority 2: FIFO missed questions (skip completed; avoid immediate repeat if another missed exists)
-    const cleanMissed = session.missedQueue.filter((id) => !session.completedIds.includes(id));
-    session.missedQueue = cleanMissed;
-    if (cleanMissed.length > 0) {
-      if (cleanMissed.length > 1 && cleanMissed[0] === session.lastQuestionId) {
-        const deferred = cleanMissed.shift();
-        cleanMissed.push(deferred);
+    const asked = new Set(session.askedIds || []);
+    const completed = new Set(session.completedIds || []);
+
+    // Priority 1: never-asked questions from this battle's randomized deck
+    while (session.unaskedQueue.length > 0) {
+      const candidate = session.unaskedQueue.shift();
+      if (!asked.has(candidate) && !completed.has(candidate)) {
+        return candidate;
       }
-      return cleanMissed.shift();
     }
-    // Priority 3: Once all 5 distinct questions are solved, continue serving questions so players can always reload 15 bullets
-    const allIds = Object.keys(session.questionsById || {});
-    if (allIds.length === 0) return null;
-    const pool = allIds.length > 1 ? allIds.filter((id) => id !== session.lastQuestionId) : allIds;
-    if (session.deterministic) {
-      return pool[0];
+
+    // Priority 2: pull a fresh unseen question across ALL 98 questions in QUESTION_BANK (never repeat!)
+    const globalSeen = new Set(session.usedQuestionIds || []);
+    let pool = QUESTION_BANK.filter((q) => !asked.has(q.id) && !completed.has(q.id) && !globalSeen.has(q.id));
+    if (pool.length === 0) {
+      pool = QUESTION_BANK.filter((q) => !asked.has(q.id) && !completed.has(q.id));
     }
-    return pool[Math.floor(Math.random() * pool.length)];
+    if (pool.length === 0) {
+      // Only recycle once every single question out of 98 has been asked in this session
+      session.askedIds = [];
+      pool = QUESTION_BANK.filter((q) => q.id !== session.lastQuestionId);
+      if (pool.length === 0) pool = QUESTION_BANK;
+    }
+
+    const picked = session.deterministic
+      ? pool[0]
+      : pool[Math.floor(Math.random() * pool.length)];
+    if (!picked) return null;
+    session.questionsById[picked.id] = picked;
+    return picked.id;
   }
 
   function ensureActiveQuestion(session) {
@@ -773,6 +745,7 @@
     if (session.activeQuestion) return session.activeQuestion;
     const nextId = selectNextQuestionId(session);
     if (!nextId || !session.questionsById[nextId]) return null;
+    recordAskedQuestion(session, nextId);
     session.lastQuestionId = nextId;
     session.questionOpenElapsed = session.elapsed;
     session.activeQuestion = cloneQuestion(session.questionsById[nextId], !session.deterministic);
@@ -814,7 +787,7 @@
       const answerTimeSec = typeof answerElapsedOverride === 'number'
         ? Math.max(0.15, answerElapsedOverride)
         : Math.max(0.15, session.elapsed - (session.questionOpenElapsed || 0));
-      const FIXED_BULLET_ADD_SEC = 0.045;
+      const FIXED_BULLET_ADD_SEC = 0.055;
       session.lastReloadIntervalSec = FIXED_BULLET_ADD_SEC;
 
       const allCompleted = session.completedIds.length >= session.totalQuestions;
@@ -851,7 +824,7 @@
       };
     }
 
-    // Wrong answer: record in missedQueue (FIFO), do NOT reload bullets, immediately swap next question
+    // Wrong answer: do NOT reload bullets, NEVER repeat the same question — swap immediately to a fresh unseen question
     if (!session.completedIds.includes(q.id) && !session.missedQueue.includes(q.id)) {
       session.missedQueue.push(q.id);
     }
@@ -861,6 +834,7 @@
       ? cloneQuestion(session.questionsById[nextId], !session.deterministic)
       : null;
     if (nextQ) {
+      recordAskedQuestion(session, nextQ.id);
       session.lastQuestionId = nextQ.id;
       session.questionOpenElapsed = session.elapsed;
       session.activeQuestion = nextQ;
@@ -903,7 +877,7 @@
       if (c.damageAnimTimer > 0) c.damageAnimTimer = Math.max(0, c.damageAnimTimer - dt);
     });
 
-    // Shared 15-bullet Revolver chamber progressive refill after a right answer
+    // Shared 10-bullet Revolver chamber progressive refill after a right answer
     const loadedBullets = [];
     if (session.reloadJustPopped > 0) {
       session.reloadJustPopped = Math.max(0, session.reloadJustPopped - dt * 5.0);
@@ -1085,9 +1059,6 @@
     const marchProfile = resolveDifficulty(session.difficulty);
     const marchFactor = session.status === 'reloading' ? marchProfile.reloadingMarchFactor : 1.0;
     const knockMinY = Math.min(-4.0, typeof session.spawnYPct === 'number' ? session.spawnYPct : -4.0);
-    let breachedEnemy = null;
-    let minEtaSec = Infinity;
-    const dangerLanes = [];
     for (let j = 0; j < session.enemies.length; j++) {
       const e = session.enemies[j];
       if (e.knockVelY < -0.15) {
@@ -1105,7 +1076,16 @@
       if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt * 5.0);
       if (e.hitScale > 0) e.hitScale = Math.max(0, e.hitScale - dt * 5.8);
       if (e.hitAnimTimer > 0) e.hitAnimTimer = Math.max(0, e.hitAnimTimer - dt);
+    }
 
+    // Strict per-lane non-overlap clamp: prevents fast small germs or knockback from ever overlapping another germ
+    enforceLaneSpacing(session, knockMinY);
+
+    let breachedEnemy = null;
+    let minEtaSec = Infinity;
+    const dangerLanes = [];
+    for (let j = 0; j < session.enemies.length; j++) {
+      const e = session.enemies[j];
       const etaSec = Math.max(0, (HAZARD_Y_PCT - e.yPct) / Math.max(0.5, e.speedPct));
       if (etaSec < minEtaSec) minEtaSec = etaSec;
       if (etaSec <= DANGER_ETA_SEC) {
@@ -1162,13 +1142,18 @@
       muted: false,
       demoCompleted: false,
       difficulty: 'normal',
-      awardedRunIds: []
+      awardedRunIds: [],
+      usedQuestionIds: []
     };
     if (!storage) return fallback;
     try {
       const raw = storage.getItem(STORAGE_KEY);
       if (!raw) return fallback;
       const parsed = JSON.parse(raw);
+      const validIds = new Set(QUESTION_BANK.map((q) => q.id));
+      const rawUsed = Array.isArray(parsed.usedQuestionIds)
+        ? parsed.usedQuestionIds.filter((id) => validIds.has(id))
+        : [];
       return {
         totalStars: Number(parsed.totalStars) || 0,
         starsToday: Number(parsed.starsToday) || 0,
@@ -1177,7 +1162,8 @@
         muted: !!parsed.muted,
         demoCompleted: !!parsed.demoCompleted,
         difficulty: DIFFICULTIES[parsed.difficulty] ? parsed.difficulty : 'normal',
-        awardedRunIds: Array.isArray(parsed.awardedRunIds) ? parsed.awardedRunIds.slice(-30) : []
+        awardedRunIds: Array.isArray(parsed.awardedRunIds) ? parsed.awardedRunIds.slice(-30) : [],
+        usedQuestionIds: rawUsed.length >= QUESTION_BANK.length ? [] : rawUsed
       };
     } catch (_e) {
       return fallback;

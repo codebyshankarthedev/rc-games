@@ -70,7 +70,7 @@
     cannonsDeck: document.getElementById('cannons-deck'),
     laneHitboxes: document.getElementById('lane-hitboxes'),
 
-    // Shared 15-Bullet Revolver HUD (Pages 4-1 & 4-2)
+    // Shared 10-Bullet Revolver HUD (Pages 4-1 & 4-2)
     revolverHud: document.getElementById('revolver-hud'),
     revolverWheel: document.getElementById('revolver-wheel'),
     revolverSlots: document.getElementById('revolver-slots'),
@@ -79,6 +79,8 @@
 
     // Reload Quiz Dock (Pages 5-1, 5-2, 5-3 + 1/10 Count Badge)
     questionOverlay: document.getElementById('question-overlay'),
+    questionPanelBox: document.getElementById('question-panel-box'),
+    questionInner: document.getElementById('question-inner'),
     questionCountBadge: document.getElementById('question-count-badge'),
     questionText: document.getElementById('question-text'),
     btnQOpt0: document.getElementById('btn-q-opt-0'),
@@ -87,6 +89,11 @@
     imgQOpt1: document.getElementById('img-q-opt-1'),
     txtQOpt0: document.getElementById('txt-q-opt-0'),
     txtQOpt1: document.getElementById('txt-q-opt-1'),
+    memorizeAnswerOverlay: document.getElementById('memorize-answer-overlay'),
+    memorizeBackdrop: document.getElementById('memorize-backdrop'),
+    memorizeCard: document.getElementById('memorize-card'),
+    memorizePill: document.getElementById('memorize-pill'),
+    memorizePillText: document.getElementById('memorize-pill-text'),
 
     // Game Over & Star
     btnRetry: document.getElementById('btn-retry'),
@@ -106,6 +113,7 @@
   let lastTs = 0;
   let qLock = false;
   let qTimer = 0;
+  let memorizeTimer = 0;
   let breachTimer = 0;
   let breachStageTimers = [];
   let breachRafId = 0;
@@ -221,14 +229,24 @@
     finish();
   }
 
+  function syncDemoEdgeExtensions(src) {
+    const core = els.demoImg ? els.demoImg.closest('.scene-core') : null;
+    if (!core) return;
+    core.querySelectorAll('.edge-fill img').forEach((img) => {
+      img.src = src;
+    });
+  }
+
   function renderDemoSlide() {
-    els.demoImg.src = ASSETS.demos[demoIndex] || ASSETS.demos[0];
+    const nextSrc = resolveMedia(ASSETS.demos[demoIndex] || ASSETS.demos[0]);
+    els.demoImg.src = nextSrc;
+    syncDemoEdgeExtensions(nextSrc);
     els.demoDots.innerHTML = ASSETS.demos
       .map((_, i) => `<span class="demo-dot${i === demoIndex ? ' active' : ''}"></span>`)
       .join('');
   }
 
-  // Build 4 Portrait Cannons + Hitboxes + 15-Slot Revolver Magazine
+  // Build 4 Portrait Cannons + Hitboxes + 10-Slot Revolver Magazine
   function buildDeck() {
     els.cannonsDeck.innerHTML = '';
     els.laneHitboxes.innerHTML = '';
@@ -266,7 +284,7 @@
       revolverSlotEls = [];
       const cx = 50.0;
       const cy = 50.2;
-      const radiusPct = 30.7;
+      const radiusPct = 30.1;
       for (let i = 0; i < Core.MAX_AMMO; i++) {
         const rad = (-90 + i * (360 / Core.MAX_AMMO)) * Math.PI / 180;
         const px = cx + radiusPct * Math.cos(rad);
@@ -770,23 +788,81 @@
     }
   }
 
-  function fitTextToBox(el, minPx) {
-    if (!el) return;
+  function fitTextToBox(el, minPx, boundsEl) {
+    if (!el) return 15;
     el.style.fontSize = '';
+    const ref = boundsEl || el;
+    const cs = window.getComputedStyle(ref);
+    const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
     let size = parseFloat(window.getComputedStyle(el).fontSize) || 18;
-    const maxW = Math.max(24, el.clientWidth + 1);
-    const maxH = Math.max(18, el.clientHeight + 1);
-    while (size > minPx && (el.scrollHeight > maxH || el.scrollWidth > maxW)) {
+    const maxW = Math.max(24, ref.clientWidth - padX);
+    const maxH = Math.max(18, ref.clientHeight - padY);
+    while (size > minPx && (el.scrollHeight > maxH + 1 || el.scrollWidth > maxW + 1)) {
       size -= 0.5;
       el.style.fontSize = `${size.toFixed(1)}px`;
     }
+    return size;
   }
 
   function fitPopupTexts() {
     if (!els.questionOverlay || els.questionOverlay.classList.contains('hidden')) return;
-    fitTextToBox(els.questionText, 11);
-    fitTextToBox(els.txtQOpt0, 10);
-    fitTextToBox(els.txtQOpt1, 10);
+
+    // 1. Reset dynamic sizing overrides cleanly
+    els.questionOverlay.style.top = '';
+    if (els.questionPanelBox) {
+      els.questionPanelBox.style.height = '';
+    }
+    [els.btnQOpt0, els.btnQOpt1].forEach((b) => {
+      if (!b) return;
+      b.style.width = '';
+      b.style.height = '';
+    });
+
+    const ovW = els.questionOverlay.clientWidth || 360;
+    const ovH = els.questionOverlay.clientHeight || 240;
+
+    // 2. Keep default crisp font size for short questions; only grow wooden panel & step font if lengthy
+    let qSize = fitTextToBox(els.questionText, 10.5, els.questionInner);
+    const qLen = (els.questionText && els.questionText.textContent) ? els.questionText.textContent.length : 0;
+    if (els.questionPanelBox && (qSize < 14.5 || qLen > 52)) {
+      const baseH = els.questionPanelBox.getBoundingClientRect().height || ovH * 0.44;
+      const targetPanelH = Math.min(ovH * 0.52, baseH * (qLen > 60 ? 1.18 : 1.12));
+      els.questionOverlay.style.top = '67.4%';
+      els.questionPanelBox.style.height = `${targetPanelH.toFixed(1)}px`;
+      qSize = fitTextToBox(els.questionText, 10.5, els.questionInner);
+    }
+
+    // 3. Keep short options large & bold by default; widen/grow BOTH capsules identically only when needed
+    const lenA = (els.txtQOpt0 && els.txtQOpt0.textContent) ? els.txtQOpt0.textContent.length : 0;
+    const lenB = (els.txtQOpt1 && els.txtQOpt1.textContent) ? els.txtQOpt1.textContent.length : 0;
+    const maxOptLen = Math.max(lenA, lenB);
+    const sharedW = maxOptLen > 24 ? '90.5%' : '85.5%';
+    [els.btnQOpt0, els.btnQOpt1].forEach((b) => {
+      if (b) b.style.width = sharedW;
+    });
+
+    let size0 = fitTextToBox(els.txtQOpt0, 10.0, els.btnQOpt0);
+    let size1 = fitTextToBox(els.txtQOpt1, 10.0, els.btnQOpt1);
+    let sharedFont = Math.min(size0, size1);
+
+    if ((sharedFont < 14.0 || maxOptLen > 26) && els.btnQOpt0 && els.btnQOpt1) {
+      const panelRect = els.questionPanelBox ? els.questionPanelBox.getBoundingClientRect() : null;
+      const ovRect = els.questionOverlay.getBoundingClientRect();
+      const usedTop = panelRect ? Math.max(0, panelRect.bottom - ovRect.top) : ovRect.height * 0.42;
+      const availForOpts = Math.max(72, ovRect.height - usedTop - 16);
+      const tallPillH = Math.max(els.btnQOpt0.clientHeight || 36, Math.min(availForOpts * 0.44, ovW * 0.145));
+      els.btnQOpt0.style.height = `${tallPillH.toFixed(1)}px`;
+      els.btnQOpt1.style.height = `${tallPillH.toFixed(1)}px`;
+      size0 = fitTextToBox(els.txtQOpt0, 10.0, els.btnQOpt0);
+      size1 = fitTextToBox(els.txtQOpt1, 10.0, els.btnQOpt1);
+      sharedFont = Math.min(size0, size1);
+    }
+
+    // Apply synchronized identical font size across Option A & Option B
+    const syncedPx = `${sharedFont.toFixed(1)}px`;
+    if (els.txtQOpt0) els.txtQOpt0.style.fontSize = syncedPx;
+    if (els.txtQOpt1) els.txtQOpt1.style.fontSize = syncedPx;
   }
 
   function initEdgeExtensions() {
@@ -835,7 +911,70 @@
     });
   }
 
+  function clearMemorizeShowcase() {
+    clearTimeout(memorizeTimer);
+    memorizeTimer = 0;
+    if (!els.memorizeAnswerOverlay) return;
+    els.memorizeAnswerOverlay.classList.add('hidden');
+    els.memorizeAnswerOverlay.setAttribute('aria-hidden', 'true');
+    if (els.memorizeBackdrop) els.memorizeBackdrop.classList.remove('is-visible');
+    if (els.memorizeCard) {
+      els.memorizeCard.classList.remove('is-visible', 'is-exiting');
+      els.memorizeCard.style.transition = '';
+      els.memorizeCard.style.transform = '';
+    }
+    if (els.memorizePillText) {
+      els.memorizePillText.style.fontSize = '';
+    }
+  }
+
+  function launchMemorizeAnswerShowcase(sourceBtn, answerText) {
+    if (!els.memorizeAnswerOverlay || !els.memorizeCard || !els.memorizePillText) return;
+    clearMemorizeShowcase();
+    els.memorizePillText.textContent = answerText;
+    els.memorizeAnswerOverlay.classList.remove('hidden');
+    els.memorizeAnswerOverlay.setAttribute('aria-hidden', 'false');
+    els.memorizeCard.style.transition = 'none';
+    els.memorizeCard.style.transform = 'none';
+    fitTextToBox(els.memorizePillText, 12, els.memorizePill);
+
+    const srcRect = sourceBtn ? sourceBtn.getBoundingClientRect() : null;
+    const dstRect = els.memorizeCard.getBoundingClientRect();
+    let startTransform = 'translate3d(0, 120px, 0) scale(0.76)';
+    if (srcRect && srcRect.width > 0 && dstRect && dstRect.width > 0) {
+      const dx = (srcRect.left + srcRect.width / 2) - (dstRect.left + dstRect.width / 2);
+      const dy = (srcRect.top + srcRect.height / 2) - (dstRect.top + dstRect.height / 2);
+      const sx = Math.max(0.45, Math.min(1.05, srcRect.width / dstRect.width));
+      const sy = Math.max(0.45, Math.min(1.05, srcRect.height / dstRect.height));
+      startTransform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+    }
+    els.memorizeCard.style.transform = startTransform;
+    void els.memorizeCard.offsetWidth;
+
+    requestAnimationFrame(() => {
+      if (!els.memorizeCard || els.memorizeAnswerOverlay.classList.contains('hidden')) return;
+      els.memorizeCard.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease';
+      els.memorizeCard.style.transform = 'translate3d(0, 0, 0) scale(1)';
+      els.memorizeCard.classList.add('is-visible');
+      if (els.memorizeBackdrop) els.memorizeBackdrop.classList.add('is-visible');
+    });
+  }
+
+  function markQuestionUsed(qId) {
+    if (!qId) return;
+    if (!Array.isArray(saveData.usedQuestionIds)) saveData.usedQuestionIds = [];
+    if (!saveData.usedQuestionIds.includes(qId)) {
+      saveData.usedQuestionIds.push(qId);
+      if (saveData.usedQuestionIds.length >= Core.QUESTION_BANK.length) {
+        saveData.usedQuestionIds = [qId];
+      }
+      Core.saveGameData(window.localStorage, saveData);
+    }
+  }
+
   function renderQuestionInPanel(q) {
+    clearMemorizeShowcase();
+    if (q && q.id) markQuestionUsed(q.id);
     if (els.questionCountBadge && session) {
       const totalQ = Math.max(1, session.totalQuestions || Core.REQUIRED_CORRECT_ANSWERS || 10);
       const qNum = Math.min(totalQ, (session.completedIds ? session.completedIds.length : 0) + 1);
@@ -858,6 +997,7 @@
 
   function showReloadQuestion(laneIdx) {
     clearTimeout(qTimer);
+    clearMemorizeShowcase();
     qLock = false;
     const q = Core.openReloadQuestion(session, laneIdx);
     if (!q) return;
@@ -869,6 +1009,10 @@
     if (qLock || !session || session.status !== 'reloading' || !session.activeQuestion) return;
     qLock = true;
     dismissMobileKeyboard();
+    const prevQ = session.activeQuestion;
+    const correctIdx = (prevQ.options[0] && prevQ.options[0].id === prevQ.correctOptionId) ? 0 : 1;
+    const correctText = prevQ.options[correctIdx] ? prevQ.options[correctIdx].text : '';
+
     const res = Core.answerReloadQuestion(session, chosenIdx);
     if (!res.valid) {
       qLock = false;
@@ -904,11 +1048,29 @@
       pickedImg.src = ASSETS.optWrong;
       pickedBtn.classList.add('is-wrong-choice');
 
+      const correctBtn = correctIdx === 0 ? els.btnQOpt0 : els.btnQOpt1;
+      const correctImg = correctIdx === 0 ? els.imgQOpt0 : els.imgQOpt1;
+      if (correctImg && correctBtn) {
+        correctImg.src = ASSETS.optCorrect;
+        correctBtn.classList.add('is-correct-choice');
+      }
+
+      // Highlight right answer green briefly, glide smoothly to center & hold 1.0s to educate the player
+      memorizeTimer = setTimeout(() => {
+        if (!session || session.status !== 'reloading' || !session.activeQuestion) return;
+        launchMemorizeAnswerShowcase(correctBtn, correctText);
+        memorizeTimer = setTimeout(() => {
+          if (els.memorizeCard) els.memorizeCard.classList.add('is-exiting');
+          if (els.memorizeBackdrop) els.memorizeBackdrop.classList.remove('is-visible');
+        }, 1380);
+      }, 160);
+
       qTimer = setTimeout(() => {
+        clearMemorizeShowcase();
         if (!session || session.status !== 'reloading' || !session.activeQuestion) return;
         qLock = false;
         renderQuestionInPanel(session.activeQuestion);
-      }, 650);
+      }, 1740);
     }
   }
 
@@ -1078,6 +1240,7 @@
 
   function triggerBreachSequence(breachedLane) {
     clearTimeout(qTimer);
+    clearMemorizeShowcase();
     clearTimeout(breachTimer);
     clearBreachStageTimers();
     cancelAnimationFrame(breachRafId);
@@ -1192,6 +1355,7 @@
 
   function clearBattleDom() {
     clearTimeout(qTimer);
+    clearMemorizeShowcase();
     clearTimeout(breachTimer);
     clearBreachStageTimers();
     cancelAnimationFrame(breachRafId);
@@ -1228,6 +1392,7 @@
     // Launch always uses 'normal' unless the commented #difficulty-picker testing UI is enabled
     session = Core.createBattleSession({
       videoEntry: vid,
+      usedQuestionIds: saveData.usedQuestionIds || [],
       difficulty: els.difficultyPicker ? (saveData.difficulty || 'normal') : 'normal',
       spawnYPct: -topGapPct
     });
@@ -1248,7 +1413,7 @@
     if ((session.status === 'playing' || session.status === 'reloading') && !session.paused) {
       const ev = Core.tickBattle(session, dt);
       ev.hits.forEach((h) => {
-        AudioMgr.playSfx('hit');
+        AudioMgr.playSfx(h.tier === 'super' ? 'hitSuper' : 'hit');
         spawnHitFireBurst(h.xPct, h.yPct, h.burstColor || (h.tier === 'super' ? '#e879f9' : '#fde047'));
       });
       ev.kills.forEach((k) => {
@@ -1436,11 +1601,26 @@
     showScreen('demo');
   });
 
+  function drawFreshBattleDeck() {
+    const seen = Array.isArray(saveData.usedQuestionIds) ? saveData.usedQuestionIds : [];
+    const remainingUnseen = Core.QUESTION_BANK.filter((q) => !seen.includes(q.id));
+    if (remainingUnseen.length < Core.TOTAL_QUESTIONS_PER_VIDEO) {
+      // Finish cycle gracefully by letting selectRandomVideo take leftover unseen + fresh reshuffle, then reset history to newly picked
+      const freshVid = Core.selectRandomVideo(false, null, seen);
+      if (freshVid && Array.isArray(freshVid.questions)) {
+        saveData.usedQuestionIds = freshVid.questions.map((q) => q.id);
+        Core.saveGameData(window.localStorage, saveData);
+      }
+      return freshVid;
+    }
+    return Core.selectRandomVideo(false, null, seen);
+  }
+
   els.btnHomePlay.addEventListener('click', () => {
     AudioMgr.unlock();
     AudioMgr.playSfx('click');
     tryEnterFullscreen();
-    selectedVideo = Core.selectRandomVideo(false, selectedVideo ? selectedVideo.id : null);
+    selectedVideo = drawFreshBattleDeck();
     startBattle(selectedVideo);
   });
 
@@ -1467,6 +1647,7 @@
 
   els.btnRetry.addEventListener('click', () => {
     AudioMgr.playSfx('click');
+    selectedVideo = drawFreshBattleDeck();
     startBattle(selectedVideo);
   });
 
