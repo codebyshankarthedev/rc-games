@@ -61,7 +61,7 @@
         empty: 0.65,
         reload: 0.82,
         correct: 0.85,
-        wrong: 0.82,
+        wrong: 1.0,
         warning: 0.58,
         smash: 0.86,
         gunDestroyed: 0.82,
@@ -80,6 +80,8 @@
         this.heartbeatChannel = this.engine.createLoopChannel({ volume: 0.86 });
         this.warningActive = false;
         this.heartbeatActive = false;
+        this.heartbeatDucking = false;
+        this._heartbeatDuckTimer = 0;
         this.currentBgmVolume = this.bgmMenuVolume;
         this.currentWarningVolume = 0;
         this.engine.onUnlock(() => {
@@ -91,6 +93,8 @@
         this.heartbeatChannel = null;
         this.warningActive = false;
         this.heartbeatActive = false;
+        this.heartbeatDucking = false;
+        this._heartbeatDuckTimer = 0;
         this.currentBgmVolume = this.bgmMenuVolume;
         this.currentWarningVolume = 0;
       }
@@ -148,19 +152,43 @@
           if (this.warningChannel && this.warningActive) {
             this.warningChannel.fadeTo(0, 240);
           }
-          this.heartbeatChannel.play(resolveAudioUrl(this.sfxTracks.heartbeat), 0.86, 280);
+          this.heartbeatChannel.play(resolveAudioUrl(this.sfxTracks.heartbeat), this.heartbeatDucking ? 0 : 0.86, 280);
+        } else if (!this.heartbeatDucking) {
+          this.heartbeatChannel.fadeTo(0.86, 220);
         }
-      } else if (this.heartbeatActive) {
-        this.heartbeatActive = false;
-        this.heartbeatChannel.stop(320);
-        // Smoothly crossfade background loops back in without hard jump
-        if (this.bgmChannel && this.currentTrack && !this.muted) {
-          this.bgmChannel.fadeTo(this.currentBgmVolume || this.bgmBattleVolume, 380);
-        }
-        if (this.warningChannel && this.warningActive && this.currentWarningVolume > 0 && !this.muted) {
-          this.warningChannel.fadeTo(this.currentWarningVolume, 320);
+      } else {
+        clearTimeout(this._heartbeatDuckTimer);
+        this._heartbeatDuckTimer = 0;
+        this.heartbeatDucking = false;
+        if (this.heartbeatActive) {
+          this.heartbeatActive = false;
+          this.heartbeatChannel.stop(320);
+          // Smoothly crossfade background loops back in without hard jump
+          if (this.bgmChannel && this.currentTrack && !this.muted) {
+            this.bgmChannel.fadeTo(this.currentBgmVolume || this.bgmBattleVolume, 380);
+          }
+          if (this.warningChannel && this.warningActive && this.currentWarningVolume > 0 && !this.muted) {
+            this.warningChannel.fadeTo(this.currentWarningVolume, 320);
+          }
         }
       }
+    }
+
+    duckHeartbeat(durationMs) {
+      if (!this.isBrowser || !this.heartbeatChannel) return;
+      clearTimeout(this._heartbeatDuckTimer);
+      this._heartbeatDuckTimer = 0;
+      if (!this.heartbeatActive || this.muted) return;
+      this.heartbeatDucking = true;
+      this.heartbeatChannel.fadeTo(0, 45);
+      const waitMs = Math.max(400, Number(durationMs) || 1150);
+      this._heartbeatDuckTimer = setTimeout(() => {
+        this._heartbeatDuckTimer = 0;
+        this.heartbeatDucking = false;
+        if (this.heartbeatActive && !this.muted && this.heartbeatChannel) {
+          this.heartbeatChannel.fadeTo(0.86, 240);
+        }
+      }, waitMs);
     }
 
     setDangerWarning(active, intensity) {
@@ -183,10 +211,61 @@
       }
     }
 
+    _playAmplifiedBuffer(rawUrl, boostGain) {
+      if (!this.isBrowser || this.muted || !this.engine) return false;
+      const ctx = this.engine.ensureContext ? this.engine.ensureContext() : null;
+      if (!ctx || !this.engine.decodedBuffers) return false;
+      const resolved = resolveAudioUrl(rawUrl);
+      let key = resolved;
+      try { key = new URL(resolved, window.location.href).href; } catch (_e) {}
+      const buf = this.engine.decodedBuffers.get(key) || this.engine.decodedBuffers.get(resolved);
+      if (!buf) return false;
+      try {
+        if (ctx.state !== 'running' && typeof ctx.resume === 'function') {
+          ctx.resume().catch(() => {});
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const gain = ctx.createGain();
+        const now = ctx.currentTime;
+        gain.gain.setValueAtTime(Math.max(1.0, Math.min(3.5, boostGain || 2.6)), now);
+
+        // DynamicsCompressor acts as a clean limiter so amplified sound stays punchy without harsh clipping
+        const comp = typeof ctx.createDynamicsCompressor === 'function' ? ctx.createDynamicsCompressor() : null;
+        if (comp) {
+          comp.threshold.setValueAtTime(-8, now);
+          comp.knee.setValueAtTime(6, now);
+          comp.ratio.setValueAtTime(8, now);
+          comp.attack.setValueAtTime(0.002, now);
+          comp.release.setValueAtTime(0.08, now);
+          src.connect(gain);
+          gain.connect(comp);
+          comp.connect(this.engine.masterGain || ctx.destination);
+        } else {
+          src.connect(gain);
+          gain.connect(this.engine.masterGain || ctx.destination);
+        }
+        src.start(now);
+        src.onended = () => {
+          try { src.disconnect(); gain.disconnect(); if (comp) comp.disconnect(); } catch (_e) {}
+        };
+        return true;
+      } catch (_e) {
+        return false;
+      }
+    }
+
     playSfx(key) {
       if (!this.isBrowser || this.muted || !this.engine) return;
       const raw = this.sfxTracks[key];
       if (!raw) return;
+      if (key === 'wrong') {
+        // Mute heartbeat cleanly for ~1.15s while wrong-answer SFX plays so audio cuts through clearly
+        this.duckHeartbeat(1150);
+        if (this._playAmplifiedBuffer(raw, 2.6)) {
+          return;
+        }
+      }
       this.engine.playSfx(resolveAudioUrl(raw), {
         volume: this.sfxVolumes[key] || 0.72
       });

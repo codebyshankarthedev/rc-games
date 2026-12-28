@@ -429,6 +429,8 @@ test('Portrait-only orientation lock, 10-Bullet Revolver, Memorize Showcase & RC
   const js = fs.readFileSync(path.join(ROOT, 'assets/contamination-the-final-war-scripts/contamination-the-final-war.js'), 'utf8');
   const audioJs = fs.readFileSync(path.join(ROOT, 'assets/contamination-the-final-war-scripts/contamination-the-final-war-audio.js'), 'utf8');
   assert.ok(audioJs.includes('setHeartbeat'));
+  assert.ok(audioJs.includes('duckHeartbeat'));
+  assert.ok(audioJs.includes('_playAmplifiedBuffer'));
   assert.ok(audioJs.includes('heartbeat.mp3'));
   assert.ok(audioJs.includes('get-hit-super.mp3'));
   assert.ok(audioJs.includes('hitSuper'));
