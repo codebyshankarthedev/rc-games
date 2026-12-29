@@ -33,6 +33,7 @@
 
   const els = {
     btnClose: document.getElementById('btn-close'),
+    btnFullscreen: document.getElementById('btn-fullscreen'),
     btnMute: document.getElementById('btn-mute'),
     screens: {
       title: document.getElementById('screen-title'),
@@ -1725,6 +1726,88 @@
   }
 
   initEdgeExtensions();
+
+  // Native browser Fullscreen toggle — never alters or stretches the game layout on any device
+  function getFullscreenElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+
+  function supportsNativeFullscreen() {
+    const docEl = document.documentElement;
+    if (!docEl) return false;
+    const enabled = (document.fullscreenEnabled !== false) && (document.webkitFullscreenEnabled !== false);
+    return enabled && typeof (docEl.requestFullscreen || docEl.webkitRequestFullscreen) === 'function';
+  }
+
+  function syncFullscreenButton() {
+    const btn = els.btnFullscreen;
+    if (!btn) return;
+    if (!supportsNativeFullscreen()) {
+      btn.classList.add('hidden');
+      return;
+    }
+    const active = !!getFullscreenElement();
+    btn.classList.remove('hidden');
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    btn.title = active ? 'Exit Fullscreen' : 'Enter Fullscreen';
+    const enterIcon = btn.querySelector('.fs-enter');
+    const exitIcon = btn.querySelector('.fs-exit');
+    if (enterIcon) enterIcon.classList.toggle('hidden', active);
+    if (exitIcon) exitIcon.classList.toggle('hidden', !active);
+  }
+
+  function toggleNativeFullscreen() {
+    dismissMobileKeyboard();
+    if (!supportsNativeFullscreen()) return;
+    const activeEl = getFullscreenElement();
+    try {
+      if (activeEl) {
+        const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exitFn) {
+          const p = exitFn.call(document);
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
+      } else {
+        const docEl = document.documentElement;
+        if (docEl.requestFullscreen) {
+          const p = docEl.requestFullscreen({ navigationUI: 'hide' });
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => {
+              try {
+                const p2 = docEl.requestFullscreen();
+                if (p2 && typeof p2.catch === 'function') p2.catch(() => {});
+              } catch (_) {}
+            });
+          }
+        } else if (docEl.webkitRequestFullscreen) {
+          docEl.webkitRequestFullscreen();
+        }
+      }
+    } catch (_) {}
+  }
+
+  function onFullscreenChange() {
+    syncFullscreenButton();
+    syncViewportHeight();
+    fitPopupTexts();
+    setTimeout(() => {
+      syncViewportHeight();
+      fitPopupTexts();
+    }, 120);
+  }
+
+  syncFullscreenButton();
+  document.addEventListener('fullscreenchange', onFullscreenChange);
+  document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+
+  if (els.btnFullscreen) {
+    els.btnFullscreen.addEventListener('click', () => {
+      AudioMgr.unlock();
+      AudioMgr.playSfx('click');
+      toggleNativeFullscreen();
+    });
+  }
 
   // Event Listeners
   els.btnMute.addEventListener('click', () => {

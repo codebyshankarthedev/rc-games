@@ -433,7 +433,9 @@ test('Portrait-only orientation lock, 10-Bullet Revolver, Memorize Showcase & RC
   assert.ok(html.includes('scene-core'));
   assert.ok(!html.includes('screen-video'), 'Video section must be removed');
   assert.ok(!html.includes('ambient-backdrop'), 'Ambient backdrop must be removed');
-  assert.ok(!html.includes('btn-fullscreen'), 'Stretch toggle must be removed');
+  assert.ok(html.includes('btn-fullscreen'), 'Native fullscreen toggle button must be present');
+  assert.ok(!css.includes('is-stretched-fullscreen'), 'Fullscreen must not alter or stretch layout');
+  assert.ok(fs.readFileSync(path.join(ROOT, 'assets/contamination-the-final-war-scripts/contamination-the-final-war.js'), 'utf8').includes('requestFullscreen'), 'Fullscreen button must use native browser Fullscreen API');
   assert.ok(html.includes('cfw-page-4-gameplay-bg.webp'));
   assert.ok(html.includes('revolver-hud'));
   assert.ok(html.includes('revolver-slots'));
