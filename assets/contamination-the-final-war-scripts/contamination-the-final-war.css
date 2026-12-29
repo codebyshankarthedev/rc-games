@@ -55,7 +55,9 @@ html, body {
 body[data-screen="title"] { background: linear-gradient(180deg, #1a7ff6 0%, #1a7ff6 48%, #2c6003 52%, #2c6003 100%); }
 body[data-screen="demo"] { background: linear-gradient(180deg, #062b04 0%, #062b04 50%, #0a1f3c 54%, #0a1f3c 100%); }
 body[data-screen="home"] { background: linear-gradient(180deg, #098bfa 0%, #098bfa 48%, #3c7011 52%, #2b5908 100%); }
-body[data-screen="game"] { background: linear-gradient(180deg, #005e09 0%, #005e09 50%, #18294a 54%, #18294a 100%); }
+body[data-screen="game"] {
+  background: linear-gradient(180deg, #063d12 0%, #063d12 55.57%, #4d678c 55.57%, #4d678c 68.35%, #162a47 68.35%, #162a47 100%);
+}
 body[data-screen="gameover"] { background: linear-gradient(180deg, #02203a 0%, #02203a 48%, #08365b 52%, #08365b 100%); }
 body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #003160 48%, #012f66 52%, #012f66 100%); }
 
@@ -212,11 +214,19 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
   overflow: visible;
 }
 
-/* Gameplay anchors bottom navy console flush to bottom edge so 0 bottom gap exists & top grass flows to top bezel */
+/* Gameplay fills 100% width edge-to-edge (no sidebars) with ALL 5 lawn rows always visible on every screen */
 #screen-game .scene-core {
-  top: auto;
-  bottom: 0;
+  inset: 0;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
   transform: none;
+  aspect-ratio: auto;
+  overflow: hidden;
+}
+#screen-game .bg-full {
+  object-fit: fill;
 }
 
 .edge-fill {
@@ -467,15 +477,15 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
   width: 47%;
 }
 
-/* Page 4: Portrait Battle Field (Bottom grass row removed; lab raised +11.35% for spacious bay) */
+/* Page 4: Portrait 5-Row Battle Field (1080x2458 — identical 5 lawn rows across ALL screens) */
 .hazard-line-img {
   position: absolute;
   left: 0;
-  top: 41.25%;
+  top: 54.11%;
   width: 100%;
-  height: auto;
-  aspect-ratio: 1083 / 84;
-  object-fit: contain;
+  height: 3.1%;
+  aspect-ratio: auto;
+  object-fit: fill;
   z-index: 8;
   pointer-events: none;
   transition: filter 0.2s ease;
@@ -496,7 +506,7 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
 }
 
 .enemy-entity.is-breacher {
-  top: 46.15% !important;
+  top: 57.93% !important;
   z-index: 28;
   transition: top 0.22s cubic-bezier(0.22, 0.9, 0.35, 1), transform 0.22s ease;
   transform: translate(-50%, -62%) scale(1.12) !important;
@@ -531,7 +541,7 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
 .lab-blast-flash {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at var(--breach-x) 65.65%, rgba(255, 247, 237, 0.86), rgba(251, 146, 60, 0.45) 16%, rgba(185, 28, 28, 0.14) 32%, transparent 52%);
+  background: radial-gradient(circle at var(--breach-x) 73.17%, rgba(255, 247, 237, 0.86), rgba(251, 146, 60, 0.45) 16%, rgba(185, 28, 28, 0.14) 32%, transparent 52%);
   opacity: 0;
   animation: labBlastFlash 1.5s ease-out forwards;
 }
@@ -559,9 +569,9 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
 .lab-scorch-band {
   position: absolute;
   left: var(--breach-x);
-  bottom: 11.35%;
+  bottom: 8.87%;
   width: 18%;
-  height: 33%;
+  height: 25.8%;
   transform: translateX(-50%);
   background: radial-gradient(ellipse at 50% 62%, rgba(15, 23, 42, 0.72) 0%, rgba(127, 29, 29, 0.36) 55%, transparent 80%);
   animation: scorchRise 1.5s ease-out forwards;
@@ -688,10 +698,10 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
 .fx-canvas { z-index: 30; width: 100%; height: 100%; }
 .scene-frame.is-breaching .enemies-layer { z-index: 24; }
 
-/* Enemy Entities (Portrait 4-Lane Sizing: Standard vs Super Germs) */
+/* Enemy Entities (Portrait 4-Lane Sizing: Standard vs Super Germs — height-capped to stay crisp on wide/short phones) */
 .enemy-entity {
   position: absolute;
-  width: 17%;
+  width: min(17%, calc(var(--app-h, 100dvh) * 0.082));
   transform: translate(-50%, -62%);
   display: flex;
   flex-direction: column;
@@ -699,22 +709,22 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
   will-change: left, top, transform;
 }
 .enemy-entity.is-super {
-  width: 22.8%;
+  width: min(22.8%, calc(var(--app-h, 100dvh) * 0.11));
 }
 .enemy-entity.is-super.is-char1 {
-  width: 22.8%;
+  width: min(22.8%, calc(var(--app-h, 100dvh) * 0.11));
 }
 .enemy-entity.is-super.is-char2 {
-  width: 25.4%;
+  width: min(25.4%, calc(var(--app-h, 100dvh) * 0.122));
 }
 .enemy-entity.is-super.is-char3 {
-  width: 26.2%;
+  width: min(26.2%, calc(var(--app-h, 100dvh) * 0.126));
 }
 .enemy-entity.is-super.is-char4 {
-  width: 22.2%;
+  width: min(22.2%, calc(var(--app-h, 100dvh) * 0.107));
 }
 .enemy-entity.is-super.is-char5 {
-  width: 22.5%;
+  width: min(22.5%, calc(var(--app-h, 100dvh) * 0.108));
 }
 .enemy-hp-wrap {
   position: relative;
@@ -820,7 +830,7 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
 /* Flying Bullets (Glossy Golden Bullet 93x211) */
 .bullet-sprite {
   position: absolute;
-  width: 4.5%;
+  width: min(4.5%, calc(var(--app-h, 100dvh) * 0.02));
   aspect-ratio: 93 / 211;
   object-fit: contain;
   transform: translate(-50%, -50%);
@@ -838,9 +848,9 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
 
 .cannon-slot {
   position: absolute;
-  top: 44.65%;
+  top: 56.76%;
   width: 18.2%;
-  height: 14.5%;
+  height: 11.33%;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
@@ -897,8 +907,8 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
   position: absolute;
   left: 0;
   right: 0;
-  top: -32%;
-  bottom: 40.35%;
+  top: 0;
+  bottom: 31.65%;
   z-index: 18;
 }
 .lane-hitbox {
@@ -910,12 +920,12 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
   cursor: pointer;
 }
 
-/* Shared 10-Bullet Revolver Magazine (Centered & safe-area clamped inside 59.5%..100% Raised Bay) */
+/* Shared 10-Bullet Revolver Magazine (Centered & strictly circular inside 68.35%..100% Raised Bay of 5-row field) */
 .revolver-hud {
   position: absolute;
   left: 50%;
-  top: 61.5%;
-  width: min(58.5%, calc(var(--app-h, 100dvh) * 0.34));
+  top: 70.4%;
+  width: min(58.5%, calc(var(--app-h, 100dvh) * 0.258));
   aspect-ratio: 1;
   transform: translateX(-50%) scale(1) rotate(0deg);
   transform-origin: center center;
@@ -1038,20 +1048,20 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
   50% { transform: translateX(-50%) translateY(-4px); }
 }
 
-/* Spacious Raised Bottom Bay Quiz Overlay (Safe-area clamped — both options NEVER clip on any screen!) */
+/* Spacious Raised Bottom Bay Quiz Overlay (68.35%..100% of 5-row field — bold question board & options with zero clipping) */
 .question-overlay {
   position: absolute;
   left: 0;
   right: 0;
-  top: 59.5%;
-  bottom: max(12px, calc(env(safe-area-inset-bottom) + 8px));
+  top: 68.35%;
+  bottom: max(6px, env(safe-area-inset-bottom));
   z-index: 44;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: clamp(4px, 1.1%, 10px);
-  padding: 2px 0 4px;
+  justify-content: space-evenly;
+  gap: 0;
+  padding: 2px 0;
   will-change: transform, opacity;
   overflow: visible;
 }
@@ -1141,19 +1151,22 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
   100% { transform: translateX(-50%) scale(1); }
 }
 
+/* Box tracks the exact VISIBLE wooden board (original 1074x444 image has 16.89% top & 19.82% bottom transparent margins) */
 .question-panel-box {
   position: relative;
-  width: 92%;
-  aspect-ratio: 1074 / 444;
-  max-height: 46%;
-  margin-top: 0;
-  margin-bottom: -1.8%;
-  flex: 0 1 auto;
+  width: 94%;
+  height: 48%;
+  max-height: 52%;
+  margin: 0;
+  flex: 0 0 auto;
   overflow: visible;
 }
 .question-panel-bg {
+  position: absolute;
+  left: 0;
+  top: -26.69%;
   width: 100%;
-  height: 100%;
+  height: 158.0%;
   display: block;
   object-fit: fill;
   pointer-events: none;
@@ -1161,15 +1174,15 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
 .question-count-badge {
   position: absolute;
   left: 50%;
-  top: 20.4%;
+  top: 5.55%;
   width: 15.2%;
-  height: 12.6%;
+  height: 19.91%;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: 'Arial Rounded MT Bold', 'Nunito', 'Segoe UI', system-ui, sans-serif;
-  font-size: clamp(0.72rem, min(3.4vw, 1.9dvh), 1.18rem);
+  font-size: clamp(0.76rem, min(3.7vw, 2.05dvh), 1.24rem);
   font-weight: 900;
   color: #2b1003;
   -webkit-text-stroke: 0.65px #2b1003;
@@ -1181,11 +1194,11 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
 }
 .question-inner {
   position: absolute;
-  left: 10.2%;
-  right: 10.2%;
-  top: 37.8%;
-  bottom: 27.6%;
-  padding: 6px 12px;
+  left: 7.5%;
+  right: 7.5%;
+  top: 31.5%;
+  bottom: 11.5%;
+  padding: clamp(3px, 0.8dvh, 6px) clamp(8px, 3%, 12px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1197,13 +1210,13 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
   width: 100%;
   height: auto;
   font-family: 'Arial Rounded MT Bold', 'Nunito', 'Segoe UI', system-ui, sans-serif;
-  font-size: clamp(1.04rem, min(4.3vw, 2.35dvh), 1.54rem);
+  font-size: clamp(1.06rem, min(4.5vw, 2.55dvh), 1.62rem);
   font-weight: 900;
   color: #2b1003;
   -webkit-text-stroke: 0.5px #2b1003;
   paint-order: stroke fill;
   text-align: center;
-  line-height: 1.15;
+  line-height: 1.18;
   letter-spacing: -0.01em;
   word-break: normal;
   overflow-wrap: break-word;
@@ -1212,10 +1225,10 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
 
 .opt-btn {
   position: relative;
-  width: 86.5%;
-  height: 21%;
+  width: 90%;
+  height: 20.5%;
   max-height: 22.5%;
-  padding: 4px 8%;
+  padding: clamp(2px, 0.25dvh, 4px) 9% clamp(7px, 1.05dvh, 11px);
   flex: 0 0 auto;
   margin-top: 0;
   background: transparent;
@@ -1264,17 +1277,17 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
   height: auto;
   padding: 0;
   font-family: 'Arial Rounded MT Bold', 'Nunito', 'Segoe UI', system-ui, sans-serif;
-  font-size: clamp(1.0rem, min(4.2vw, 2.28dvh), 1.44rem);
+  font-size: clamp(1.0rem, min(4.35vw, 2.38dvh), 1.50rem);
   font-weight: 900;
   color: #160a02;
   -webkit-text-stroke: 0.45px #160a02;
   paint-order: stroke fill;
   text-align: center;
-  line-height: 1.1;
+  line-height: 1.14;
   letter-spacing: -0.01em;
   word-break: normal;
   overflow-wrap: break-word;
-  overflow: hidden;
+  overflow: visible;
   transition: color 0.16s ease;
 }
 .opt-btn.is-correct-choice .opt-label {

@@ -21,9 +21,9 @@
   const MAX_AMMO = 10;
   const BULLET_DAMAGE = 50;
   const BULLET_SPEED_PCT = 86;
-  const CANNON_MUZZLE_Y_PCT = 44.45;
-  const HAZARD_Y_PCT = 42.15;
-  const ENEMY_SPAWN_Y_PCT = -4.0;
+  const CANNON_MUZZLE_Y_PCT = 56.61;
+  const HAZARD_Y_PCT = 54.81;
+  const ENEMY_SPAWN_Y_PCT = -3.0;
   const MIN_LANE_SPAWN_GAP_PCT = 18.0;
   const MIN_STD_LANE_GAP_PCT = 15.0;
   const MIN_SUPER_LANE_GAP_PCT = 18.5;
@@ -136,7 +136,7 @@
     easy: {
       id: 'easy',
       label: 'Easy',
-      speedMult: 0.72,
+      speedMult: 0.78,
       reloadingMarchFactor: 0.22,
       waveGapMult: 1.25,
       superCooldownMult: 1.30,
@@ -149,7 +149,7 @@
     normal: {
       id: 'normal',
       label: 'Normal',
-      speedMult: 0.88,
+      speedMult: 0.95,
       reloadingMarchFactor: 0.30,
       waveGapMult: 1.0,
       superCooldownMult: 1.0,
@@ -162,7 +162,7 @@
     hard: {
       id: 'hard',
       label: 'Hard',
-      speedMult: 1.10,
+      speedMult: 1.18,
       reloadingMarchFactor: 0.45,
       waveGapMult: 0.82,
       superCooldownMult: 0.72,

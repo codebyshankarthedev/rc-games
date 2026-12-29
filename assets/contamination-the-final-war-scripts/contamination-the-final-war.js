@@ -842,23 +842,25 @@
     const ovW = els.questionOverlay.clientWidth || 360;
     const ovH = els.questionOverlay.clientHeight || 240;
 
-    // 2. Keep default crisp font size for short questions; only grow wooden panel if lengthy, strictly clamped so options never clip
+    // 2. Keep the large visible wooden panel size by default; only grow gently if lengthy (never shrink!)
     let qSize = fitTextToBox(els.questionText, 10.5, els.questionInner);
     const qLen = (els.questionText && els.questionText.textContent) ? els.questionText.textContent.length : 0;
-    if (els.questionPanelBox && (qSize < 14.5 || qLen > 52)) {
-      const baseH = els.questionPanelBox.getBoundingClientRect().height || ovH * 0.42;
-      const optReserve = ovH * 0.48; // strict space reserved for Option A + Option B + gaps
-      const maxSafePanelH = Math.max(88, Math.min(ovH * 0.46, ovH - optReserve));
-      const targetPanelH = Math.min(maxSafePanelH, baseH * (qLen > 60 ? 1.12 : 1.07));
-      els.questionPanelBox.style.height = `${targetPanelH.toFixed(1)}px`;
-      qSize = fitTextToBox(els.questionText, 10.0, els.questionInner);
+    if (els.questionPanelBox && (qSize < 13.5 || qLen > 70)) {
+      const baseH = els.questionPanelBox.getBoundingClientRect().height || ovH * 0.48;
+      const optReserve = ovH * 0.45; // strict space reserved for Option A + Option B + gaps
+      const maxSafePanelH = Math.max(baseH, Math.min(ovH * 0.52, ovH - optReserve));
+      const targetPanelH = Math.min(maxSafePanelH, baseH * (qLen > 80 ? 1.08 : 1.04));
+      if (targetPanelH > baseH) {
+        els.questionPanelBox.style.height = `${targetPanelH.toFixed(1)}px`;
+        qSize = fitTextToBox(els.questionText, 10.0, els.questionInner);
+      }
     }
 
-    // 3. Keep short options large & bold by default; widen/grow BOTH capsules identically only when needed
+    // 3. Keep options bold & wide aligned with the question board; expand both identically when long
     const lenA = (els.txtQOpt0 && els.txtQOpt0.textContent) ? els.txtQOpt0.textContent.length : 0;
     const lenB = (els.txtQOpt1 && els.txtQOpt1.textContent) ? els.txtQOpt1.textContent.length : 0;
     const maxOptLen = Math.max(lenA, lenB);
-    const sharedW = maxOptLen > 24 ? '90.5%' : '85.5%';
+    const sharedW = maxOptLen > 24 ? '93%' : '90%';
     [els.btnQOpt0, els.btnQOpt1].forEach((b) => {
       if (b) b.style.width = sharedW;
     });
@@ -893,14 +895,8 @@
       if (!mainBg) return;
       const src = mainBg.getAttribute('src');
       if (coreEl.id === 'game-frame') {
-        const clipWrap = document.createElement('div');
-        clipWrap.className = 'edge-fill-clip-top';
-        clipWrap.setAttribute('aria-hidden', 'true');
-        const topImg = document.createElement('img');
-        topImg.src = src;
-        topImg.alt = '';
-        clipWrap.appendChild(topImg);
-        coreEl.insertBefore(clipWrap, mainBg);
+        // All 5 lawn rows are natively baked into cfw-page-4-gameplay-bg.webp (1080x2458)
+        // so every device (iPhone SE through iPhone 16 Pro Max) renders the exact same 5 rows with zero extra seam
         return;
       }
       const topWrap = document.createElement('div');
@@ -1289,7 +1285,7 @@
   function spawnBreachExplosion(laneIdx, stage) {
     // Strictly confine all explosion VFX & smoke to the single breached gun lane (never spill onto nearby guns)
     const xPct = Core.LANE_CENTERS_PCT[laneIdx >= 0 ? laneIdx : 1];
-    const yPct = stage === 'final' ? 52.15 : 49.65;
+    const yPct = stage === 'final' ? 62.62 : 60.67;
     const flashRadius = stage === 'final' ? 36 : stage === 'primary' ? 30 : 22;
 
     // White-hot core fireball + shockwave ring tight on this gun
@@ -1444,7 +1440,7 @@
     }
     if (els.gameFrame) els.gameFrame.classList.add('is-breaching', 'is-breach-shake');
     AudioMgr.playSfx('smash');
-    spawnFxBurst(laneX, 44.15, '#f97316', 14, '#fecaca');
+    spawnFxBurst(laneX, 56.37, '#f97316', 14, '#fecaca');
 
     // Stage 2 (170ms): Primary cannon fireball, sparks & smoke strictly on the breached gun
     breachStageTimers.push(setTimeout(() => {
@@ -1571,16 +1567,12 @@
     clearBattleDom();
     buildDeck();
     showScreen('game');
-    const frameRect = els.gameFrame ? els.gameFrame.getBoundingClientRect() : null;
-    const topGapPct = frameRect && frameRect.height > 0
-      ? Math.max(4, Math.ceil((frameRect.top / frameRect.height) * 100) + 4)
-      : 4;
     // Launch always uses 'normal' unless the commented #difficulty-picker testing UI is enabled
     session = Core.createBattleSession({
       videoEntry: vid,
       usedQuestionIds: saveData.usedQuestionIds || [],
       difficulty: els.difficultyPicker ? (saveData.difficulty || 'normal') : 'normal',
-      spawnYPct: -topGapPct
+      spawnYPct: Core.ENEMY_SPAWN_Y_PCT
     });
     syncBattleDom();
     lastTs = 0;
