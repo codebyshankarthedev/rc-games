@@ -30,8 +30,8 @@ test('Contamination Asset Manifest & Data-Driven Video Catalog (VID-01 / DATA-01
     assert.ok(fs.statSync(p).size > 44, `Empty audio file: ${rel}`);
   }
   assert.ok(fs.existsSync(path.join(ROOT, 'assets/contamination-the-final-war-scripts/contamination-the-final-war-rules.md')));
-  assert.equal(Core.QUESTION_BANK.length, 98, 'Sheet question bank must contain all 98 questions');
-  assert.ok(Core.VIDEO_CATALOG.length >= 10);
+  assert.equal(Core.QUESTION_BANK.length, 123, 'Sheet question bank must contain all 123 questions');
+  assert.ok(Core.VIDEO_CATALOG.length >= 13);
   Core.VIDEO_CATALOG.forEach((v) => {
     const check = Core.validateVideoEntry(v);
     assert.equal(check.valid, true, `Invalid video catalog entry ${v.id}: ${check.reason}`);
@@ -173,6 +173,15 @@ test('Shared 10-Bullet Revolver, Non-Repeating 98-Question Rotation, Reload & Br
   const movedWrong3 = eQuiz.yPct - yAfterWrong3Start;
   assert.ok(movedWrong3 > movedWrong2, 'Third wrong answer further increases germ speed');
 
+  // While animating the green "RIGHT ANSWER" showcase, germs slow back down to base reloadingMarchFactor
+  s.showingRightAnswer = true;
+  const yShowStart = eQuiz.yPct;
+  Core.tickBattle(s, 0.1);
+  const movedDuringShowcase = eQuiz.yPct - yShowStart;
+  s.showingRightAnswer = false;
+  assert.ok(movedDuringShowcase < movedWrong2, 'Germs slow back down during the right-answer showcase animation');
+  assert.ok(Math.abs(movedDuringShowcase - eQuiz.speedPct * 0.1 * Core.DIFFICULTIES.normal.reloadingMarchFactor) < 0.001, 'Showcase slowdown matches base reloadingMarchFactor');
+
   // Clear battlefield & hold auto-spawns while stepping right answers to reach 10/10 completion
   s.enemies = [];
   s.spawningEnabled = false;
@@ -206,16 +215,16 @@ test('Shared 10-Bullet Revolver, Non-Repeating 98-Question Rotation, Reload & Br
   assert.equal(s.spawningEnabled, false);
   assert.ok(!s.completedIds.includes(q1.id), 'Wrong question was not repeated inside the same session');
 
-  // Across runs: drawing unseen decks covers all 98 questions without repeating before exhausting pool
+  // Across runs: drawing unseen decks covers all 123 questions without repeating before exhausting pool
   const usedAcross = [];
-  for (let run = 0; run < 9; run++) {
+  for (let run = 0; run < 12; run++) {
     const deck = Core.selectRandomVideo(false, null, usedAcross);
     deck.questions.forEach((dq) => {
       assert.ok(!usedAcross.includes(dq.id), `Question ${dq.id} repeated early across runs`);
       usedAcross.push(dq.id);
     });
   }
-  assert.equal(usedAcross.length, 90);
+  assert.equal(usedAcross.length, 120);
 
   // Shooting mid-reload consumes a bullet (never refunds spent shot past 10)
   const sMid = Core.createBattleSession({ deterministic: true });

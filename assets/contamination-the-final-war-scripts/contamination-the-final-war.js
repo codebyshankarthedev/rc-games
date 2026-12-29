@@ -934,6 +934,7 @@
     memorizeTimer = 0;
     memorizeReturnTimer = 0;
     memorizeStartTransform = '';
+    if (session) session.showingRightAnswer = false;
     if (memorizeSourceBtn) {
       memorizeSourceBtn.classList.remove('is-source-launched', 'is-source-landed');
       memorizeSourceBtn = null;
@@ -955,6 +956,7 @@
   function launchMemorizeAnswerShowcase(sourceBtn, answerText) {
     if (!els.memorizeAnswerOverlay || !els.memorizeCard || !els.memorizePillText) return;
     clearMemorizeShowcase();
+    if (session) session.showingRightAnswer = true;
     memorizeSourceBtn = sourceBtn || null;
     els.memorizePillText.textContent = answerText;
     els.memorizeAnswerOverlay.classList.remove('hidden');
@@ -1017,6 +1019,7 @@
       }
       memorizeStartTransform = '';
       memorizeSourceBtn = null;
+      if (session) session.showingRightAnswer = false;
       if (typeof onDone === 'function') onDone();
     }, 520);
   }
@@ -1189,6 +1192,7 @@
     const pickedBtn = chosenIdx === 0 ? els.btnQOpt0 : els.btnQOpt1;
 
     if (res.correct) {
+      session.showingRightAnswer = true;
       AudioMgr.setHeartbeat(false);
       AudioMgr.playSfx('correct');
       AudioMgr.playSfx('reload');
@@ -1200,6 +1204,7 @@
         qLock = false;
         animateBayToRevolver(() => {
           if (!session || session.status === 'gameover') return;
+          session.showingRightAnswer = false;
           Core.resumeFromReload(session);
           syncBattleDom();
           if (session.status === 'won') {
@@ -1209,6 +1214,7 @@
         });
       }, 360);
     } else {
+      session.showingRightAnswer = true;
       AudioMgr.playSfx('wrong');
       pickedImg.src = ASSETS.optWrong;
       pickedBtn.classList.add('is-wrong-choice');
