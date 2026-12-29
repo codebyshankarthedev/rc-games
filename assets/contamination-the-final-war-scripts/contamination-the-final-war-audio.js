@@ -64,7 +64,7 @@
       this.sfxVolumes = {
         click: 0.55,
         shoot: 0.72,
-        hit: 0.68,
+        hit: 0.50,
         hitSuper: 0.76,
         superDude1: 0.88,
         superDude2: 0.88,
@@ -291,6 +291,31 @@
         this.duckHeartbeat(1150);
         if (this._playAmplifiedBuffer(raw, 2.6)) {
           return;
+        }
+      }
+      if (key === 'hit') {
+        // Slight pitch randomization keeps rapid normal-germ pops pleasant and non-repetitive
+        const ctx = this.engine.ensureContext ? this.engine.ensureContext() : null;
+        const resolved = resolveAudioUrl(raw);
+        let bufKey = resolved;
+        try { bufKey = new URL(resolved, window.location.href).href; } catch (_e) {}
+        const buf = (ctx && this.engine.decodedBuffers)
+          ? (this.engine.decodedBuffers.get(bufKey) || this.engine.decodedBuffers.get(resolved))
+          : null;
+        if (ctx && buf) {
+          try {
+            if (ctx.state !== 'running' && typeof ctx.resume === 'function') ctx.resume().catch(() => {});
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+            src.playbackRate.value = 0.90 + Math.random() * 0.22;
+            const gain = ctx.createGain();
+            gain.gain.value = this.sfxVolumes.hit;
+            src.connect(gain);
+            gain.connect(this.engine.masterGain || ctx.destination);
+            src.start(ctx.currentTime);
+            src.onended = () => { try { src.disconnect(); gain.disconnect(); } catch (_e) {} };
+            return;
+          } catch (_e) {}
         }
       }
       this.engine.playSfx(resolveAudioUrl(raw), {
