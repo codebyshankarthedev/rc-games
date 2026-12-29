@@ -39,6 +39,15 @@
         shoot: 'assets/contamination-the-final-war-assets/audio/bullet.mp3',
         hit: 'assets/contamination-the-final-war-assets/audio/get-hit.mp3',
         hitSuper: 'assets/contamination-the-final-war-assets/audio/get-hit-super.mp3',
+        superDude1: 'assets/contamination-the-final-war-assets/audio/super-dude-hit-1.mp3',
+        superDude2: 'assets/contamination-the-final-war-assets/audio/super-dude-hit-2.mp3',
+        superDude3: 'assets/contamination-the-final-war-assets/audio/super-dude-hit-3.mp3',
+        superDude4: 'assets/contamination-the-final-war-assets/audio/super-dude-hit-4.mp3',
+        superDude5: 'assets/contamination-the-final-war-assets/audio/super-dude-hit-5.mp3',
+        superMike1: 'assets/contamination-the-final-war-assets/audio/super-mike-hit-1.mp3',
+        superMike2: 'assets/contamination-the-final-war-assets/audio/super-mike-hit-2.mp3',
+        superMike3: 'assets/contamination-the-final-war-assets/audio/super-mike-hit-3.mp3',
+        superMike4: 'assets/contamination-the-final-war-assets/audio/super-mike-hit-4.mp3',
         splat: 'assets/contamination-the-final-war-assets/audio/death-sfx.mp3',
         empty: 'assets/contamination-the-final-war-assets/audio/sfx-empty.wav',
         reload: 'assets/contamination-the-final-war-assets/audio/bullets-reload.mp3',
@@ -57,6 +66,15 @@
         shoot: 0.72,
         hit: 0.68,
         hitSuper: 0.76,
+        superDude1: 0.88,
+        superDude2: 0.88,
+        superDude3: 0.88,
+        superDude4: 0.88,
+        superDude5: 0.88,
+        superMike1: 0.88,
+        superMike2: 0.88,
+        superMike3: 0.88,
+        superMike4: 0.88,
         splat: 0.80,
         empty: 0.65,
         reload: 0.82,
@@ -67,6 +85,15 @@
         gunDestroyed: 0.82,
         gameover: 0.88,
         victory: 0.90
+      };
+
+      // Per-hit voice progressions across all 5 super germ characters (4 hits each)
+      this.superHitVoiceMap = {
+        pinkSpiky: ['superDude1', 'superDude2', 'superDude3', 'superDude4'],
+        yellowTickler: ['superDude2', 'superDude3', 'superDude4', 'superDude5'],
+        purpleTentacle: ['superDude5', 'superDude1', 'superDude3', 'superDude2'],
+        blueSlime: ['superMike1', 'superMike2', 'superMike3', 'superMike4'],
+        orangeNacheee: ['superMike3', 'superMike1', 'superMike4', 'superMike2']
       };
 
       const RCMedia = typeof window !== 'undefined' ? window.RCMedia : null;
@@ -269,6 +296,13 @@
       this.engine.playSfx(resolveAudioUrl(raw), {
         volume: this.sfxVolumes[key] || 0.72
       });
+    }
+
+    playSuperHit(typeKey, hitCount) {
+      if (!this.isBrowser || this.muted || !this.engine) return;
+      const seq = this.superHitVoiceMap[typeKey] || this.superHitVoiceMap.pinkSpiky;
+      const idx = Math.max(0, (Number(hitCount) || 1) - 1) % seq.length;
+      this.playSfx(seq[idx] || 'hitSuper');
     }
   }
 

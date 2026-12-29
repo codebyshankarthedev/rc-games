@@ -114,6 +114,7 @@
   let lastTs = 0;
   let qLock = false;
   let qTimer = 0;
+  let autoReloadTimer = 0;
   let bayTimer = 0;
   let qSwapTimer = 0;
   let memorizeTimer = 0;
@@ -1163,6 +1164,8 @@
 
   function showReloadQuestion(laneIdx) {
     clearTimeout(qTimer);
+    clearTimeout(autoReloadTimer);
+    autoReloadTimer = 0;
     clearTimeout(qSwapTimer);
     clearMemorizeShowcase();
     qLock = false;
@@ -1257,6 +1260,14 @@
       AudioMgr.playSfx('shoot');
       spawnMuzzleBlast(laneIdx);
       syncBattleDom();
+      if (res.nowEmpty && !autoReloadTimer) {
+        // Automatically open the reload quiz right after the 10th shot — no tap on gun or revolver required
+        autoReloadTimer = setTimeout(() => {
+          autoReloadTimer = 0;
+          if (!session || activeScreen !== 'game' || session.status !== 'playing' || session.ammo > 0) return;
+          showReloadQuestion(laneIdx);
+        }, 260);
+      }
     }
   }
 
@@ -1411,6 +1422,8 @@
 
   function triggerBreachSequence(breachedLane) {
     clearTimeout(qTimer);
+    clearTimeout(autoReloadTimer);
+    autoReloadTimer = 0;
     clearTimeout(bayTimer);
     clearTimeout(qSwapTimer);
     bayTimer = 0;
@@ -1535,6 +1548,8 @@
 
   function clearBattleDom() {
     clearTimeout(qTimer);
+    clearTimeout(autoReloadTimer);
+    autoReloadTimer = 0;
     clearTimeout(bayTimer);
     clearTimeout(qSwapTimer);
     bayTimer = 0;
@@ -1598,7 +1613,11 @@
     if ((session.status === 'playing' || session.status === 'reloading') && !session.paused) {
       const ev = Core.tickBattle(session, dt);
       ev.hits.forEach((h) => {
-        AudioMgr.playSfx(h.tier === 'super' ? 'hitSuper' : 'hit');
+        if (h.tier === 'super' && typeof AudioMgr.playSuperHit === 'function') {
+          AudioMgr.playSuperHit(h.typeKey, h.hitCount);
+        } else {
+          AudioMgr.playSfx(h.tier === 'super' ? 'hitSuper' : 'hit');
+        }
         spawnHitFireBurst(h.xPct, h.yPct, h.burstColor || (h.tier === 'super' ? '#e879f9' : '#fde047'));
       });
       ev.kills.forEach((k) => {

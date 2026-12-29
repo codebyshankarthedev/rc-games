@@ -116,6 +116,15 @@
       'assets/contamination-the-final-war-assets/audio/bullet.mp3',
       'assets/contamination-the-final-war-assets/audio/get-hit.mp3',
       'assets/contamination-the-final-war-assets/audio/get-hit-super.mp3',
+      'assets/contamination-the-final-war-assets/audio/super-dude-hit-1.mp3',
+      'assets/contamination-the-final-war-assets/audio/super-dude-hit-2.mp3',
+      'assets/contamination-the-final-war-assets/audio/super-dude-hit-3.mp3',
+      'assets/contamination-the-final-war-assets/audio/super-dude-hit-4.mp3',
+      'assets/contamination-the-final-war-assets/audio/super-dude-hit-5.mp3',
+      'assets/contamination-the-final-war-assets/audio/super-mike-hit-1.mp3',
+      'assets/contamination-the-final-war-assets/audio/super-mike-hit-2.mp3',
+      'assets/contamination-the-final-war-assets/audio/super-mike-hit-3.mp3',
+      'assets/contamination-the-final-war-assets/audio/super-mike-hit-4.mp3',
       'assets/contamination-the-final-war-assets/audio/death-sfx.mp3',
       'assets/contamination-the-final-war-assets/audio/bullets-reload.mp3',
       'assets/contamination-the-final-war-assets/audio/correct-answer.mp3',
@@ -1066,6 +1075,7 @@
           enemyId: hitTarget.id,
           typeKey: hitTarget.typeKey,
           tier: hitTarget.tier,
+          hitCount: hitTarget.hitCount,
           burstColor: hitTarget.burstColor,
           knocked: true
         });
