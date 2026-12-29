@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>BioVerdict | RC Games</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Outfit:wght@700;800;900&family=Russo+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="bio-verdict.css?v=4">
+</head>
+<body data-screen="title">
+  <!-- Ambient Background Glow for Desktop Wide Screens -->
+  <div class="ambient-aura" aria-hidden="true"></div>
+
+  <!-- Global Corner Controls -->
+  <div class="global-corners">
+    <button type="button" class="corner-btn" id="btn-back" title="Back" aria-label="Back">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+    <div class="corner-right">
+      <button type="button" class="corner-btn" id="btn-mute" title="Toggle Audio" aria-label="Toggle Audio">
+        <svg id="icon-audio-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <svg id="icon-audio-off" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <main class="stage" id="app-stage">
+    <!-- Ambient Floating Fluorescence Particles Canvas -->
+    <canvas class="bg-fx-canvas" id="bg-fx-canvas" aria-hidden="true"></canvas>
+
+    <!-- SCREEN 1: TITLE & PRELOADER -->
+    <section class="screen active" id="screen-title" aria-label="BioVerdict Title">
+      <img src="../bio-verdict-assets/bv-title-bg.webp" alt="" class="screen-bg" id="title-bg-img">
+      <div class="title-scrim"></div>
+      <div class="title-content">
+        <div class="title-badge">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          QC MICROBIOLOGY · CASE TERMINAL
+        </div>
+        <div class="game-logo-crest">
+          <h1 class="game-logo">
+            <span class="logo-petri">BIO</span><span class="logo-pulse">VERDICT</span>
+          </h1>
+          <div class="logo-sub-bar">
+            <span class="lsb-flag">FLAG</span>
+            <span class="lsb-dot" aria-hidden="true">•</span>
+            <span class="lsb-pass">PASS</span>
+          </div>
+        </div>
+        <p class="title-tagline">Inspect the evidence. Issue the verdict.</p>
+      </div>
+
+      <div class="title-bottom">
+        <div class="preloader-card" id="preloader-card">
+          <div class="preloader-meta">
+            <span>INITIALIZING CASE FILES…</span>
+            <span id="preloader-pct">0%</span>
+          </div>
+          <div class="preloader-track">
+            <div class="preloader-fill" id="preloader-fill"></div>
+          </div>
+        </div>
+        <button type="button" class="cta-btn cta-play hidden" id="btn-play">
+          <span class="cta-shine" aria-hidden="true"></span>
+          <span>OPEN CASE</span>
+        </button>
+        <div class="awareness-note">Training &amp; awareness reinforcement — always execute per approved SOP.</div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: PRECISION LAB PATH & RANK CONSOLE -->
+    <section class="screen" id="screen-map" aria-label="Audit Modules">
+      <img src="../bio-verdict-assets/bv-stage-bg.webp" alt="" class="screen-bg">
+      <div class="map-scrim"></div>
+
+      <!-- Rank / Career Progress Card -->
+      <div class="rank-panel">
+        <div class="rank-top">
+          <div>
+            <div class="rank-tier" id="map-rank-tier">TIER I</div>
+            <div class="rank-title" id="map-rank-title">Bench Trainee</div>
+          </div>
+          <div class="rank-metrics">
+            <div class="r-metric" title="Daily Streak">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" class="ic-streak"><path d="M13 2s4 3.5 4 8c0 1.4-.4 2.7-1.1 3.7 1.4-.8 2.1-2.2 2.1-3.7 1.3 1.4 2 3.3 2 5.2 0 4-3.3 6.8-7.5 6.8S5 19.2 5 15c0-3.2 2.2-6 4.8-7.8-.2 1.4.2 2.8 1.2 3.8C10.5 7.4 13 2 13 2z"/></svg>
+              <span id="map-streak">0</span>
+            </div>
+            <div class="r-metric" title="Total XP">
+              <span class="ic-xp">XP</span>
+              <span id="map-xp">0</span>
+            </div>
+            <div class="r-metric" title="Best Streak Combo">
+              <span class="ic-best">MAX</span>
+              <span id="map-combo">0</span>
+            </div>
+          </div>
+        </div>
+        <div class="rank-track">
+          <div class="rank-fill" id="map-rank-fill"></div>
+        </div>
+        <div class="rank-sub" id="map-rank-sub">0 / 150 XP to QC Analyst</div>
+      </div>
+
+      <div class="map-section-label">SELECT PROTOCOL</div>
+      <div class="path-scroll" id="path-nodes">
+        <!-- Populated dynamically by petri-pulse.js -->
+      </div>
+    </section>
+
+    <!-- SCREEN 3: BIO-SCAN DOSSIER (TRUE / FALSE) -->
+    <section class="screen" id="screen-tf" aria-label="Bio-Scan Inspection">
+      <img src="../bio-verdict-assets/bv-stage-bg.webp" alt="" class="screen-bg">
+      <div class="play-scrim"></div>
+
+      <!-- Top Telemetry Bar -->
+      <header class="play-hud">
+        <div class="hud-progress-wrap">
+          <div class="hud-meta-row">
+            <span class="hud-node-label" id="tf-node-label">CLEANROOM BASICS</span>
+            <span class="hud-count-label" id="tf-count-label">1 / 10</span>
+          </div>
+          <div class="hud-progress-track">
+            <div class="hud-progress-fill" id="tf-progress-fill"></div>
+          </div>
+        </div>
+        <div class="hud-combo hidden" id="tf-combo-badge">×2</div>
+        <div class="hud-shields" id="tf-hearts" aria-label="Integrity"></div>
+      </header>
+
+      <!-- Live Fluorescence Microscopy Scanner -->
+      <div class="petri-stage">
+        <canvas id="petri-canvas" class="petri-canvas" aria-hidden="true"></canvas>
+        <div class="petri-readout">
+          <span class="petri-status-pill" id="petri-status-pill">OPTICS LOCKED</span>
+          <span class="scan-timer-chip" id="scan-timer-chip">14.0s</span>
+        </div>
+      </div>
+
+      <!-- Swipeable Dark-Glass Inspection Dossier Card -->
+      <div class="card-arena" id="card-arena">
+        <div class="swipe-hint-glow glow-false" id="glow-false"></div>
+        <div class="swipe-hint-glow glow-true" id="glow-true"></div>
+        <div class="sample-card-back" aria-hidden="true"></div>
+
+        <div class="sample-card" id="sample-card" role="group" aria-label="Inspection statement">
+          <div class="card-timer-bar">
+            <div class="card-timer-fill" id="card-timer-fill"></div>
+          </div>
+          <div class="card-stamp stamp-true" id="stamp-true">PASS ✓</div>
+          <div class="card-stamp stamp-false" id="stamp-false">FLAG ✕</div>
+
+          <div class="card-top-row">
+            <div class="card-tag-group">
+              <span class="card-tag" id="card-tag">HYGIENE</span>
+              <span class="card-case-id" id="card-case-id">QC-01</span>
+            </div>
+            <span class="card-retry-pill hidden" id="card-retry-pill">RE-AUDIT</span>
+          </div>
+
+          <div class="card-visual" id="card-visual" aria-hidden="true"></div>
+
+          <p class="card-statement" id="card-statement">Statement loads here…</p>
+
+          <div class="card-footer-row">
+            <span class="card-swipe-cue">← FLAG</span>
+            <button type="button" class="wager-btn" id="btn-wager" aria-pressed="false" title="High Confidence: double XP if right">
+              <span class="wager-dot"></span>
+              2× CALL
+            </button>
+            <span class="card-swipe-cue">PASS →</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tactile Precision Decision Deck -->
+      <div class="tf-actions">
+        <button type="button" class="tf-btn tf-btn-false" id="btn-answer-false" aria-label="Flag False">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          <span class="tf-label">FLAG · FALSE</span>
+        </button>
+        <button type="button" class="tf-btn tf-btn-true" id="btn-answer-true" aria-label="Pass True">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <span class="tf-label">PASS · TRUE</span>
+        </button>
+      </div>
+
+      <!-- Crisp 1-Line Lab Impact Technical Drawer -->
+      <div class="feedback-sheet hidden" id="feedback-sheet" role="status" aria-live="polite">
+        <div class="feedback-header">
+          <div class="feedback-badge" id="feedback-badge">VERIFIED</div>
+          <div class="feedback-bonus hidden" id="feedback-bonus">SPEED +10</div>
+        </div>
+        <p class="feedback-text" id="feedback-text">Technical takeaway.</p>
+        <div class="feedback-meta">
+          <span class="feedback-requeue hidden" id="feedback-requeue">↻ Queued for re-audit</span>
+          <button type="button" class="feedback-next-btn" id="btn-feedback-next">NEXT SAMPLE →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: MATCH IT! BLAST IT! LINK TERMINAL -->
+    <section class="screen" id="screen-match" aria-label="Match It Blast It">
+      <img src="../bio-verdict-assets/bv-stage-bg.webp" alt="" class="screen-bg">
+      <div class="play-scrim"></div>
+
+      <header class="play-hud">
+        <div class="hud-progress-wrap">
+          <div class="hud-meta-row">
+            <span class="hud-node-label" id="match-wave-label">WAVE 1 / 2</span>
+            <span class="hud-count-label" id="match-timer-label">45.0s</span>
+          </div>
+          <div class="hud-progress-track">
+            <div class="hud-progress-fill" id="match-progress-fill"></div>
+          </div>
+        </div>
+        <div class="hud-combo hidden" id="match-combo-badge">×2</div>
+        <div class="hud-shields" id="match-hearts" aria-label="Integrity"></div>
+      </header>
+
+      <div class="match-banner">
+        <div class="match-banner-title">EVIDENCE LINKING · MATCH SPEC</div>
+        <div class="match-banner-sub" id="match-banner-sub">Select a left node, then blast its matching specification.</div>
+      </div>
+
+      <div class="match-arena" id="match-arena">
+        <canvas class="match-fx-canvas" id="match-fx-canvas" aria-hidden="true"></canvas>
+        <div class="match-col match-col-left" id="match-col-left"></div>
+        <div class="match-col match-col-right" id="match-col-right"></div>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: AUDIT SUMMARY REPORT -->
+    <section class="screen" id="screen-result" aria-label="Audit Report">
+      <img src="../bio-verdict-assets/bv-stage-bg.webp" alt="" class="screen-bg">
+      <div class="result-scrim"></div>
+      <div class="result-card" id="result-card">
+        <div class="result-kicker" id="result-kicker">PROTOCOL COMPLETE</div>
+        <div class="result-stars" id="result-stars" aria-label="Rating"></div>
+        <h2 class="result-title" id="result-title">Audit Ready</h2>
+
+        <div class="result-stats">
+          <div class="r-stat"><span class="r-val" id="res-xp">+120</span><span class="r-lbl">XP GAIN</span></div>
+          <div class="r-stat"><span class="r-val" id="res-acc">90%</span><span class="r-lbl">ACCURACY</span></div>
+          <div class="r-stat"><span class="r-val" id="res-streak">1</span><span class="r-lbl">DAY STREAK</span></div>
+        </div>
+
+        <div class="result-rank-mini" id="result-rank-mini">
+          <span id="res-rank-label">Bench Trainee</span>
+          <span id="res-double-hits">0× 2× CALL</span>
+        </div>
+
+        <div class="missed-summary hidden" id="missed-summary">
+          <div class="missed-title">Corrective Notes</div>
+          <ul class="missed-list" id="missed-list"></ul>
+        </div>
+
+        <div class="result-actions">
+          <button type="button" class="cta-btn cta-secondary" id="btn-result-map">PROTOCOLS</button>
+          <button type="button" class="cta-btn cta-play" id="btn-result-next">NEXT →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Global Burst Particle Canvas (XP pops, laser sparks, scan bursts) -->
+    <canvas class="fx-overlay-canvas" id="fx-overlay-canvas" aria-hidden="true"></canvas>
+  </main>
+
+  <script src="../shared/rc-media-preloader.js?v=4"></script>
+  <script src="bio-verdict-core.js?v=3"></script>
+  <script src="bio-verdict-audio.js?v=3"></script>
+  <script src="bio-verdict.js?v=3"></script>
+</body>
+</html>

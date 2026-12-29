@@ -27,7 +27,7 @@
   const MIN_LANE_SPAWN_GAP_PCT = 18.0;
   const MIN_STD_LANE_GAP_PCT = 15.0;
   const MIN_SUPER_LANE_GAP_PCT = 18.5;
-  const MAX_ACTIVE_ENEMIES = 7;
+  const MAX_ACTIVE_ENEMIES = 5;
   const DANGER_ETA_SEC = 5.0;
 
   const ASSET_MANIFEST = {
@@ -37,8 +37,6 @@
       'assets/contamination-the-final-war-assets/cfw-push-notification.webp',
       'assets/contamination-the-final-war-assets/cfw-page-1-title/cfw-page-1-title-bg.webp',
       'assets/contamination-the-final-war-assets/cfw-page-2-demo/cfw-demo-2-1.webp',
-      'assets/contamination-the-final-war-assets/cfw-page-2-demo/cfw-demo-2-2.webp',
-      'assets/contamination-the-final-war-assets/cfw-page-2-demo/cfw-demo-2-3.webp',
       'assets/contamination-the-final-war-assets/cfw-page-2-demo/cfw-demo-2-4.webp',
       'assets/contamination-the-final-war-assets/cfw-page-2-demo/cfw-demo-2-5.webp',
       'assets/contamination-the-final-war-assets/cfw-page-3-home-page/cfw-demo-button.webp',
@@ -107,7 +105,10 @@
       'assets/contamination-the-final-war-assets/sprites/char5_death.gif',
       'assets/contamination-the-final-war-assets/sprites/char5_smash.gif'
     ],
-    videos: [],
+    videos: [
+      'assets/contamination-the-final-war-assets/cfw-page-2-demo/cfw-demo-2-2.webm',
+      'assets/contamination-the-final-war-assets/cfw-page-2-demo/cfw-demo-2-3.webm'
+    ],
     audio: [
       'assets/contamination-the-final-war-assets/audio/menu-bgm.mp3',
       'assets/contamination-the-final-war-assets/audio/game-bgm-1.mp3',
@@ -937,9 +938,9 @@
           const detBatches = [2, 1, 3, 2];
           batchSize = detBatches[session.waveBatchIndex % detBatches.length];
         } else {
-          // Varied batches: random trickle (1, 2, 3) or occasional even line (4)
+          // Slightly lighter varied batches so the 3-row field never feels overcrowded
           const r = Math.random();
-          batchSize = r < 0.24 ? 1 : (r < 0.58 ? 2 : (r < 0.84 ? 3 : 4));
+          batchSize = r < 0.34 ? 1 : (r < 0.72 ? 2 : (r < 0.92 ? 3 : 4));
           for (let i = freeLanes.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             const tmp = freeLanes[i];
@@ -985,7 +986,7 @@
         if (session.deterministic) {
           session.waveSpawnCooldown = (spawnCount === 1 ? 1.9 : 2.5) * diffProfile.waveGapMult;
         } else {
-          const baseGap = spawnCount === 1 ? 1.65 : (spawnCount === 2 ? 2.35 : (spawnCount === 3 ? 3.0 : 3.7));
+          const baseGap = spawnCount === 1 ? 1.95 : (spawnCount === 2 ? 2.75 : (spawnCount === 3 ? 3.5 : 4.2));
           session.waveSpawnCooldown = +((baseGap + Math.random() * 1.2) * diffProfile.waveGapMult).toFixed(2);
         }
       }

@@ -10,8 +10,8 @@
   const ASSETS = {
     demos: [
       '../contamination-the-final-war-assets/cfw-page-2-demo/cfw-demo-2-1.webp',
-      '../contamination-the-final-war-assets/cfw-page-2-demo/cfw-demo-2-2.webp',
-      '../contamination-the-final-war-assets/cfw-page-2-demo/cfw-demo-2-3.webp',
+      '../contamination-the-final-war-assets/cfw-page-2-demo/cfw-demo-2-2.webm',
+      '../contamination-the-final-war-assets/cfw-page-2-demo/cfw-demo-2-3.webm',
       '../contamination-the-final-war-assets/cfw-page-2-demo/cfw-demo-2-4.webp',
       '../contamination-the-final-war-assets/cfw-page-2-demo/cfw-demo-2-5.webp'
     ],
@@ -49,6 +49,7 @@
 
     // Demo
     demoImg: document.getElementById('demo-img'),
+    demoVideo: document.getElementById('demo-video'),
     demoDots: document.getElementById('demo-dots'),
     btnDemoSkip: document.getElementById('btn-demo-skip'),
     btnDemoNext: document.getElementById('btn-demo-next'),
@@ -154,6 +155,9 @@
     Object.keys(els.screens).forEach((k) => {
       if (els.screens[k]) els.screens[k].classList.toggle('active', k === name);
     });
+    if (name !== 'demo' && els.demoVideo) {
+      try { els.demoVideo.pause(); } catch (_e) {}
+    }
     if (name === 'game') {
       AudioMgr.playBgm('battle', 450);
     } else {
@@ -201,9 +205,11 @@
       window.RCMedia.preloadAll({
         manifest: resolvedManifest,
         audioMgr: AudioMgr,
+        videoEls: els.demoVideo ? [els.demoVideo] : [],
         concurrency: 4,
         audioTimeoutMs: 25000,
         imageTimeoutMs: 10000,
+        videoTimeoutMs: 20000,
         onItem: (item, res) => {
           if (res && res.image) preloadedImages.push(res.image);
           if (res && res.blobUrl && item && item.rawSrc) {
@@ -220,18 +226,44 @@
     finish();
   }
 
-  function syncDemoEdgeExtensions(src) {
+  function syncDemoEdgeExtensions(src, hidden) {
     const core = els.demoImg ? els.demoImg.closest('.scene-core') : null;
     if (!core) return;
-    core.querySelectorAll('.edge-fill img').forEach((img) => {
-      img.src = src;
+    core.querySelectorAll('.edge-fill').forEach((wrap) => {
+      wrap.classList.toggle('hidden', !!hidden);
+      if (!hidden && src) {
+        const img = wrap.querySelector('img');
+        if (img) img.src = src;
+      }
     });
   }
 
   function renderDemoSlide() {
-    const nextSrc = resolveMedia(ASSETS.demos[demoIndex] || ASSETS.demos[0]);
-    els.demoImg.src = nextSrc;
-    syncDemoEdgeExtensions(nextSrc);
+    const rawSlide = ASSETS.demos[demoIndex] || ASSETS.demos[0];
+    const isVideo = /\.(webm|mp4)$/i.test(rawSlide);
+    const nextSrc = resolveMedia(rawSlide);
+    if (isVideo && els.demoVideo) {
+      els.demoImg.classList.add('hidden');
+      syncDemoEdgeExtensions('', true);
+      els.demoVideo.classList.remove('hidden');
+      els.demoVideo.muted = true;
+      els.demoVideo.loop = true;
+      els.demoVideo.playsInline = true;
+      if (els.demoVideo.getAttribute('src') !== nextSrc && els.demoVideo.src !== nextSrc) {
+        els.demoVideo.src = nextSrc;
+      }
+      try { els.demoVideo.currentTime = 0; } catch (_e) {}
+      const p = els.demoVideo.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } else {
+      if (els.demoVideo) {
+        try { els.demoVideo.pause(); } catch (_e) {}
+        els.demoVideo.classList.add('hidden');
+      }
+      els.demoImg.classList.remove('hidden');
+      els.demoImg.src = nextSrc;
+      syncDemoEdgeExtensions(nextSrc, false);
+    }
     els.demoDots.innerHTML = ASSETS.demos
       .map((_, i) => `<span class="demo-dot${i === demoIndex ? ' active' : ''}"></span>`)
       .join('');
@@ -814,14 +846,16 @@
     const ovW = els.questionOverlay.clientWidth || 360;
     const ovH = els.questionOverlay.clientHeight || 240;
 
-    // 2. Keep default crisp font size for short questions; only grow wooden panel & step font if lengthy
+    // 2. Keep default crisp font size for short questions; only grow wooden panel if lengthy, strictly clamped so options never clip
     let qSize = fitTextToBox(els.questionText, 10.5, els.questionInner);
     const qLen = (els.questionText && els.questionText.textContent) ? els.questionText.textContent.length : 0;
     if (els.questionPanelBox && (qSize < 14.5 || qLen > 52)) {
-      const baseH = els.questionPanelBox.getBoundingClientRect().height || ovH * 0.44;
-      const targetPanelH = Math.min(ovH * 0.50, baseH * (qLen > 60 ? 1.14 : 1.09));
+      const baseH = els.questionPanelBox.getBoundingClientRect().height || ovH * 0.42;
+      const optReserve = ovH * 0.48; // strict space reserved for Option A + Option B + gaps
+      const maxSafePanelH = Math.max(88, Math.min(ovH * 0.46, ovH - optReserve));
+      const targetPanelH = Math.min(maxSafePanelH, baseH * (qLen > 60 ? 1.12 : 1.07));
       els.questionPanelBox.style.height = `${targetPanelH.toFixed(1)}px`;
-      qSize = fitTextToBox(els.questionText, 10.5, els.questionInner);
+      qSize = fitTextToBox(els.questionText, 10.0, els.questionInner);
     }
 
     // 3. Keep short options large & bold by default; widen/grow BOTH capsules identically only when needed
@@ -1670,8 +1704,25 @@
     }
   });
 
+  // Sync TRUE visible viewport height across Android browsers, WebViews, iOS Safari & in-app browsers
+  // Prevents inflated 100dvh from clipping bottom buttons or the 2nd quiz option behind OS/browser bars
+  function syncViewportHeight() {
+    const vvH = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : Infinity;
+    const winH = window.innerHeight || Infinity;
+    const docH = (document.documentElement && document.documentElement.clientHeight) ? document.documentElement.clientHeight : Infinity;
+    const realH = Math.min(vvH, winH, docH);
+    if (Number.isFinite(realH) && realH > 200) {
+      document.documentElement.style.setProperty('--app-h', `${Math.floor(realH)}px`);
+    }
+  }
+  syncViewportHeight();
+  window.addEventListener('resize', syncViewportHeight);
+  window.addEventListener('orientationchange', () => setTimeout(syncViewportHeight, 120));
+  window.addEventListener('pageshow', syncViewportHeight);
+
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', () => {
+      syncViewportHeight();
       if (window.visualViewport.scale && window.visualViewport.scale > 1.01) {
         window.scrollTo(0, 0);
       }

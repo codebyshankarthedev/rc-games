@@ -18,6 +18,12 @@ test('Contamination Asset Manifest & Data-Driven Video Catalog (VID-01 / DATA-01
     assert.ok(fs.statSync(p).size > 0, `Empty animation GIF asset: ${rel}`);
   }
   assert.equal(Core.ASSET_MANIFEST.animations.length, 27);
+  for (const rel of Core.ASSET_MANIFEST.videos) {
+    const p = path.join(ROOT, rel.split('?')[0]);
+    assert.ok(fs.existsSync(p), `Missing video asset: ${rel}`);
+    assert.ok(fs.statSync(p).size > 0, `Empty video asset: ${rel}`);
+  }
+  assert.equal(Core.ASSET_MANIFEST.videos.length, 2);
   for (const rel of Core.ASSET_MANIFEST.audio) {
     const p = path.join(ROOT, rel);
     assert.ok(fs.existsSync(p), `Missing audio asset: ${rel}`);
@@ -473,6 +479,9 @@ test('Portrait-only orientation lock, 10-Bullet Revolver, Memorize Showcase & RC
   assert.ok(css.includes('revolverBayEnter'));
   assert.ok(css.includes('quizBaySlideIn'));
   assert.ok(css.includes('cfw-grass-ext.webp'));
+  assert.ok(css.includes('--app-h'));
+  assert.ok(css.includes('safe-area-inset-bottom'));
+  assert.ok(js.includes('syncViewportHeight'));
   assert.ok(!html.includes('maximum-scale'));
   assert.ok(css.includes('touch-action: none'));
   assert.ok(css.includes('-webkit-touch-callout: none'));

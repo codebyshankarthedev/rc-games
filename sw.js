@@ -28,6 +28,7 @@ self.addEventListener('fetch', (event) => {
     event.request.url.includes('/assets/bomberman-') ||
     event.request.url.includes('/assets/moisture-monster-') ||
     event.request.url.includes('/assets/contamination-the-final-war-') ||
+    event.request.url.includes('/assets/bio-verdict-') ||
     event.request.url.includes('/assets/jet-set-go-scripts/') ||
     event.request.url.includes('/assets/shared/')
   ) {
