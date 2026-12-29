@@ -248,18 +248,17 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
   left: 0;
   width: 100%;
   bottom: calc(100% - 1px);
-  height: 28.1%;
+  height: 140%;
+  background-image: url('../contamination-the-final-war-assets/cfw-page-4-gameplay/cfw-grass-ext.webp');
+  background-repeat: repeat-y;
+  background-position: center bottom;
+  background-size: 100% auto;
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
 }
 .edge-fill-clip-top img {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: auto;
-  display: block;
+  display: none;
 }
 
 .bg-full {
@@ -461,11 +460,11 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
   width: 47%;
 }
 
-/* Page 4: Portrait Battle Field */
+/* Page 4: Portrait Battle Field (Bottom grass row removed; lab raised +11.35% for spacious bay) */
 .hazard-line-img {
   position: absolute;
   left: 0;
-  top: 52.6%;
+  top: 41.25%;
   width: 100%;
   height: auto;
   aspect-ratio: 1083 / 84;
@@ -490,7 +489,7 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
 }
 
 .enemy-entity.is-breacher {
-  top: 57.5% !important;
+  top: 46.15% !important;
   z-index: 28;
   transition: top 0.22s cubic-bezier(0.22, 0.9, 0.35, 1), transform 0.22s ease;
   transform: translate(-50%, -62%) scale(1.12) !important;
@@ -525,7 +524,7 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
 .lab-blast-flash {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at var(--breach-x) 77%, rgba(255, 247, 237, 0.86), rgba(251, 146, 60, 0.45) 16%, rgba(185, 28, 28, 0.14) 32%, transparent 52%);
+  background: radial-gradient(circle at var(--breach-x) 65.65%, rgba(255, 247, 237, 0.86), rgba(251, 146, 60, 0.45) 16%, rgba(185, 28, 28, 0.14) 32%, transparent 52%);
   opacity: 0;
   animation: labBlastFlash 1.5s ease-out forwards;
 }
@@ -553,7 +552,7 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
 .lab-scorch-band {
   position: absolute;
   left: var(--breach-x);
-  bottom: 0;
+  bottom: 11.35%;
   width: 18%;
   height: 33%;
   transform: translateX(-50%);
@@ -832,7 +831,7 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
 
 .cannon-slot {
   position: absolute;
-  top: 56.0%;
+  top: 44.65%;
   width: 18.2%;
   height: 14.5%;
   transform: translateX(-50%);
@@ -892,7 +891,7 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
   left: 0;
   right: 0;
   top: -32%;
-  bottom: 29%;
+  bottom: 40.35%;
   z-index: 18;
 }
 .lane-hitbox {
@@ -904,21 +903,59 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
   cursor: pointer;
 }
 
-/* Shared 10-Bullet Revolver Magazine (Uncropped & Centered cleanly inside 70.6%..98.5% Bottom Bay) */
+/* Shared 10-Bullet Revolver Magazine (Centered with generous space inside 59.5%..100% Raised Bay) */
 .revolver-hud {
   position: absolute;
   left: 50%;
-  top: 69.8%;
-  width: 54.0%;
+  top: 62.2%;
+  width: 61.5%;
   aspect-ratio: 1;
-  transform: translateX(-50%);
+  transform: translateX(-50%) scale(1) rotate(0deg);
+  transform-origin: center center;
   z-index: 38;
   display: flex;
   align-items: center;
   justify-content: center;
+  will-change: transform, opacity;
 }
 .revolver-hud.is-reloading .revolver-wheel {
-  filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.9));
+  filter: drop-shadow(0 0 16px rgba(250, 204, 21, 0.92));
+}
+.revolver-hud.is-bay-exiting {
+  pointer-events: none;
+  animation: revolverBayExit 0.50s cubic-bezier(0.55, 0, 0.85, 0.35) forwards;
+}
+.revolver-hud.is-bay-entering {
+  animation: revolverBayEnter 0.50s cubic-bezier(0.22, 1.18, 0.36, 1) forwards;
+}
+@keyframes revolverBayExit {
+  0% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1) rotate(0deg);
+    filter: brightness(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(26%) scale(0.52) rotate(-135deg);
+    filter: brightness(0.7);
+  }
+}
+@keyframes revolverBayEnter {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(32%) scale(0.50) rotate(-180deg);
+    filter: brightness(1.35) drop-shadow(0 0 22px rgba(250, 204, 21, 0.9));
+  }
+  68% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-3%) scale(1.06) rotate(8deg);
+    filter: brightness(1.12) drop-shadow(0 0 16px rgba(250, 204, 21, 0.55));
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1) rotate(0deg);
+    filter: brightness(1);
+  }
 }
 
 .revolver-wheel {
@@ -994,32 +1031,115 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
   50% { transform: translateX(-50%) translateY(-4px); }
 }
 
-/* Bottom Bay Quiz Overlay (Pages 5-1, 5-2, 5-3 Reference: adaptive wood plaque + synchronized Option A & B capsules) */
+/* Spacious Raised Bottom Bay Quiz Overlay (59.5%..100% bay — zero overlap onto cannons, generous padding) */
 .question-overlay {
   position: absolute;
   left: 0;
   right: 0;
-  top: 68.8%;
+  top: 59.5%;
   bottom: 0;
   z-index: 44;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  padding: 0 0 clamp(6px, 1.3dvh, 14px);
-  animation: popUpIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  justify-content: center;
+  gap: clamp(6px, 1.3dvh, 14px);
+  padding: clamp(6px, 1.2dvh, 14px) 0 clamp(10px, 2.0dvh, 22px);
+  will-change: transform, opacity;
+  overflow: visible;
 }
-@keyframes popUpIn {
-  0% { opacity: 0; transform: translateY(10px); }
-  100% { opacity: 1; transform: translateY(0); }
+.question-overlay.is-bay-entering {
+  animation: quizBaySlideIn 0.50s cubic-bezier(0.22, 1.14, 0.36, 1) forwards;
+}
+.question-overlay.is-bay-entering .question-panel-box {
+  animation: quizPiecePopIn 0.50s cubic-bezier(0.22, 1.18, 0.36, 1) both;
+}
+.question-overlay.is-bay-entering .opt-btn-0 {
+  animation: quizPiecePopIn 0.46s cubic-bezier(0.22, 1.18, 0.36, 1) 0.06s both;
+}
+.question-overlay.is-bay-entering .opt-btn-1 {
+  animation: quizPiecePopIn 0.46s cubic-bezier(0.22, 1.18, 0.36, 1) 0.12s both;
+}
+.question-overlay.is-bay-exiting {
+  pointer-events: none;
+  animation: quizBaySlideOut 0.50s cubic-bezier(0.55, 0, 0.85, 0.35) forwards;
+}
+@keyframes quizBaySlideIn {
+  0% {
+    opacity: 0;
+    transform: perspective(900px) translateY(34%) scale(0.88) rotateX(18deg);
+  }
+  70% {
+    opacity: 1;
+    transform: perspective(900px) translateY(-2%) scale(1.016) rotateX(-2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(900px) translateY(0) scale(1) rotateX(0deg);
+  }
+}
+@keyframes quizBaySlideOut {
+  0% {
+    opacity: 1;
+    transform: perspective(900px) translateY(0) scale(1) rotateX(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(900px) translateY(36%) scale(0.88) rotateX(-16deg);
+  }
+}
+@keyframes quizPiecePopIn {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Question-to-Question Horizontal Swap after Wrong Answer */
+.question-overlay.is-q-swapping-out .question-panel-box,
+.question-overlay.is-q-swapping-out .opt-btn {
+  opacity: 0;
+  transform: translateX(-38px) scale(0.95);
+  transition: transform 0.50s ease-in, opacity 0.46s ease-in;
+}
+.question-overlay.is-q-swapping-in .question-panel-box {
+  animation: qItemSlideIn 0.50s cubic-bezier(0.22, 1.15, 0.36, 1) both;
+}
+.question-overlay.is-q-swapping-in .opt-btn-0 {
+  animation: qItemSlideIn 0.46s cubic-bezier(0.22, 1.15, 0.36, 1) 0.06s both;
+}
+.question-overlay.is-q-swapping-in .opt-btn-1 {
+  animation: qItemSlideIn 0.46s cubic-bezier(0.22, 1.15, 0.36, 1) 0.12s both;
+}
+.question-overlay.is-q-swapping-in .question-count-badge {
+  animation: badgePop 0.50s cubic-bezier(0.22, 1.4, 0.36, 1) 0.08s both;
+}
+@keyframes qItemSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateX(34px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+@keyframes badgePop {
+  0% { transform: translateX(-50%) scale(0.75); }
+  55% { transform: translateX(-50%) scale(1.24); }
+  100% { transform: translateX(-50%) scale(1); }
 }
 
 .question-panel-box {
   position: relative;
-  width: 92.5%;
+  width: 93%;
   aspect-ratio: 1074 / 444;
-  margin-top: -5.4%;
-  margin-bottom: -4.2%;
+  margin-top: -1.6%;
+  margin-bottom: -2.4%;
   flex: 0 0 auto;
   overflow: visible;
 }
@@ -1084,11 +1204,11 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
 
 .opt-btn {
   position: relative;
-  width: 85.5%;
-  height: 20.5%;
+  width: 86.5%;
+  height: 19.8%;
   padding: 5px 8%;
   flex: 0 0 auto;
-  margin-top: 2.0%;
+  margin-top: 0;
   background: transparent;
   border: none;
   cursor: pointer;
@@ -1097,10 +1217,23 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
   justify-content: center;
   border-radius: 999px;
   overflow: visible;
-  transition: transform 0.1s ease, width 0.12s ease, height 0.12s ease;
+  transition: transform 0.14s ease, width 0.12s ease, height 0.12s ease, opacity 0.22s ease, filter 0.22s ease;
 }
 .opt-btn-0 {
-  margin-top: 1.2%;
+  margin-top: 0;
+}
+.opt-btn.is-source-launched {
+  opacity: 0.28;
+  filter: grayscale(0.15) drop-shadow(0 0 8px rgba(74, 222, 128, 0.65));
+  transform: scale(0.95);
+}
+.opt-btn.is-source-landed {
+  animation: sourceLandPulse 0.50s cubic-bezier(0.22, 1.25, 0.36, 1);
+}
+@keyframes sourceLandPulse {
+  0% { transform: scale(0.94); filter: drop-shadow(0 0 18px rgba(74, 222, 128, 0.95)) brightness(1.18); }
+  55% { transform: scale(1.045); filter: drop-shadow(0 0 22px rgba(74, 222, 128, 0.95)) brightness(1.12); }
+  100% { transform: scale(1); filter: drop-shadow(0 0 12px rgba(34, 197, 94, 0.75)) brightness(1); }
 }
 .opt-btn:active:not(:disabled) { transform: scale(0.97); }
 .opt-panel-bg {
@@ -1182,21 +1315,21 @@ body[data-screen="star"] { background: linear-gradient(180deg, #003160 0%, #0031
   position: relative;
   z-index: 2;
   width: min(92%, 51.75dvh);
-  margin-top: -18%;
+  margin-top: -8%;
   display: flex;
   flex-direction: column;
   align-items: center;
   transform-origin: center center;
-  opacity: 0.96;
+  opacity: 0.98;
   will-change: transform, opacity;
 }
 .memorize-card.is-visible {
   opacity: 1;
 }
-.memorize-card.is-exiting {
+.memorize-card.is-returning .memorize-tag {
   opacity: 0;
-  transform: translate3d(0, -10px, 0) scale(0.92) !important;
-  transition: transform 0.24s ease-in, opacity 0.24s ease-in !important;
+  transform: translateY(6px) scale(0.86);
+  transition: opacity 0.16s ease, transform 0.16s ease;
 }
 .memorize-tag {
   margin-bottom: 10px;

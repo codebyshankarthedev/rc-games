@@ -113,7 +113,13 @@
   let lastTs = 0;
   let qLock = false;
   let qTimer = 0;
+  let bayTimer = 0;
+  let qSwapTimer = 0;
   let memorizeTimer = 0;
+  let memorizeReturnTimer = 0;
+  let memorizeStartTransform = '';
+  let memorizeSourceBtn = null;
+  let bayTransitionState = 'revolver'; // 'revolver' | 'revolver-exiting' | 'quiz-entering' | 'quiz' | 'quiz-exiting' | 'revolver-entering'
   let breachTimer = 0;
   let breachStageTimers = [];
   let breachRafId = 0;
@@ -152,21 +158,6 @@
       AudioMgr.playBgm('battle', 450);
     } else {
       AudioMgr.playBgm('menu', 450);
-    }
-  }
-
-  function tryEnterFullscreen() {
-    try {
-      const rootEl = document.documentElement;
-      if (document.fullscreenElement || document.webkitFullscreenElement) return;
-      if (rootEl.requestFullscreen) {
-        const p = rootEl.requestFullscreen({ navigationUI: 'hide' });
-        if (p && typeof p.catch === 'function') p.catch(() => {});
-      } else if (rootEl.webkitRequestFullscreen) {
-        rootEl.webkitRequestFullscreen();
-      }
-    } catch (_e) {
-      // iOS Safari or restricted embeds ignore cleanly
     }
   }
 
@@ -675,9 +666,10 @@
       ui.spriteEl.style.transform = `translateX(-50%) translateY(${kickY}px) scaleY(${squashY})`;
     });
 
-    // Switch seamlessly between Revolver (4-1 / 4-2) and Quiz Panel (5-1..5-3) inside the bottom bay
+    // Switch strictly sequentially between Revolver (bullets) and Quiz Panel (Q&A) — zero overlap
     if (els.revolverHud) {
-      els.revolverHud.classList.toggle('hidden', isReloadingQuiz);
+      const showRevolver = bayTransitionState === 'revolver' || bayTransitionState === 'revolver-exiting' || bayTransitionState === 'revolver-entering';
+      els.revolverHud.classList.toggle('hidden', !showRevolver);
       els.revolverHud.classList.toggle('is-empty', isEmpty);
       els.revolverHud.classList.toggle('is-reloading', isActivelyLoading);
     }
@@ -827,8 +819,7 @@
     const qLen = (els.questionText && els.questionText.textContent) ? els.questionText.textContent.length : 0;
     if (els.questionPanelBox && (qSize < 14.5 || qLen > 52)) {
       const baseH = els.questionPanelBox.getBoundingClientRect().height || ovH * 0.44;
-      const targetPanelH = Math.min(ovH * 0.52, baseH * (qLen > 60 ? 1.18 : 1.12));
-      els.questionOverlay.style.top = '67.4%';
+      const targetPanelH = Math.min(ovH * 0.50, baseH * (qLen > 60 ? 1.14 : 1.09));
       els.questionPanelBox.style.height = `${targetPanelH.toFixed(1)}px`;
       qSize = fitTextToBox(els.questionText, 10.5, els.questionInner);
     }
@@ -913,13 +904,20 @@
 
   function clearMemorizeShowcase() {
     clearTimeout(memorizeTimer);
+    clearTimeout(memorizeReturnTimer);
     memorizeTimer = 0;
+    memorizeReturnTimer = 0;
+    memorizeStartTransform = '';
+    if (memorizeSourceBtn) {
+      memorizeSourceBtn.classList.remove('is-source-launched', 'is-source-landed');
+      memorizeSourceBtn = null;
+    }
     if (!els.memorizeAnswerOverlay) return;
     els.memorizeAnswerOverlay.classList.add('hidden');
     els.memorizeAnswerOverlay.setAttribute('aria-hidden', 'true');
     if (els.memorizeBackdrop) els.memorizeBackdrop.classList.remove('is-visible');
     if (els.memorizeCard) {
-      els.memorizeCard.classList.remove('is-visible', 'is-exiting');
+      els.memorizeCard.classList.remove('is-visible', 'is-returning');
       els.memorizeCard.style.transition = '';
       els.memorizeCard.style.transform = '';
     }
@@ -931,6 +929,7 @@
   function launchMemorizeAnswerShowcase(sourceBtn, answerText) {
     if (!els.memorizeAnswerOverlay || !els.memorizeCard || !els.memorizePillText) return;
     clearMemorizeShowcase();
+    memorizeSourceBtn = sourceBtn || null;
     els.memorizePillText.textContent = answerText;
     els.memorizeAnswerOverlay.classList.remove('hidden');
     els.memorizeAnswerOverlay.setAttribute('aria-hidden', 'false');
@@ -940,7 +939,7 @@
 
     const srcRect = sourceBtn ? sourceBtn.getBoundingClientRect() : null;
     const dstRect = els.memorizeCard.getBoundingClientRect();
-    let startTransform = 'translate3d(0, 120px, 0) scale(0.76)';
+    let startTransform = 'translate3d(0, 140px, 0) scale(0.76)';
     if (srcRect && srcRect.width > 0 && dstRect && dstRect.width > 0) {
       const dx = (srcRect.left + srcRect.width / 2) - (dstRect.left + dstRect.width / 2);
       const dy = (srcRect.top + srcRect.height / 2) - (dstRect.top + dstRect.height / 2);
@@ -948,16 +947,52 @@
       const sy = Math.max(0.45, Math.min(1.05, srcRect.height / dstRect.height));
       startTransform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
     }
+    memorizeStartTransform = startTransform;
     els.memorizeCard.style.transform = startTransform;
+    if (memorizeSourceBtn) {
+      memorizeSourceBtn.classList.add('is-source-launched');
+    }
     void els.memorizeCard.offsetWidth;
 
     requestAnimationFrame(() => {
       if (!els.memorizeCard || els.memorizeAnswerOverlay.classList.contains('hidden')) return;
-      els.memorizeCard.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease';
+      els.memorizeCard.style.transition = 'transform 0.50s cubic-bezier(0.22, 1.16, 0.36, 1), opacity 0.28s ease';
       els.memorizeCard.style.transform = 'translate3d(0, 0, 0) scale(1)';
       els.memorizeCard.classList.add('is-visible');
       if (els.memorizeBackdrop) els.memorizeBackdrop.classList.add('is-visible');
     });
+  }
+
+  function returnMemorizeAnswerShowcase(onDone) {
+    if (!els.memorizeAnswerOverlay || !els.memorizeCard || els.memorizeAnswerOverlay.classList.contains('hidden')) {
+      if (typeof onDone === 'function') onDone();
+      return;
+    }
+    const targetBtn = memorizeSourceBtn;
+    const returnTransform = memorizeStartTransform || 'translate3d(0, 140px, 0) scale(0.76)';
+    els.memorizeCard.classList.add('is-returning');
+    if (els.memorizeBackdrop) els.memorizeBackdrop.classList.remove('is-visible');
+    els.memorizeCard.style.transition = 'transform 0.50s cubic-bezier(0.42, 0, 0.2, 1), opacity 0.30s ease 0.22s';
+    els.memorizeCard.style.transform = returnTransform;
+
+    memorizeReturnTimer = setTimeout(() => {
+      if (targetBtn) {
+        targetBtn.classList.remove('is-source-launched');
+        targetBtn.classList.add('is-source-landed');
+      }
+      if (els.memorizeAnswerOverlay) {
+        els.memorizeAnswerOverlay.classList.add('hidden');
+        els.memorizeAnswerOverlay.setAttribute('aria-hidden', 'true');
+      }
+      if (els.memorizeCard) {
+        els.memorizeCard.classList.remove('is-visible', 'is-returning');
+        els.memorizeCard.style.transition = '';
+        els.memorizeCard.style.transform = '';
+      }
+      memorizeStartTransform = '';
+      memorizeSourceBtn = null;
+      if (typeof onDone === 'function') onDone();
+    }, 520);
   }
 
   function markQuestionUsed(qId) {
@@ -972,8 +1007,7 @@
     }
   }
 
-  function renderQuestionInPanel(q) {
-    clearMemorizeShowcase();
+  function applyQuestionContent(q) {
     if (q && q.id) markQuestionUsed(q.id);
     if (els.questionCountBadge && session) {
       const totalQ = Math.max(1, session.totalQuestions || Core.REQUIRED_CORRECT_ANSWERS || 10);
@@ -985,23 +1019,126 @@
     els.txtQOpt1.textContent = q.options[1].text;
     els.imgQOpt0.src = ASSETS.optDefault;
     els.imgQOpt1.src = ASSETS.optDefault;
-    els.btnQOpt0.classList.remove('is-correct-choice', 'is-wrong-choice');
-    els.btnQOpt1.classList.remove('is-correct-choice', 'is-wrong-choice');
+    els.btnQOpt0.classList.remove('is-correct-choice', 'is-wrong-choice', 'is-source-launched', 'is-source-landed');
+    els.btnQOpt1.classList.remove('is-correct-choice', 'is-wrong-choice', 'is-source-launched', 'is-source-landed');
     els.btnQOpt0.disabled = false;
     els.btnQOpt1.disabled = false;
-    if (els.revolverHud) els.revolverHud.classList.add('hidden');
-    els.questionOverlay.classList.remove('hidden');
-    AudioMgr.setHeartbeat(true);
     requestAnimationFrame(fitPopupTexts);
+  }
+
+  function renderQuestionInPanel(q, isBayOpen) {
+    clearMemorizeShowcase();
+    clearTimeout(qSwapTimer);
+    qSwapTimer = 0;
+    applyQuestionContent(q);
+    els.questionOverlay.classList.remove('is-q-swapping-out', 'is-q-swapping-in', 'is-bay-exiting', 'is-bay-entering');
+    if (isBayOpen) {
+      clearTimeout(bayTimer);
+      // Phase 1: Revolver exits completely first (Q&A stays hidden — zero overlap)
+      bayTransitionState = 'revolver-exiting';
+      els.questionOverlay.classList.add('hidden');
+      if (els.revolverHud) {
+        els.revolverHud.classList.remove('hidden', 'is-bay-entering');
+        void els.revolverHud.offsetWidth;
+        els.revolverHud.classList.add('is-bay-exiting');
+      }
+      bayTimer = setTimeout(() => {
+        if (!session || session.status !== 'reloading') {
+          bayTimer = 0;
+          bayTransitionState = 'revolver';
+          if (els.revolverHud) els.revolverHud.classList.remove('is-bay-exiting');
+          return;
+        }
+        // Phase 2: Hide revolver completely, then enter Q&A
+        bayTransitionState = 'quiz-entering';
+        if (els.revolverHud) {
+          els.revolverHud.classList.remove('is-bay-exiting');
+          els.revolverHud.classList.add('hidden');
+        }
+        els.questionOverlay.classList.remove('hidden');
+        void els.questionOverlay.offsetWidth;
+        els.questionOverlay.classList.add('is-bay-entering');
+        requestAnimationFrame(fitPopupTexts);
+        bayTimer = setTimeout(() => {
+          bayTimer = 0;
+          bayTransitionState = 'quiz';
+          els.questionOverlay.classList.remove('is-bay-entering');
+        }, 600);
+      }, 500);
+    } else {
+      bayTransitionState = 'quiz';
+      els.questionOverlay.classList.remove('hidden');
+      if (els.revolverHud) els.revolverHud.classList.add('hidden');
+    }
+    AudioMgr.setHeartbeat(true);
+  }
+
+  function swapToNextQuestion(nextQ) {
+    if (!nextQ || !els.questionOverlay) return;
+    clearTimeout(qSwapTimer);
+    els.questionOverlay.classList.remove('is-q-swapping-in', 'is-bay-entering');
+    els.questionOverlay.classList.add('is-q-swapping-out');
+    qSwapTimer = setTimeout(() => {
+      qSwapTimer = 0;
+      if (!session || session.status !== 'reloading' || !session.activeQuestion) return;
+      applyQuestionContent(session.activeQuestion);
+      els.questionOverlay.classList.remove('is-q-swapping-out');
+      void els.questionOverlay.offsetWidth;
+      els.questionOverlay.classList.add('is-q-swapping-in');
+      qSwapTimer = setTimeout(() => {
+        qSwapTimer = 0;
+        els.questionOverlay.classList.remove('is-q-swapping-in');
+        qLock = false;
+      }, 620);
+    }, 500);
+  }
+
+  function animateBayToRevolver(onComplete) {
+    clearTimeout(bayTimer);
+    clearTimeout(qSwapTimer);
+    // Phase 1: Q&A exits completely first (Revolver stays hidden — zero overlap)
+    bayTransitionState = 'quiz-exiting';
+    if (els.revolverHud) {
+      els.revolverHud.classList.remove('is-bay-entering', 'is-bay-exiting');
+      els.revolverHud.classList.add('hidden');
+    }
+    els.questionOverlay.classList.remove('is-bay-entering', 'is-q-swapping-in', 'is-q-swapping-out');
+    void els.questionOverlay.offsetWidth;
+    els.questionOverlay.classList.add('is-bay-exiting');
+
+    bayTimer = setTimeout(() => {
+      if (!session || session.status === 'gameover') {
+        bayTimer = 0;
+        els.questionOverlay.classList.remove('is-bay-exiting');
+        els.questionOverlay.classList.add('hidden');
+        return;
+      }
+      // Phase 2: Hide Q&A completely, resume gameplay & spin Revolver back in
+      els.questionOverlay.classList.remove('is-bay-exiting');
+      els.questionOverlay.classList.add('hidden');
+      bayTransitionState = 'revolver-entering';
+      if (typeof onComplete === 'function') onComplete();
+      if (els.revolverHud) {
+        els.revolverHud.classList.remove('hidden', 'is-bay-exiting');
+        void els.revolverHud.offsetWidth;
+        els.revolverHud.classList.add('is-bay-entering');
+      }
+      bayTimer = setTimeout(() => {
+        bayTimer = 0;
+        bayTransitionState = 'revolver';
+        if (els.revolverHud) els.revolverHud.classList.remove('is-bay-entering');
+      }, 520);
+    }, 500);
   }
 
   function showReloadQuestion(laneIdx) {
     clearTimeout(qTimer);
+    clearTimeout(qSwapTimer);
     clearMemorizeShowcase();
     qLock = false;
     const q = Core.openReloadQuestion(session, laneIdx);
     if (!q) return;
-    renderQuestionInPanel(q);
+    renderQuestionInPanel(q, true);
     syncBattleDom();
   }
 
@@ -1035,14 +1172,16 @@
       qTimer = setTimeout(() => {
         if (!session || session.status === 'gameover') return;
         qLock = false;
-        Core.resumeFromReload(session);
-        els.questionOverlay.classList.add('hidden');
-        syncBattleDom();
-        if (session.status === 'won') {
-          showStarOutcome();
-          rafId = 0;
-        }
-      }, 480);
+        animateBayToRevolver(() => {
+          if (!session || session.status === 'gameover') return;
+          Core.resumeFromReload(session);
+          syncBattleDom();
+          if (session.status === 'won') {
+            showStarOutcome();
+            rafId = 0;
+          }
+        });
+      }, 360);
     } else {
       AudioMgr.playSfx('wrong');
       pickedImg.src = ASSETS.optWrong;
@@ -1055,22 +1194,21 @@
         correctBtn.classList.add('is-correct-choice');
       }
 
-      // Highlight right answer green briefly, glide smoothly to center & hold 1.0s to educate the player
+      // Highlight right answer green, fly up to screen center, hold clearly, then return back to its exact origin button
       memorizeTimer = setTimeout(() => {
         if (!session || session.status !== 'reloading' || !session.activeQuestion) return;
         launchMemorizeAnswerShowcase(correctBtn, correctText);
         memorizeTimer = setTimeout(() => {
-          if (els.memorizeCard) els.memorizeCard.classList.add('is-exiting');
-          if (els.memorizeBackdrop) els.memorizeBackdrop.classList.remove('is-visible');
-        }, 1380);
-      }, 160);
-
-      qTimer = setTimeout(() => {
-        clearMemorizeShowcase();
-        if (!session || session.status !== 'reloading' || !session.activeQuestion) return;
-        qLock = false;
-        renderQuestionInPanel(session.activeQuestion);
-      }, 1740);
+          if (!session || session.status !== 'reloading' || !session.activeQuestion) return;
+          returnMemorizeAnswerShowcase(() => {
+            if (!session || session.status !== 'reloading' || !session.activeQuestion) return;
+            qTimer = setTimeout(() => {
+              if (!session || session.status !== 'reloading' || !session.activeQuestion) return;
+              swapToNextQuestion(session.activeQuestion);
+            }, 220);
+          });
+        }, 1300);
+      }, 200);
     }
   }
 
@@ -1121,7 +1259,7 @@
   function spawnBreachExplosion(laneIdx, stage) {
     // Strictly confine all explosion VFX & smoke to the single breached gun lane (never spill onto nearby guns)
     const xPct = Core.LANE_CENTERS_PCT[laneIdx >= 0 ? laneIdx : 1];
-    const yPct = stage === 'final' ? 63.5 : 61.0;
+    const yPct = stage === 'final' ? 52.15 : 49.65;
     const flashRadius = stage === 'final' ? 36 : stage === 'primary' ? 30 : 22;
 
     // White-hot core fireball + shockwave ring tight on this gun
@@ -1240,6 +1378,11 @@
 
   function triggerBreachSequence(breachedLane) {
     clearTimeout(qTimer);
+    clearTimeout(bayTimer);
+    clearTimeout(qSwapTimer);
+    bayTimer = 0;
+    qSwapTimer = 0;
+    bayTransitionState = 'revolver';
     clearMemorizeShowcase();
     clearTimeout(breachTimer);
     clearBreachStageTimers();
@@ -1247,7 +1390,11 @@
     qLock = true;
     AudioMgr.setHeartbeat(false);
     updateDangerEffects(null);
+    els.questionOverlay.classList.remove('is-bay-entering', 'is-bay-exiting', 'is-q-swapping-in', 'is-q-swapping-out');
     els.questionOverlay.classList.add('hidden');
+    if (els.revolverHud) {
+      els.revolverHud.classList.remove('is-bay-entering', 'is-bay-exiting');
+    }
     els.hazardLineImg.classList.add('is-breached');
     els.breachBanner.classList.remove('hidden');
 
@@ -1267,7 +1414,7 @@
     }
     if (els.gameFrame) els.gameFrame.classList.add('is-breaching', 'is-breach-shake');
     AudioMgr.playSfx('smash');
-    spawnFxBurst(laneX, 55.5, '#f97316', 14, '#fecaca');
+    spawnFxBurst(laneX, 44.15, '#f97316', 14, '#fecaca');
 
     // Stage 2 (170ms): Primary cannon fireball, sparks & smoke strictly on the breached gun
     breachStageTimers.push(setTimeout(() => {
@@ -1355,6 +1502,11 @@
 
   function clearBattleDom() {
     clearTimeout(qTimer);
+    clearTimeout(bayTimer);
+    clearTimeout(qSwapTimer);
+    bayTimer = 0;
+    qSwapTimer = 0;
+    bayTransitionState = 'revolver';
     clearMemorizeShowcase();
     clearTimeout(breachTimer);
     clearBreachStageTimers();
@@ -1370,7 +1522,11 @@
     enemyDomMap.clear();
     bulletDomMap.clear();
     particles = [];
+    els.questionOverlay.classList.remove('is-bay-entering', 'is-bay-exiting', 'is-q-swapping-in', 'is-q-swapping-out');
     els.questionOverlay.classList.add('hidden');
+    if (els.revolverHud) {
+      els.revolverHud.classList.remove('hidden', 'is-bay-entering', 'is-bay-exiting');
+    }
     els.breachBanner.classList.add('hidden');
     if (els.labDestructionOverlay) els.labDestructionOverlay.classList.add('hidden');
     els.hazardLineImg.classList.remove('is-breached');
@@ -1550,7 +1706,6 @@
   els.btnTitleNext.addEventListener('click', () => {
     AudioMgr.unlock();
     AudioMgr.playSfx('click');
-    tryEnterFullscreen();
     // First opening -> Demo; Subsequent launches -> Home directly
     if (!saveData.demoCompleted) {
       demoIndex = 0;
@@ -1619,7 +1774,6 @@
   els.btnHomePlay.addEventListener('click', () => {
     AudioMgr.unlock();
     AudioMgr.playSfx('click');
-    tryEnterFullscreen();
     selectedVideo = drawFreshBattleDeck();
     startBattle(selectedVideo);
   });

@@ -21,8 +21,8 @@
   const MAX_AMMO = 10;
   const BULLET_DAMAGE = 50;
   const BULLET_SPEED_PCT = 86;
-  const CANNON_MUZZLE_Y_PCT = 55.8;
-  const HAZARD_Y_PCT = 53.5;
+  const CANNON_MUZZLE_Y_PCT = 44.45;
+  const HAZARD_Y_PCT = 42.15;
   const ENEMY_SPAWN_Y_PCT = -4.0;
   const MIN_LANE_SPAWN_GAP_PCT = 18.0;
   const MIN_STD_LANE_GAP_PCT = 15.0;
@@ -47,6 +47,7 @@
       'assets/contamination-the-final-war-assets/cfw-page-4-gameplay/cfw-answer-to-reload-panel.webp',
       'assets/contamination-the-final-war-assets/cfw-page-4-gameplay/cfw-bullet.webp',
       'assets/contamination-the-final-war-assets/cfw-page-4-gameplay/cfw-bullet-1.webp',
+      'assets/contamination-the-final-war-assets/cfw-page-4-gameplay/cfw-grass-ext.webp',
       'assets/contamination-the-final-war-assets/cfw-page-4-gameplay/cfw-hazard-line.webp',
       'assets/contamination-the-final-war-assets/cfw-page-4-gameplay/cfw-health-bar-panel.webp',
       'assets/contamination-the-final-war-assets/cfw-page-4-gameplay/cfw-page-4-gameplay-bg.webp',
@@ -134,7 +135,7 @@
     easy: {
       id: 'easy',
       label: 'Easy',
-      speedMult: 0.80,
+      speedMult: 0.72,
       reloadingMarchFactor: 0.22,
       waveGapMult: 1.25,
       superCooldownMult: 1.30,
@@ -147,7 +148,7 @@
     normal: {
       id: 'normal',
       label: 'Normal',
-      speedMult: 1.0,
+      speedMult: 0.88,
       reloadingMarchFactor: 0.30,
       waveGapMult: 1.0,
       superCooldownMult: 1.0,
@@ -160,7 +161,7 @@
     hard: {
       id: 'hard',
       label: 'Hard',
-      speedMult: 1.22,
+      speedMult: 1.10,
       reloadingMarchFactor: 0.45,
       waveGapMult: 0.82,
       superCooldownMult: 0.72,

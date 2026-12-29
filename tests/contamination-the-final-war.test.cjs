@@ -466,7 +466,13 @@ test('Portrait-only orientation lock, 10-Bullet Revolver, Memorize Showcase & RC
   assert.ok(js.includes('setHeartbeat'));
   assert.ok(!js.includes('startBriefing'));
   assert.ok(!js.includes('syncAmbientBackdrop'));
-  assert.ok(js.includes('tryEnterFullscreen'));
+  assert.ok(!js.includes('tryEnterFullscreen'), 'Must not auto-toggle fullscreen on Play/Next click');
+  assert.ok(js.includes('returnMemorizeAnswerShowcase'), 'Wrong answer showcase must return to source button');
+  assert.ok(js.includes('animateBayToRevolver'), 'Bullets bay must animate back in');
+  assert.ok(js.includes('swapToNextQuestion'), 'Question swaps must animate cleanly');
+  assert.ok(css.includes('revolverBayEnter'));
+  assert.ok(css.includes('quizBaySlideIn'));
+  assert.ok(css.includes('cfw-grass-ext.webp'));
   assert.ok(!html.includes('maximum-scale'));
   assert.ok(css.includes('touch-action: none'));
   assert.ok(css.includes('-webkit-touch-callout: none'));
