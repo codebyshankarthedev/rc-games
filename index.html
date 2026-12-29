@@ -120,6 +120,44 @@
       letter-spacing: 0.4px;
     }
 
+    .fs-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(9, 19, 38, 0.9);
+      border: 1px solid rgba(0, 210, 211, 0.4);
+      color: #e6f4ff;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.12s ease;
+    }
+
+    .fs-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(0, 210, 211, 0.16);
+    }
+
+    .fs-btn:active {
+      transform: scale(0.94);
+    }
+
+    .fs-btn.is-active {
+      border-color: #fde047;
+      color: #fde047;
+      background: rgba(250, 204, 21, 0.12);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.25);
+    }
+
+    .fs-btn[hidden],
+    .fs-icon-hidden {
+      display: none !important;
+    }
+
     .filter-bar {
       max-width: 1180px;
       margin: 20px auto 0;
@@ -376,6 +414,17 @@
         <input type="search" id="game-search" class="search-input" placeholder="Search games..."
           aria-label="Search games">
         <span class="game-count-pill" id="game-count-pill">12 Games</span>
+        <button type="button" class="fs-btn" id="btn-fullscreen" title="Enter Fullscreen"
+          aria-label="Toggle Fullscreen" aria-pressed="false">
+          <svg class="fs-enter" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
+            stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+          </svg>
+          <svg class="fs-exit fs-icon-hidden" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
+            stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3" />
+          </svg>
+        </button>
       </div>
     </div>
   </header>
@@ -789,6 +838,67 @@
       });
 
       searchInput.addEventListener('input', applyFilters);
+
+      // Native browser Fullscreen toggle — never alters page or game layout on any device
+      const fsBtn = document.getElementById('btn-fullscreen');
+      const getFullscreenEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+      const supportsFullscreen = () => {
+        const docEl = document.documentElement;
+        if (!docEl) return false;
+        const enabled = (document.fullscreenEnabled !== false) && (document.webkitFullscreenEnabled !== false);
+        return enabled && typeof (docEl.requestFullscreen || docEl.webkitRequestFullscreen) === 'function';
+      };
+
+      function syncFullscreenBtn() {
+        if (!fsBtn) return;
+        if (!supportsFullscreen()) {
+          fsBtn.hidden = true;
+          return;
+        }
+        const active = !!getFullscreenEl();
+        fsBtn.hidden = false;
+        fsBtn.classList.toggle('is-active', active);
+        fsBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        fsBtn.title = active ? 'Exit Fullscreen' : 'Enter Fullscreen';
+        const enterIcon = fsBtn.querySelector('.fs-enter');
+        const exitIcon = fsBtn.querySelector('.fs-exit');
+        if (enterIcon) enterIcon.classList.toggle('fs-icon-hidden', active);
+        if (exitIcon) exitIcon.classList.toggle('fs-icon-hidden', !active);
+      }
+
+      if (fsBtn) {
+        fsBtn.addEventListener('click', () => {
+          if (!supportsFullscreen()) return;
+          try {
+            if (getFullscreenEl()) {
+              const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+              if (exitFn) {
+                const p = exitFn.call(document);
+                if (p && typeof p.catch === 'function') p.catch(() => {});
+              }
+            } else {
+              const docEl = document.documentElement;
+              if (docEl.requestFullscreen) {
+                const p = docEl.requestFullscreen({ navigationUI: 'hide' });
+                if (p && typeof p.catch === 'function') {
+                  p.catch(() => {
+                    try {
+                      const p2 = docEl.requestFullscreen();
+                      if (p2 && typeof p2.catch === 'function') p2.catch(() => {});
+                    } catch (_) {}
+                  });
+                }
+              } else if (docEl.webkitRequestFullscreen) {
+                docEl.webkitRequestFullscreen();
+              }
+            }
+          } catch (_) {}
+        });
+      }
+
+      syncFullscreenBtn();
+      document.addEventListener('fullscreenchange', syncFullscreenBtn);
+      document.addEventListener('webkitfullscreenchange', syncFullscreenBtn);
     })();
 
     if ('serviceWorker' in navigator) {
