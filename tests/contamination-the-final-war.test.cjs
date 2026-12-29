@@ -429,7 +429,8 @@ test('Portrait-only orientation lock, 10-Bullet Revolver, Memorize Showcase & RC
   assert.ok(html.includes('revolver-hud'));
   assert.ok(html.includes('revolver-slots'));
   assert.ok(html.includes('cfw-revolver-bullet-holder.webp'));
-  assert.ok(html.includes('btn-answer-to-reload'));
+  assert.ok(!html.includes('btn-answer-to-reload'), 'Answer to reload overlay must be removed');
+  assert.ok(fs.readFileSync(path.join(ROOT, 'assets/contamination-the-final-war-scripts/contamination-the-final-war-core.js'), 'utf8').includes('staggerParity'));
   assert.ok(html.includes('question-count-badge'));
   assert.ok(html.includes('danger-edge-top'));
   assert.ok(html.includes('danger-edge-right'));

@@ -263,12 +263,12 @@
     normalGerm1: { id: 'normalGerm1', name: 'Purple Flask Germ', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 4.02, burstColor: '#a855f7', ringColor: '#c084fc', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-1.png' },
     normalGerm2: { id: 'normalGerm2', name: 'Cyan Pill Microbe', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 4.10, burstColor: '#06b6d4', ringColor: '#22d3ee', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-2.png' },
     normalGerm3: { id: 'normalGerm3', name: 'Blue Spiky Virus', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 4.18, burstColor: '#3b82f6', ringColor: '#60a5fa', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-3.png' },
-    normalGerm4: { id: 'normalGerm4', name: 'Green Tube Microbe', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.98, burstColor: '#22c55e', ringColor: '#4ade80', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-4.png' },
+    normalGerm4: { id: 'normalGerm4', name: 'Blue Tube Microbe', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.98, burstColor: '#3b82f6', ringColor: '#60a5fa', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-4.png' },
     normalGerm5: { id: 'normalGerm5', name: 'Orange Worm Germ', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 4.14, burstColor: '#f97316', ringColor: '#fb923c', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-5.png' },
     normalGerm6: { id: 'normalGerm6', name: 'Yellow Hazmat Microbe', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.95, burstColor: '#eab308', ringColor: '#facc15', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-6.png' },
     normalGerm7: { id: 'normalGerm7', name: 'Magenta Bubble Germ', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 4.08, burstColor: '#ec4899', ringColor: '#f472b6', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-7.png' },
     normalGerm8: { id: 'normalGerm8', name: 'Purple Crystal Virus', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 4.22, burstColor: '#8b5cf6', ringColor: '#a78bfa', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-8.png' },
-    normalGerm9: { id: 'normalGerm9', name: 'Biohazard Barrel Germ', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.96, burstColor: '#84cc16', ringColor: '#a3e635', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-9.png' },
+    normalGerm9: { id: 'normalGerm9', name: 'Red Barrel Germ', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.96, burstColor: '#ef4444', ringColor: '#f87171', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-9.png' },
     normalGerm10: { id: 'normalGerm10', name: 'Pink Tip Virus', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 4.12, burstColor: '#f43f5e', ringColor: '#fb7185', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-10.png' },
     hazmat: { id: 'hazmat', name: 'Yellow Hazmat Microbe', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 3.95, burstColor: '#eab308', ringColor: '#facc15', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-6.png' },
     flask: { id: 'flask', name: 'Purple Flask Germ', family: 'microbe', tier: 'standard', maxHp: 100, speedPct: 4.02, burstColor: '#a855f7', ringColor: '#c084fc', sprite: 'assets/contamination-the-final-war-assets/sprites/normal-germ-1.png' },
@@ -536,6 +536,7 @@
       laneSpawnCounts: new Array(LANE_COUNT).fill(0),
       waveSpawnCooldown: 0.25,
       waveBatchIndex: 0,
+      staggerParity: deterministic ? 0 : (Math.random() < 0.5 ? 0 : 1),
       superSpawnCooldown: +((deterministic ? 6.5 : (7.0 + Math.random() * 3.5)) * diffProfile.superCooldownMult).toFixed(2),
       ammo: MAX_AMMO,
       maxAmmo: MAX_AMMO,
@@ -933,29 +934,37 @@
       session.waveSpawnCooldown -= dt;
       if (session.waveSpawnCooldown <= 0 && freeLanes.length > 0) {
         const roomLeft = MAX_ACTIVE_ENEMIES - session.enemies.length;
+        // Alternate staggered checkerboard pairs: [0,2] <-> [1,3] so germs enter 1-by-1 / row-staggered (never a flat wall)
+        const parity = (session.staggerParity || 0) % 2;
+        const preferredPattern = parity === 0 ? [0, 2] : [1, 3];
+        let lanePool = preferredPattern.filter((l) => freeLanes.includes(l));
+        if (lanePool.length === 0) {
+          lanePool = freeLanes.slice();
+        }
+        session.staggerParity = 1 - parity;
+
         let batchSize;
         if (session.deterministic) {
-          const detBatches = [2, 1, 3, 2];
+          const detBatches = [2, 2, 1, 2];
           batchSize = detBatches[session.waveBatchIndex % detBatches.length];
         } else {
-          // Slightly lighter varied batches so the 3-row field never feels overcrowded
-          const r = Math.random();
-          batchSize = r < 0.34 ? 1 : (r < 0.72 ? 2 : (r < 0.92 ? 3 : 4));
-          for (let i = freeLanes.length - 1; i > 0; i--) {
+          // 1 or 2 staggered germs per beat matching the alternating [1,3] / [2,4] checkerboard pattern
+          batchSize = Math.random() < 0.30 ? 1 : 2;
+          for (let i = lanePool.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
-            const tmp = freeLanes[i];
-            freeLanes[i] = freeLanes[j];
-            freeLanes[j] = tmp;
+            const tmp = lanePool[i];
+            lanePool[i] = lanePool[j];
+            lanePool[j] = tmp;
           }
         }
         session.waveBatchIndex = (session.waveBatchIndex || 0) + 1;
 
         const diffProfile = resolveDifficulty(session.difficulty);
         const maxActiveSupers = session.completedIds.length >= 3 ? diffProfile.lateMaxSupers : diffProfile.earlyMaxSupers;
-        const spawnCount = Math.min(batchSize, freeLanes.length, roomLeft);
+        const spawnCount = Math.min(batchSize, lanePool.length, roomLeft);
 
         for (let bi = 0; bi < spawnCount; bi++) {
-          const l = freeLanes[bi];
+          const l = lanePool[bi];
           const count = session.laneSpawnCounts ? session.laneSpawnCounts[l] : 0;
           const activeSupers = session.enemies.filter((e) => e.tier === 'super').length;
           const canSpawnSuper = count >= 1
@@ -982,12 +991,12 @@
           }
         }
 
-        // Slightly brisker randomized pacing so the taller field stays active without flooding
+        // Stagger gap so the previous beat clears ~1 tile before the complementary lanes enter
         if (session.deterministic) {
-          session.waveSpawnCooldown = (spawnCount === 1 ? 1.9 : 2.5) * diffProfile.waveGapMult;
+          session.waveSpawnCooldown = (spawnCount === 1 ? 1.85 : 2.35) * diffProfile.waveGapMult;
         } else {
-          const baseGap = spawnCount === 1 ? 1.95 : (spawnCount === 2 ? 2.75 : (spawnCount === 3 ? 3.5 : 4.2));
-          session.waveSpawnCooldown = +((baseGap + Math.random() * 1.2) * diffProfile.waveGapMult).toFixed(2);
+          const baseGap = spawnCount === 1 ? 1.85 : 2.35;
+          session.waveSpawnCooldown = +((baseGap + Math.random() * 0.85) * diffProfile.waveGapMult).toFixed(2);
         }
       }
     }

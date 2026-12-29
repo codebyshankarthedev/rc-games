@@ -76,7 +76,6 @@
     revolverWheel: document.getElementById('revolver-wheel'),
     revolverSlots: document.getElementById('revolver-slots'),
     revolverCount: document.getElementById('revolver-count'),
-    btnAnswerToReload: document.getElementById('btn-answer-to-reload'),
 
     // Reload Quiz Dock (Pages 5-1, 5-2, 5-3 + 1/10 Count Badge)
     questionOverlay: document.getElementById('question-overlay'),
@@ -708,9 +707,6 @@
     if (els.revolverCount) {
       els.revolverCount.textContent = ammo > 0 ? String(ammo) : '';
       els.revolverCount.classList.toggle('hidden', isEmpty);
-    }
-    if (els.btnAnswerToReload) {
-      els.btnAnswerToReload.classList.toggle('hidden', !isEmpty || isReloadingQuiz);
     }
     revolverSlotEls.forEach((slotEl, pIdx) => {
       slotEl.classList.toggle('spent', pIdx >= ammo);
@@ -1828,14 +1824,6 @@
     selectedVideo = drawFreshBattleDeck();
     startBattle(selectedVideo);
   });
-
-  if (els.btnAnswerToReload) {
-    els.btnAnswerToReload.addEventListener('click', () => {
-      if (!session || activeScreen !== 'game' || session.status !== 'playing') return;
-      AudioMgr.playSfx('click');
-      showReloadQuestion(0);
-    });
-  }
 
   if (els.revolverWheel) {
     els.revolverWheel.addEventListener('click', () => {
