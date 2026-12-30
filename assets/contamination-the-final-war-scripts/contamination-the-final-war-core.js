@@ -115,6 +115,16 @@
       'assets/contamination-the-final-war-assets/audio/game-bgm-2.mp3',
       'assets/contamination-the-final-war-assets/audio/bullet.mp3',
       'assets/contamination-the-final-war-assets/audio/get-hit.mp3',
+      'assets/contamination-the-final-war-assets/audio/normal-germ-hit-1.mp3',
+      'assets/contamination-the-final-war-assets/audio/normal-germ-hit-2.mp3',
+      'assets/contamination-the-final-war-assets/audio/normal-germ-hit-3.mp3',
+      'assets/contamination-the-final-war-assets/audio/normal-germ-hit-4.mp3',
+      'assets/contamination-the-final-war-assets/audio/normal-germ-hit-5.mp3',
+      'assets/contamination-the-final-war-assets/audio/normal-germ-hit-6.mp3',
+      'assets/contamination-the-final-war-assets/audio/normal-germ-hit-7.mp3',
+      'assets/contamination-the-final-war-assets/audio/normal-germ-hit-8.mp3',
+      'assets/contamination-the-final-war-assets/audio/normal-germ-hit-9.mp3',
+      'assets/contamination-the-final-war-assets/audio/normal-germ-hit-10.mp3',
       'assets/contamination-the-final-war-assets/audio/get-hit-super.mp3',
       'assets/contamination-the-final-war-assets/audio/super-dude-hit-1.mp3',
       'assets/contamination-the-final-war-assets/audio/super-dude-hit-2.mp3',
@@ -145,41 +155,41 @@
     easy: {
       id: 'easy',
       label: 'Easy',
-      speedMult: 0.78,
-      reloadingMarchFactor: 0.22,
+      speedMult: 0.74,
+      reloadingMarchFactor: 0.20,
       waveGapMult: 1.25,
       superCooldownMult: 1.30,
       earlyMaxSupers: 1,
       lateMaxSupers: 1,
       superChance: 0.48,
       altHpChance: 0.15,
-      diffBoostCap: 0.12
+      diffBoostCap: 0.08
     },
     normal: {
       id: 'normal',
       label: 'Normal',
-      speedMult: 0.95,
-      reloadingMarchFactor: 0.30,
+      speedMult: 0.88,
+      reloadingMarchFactor: 0.26,
       waveGapMult: 1.0,
       superCooldownMult: 1.0,
       earlyMaxSupers: 1,
       lateMaxSupers: 2,
       superChance: 0.65,
       altHpChance: 0.28,
-      diffBoostCap: 0.20
+      diffBoostCap: 0.12
     },
     hard: {
       id: 'hard',
       label: 'Hard',
-      speedMult: 1.18,
-      reloadingMarchFactor: 0.45,
+      speedMult: 1.08,
+      reloadingMarchFactor: 0.38,
       waveGapMult: 0.82,
       superCooldownMult: 0.72,
       earlyMaxSupers: 2,
       lateMaxSupers: 3,
       superChance: 0.80,
       altHpChance: 0.45,
-      diffBoostCap: 0.28
+      diffBoostCap: 0.18
     }
   };
 
@@ -1109,13 +1119,13 @@
     }
 
     // Advance enemies toward hazard line:
-    // - 0 or 1 wrong answer: germs stay slow during reload (0.30x) and normal pace in battle (1.0x)
-    // - 2nd, 3rd, ... wrong answers: escalate speed smoothly on every additional wrong answer
+    // - 0 or 1 wrong answer: germs stay slow during reload (0.26x) and normal pace in battle (1.0x)
+    // - 2nd, 3rd, ... wrong answers: gentle, capped escalation so germs never unfairly rush
     const marchProfile = resolveDifficulty(session.difficulty);
     const wrongCount = session.wrongAnswerCount || 0;
     const extraWrongSteps = Math.max(0, wrongCount - 1);
-    const battleSpeedScale = Math.min(1.65, 1.0 + extraWrongSteps * 0.12);
-    const reloadMarchScale = Math.min(2.0, marchProfile.reloadingMarchFactor + extraWrongSteps * 0.26);
+    const battleSpeedScale = Math.min(1.25, 1.0 + extraWrongSteps * 0.05);
+    const reloadMarchScale = Math.min(0.80, marchProfile.reloadingMarchFactor + extraWrongSteps * 0.10);
     const marchFactor = session.showingRightAnswer
       ? marchProfile.reloadingMarchFactor
       : (session.status === 'reloading' ? reloadMarchScale : battleSpeedScale);

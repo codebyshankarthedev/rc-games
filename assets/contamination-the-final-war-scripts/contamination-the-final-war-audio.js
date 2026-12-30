@@ -38,6 +38,16 @@
         click: 'assets/contamination-the-final-war-assets/audio/sfx-click.wav',
         shoot: 'assets/contamination-the-final-war-assets/audio/bullet.mp3',
         hit: 'assets/contamination-the-final-war-assets/audio/get-hit.mp3',
+        normalHit1: 'assets/contamination-the-final-war-assets/audio/normal-germ-hit-1.mp3',
+        normalHit2: 'assets/contamination-the-final-war-assets/audio/normal-germ-hit-2.mp3',
+        normalHit3: 'assets/contamination-the-final-war-assets/audio/normal-germ-hit-3.mp3',
+        normalHit4: 'assets/contamination-the-final-war-assets/audio/normal-germ-hit-4.mp3',
+        normalHit5: 'assets/contamination-the-final-war-assets/audio/normal-germ-hit-5.mp3',
+        normalHit6: 'assets/contamination-the-final-war-assets/audio/normal-germ-hit-6.mp3',
+        normalHit7: 'assets/contamination-the-final-war-assets/audio/normal-germ-hit-7.mp3',
+        normalHit8: 'assets/contamination-the-final-war-assets/audio/normal-germ-hit-8.mp3',
+        normalHit9: 'assets/contamination-the-final-war-assets/audio/normal-germ-hit-9.mp3',
+        normalHit10: 'assets/contamination-the-final-war-assets/audio/normal-germ-hit-10.mp3',
         hitSuper: 'assets/contamination-the-final-war-assets/audio/get-hit-super.mp3',
         superDude1: 'assets/contamination-the-final-war-assets/audio/super-dude-hit-1.mp3',
         superDude2: 'assets/contamination-the-final-war-assets/audio/super-dude-hit-2.mp3',
@@ -65,6 +75,16 @@
         click: 0.55,
         shoot: 0.72,
         hit: 0.50,
+        normalHit1: 0.68,
+        normalHit2: 0.68,
+        normalHit3: 0.68,
+        normalHit4: 0.68,
+        normalHit5: 0.68,
+        normalHit6: 0.68,
+        normalHit7: 0.68,
+        normalHit8: 0.68,
+        normalHit9: 0.68,
+        normalHit10: 0.68,
         hitSuper: 0.76,
         superDude1: 0.88,
         superDude2: 0.88,
@@ -85,6 +105,23 @@
         gunDestroyed: 0.82,
         gameover: 0.88,
         victory: 0.90
+      };
+
+      // Dedicated signature hit sound for each of the 10 normal germs (with legacy aliases)
+      this.normalHitVoiceMap = {
+        normalGerm1: 'normalHit1',
+        flask: 'normalHit1',
+        normalGerm2: 'normalHit2',
+        normalGerm3: 'normalHit3',
+        microbeBlue: 'normalHit3',
+        normalGerm4: 'normalHit4',
+        normalGerm5: 'normalHit5',
+        normalGerm6: 'normalHit6',
+        hazmat: 'normalHit6',
+        normalGerm7: 'normalHit7',
+        normalGerm8: 'normalHit8',
+        normalGerm9: 'normalHit9',
+        normalGerm10: 'normalHit10'
       };
 
       // Per-hit voice progressions across all 5 super germ characters (4 hits each)
@@ -321,6 +358,12 @@
       this.engine.playSfx(resolveAudioUrl(raw), {
         volume: this.sfxVolumes[key] || 0.72
       });
+    }
+
+    playNormalHit(typeKey) {
+      if (!this.isBrowser || this.muted || !this.engine) return;
+      const key = this.normalHitVoiceMap[typeKey] || 'hit';
+      this.playSfx(key);
     }
 
     playSuperHit(typeKey, hitCount) {

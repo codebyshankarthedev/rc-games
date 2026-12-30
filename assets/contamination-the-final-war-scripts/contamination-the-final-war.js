@@ -1615,6 +1615,8 @@
       ev.hits.forEach((h) => {
         if (h.tier === 'super' && typeof AudioMgr.playSuperHit === 'function') {
           AudioMgr.playSuperHit(h.typeKey, h.hitCount);
+        } else if (typeof AudioMgr.playNormalHit === 'function') {
+          AudioMgr.playNormalHit(h.typeKey);
         } else {
           AudioMgr.playSfx(h.tier === 'super' ? 'hitSuper' : 'hit');
         }
