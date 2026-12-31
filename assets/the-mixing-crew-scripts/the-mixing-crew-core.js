@@ -11,7 +11,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const STORAGE_KEY = 'rc_tmc_state_v2';
+  const STORAGE_KEY = 'rc_tmc_state_v4';
 
   const PLAYER_TIME_LIMIT = 120; // 2 minutes per player (§5.5)
   const PENALTY_SECONDS = 10; // immediate deduction per qualifying mistake (§5.5)
@@ -54,6 +54,7 @@
       'assets/the-mixing-crew-assets/tmc-page-3-home-page/tmc-todays-recipe-panel.webp',
       'assets/the-mixing-crew-assets/tmc-page-3-home-page/tmc-mix-panel.webp',
       'assets/the-mixing-crew-assets/tmc-page-3-home-page/tmc-locked-panel.webp',
+      'assets/the-mixing-crew-assets/tmc-page-3-home-page/tmc-demo-button.webp',
       'assets/the-mixing-crew-assets/tmc-page-3-home-page/tmc-play-button.webp',
       'assets/the-mixing-crew-assets/tmc-page-3-home-page/tmc-status-button.webp',
       // Page 4
@@ -201,10 +202,12 @@
     if (n.includes('blueberry') || n.includes('blackberry') || n.includes('grape')) return { color: '#5b3fa8', topColor: '#a78bfa' };
     if (n.includes('chocolate') || n.includes('fudge') || n.includes('espresso') || n.includes('mocha')) {
       const shades = [
-        { color: '#5b321b', topColor: '#8d5634' },
-        { color: '#6b3a22', topColor: '#a4643f' },
-        { color: '#4a2511', topColor: '#7a4526' },
-        { color: '#7c4728', topColor: '#b8764f' }
+        { color: '#5c2d14', topColor: '#9c5c34' },
+        { color: '#8f471e', topColor: '#d0824d' },
+        { color: '#47210f', topColor: '#824628' },
+        { color: '#b46224', topColor: '#f09e54' },
+        { color: '#70381a', topColor: '#b56e40' },
+        { color: '#a0522d', topColor: '#e09160' }
       ];
       return shades[idx % shades.length];
     }
@@ -362,9 +365,13 @@
        * so jars look genuinely tricky, just like real QC label verification!
        */
       function pickShelfPool(teamId, rng) {
-        const poolKeys = ['chocolate', 'almond', 'pistachio', 'candyAE', 'candyFJ', 'candyKO'];
-        const key = poolKeys[Math.floor(rng() * poolKeys.length)];
-        return shuffleArray(JUICE_POOLS[key], rng).slice(0, 12);
+        const families = ['chocolate', 'almond', 'pistachio', 'candyAE', 'candyFJ', 'candyKO'];
+        const picked = [];
+        for (const key of families) {
+          const sample = shuffleArray(JUICE_POOLS[key], rng).slice(0, 2);
+          picked.push(...sample);
+        }
+        return shuffleArray(picked, rng);
       }
 
       function buildStpsForMember(teamId, memberEmpId, teamSize, shelfPool, rng) {
@@ -444,11 +451,15 @@
               const teamId = `R${roundNum}-T${tIdx + 1}`;
               const specs = getTeamSpecs(size);
               const shelfPool = pickShelfPool(teamId, rng);
+              // Deal 3 UNIQUE juices per member from one shuffled team pool (0 duplicate checklist labels!)
+              const teamJuiceDeck = shuffleArray(shelfPool, rng);
               const memberStps = {};
               const memberStatuses = {};
               const memberTimes = {};
-              for (const empId of turnOrder) {
-                memberStps[empId] = buildStpsForMember(teamId, empId, size, shelfPool, rng);
+              for (let mi = 0; mi < turnOrder.length; mi++) {
+                const empId = turnOrder[mi];
+                const slice = teamJuiceDeck.slice(mi * 3, mi * 3 + 3);
+                memberStps[empId] = buildStpsForMember(teamId, empId, size, slice.length === 3 ? slice : shelfPool, rng);
                 memberStatuses[empId] = 'pending';
                 memberTimes[empId] = null;
               }
@@ -607,7 +618,7 @@
               const s = Math.max(0, Math.ceil(totalSeconds));
               const m = Math.floor(s / 60);
               const r = s % 60;
-              return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+              return `${String(m).padStart(2, '0')} : ${String(r).padStart(2, '0')}`;
             }
 
             function formatElapsedHuman(elapsedMs) {
@@ -935,11 +946,23 @@
                   return { ok: true, phase: 'checklist' };
                 }
 
-                function submitChecklist(session, selectedStpIds) {
+                function submitChecklist(session, selectedStpIds, allOptions) {
                   if (session.phase !== 'checklist') return { ok: false, error: 'not_checklist' };
                   const picked = Array.isArray(selectedStpIds) ? selectedStpIds : [];
-                  const expected = new Set(session.stps.map((s) => s.stpId));
-                  if (picked.length !== 3 || !picked.every((id) => expected.has(id)) || new Set(picked).size !== 3) {
+                  if (picked.length !== 3 || new Set(picked).size !== 3) {
+                    session.phase = 'failed_checklist';
+                    return { ok: false, error: 'wrong_checklist', retry: true };
+                  }
+                  const expectedIds = new Set(session.stps.map((s) => s.stpId));
+                  const exactMatch = picked.every((id) => expectedIds.has(id));
+                  let labelMatch = false;
+                  if (!exactMatch && Array.isArray(allOptions) && allOptions.length) {
+                    const byId = new Map(allOptions.map((o) => [o.stpId, `${o.juiceId}|${o.targetMl}`]));
+                    const want = session.stps.map((s) => `${s.juiceId}|${s.targetMl}`).sort().join(',');
+                    const got = picked.map((id) => byId.get(id) || '').sort().join(',');
+                    labelMatch = want === got;
+                  }
+                  if (!exactMatch && !labelMatch) {
                     session.phase = 'failed_checklist';
                     return { ok: false, error: 'wrong_checklist', retry: true };
                   }

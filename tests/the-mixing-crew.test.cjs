@@ -82,9 +82,13 @@ test('Dynamic Randomized & Activity-Ready 22-Employee Schedule (§1, §5.6, §9)
   const team4 = state.formations.find((f) => f.teamSize === 4);
   assert.ok(team3 && team4);
   assert.equal(team3.shelfJuiceIds.length, 12);
+  const families3 = new Set(team3.shelfJuiceIds.map((id) => Core.getJuiceById(id).family));
+  assert.equal(families3.size, 6, '12-jar shelf must mix across all 6 families — never all Chocolate');
   assert.equal(team3.beakerCapacity, 90);
   assert.equal(team3.playerTargetMl, 30);
   assert.equal(Core.getTeamChecklistOptions(team3).length, 9);
+  const chkLabels3 = Core.getTeamChecklistOptions(team3).map((o) => o.displayLabel);
+  assert.equal(new Set(chkLabels3).size, 9, 'All 9 checklist labels in a 3-player team must be unique');
   for (const empId of team3.members) {
     assert.equal(team3.memberStps[empId].reduce((a, s) => a + s.targetMl, 0), 30);
   }
@@ -93,6 +97,8 @@ test('Dynamic Randomized & Activity-Ready 22-Employee Schedule (§1, §5.6, §9)
   assert.equal(team4.beakerCapacity, 100);
   assert.equal(team4.playerTargetMl, 25);
   assert.equal(Core.getTeamChecklistOptions(team4).length, 12);
+  const chkLabels4 = Core.getTeamChecklistOptions(team4).map((o) => o.displayLabel);
+  assert.equal(new Set(chkLabels4).size, 12, 'All 12 checklist labels in a 4-player team must be unique');
   for (const empId of team4.members) {
     assert.equal(team4.memberStps[empId].reduce((a, s) => a + s.targetMl, 0), 25);
   }

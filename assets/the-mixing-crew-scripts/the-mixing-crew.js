@@ -326,8 +326,11 @@
 
   function renderHome() {
     const empId = appState.activeEmployeeId;
-    const emp = Core.getEmployee(empId, appState.employees);
-    $('home-active-emp').textContent = `${emp.name.split(' ')[0]}`;
+    const empEl = $('home-active-emp');
+    if (empEl) {
+      const emp = Core.getEmployee(empId, appState.employees);
+      empEl.textContent = `${emp.name.split(' ')[0]}`;
+    }
 
     const mixes = Core.getEmployeeMixes(appState, empId);
     const activeMix = mixes.find((m) => m.uiStatus === 'available') || mixes[mixes.length - 1] || null;
@@ -475,10 +478,12 @@
     lastSecondTick = -1;
     hidePourDock();
 
-    const beakerSrc = session.teamSize === 4
+    const is100 = session.teamSize === 4;
+    const beakerSrc = is100
       ? 'assets/the-mixing-crew-assets/tmc-page-4-gameplay/tmc-100-ml-beaker.webp'
       : 'assets/the-mixing-crew-assets/tmc-page-4-gameplay/tmc-90-ml-beaker.webp';
     $('main-beaker-img').src = assetUrl(beakerSrc);
+    $('btn-main-beaker').classList.toggle('is-100ml', is100);
     $('hud-round').textContent = `Round ${team.round} / 3`;
 
     renderTurnDots(team);
@@ -497,6 +502,7 @@
 
   function renderTurnDots(team) {
     const el = $('hud-turn-dots');
+    if (!el || !team) return;
     el.innerHTML = '';
     team.members.forEach((empId, idx) => {
       const dot = document.createElement('span');
@@ -513,17 +519,24 @@
     list.innerHTML = '';
     session.stps.forEach((s) => {
       const li = document.createElement('li');
-      li.innerHTML = `<span>• ${s.juiceName}${s.done ? ' ✓' : ''}</span><span class="stp-ml">${s.targetMl} ml</span>`;
+      li.innerHTML = `<span class="stp-name">• ${s.juiceName}${s.done ? ' ✓' : ''}</span><span class="stp-ml">${s.targetMl} ml</span>`;
       list.appendChild(li);
     });
-    $('gameplay-world').classList.add('is-blurred');
-    $('stp-fullscreen-overlay').classList.remove('hidden');
+    // Hide View button & countdown completely while shutter is open!
+    $('btn-stp-view').classList.add('hidden', 'is-hidden-open');
+    $('stp-lock-tag').classList.add('hidden');
+    // Roll the wooden slatted shutter smoothly UP to reveal the juice mix list right inside the STP frame!
+    $('stp-bar').classList.add('is-open');
+    $('juice-shelf').classList.add('is-blurred');
+    $('shelf-blur-scrim').classList.remove('hidden');
     updateStpModalTimer();
   }
 
   function closeStpFullscreenModalUi() {
-    $('stp-fullscreen-overlay').classList.add('hidden');
-    $('gameplay-world').classList.remove('is-blurred');
+    // Roll the wooden slatted shutter smoothly back DOWN over the list!
+    $('stp-bar').classList.remove('is-open');
+    $('juice-shelf').classList.remove('is-blurred');
+    $('shelf-blur-scrim').classList.add('hidden');
     audio.playSfx('shuffle');
     renderJuiceShelf(true);
     updateGameplayHud();
@@ -558,15 +571,64 @@
       btn.className = 'jar-btn' + (isSelected ? ' is-selected' : '') + (isDone ? ' is-done' : '');
       btn.setAttribute('data-juice-id', j.id);
       btn.setAttribute('aria-label', j.name);
-      const isLong = j.name.length > 26;
+      const isLong = j.name.length > 24;
       btn.innerHTML = `
-        <div class="jar-body">
-          <div class="jar-rim"></div>
-          <div class="jar-liquid" style="background: linear-gradient(180deg, ${j.topColor}, ${j.color});">
-            <div class="jar-liquid-top" style="background:${j.topColor};"></div>
-          </div>
-          <div class="jar-label${isLong ? ' is-long' : ''}">${j.name}</div>
-        </div>
+        <svg class="jar-svg" viewBox="5 4 90 123" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="jl-${j.id}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${j.topColor}"/>
+              <stop offset="28%" stop-color="${j.color}"/>
+              <stop offset="100%" stop-color="${j.color}"/>
+            </linearGradient>
+            <linearGradient id="jg-${j.id}" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="rgba(255,255,255,0.52)"/>
+              <stop offset="16%" stop-color="rgba(255,255,255,0.08)"/>
+              <stop offset="84%" stop-color="rgba(255,255,255,0.05)"/>
+              <stop offset="100%" stop-color="rgba(255,255,255,0.36)"/>
+            </linearGradient>
+            <linearGradient id="jlab-${j.id}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fffdf8" stop-opacity="0.96"/>
+              <stop offset="100%" stop-color="#fae9c8" stop-opacity="0.97"/>
+            </linearGradient>
+            <clipPath id="jc-${j.id}">
+              <path d="M12 20 Q12 28 10 34 L10 112 Q10 125 26 125 L74 125 Q90 125 90 112 L90 34 Q88 28 88 20 Z"/>
+            </clipPath>
+          </defs>
+          <!-- Soft shelf contact shadow -->
+          <ellipse cx="50" cy="126.5" rx="37" ry="4.5" fill="rgba(20,8,0,0.42)"/>
+          <!-- Clear back interior wall of open jar mouth (hollow glass, NO lid!) -->
+          <ellipse cx="50" cy="14" rx="43" ry="8.5" fill="rgba(255,255,255,0.16)"/>
+          <!-- Back half of glass rim behind liquid -->
+          <path d="M7 14 A43 8.5 0 0 1 93 14" fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="3.2"/>
+          <path d="M7 14 A43 8.5 0 0 1 93 14" fill="none" stroke="#3a2012" stroke-width="1.6"/>
+          <!-- Clear glass cylinder body -->
+          <path d="M12 20 Q12 28 10 34 L10 112 Q10 125 26 125 L74 125 Q90 125 90 112 L90 34 Q88 28 88 20 Z"
+            fill="rgba(255,255,255,0.20)"/>
+          <!-- Liquid + bigger cream label inside clipped jar body -->
+          <g clip-path="url(#jc-${j.id})">
+            <rect x="6" y="34" width="88" height="94" fill="url(#jl-${j.id})"/>
+            <ellipse cx="50" cy="34" rx="41" ry="7" fill="${j.topColor}" opacity="0.96"/>
+            <ellipse cx="50" cy="34" rx="33" ry="3.6" fill="rgba(255,255,255,0.34)"/>
+            <!-- Deep rich bottom curve shadow -->
+            <rect x="6" y="114" width="88" height="14" fill="rgba(28,10,0,0.20)"/>
+            <!-- Taller curved cream label band tucked cleanly inside the glass walls -->
+            <path d="M8 45 Q50 50 92 45 L92 108 Q50 113 8 108 Z" fill="url(#jlab-${j.id})"/>
+            <!-- Vertical glossy glass highlights passing OVER liquid & label -->
+            <rect x="13" y="22" width="7.5" height="98" rx="3.75" fill="rgba(255,255,255,0.36)"/>
+            <rect x="81" y="25" width="4.5" height="92" rx="2.25" fill="rgba(255,255,255,0.22)"/>
+            <path d="M12 20 Q12 28 10 34 L10 112 Q10 125 26 125 L74 125 Q90 125 90 112 L90 34 Q88 28 88 20 Z"
+              fill="url(#jg-${j.id})"/>
+          </g>
+          <!-- Front hollow rolled glass lip (open mouth — see right into jar!) -->
+          <path d="M7 14 A43 8.5 0 0 0 93 14" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="3.8" stroke-linecap="round"/>
+          <path d="M7 14 A43 8.5 0 0 0 93 14" fill="none" stroke="#3a2012" stroke-width="1.6" stroke-linecap="round"/>
+          <!-- Rounded thick glass bottom shine -->
+          <path d="M18 119 Q50 125 82 119" fill="none" stroke="rgba(255,255,255,0.70)" stroke-width="2.4" stroke-linecap="round"/>
+          <!-- Crisp outer flared glass sides outline -->
+          <path d="M7 14 Q12 21 10 34 L10 112 Q10 125 26 125 L74 125 Q90 125 90 112 L90 34 Q88 21 93 14"
+            fill="none" stroke="#3a2012" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg>
+        <div class="jar-label${isLong ? ' is-long' : ''}">${j.name}</div>
       `;
       btn.addEventListener('click', () => onJuiceTap(j.id));
       shelf.appendChild(btn);
@@ -584,10 +646,12 @@
     const cap = session.beakerCapacity;
     const lastIdx = session.mainBeakerLayers.length - 1;
 
+    // Exact asset golden-orange tropical juice color for main beaker fill-up!
+    const ASSET_JUICE_GRAD = 'linear-gradient(180deg, #ffe047 0%, #ffab00 58%, #ee7800 100%)';
     session.mainBeakerLayers.forEach((layer, idx) => {
       const div = document.createElement('div');
       div.className = 'liquid-layer';
-      div.style.background = layer.color;
+      div.style.background = ASSET_JUICE_GRAD;
       const targetPct = Math.max(5, (layer.ml / cap) * 100);
       if (animateNewest && idx === lastIdx) {
         div.style.height = '0%';
@@ -619,7 +683,8 @@
         ? 'assets/the-mixing-crew-assets/tmc-page-4-gameplay/tmc-10-ml-glassware-new.webp'
         : 'assets/the-mixing-crew-assets/tmc-page-4-gameplay/tmc-5-ml-glassware-new.webp'
     );
-    stream.style.background = color;
+    // Exact asset golden-orange tropical stream color (matches tmc-demo-2-5 & main beaker!)
+    stream.style.background = 'linear-gradient(180deg, #ffe047 0%, #ffab00 58%, #ee7800 100%)';
     anim.classList.remove('hidden');
     // Restart CSS keyframes cleanly
     cupImg.style.animation = 'none';
@@ -677,19 +742,30 @@
     if (activeScreen === 'checklist') $('chk-timer').textContent = formatted;
 
     const viewsLeft = Core.MAX_STP_VIEWS - session.stpViewsUsed;
-    $('stp-views-left').textContent = `${viewsLeft} left`;
+    const viewsLeftEl = $('stp-views-left');
+    if (viewsLeftEl) viewsLeftEl.textContent = `${viewsLeft} left`;
+
     const check = Core.canOpenManualStp(session);
     const viewBtn = $('btn-stp-view');
     const lockTag = $('stp-lock-tag');
-    if (check.allowed) {
+    if (session.stpOpen) {
+      viewBtn.classList.add('hidden', 'is-hidden-open');
+      lockTag.classList.add('hidden');
+    } else if (check.allowed) {
       viewBtn.disabled = false;
+      viewBtn.classList.remove('hidden', 'is-hidden-open');
       lockTag.textContent = '';
+      lockTag.classList.add('hidden');
     } else if (check.reason === 'locked') {
       viewBtn.disabled = true;
-      lockTag.textContent = `${check.unlocksIn}s`;
+      viewBtn.classList.add('hidden', 'is-hidden-open');
+      lockTag.textContent = `⏱ ${check.unlocksIn}s`;
+      lockTag.classList.remove('hidden');
     } else {
       viewBtn.disabled = true;
-      lockTag.textContent = viewsLeft === 0 ? '0' : '';
+      viewBtn.classList.add('hidden', 'is-hidden-open');
+      lockTag.textContent = '';
+      lockTag.classList.add('hidden');
     }
 
     const guide = $('mix-guide-text');
@@ -1055,7 +1131,9 @@
   function onPassChecklist() {
     unlockAudio();
     if (!session || session.phase !== 'checklist') return;
-    const res = Core.submitChecklist(session, Array.from(selectedChecklistIds));
+    const team = Core.getTeamById(appState, activeTeamId);
+    const allOpts = Core.getTeamChecklistOptions(team);
+    const res = Core.submitChecklist(session, Array.from(selectedChecklistIds), allOpts);
     stopGameLoop();
 
     if (!res.ok) {
@@ -1196,12 +1274,17 @@
       else finishDemo();
     });
 
-    // Page 3 Home
-    $('btn-home-switch').addEventListener('click', () => { unlockAudio(); audio.playSfx('tap'); openSwitchModal(); });
-    $('btn-switch-close').addEventListener('click', () => $('modal-switch-emp').classList.add('hidden'));
-    $('btn-home-demo').addEventListener('click', () => { unlockAudio(); audio.playSfx('tap'); openDemo(false); });
-    $('btn-home-rank').addEventListener('click', () => { unlockAudio(); audio.playSfx('tap'); openCrewRanking(activeTeamId); });
-    $('btn-home-reset').addEventListener('click', () => {
+    // Page 3 Home (optional toolbar controls guarded safely)
+    const switchBtn = $('btn-home-switch');
+    if (switchBtn) switchBtn.addEventListener('click', () => { unlockAudio(); audio.playSfx('tap'); openSwitchModal(); });
+    const switchCloseBtn = $('btn-switch-close');
+    if (switchCloseBtn) switchCloseBtn.addEventListener('click', () => $('modal-switch-emp').classList.add('hidden'));
+    const homeDemoBtn = $('btn-home-demo');
+    if (homeDemoBtn) homeDemoBtn.addEventListener('click', () => { unlockAudio(); audio.playSfx('tap'); openDemo(false); });
+    const homeRankBtn = $('btn-home-rank');
+    if (homeRankBtn) homeRankBtn.addEventListener('click', () => { unlockAudio(); audio.playSfx('tap'); openCrewRanking(activeTeamId); });
+    const homeResetBtn = $('btn-home-reset');
+    if (homeResetBtn) homeResetBtn.addEventListener('click', () => {
       unlockAudio();
       audio.playSfx('tap');
       const nextSeed = Date.now();

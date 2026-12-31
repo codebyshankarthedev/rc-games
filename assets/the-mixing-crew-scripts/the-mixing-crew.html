@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="the-mixing-crew.css?v=3">
+  <link rel="stylesheet" href="the-mixing-crew.css?v=13">
 </head>
 <body data-screen="title">
   <!-- Portrait-Only Orientation Blocker -->
@@ -95,13 +95,6 @@
           <div class="crew-row" id="home-crew-row" aria-label="Today's Crew members"></div>
         </div>
 
-        <div class="home-toolbar">
-          <button type="button" class="mini-wood-btn" id="btn-home-switch" title="Switch Tester Employee">👤 <span id="home-active-emp">EMP001</span></button>
-          <button type="button" class="mini-wood-btn" id="btn-home-demo">❔ Demo</button>
-          <button type="button" class="mini-wood-btn" id="btn-home-rank">🏆 Rank</button>
-          <button type="button" class="mini-wood-btn" id="btn-home-reset" title="Shuffle New Random Teams">↻ Shuffle</button>
-        </div>
-
         <div class="home-recipes-header">
           <img src="../the-mixing-crew-assets/tmc-page-3-home-page/tmc-todays-recipe-panel.webp" alt="Today's Recipes">
         </div>
@@ -109,9 +102,14 @@
         <div class="recipes-list" id="home-recipes-list" aria-label="Today's Recipes"></div>
 
         <div class="home-play-wrap">
-          <button type="button" class="img-btn home-play-btn" id="btn-home-play" aria-label="Play">
-            <img src="../the-mixing-crew-assets/tmc-page-3-home-page/tmc-play-button.webp" alt="Play">
-          </button>
+          <div class="home-cta-row">
+            <button type="button" class="img-btn home-demo-btn" id="btn-home-demo" aria-label="Demo">
+              <img src="../the-mixing-crew-assets/tmc-page-3-home-page/tmc-demo-button.webp" alt="Demo">
+            </button>
+            <button type="button" class="img-btn home-play-btn" id="btn-home-play" aria-label="Play">
+              <img src="../the-mixing-crew-assets/tmc-page-3-home-page/tmc-play-button.webp" alt="Play">
+            </button>
+          </div>
           <p class="home-turn-hint" id="home-turn-hint"></p>
         </div>
       </div>
@@ -129,21 +127,33 @@
             <div class="hud-round" id="hud-round">R1/3</div>
             <div class="hud-timer" id="hud-timer">
               <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-timer-panel.webp" alt="" class="hud-timer-bg">
-              <span class="hud-timer-text" id="hud-timer-text">02:00</span>
+              <span class="hud-timer-text" id="hud-timer-text">02 : 00</span>
             </div>
-            <div class="hud-turn-dots" id="hud-turn-dots" aria-label="Team turns"></div>
           </div>
 
-          <!-- STP Panel: Layered Outer Frame (flower + STP tab) + Wooden Shutter + Centered View Button -->
+          <!-- STP Panel: Outer Frame (flower + STP tab) + Live STP List + Animated Roll-Up Shutter! -->
           <div class="stp-bar" id="stp-bar">
-            <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-stp-panel.webp" alt="STP" class="stp-layer-img">
-            <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-stp-panel-shutter.webp" alt="" class="stp-layer-img stp-shutter-layer">
-            <button type="button" class="img-btn stp-view-btn" id="btn-stp-view" aria-label="View STP">
-              <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-view-button.webp" alt="View">
-              <span class="stp-lock-tag" id="stp-lock-tag"></span>
+            <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-stp-panel.webp" alt="STP" class="stp-layer-img stp-frame-img">
+            <div class="stp-list-window" id="stp-list-window">
+              <ul class="stp-list" id="stp-modal-list"></ul>
+              <div class="stp-countdown-row" id="stp-countdown-row">
+                <div class="stp-countdown-track"><div class="stp-countdown-fill" id="stp-countdown-fill"></div></div>
+                <span class="stp-countdown-num" id="stp-countdown-num">5s</span>
+              </div>
+              <div class="stp-shutter-clip" id="stp-shutter-clip">
+                <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-stp-panel-shutter.webp" alt="" class="stp-shutter-inner" id="stp-shutter-inner">
+              </div>
+            </div>
+            <button type="button" class="img-btn stp-view-btn hidden" id="btn-stp-view" aria-label="View STP">
+              <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-view-button.webp" alt="View" id="stp-view-img">
             </button>
-            <span class="stp-views-chip" id="stp-views-left">2 left</span>
           </div>
+
+          <!-- Manual View Unlock Countdown Pill (centered right below STP wooden frame!) -->
+          <div class="stp-unlock-pill hidden" id="stp-lock-tag" aria-live="polite"></div>
+
+          <!-- Backdrop dim layer behind shelf when STP shutter rolls open -->
+          <div class="shelf-blur-scrim hidden" id="shelf-blur-scrim" aria-hidden="true"></div>
 
           <!-- 12-Jar Shelf aligned precisely inside the 2 baked bamboo shelf rows -->
           <div class="juice-shelf" id="juice-shelf" aria-label="Ingredient Shelf"></div>
@@ -195,14 +205,18 @@
               </div>
             </div>
 
-            <!-- Right: New Glassware Stacks (10 ml & 5 ml with ghost stack depth matching reference!) -->
+            <!-- Right: New Glassware Stacks (10 ml & 5 ml — 5 tumblers stacked per column matching reference!) -->
             <div class="new-zone" id="new-zone">
               <button type="button" class="new-cup-btn new-cup-10" id="btn-new-10" data-size="10" aria-label="Fresh 10 ml measuring glass">
+                <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-10-ml-glassware-new.webp" alt="" class="cup-ghost ghost-5" aria-hidden="true">
+                <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-10-ml-glassware-new.webp" alt="" class="cup-ghost ghost-4" aria-hidden="true">
                 <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-10-ml-glassware-new.webp" alt="" class="cup-ghost ghost-3" aria-hidden="true">
                 <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-10-ml-glassware-new.webp" alt="" class="cup-ghost ghost-2" aria-hidden="true">
                 <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-10-ml-glassware-new.webp" alt="10 ml glass" class="cup-front">
               </button>
               <button type="button" class="new-cup-btn new-cup-5" id="btn-new-5" data-size="5" aria-label="Fresh 5 ml measuring glass">
+                <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-5-ml-glassware-new.webp" alt="" class="cup-ghost ghost-5" aria-hidden="true">
+                <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-5-ml-glassware-new.webp" alt="" class="cup-ghost ghost-4" aria-hidden="true">
                 <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-5-ml-glassware-new.webp" alt="" class="cup-ghost ghost-3" aria-hidden="true">
                 <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-5-ml-glassware-new.webp" alt="" class="cup-ghost ghost-2" aria-hidden="true">
                 <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-5-ml-glassware-new.webp" alt="5 ml glass" class="cup-front">
@@ -241,20 +255,6 @@
                 <div class="ml-chip-grid" id="ml-chip-grid"></div>
                 <button type="button" class="pour-tap-btn" id="btn-pour-tap">Tap to Pour</button>
                 <button type="button" class="pour-use-btn hidden" id="btn-pour-use">Tap Beaker to Pour Inside ▶</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Fullscreen In-Game STP Modal (5s auto/manual viewing, blurs shelf behind it §5.1) -->
-        <div class="stp-fullscreen-overlay hidden" id="stp-fullscreen-overlay" role="dialog" aria-modal="true" aria-label="STP Instructions">
-          <div class="stp-modal-card">
-            <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-stp-panel.webp" alt="STP" class="stp-modal-bg">
-            <div class="stp-modal-body">
-              <ul class="stp-list" id="stp-modal-list"></ul>
-              <div class="stp-countdown-row">
-                <div class="stp-countdown-track"><div class="stp-countdown-fill" id="stp-countdown-fill"></div></div>
-                <span class="stp-countdown-num" id="stp-countdown-num">5s</span>
               </div>
             </div>
           </div>
@@ -351,7 +351,7 @@
           <img src="../the-mixing-crew-assets/tmc-page-7-star-ranking-pages/tmc-page-7-2-crew-ranking-1st.webp" alt="Rank Badge" class="rank-badge-img" id="rank-badge-img">
           <span class="rank-plain-num hidden" id="rank-plain-num">#4</span>
         </div>
-        <div class="rank-avg-slot" id="rank-avg-time">00:46</div>
+        <div class="rank-avg-slot" id="rank-avg-time">00 : 45</div>
         <div class="rank-improve-slot" id="rank-improve-msg"></div>
         <button type="button" class="img-btn bottom-center-cta" id="btn-ranking-home" aria-label="Home">
           <img src="../the-mixing-crew-assets/tmc-page-7-star-ranking-pages/tmc-home-button.webp" alt="Home">
@@ -394,8 +394,8 @@
   </main>
 
   <script src="../shared/rc-media-preloader.js?v=1"></script>
-  <script src="the-mixing-crew-core.js?v=2"></script>
+  <script src="the-mixing-crew-core.js?v=13"></script>
   <script src="the-mixing-crew-audio.js?v=1"></script>
-  <script src="the-mixing-crew.js?v=3"></script>
+  <script src="the-mixing-crew.js?v=13"></script>
 </body>
 </html>
