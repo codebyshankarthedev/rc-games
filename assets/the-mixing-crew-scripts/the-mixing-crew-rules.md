@@ -12,7 +12,9 @@
 
 ## 2. Screen Flow (Pages 1–7)
 1. **Page 1 — Landing Page (`screen-title`)**
-   - Displays *The Mixing Crew* artwork, media preloader bar (`RCMedia.preloadAll`), hardcoded employee dropdown, and `Next` button (hidden/locked until preload completes).
+   - Displays *The Mixing Crew* artwork, media preloader bar (`RCMedia.preloadAll`), and `Next` button (hidden/locked until preload completes).
+   - **Local testing**: shows hardcoded employee dropdown (`EMP001`–`EMP022`).
+   - **Production / backend device-restriction mode**: pass `?emp=<EMP_ID>` or set `window.TMC_LOCKED_EMPLOYEE = '<EMP_ID>'` — hides the dropdown completely and shows **only** that assigned employee's Name & ID.
 2. **Page 2 — Demo / Tutorial (`screen-demo`)**
    - Shows all 10 portrait tutorial slides (`tmc-demo-2-1.webp`–`tmc-demo-2-10.webp`) with step dots, `Skip`, and `Next`.
 3. **Page 3 — Home Page (`screen-home`)**

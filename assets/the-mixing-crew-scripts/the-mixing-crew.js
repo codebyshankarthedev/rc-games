@@ -214,8 +214,49 @@
   }
 
   // ==================== PAGE 1: TITLE & PRELOADER ====================
+  // Backend-ready device restriction:
+  // Passing ?emp=EMP004 or setting window.TMC_LOCKED_EMPLOYEE = 'EMP004' locks Page 1
+  // to show ONLY that employee's Name & ID (no dropdown exposing other employees!).
+  function getDeviceLockedEmployeeId() {
+    if (typeof window === 'undefined') return null;
+    if (window.TMC_LOCKED_EMPLOYEE && typeof window.TMC_LOCKED_EMPLOYEE === 'string') {
+      return window.TMC_LOCKED_EMPLOYEE.trim();
+    }
+    try {
+      const p = new URLSearchParams(window.location.search).get('emp');
+      return p ? p.trim() : null;
+    } catch (_e) {
+      return null;
+    }
+  }
+
   function populateEmployeeDropdown() {
     const sel = $('employee-select');
+    const card = $('title-employee-card');
+    const lockedBadgeId = 'employee-locked-badge';
+    let badge = $(lockedBadgeId);
+    const lockedId = getDeviceLockedEmployeeId();
+
+    if (lockedId) {
+      const emp = Core.getEmployee(lockedId, appState.employees);
+      appState.activeEmployeeId = emp.id;
+      persist();
+      sel.classList.add('hidden');
+      const lbl = card.querySelector('.employee-label');
+      if (lbl) lbl.textContent = 'Assigned Employee';
+      if (!badge) {
+        badge = document.createElement('div');
+        badge.id = lockedBadgeId;
+        badge.className = 'employee-locked-badge';
+        card.appendChild(badge);
+      }
+      badge.textContent = `${emp.name} (${emp.id})`;
+      badge.classList.remove('hidden');
+      return;
+    }
+
+    if (badge) badge.classList.add('hidden');
+    sel.classList.remove('hidden');
     sel.innerHTML = '';
     appState.employees.forEach((emp) => {
       const opt = document.createElement('option');
@@ -658,7 +699,7 @@
       switchBtn.classList.remove('hidden');
       switchBtn.onclick = () => switchEmployee(nextEmp.id);
       if (statusWaBtn) {
-        statusWaLabel.textContent = `Notify ${nextEmp.name.split(' ')[0]} on WhatsApp`;
+        statusWaLabel.textContent = `Notify ${nextEmp.name.split(' ')[0]}`;
         statusWaBtn.classList.remove('hidden');
         statusWaBtn.onclick = () => shareTurnStatusOnWhatsApp(teamId, mixLabel);
       }

@@ -222,6 +222,17 @@ html, body {
   outline: none;
   cursor: pointer;
 }
+.employee-locked-badge {
+  width: 100%;
+  border: 2px solid #d97706;
+  border-radius: 10px;
+  background: #fffbeb;
+  color: #3b1706;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 9px 12px;
+  text-align: center;
+}
 .preloader-card {
   width: min(86%, 300px);
   background: rgba(59, 23, 6, 0.92);
@@ -270,19 +281,20 @@ html, body {
 .demo-next-center {
   position: absolute;
   left: 50%;
-  bottom: 2.1%;
+  bottom: 1.5%;
   transform: translateX(-50%);
   width: 39%;
-  min-height: 7.5%;
+  min-height: 0;
   z-index: 9;
 }
 .demo-next-center:active { transform: translateX(-50%) scale(0.95); }
+.demo-next-center.is-hotspot { min-height: 7.5%; bottom: 2.0%; }
 .demo-next-center.is-hotspot img { visibility: hidden; }
 
 .demo-prev-btn {
   position: absolute;
   left: 9.5%;
-  bottom: 3.1%;
+  bottom: 2.4%;
   width: 42px;
   height: 42px;
   border-radius: 50%;
@@ -1315,77 +1327,114 @@ html, body {
   100% { opacity: 0; transform: translate(-50%, -95%) scale(0.95); }
 }
 
-/* ==================== PAGE 4-2: CHECKLIST ==================== */
+/* ==================== PAGE 4-2: CHECKLIST (ZERO SCROLL — height-% positioning, zero overlap!) ==================== */
 .checklist-layout {
   position: relative;
   z-index: 3;
+  width: 100%;
   height: 100%;
-  padding: 18.2% 4.5% 2.5%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
 }
-.checklist-top { width: 100%; display: flex; justify-content: space-between; padding: 0 8px; }
+.checklist-top {
+  position: absolute;
+  top: 15.8%;
+  left: 5.5%;
+  right: 5.5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 4;
+}
 .chk-timer, .chk-counter {
-  background: rgba(59, 23, 6, 0.92);
+  background: rgba(59, 23, 6, 0.94);
   border: 2px solid #fbbf24;
   border-radius: 999px;
   color: #fff8e7;
-  font-size: 12px;
+  font-size: clamp(11.5px, 3.2vw, 13px);
   font-weight: 700;
-  padding: 4px 14px;
+  padding: 4px 13px;
+  white-space: nowrap;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
 }
-.checklist-board { position: relative; width: 100%; flex: 1; min-height: 0; }
+.checklist-board {
+  position: absolute;
+  top: 21.0%;
+  bottom: 10.6%;
+  left: 4.5%;
+  right: 4.5%;
+  z-index: 3;
+}
 .checklist-panel-bg { width: 100%; height: 100%; object-fit: fill; display: block; }
 .checklist-inner {
   position: absolute;
-  inset: 7% 9.5% 8%;
+  top: 6.4%;
+  bottom: 6.0%;
+  left: 9.2%;
+  right: 9.2%;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 5px;
 }
-.checklist-prompt { text-align: center; font-size: 13.5px; font-weight: 700; color: #3b1706; }
+.checklist-prompt {
+  text-align: center;
+  font-size: clamp(13px, 3.55vw, 15px);
+  font-weight: 700;
+  color: #3b1706;
+  line-height: 1.15;
+  padding: 2px 4px 3px;
+  flex-shrink: 0;
+}
 .checklist-items {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding-right: 2px;
+  justify-content: space-between;
+  gap: 4px;
+  overflow: hidden;
 }
 .chk-row {
   font-family: var(--font);
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.78);
-  border: 2px solid #b45309;
+  gap: 8px;
+  padding: 4px 9px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1.5px solid #b45309;
   cursor: pointer;
-  font-size: 11.5px;
-  font-weight: 600;
+  font-size: clamp(10.8px, 3.0vw, 12.8px);
+  font-weight: 700;
   color: #3b1706;
   text-align: left;
-  line-height: 1.25;
+  line-height: 1.08;
+  flex: 1;
+  min-height: 0;
 }
 .chk-row.is-checked { background: #dcfce7; border-color: #16a34a; }
 .chk-box {
-  width: 21px;
-  height: 21px;
-  border-radius: 6px;
+  width: clamp(17px, 4.6vw, 20px);
+  height: clamp(17px, 4.6vw, 20px);
+  border-radius: 5px;
   border: 2px solid #78350f;
   background: #fffbeb;
   display: grid;
   place-items: center;
+  font-size: 12px;
   font-weight: 700;
   color: #fff;
   flex-shrink: 0;
 }
 .chk-row.is-checked .chk-box { background: #16a34a; border-color: #15803d; }
-.pass-btn { width: 42%; max-width: 156px; flex-shrink: 0; }
+.pass-btn {
+  position: absolute;
+  left: 50%;
+  bottom: 1.8%;
+  transform: translateX(-50%);
+  width: 44%;
+  max-width: 170px;
+  z-index: 4;
+}
+.pass-btn:active { transform: translateX(-50%) scale(0.95); }
 
 /* ==================== PAGE 5: FULL-SCREEN OUTCOMES ==================== */
 .outcome-cta-wrap {
@@ -1459,12 +1508,22 @@ html, body {
   right: 0;
   bottom: 2.2%;
   display: flex;
+  align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 18px;
   padding: 0 18px;
   z-index: 5;
 }
-.status-action-btn { width: 42%; max-width: 158px; }
+.status-wa-btn {
+  position: static;
+  transform: none;
+  margin: 0;
+  padding: 9px 15px;
+  font-size: 12.5px;
+  flex: 0 1 auto;
+}
+.status-wa-btn:active { transform: scale(0.95); }
+.status-action-btn { width: 34%; max-width: 138px; flex-shrink: 0; }
 
 /* ==================== PAGE 7: STAR & RANKING ==================== */
 .coaster-star {
