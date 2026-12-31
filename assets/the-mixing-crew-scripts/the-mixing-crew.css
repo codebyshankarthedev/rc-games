@@ -471,6 +471,37 @@ html, body {
   padding: 0 4.5%;
   z-index: 5;
 }
+/* WhatsApp Share Button (clean breathing space above wooden counter lip & below Mix list!) */
+.wa-share-btn {
+  position: absolute;
+  left: 50%;
+  bottom: 17.5%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 2.5px solid #fef08a;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #25D366 0%, #128C7E 100%);
+  color: #ffffff;
+  font-family: var(--font);
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 9px 18px;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.42);
+  z-index: 6;
+  transition: transform 0.14s ease;
+}
+.wa-share-btn:active { transform: translateX(-50%) scale(0.95); }
+.status-wa-btn {
+  position: static;
+  transform: none;
+  margin-bottom: 2px;
+}
+.status-wa-btn:active { transform: scale(0.95); }
 .home-cta-row {
   width: 100%;
   display: flex;

@@ -383,12 +383,16 @@
 
     const playBtn = $('btn-home-play');
     const hintEl = $('home-turn-hint');
+    const homeWaBtn = $('btn-home-whatsapp');
+    const homeWaLabel = $('home-wa-label');
+    if (homeWaBtn) homeWaBtn.classList.add('hidden');
+
     if (!activeMix) {
       playBtn.disabled = true;
       hintEl.textContent = 'No mixes assigned.';
     } else if (mixes.every((m) => m.teamCompleted)) {
       playBtn.disabled = true;
-      hintEl.textContent = 'All mixes complete! Tap 🏆 Rank.';
+      hintEl.textContent = 'All mixes complete!';
     } else if (activeMix.isYourTurn) {
       playBtn.disabled = false;
       hintEl.textContent = `Your turn on ${activeMix.label} (${activeMix.beakerCapacity} ml beaker)!`;
@@ -396,11 +400,219 @@
       playBtn.disabled = true;
       const nextEmp = Core.getEmployee(activeMix.currentTurnEmpId, appState.employees);
       hintEl.textContent = `Done! Waiting for ${nextEmp.name}.`;
+      if (homeWaBtn) {
+        homeWaLabel.textContent = `Notify ${nextEmp.name.split(' ')[0]} on WhatsApp`;
+        homeWaBtn.classList.remove('hidden');
+        homeWaBtn.onclick = () => shareTurnStatusOnWhatsApp(activeTeam.teamId, activeMix.label);
+      }
     } else {
       playBtn.disabled = true;
       const curEmp = Core.getEmployee(activeMix.currentTurnEmpId, appState.employees);
       hintEl.textContent = `Waiting for ${curEmp.name}'s turn. Tap Status.`;
     }
+  }
+
+  // ==================== WHATSAPP STATUS SCREENSHOT SHARE ====================
+  function getGameLaunchLink() {
+    if (typeof window === 'undefined' || !window.location) return '';
+    try {
+      const u = new URL(window.location.href);
+      u.search = '';
+      u.hash = '';
+      return u.href;
+    } catch (_e) {
+      return window.location.href;
+    }
+  }
+
+  function buildShareMessage(mixLabel, completedEmp, nextEmp) {
+    const link = getGameLaunchLink();
+    return `Hi ${nextEmp.name}, I have finished my turn in The Mixing Crew (${mixLabel}) and I am waiting for you to play. It's your turn now!\n\nPlay here: ${link}`;
+  }
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function renderStatusShareBlob(team, mixLabel, completedEmp, nextEmp) {
+    return new Promise((resolve) => {
+      try {
+        const W = 1080;
+        const H = 1350;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) { resolve(null); return; }
+
+        // Tropical deep teal gradient background
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#0c3547');
+        bg.addColorStop(0.55, '#0b2633');
+        bg.addColorStop(1, '#3d1e0a');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Top Title Badge
+        drawRoundedRect(ctx, 130, 74, W - 260, 128, 64);
+        ctx.fillStyle = '#fff5d6';
+        ctx.fill();
+        ctx.lineWidth = 10;
+        ctx.strokeStyle = '#c26912';
+        ctx.stroke();
+
+        ctx.fillStyle = '#3b1706';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = 'bold 62px "Fredoka", "Trebuchet MS", sans-serif';
+        ctx.fillText('The Mixing Crew', W / 2, 139);
+
+        // Subtitle Mix pill
+        drawRoundedRect(ctx, 340, 232, W - 680, 72, 36);
+        ctx.fillStyle = '#f59e0b';
+        ctx.fill();
+        ctx.fillStyle = '#3b1706';
+        ctx.font = 'bold 38px "Fredoka", "Trebuchet MS", sans-serif';
+        ctx.fillText(`${mixLabel} • Turn Update`, W / 2, 269);
+
+        // Crew member status cards
+        const members = team.members || [];
+        const cardW = members.length === 4 ? 222 : 290;
+        const gap = members.length === 4 ? 24 : 36;
+        const totalW = members.length * cardW + (members.length - 1) * gap;
+        const startX = (W - totalW) / 2;
+        const currentTurnId = team.completed ? null : members[team.currentTurnIndex];
+
+        members.forEach((empId, idx) => {
+          const emp = Core.getEmployee(empId, appState.employees);
+          const done = team.memberStatuses[empId] === 'completed';
+          const mixing = !team.completed && empId === currentTurnId;
+          const cx = startX + idx * (cardW + gap) + cardW / 2;
+
+          // Avatar circle
+          ctx.beginPath();
+          ctx.arc(cx, 445, 76, 0, Math.PI * 2);
+          ctx.fillStyle = done ? '#22c55e' : (mixing ? '#fbbf24' : '#b45309');
+          ctx.fill();
+          ctx.lineWidth = 8;
+          ctx.strokeStyle = '#fef08a';
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 64px "Fredoka", "Trebuchet MS", sans-serif';
+          ctx.fillText(done ? '✓' : (mixing ? '▶' : '•'), cx, 450);
+
+          // Cream name card
+          drawRoundedRect(ctx, startX + idx * (cardW + gap), 548, cardW, 180, 22);
+          ctx.fillStyle = '#fff5d6';
+          ctx.fill();
+          ctx.lineWidth = 6;
+          ctx.strokeStyle = done ? '#16a34a' : (mixing ? '#f59e0b' : '#92400e');
+          ctx.stroke();
+
+          ctx.fillStyle = '#3b1706';
+          ctx.font = `bold ${members.length === 4 ? 26 : 30}px "Fredoka", "Trebuchet MS", sans-serif`;
+          ctx.fillText(emp.name, cx, 606);
+
+          ctx.fillStyle = '#7c2d12';
+          ctx.font = 'bold 24px "Fredoka", "Trebuchet MS", sans-serif';
+          ctx.fillText(emp.id, cx, 648);
+
+          ctx.fillStyle = done ? '#15803d' : (mixing ? '#b45309' : '#64748b');
+          ctx.font = 'bold 24px "Fredoka", "Trebuchet MS", sans-serif';
+          ctx.fillText(done ? 'Done ✓' : (mixing ? 'Your Turn!' : 'Waiting'), cx, 694);
+        });
+
+        // Message Parchment Card
+        drawRoundedRect(ctx, 84, 800, W - 168, 300, 32);
+        ctx.fillStyle = '#fff5d6';
+        ctx.fill();
+        ctx.lineWidth = 9;
+        ctx.strokeStyle = '#d97706';
+        ctx.stroke();
+
+        ctx.fillStyle = '#15803d';
+        ctx.font = 'bold 46px "Fredoka", "Trebuchet MS", sans-serif';
+        ctx.fillText(`${completedEmp.name} finished!`, W / 2, 876);
+
+        ctx.fillStyle = '#3b1706';
+        ctx.font = '600 34px "Fredoka", "Trebuchet MS", sans-serif';
+        ctx.fillText(`Hi ${nextEmp.name}, I have finished my turn`, W / 2, 954);
+        ctx.fillText(`and I am waiting for you to play.`, W / 2, 1004);
+        ctx.fillStyle = '#b45309';
+        ctx.font = 'bold 36px "Fredoka", "Trebuchet MS", sans-serif';
+        ctx.fillText("It's your turn now!", W / 2, 1058);
+
+        // Footer link strip
+        drawRoundedRect(ctx, 110, 1168, W - 220, 100, 50);
+        ctx.fillStyle = '#16a34a';
+        ctx.fill();
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#fef08a';
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 32px "Fredoka", "Trebuchet MS", sans-serif';
+        ctx.fillText('Tap the link in chat to play now!', W / 2, 1219);
+
+        canvas.toBlob((blob) => resolve(blob || null), 'image/png');
+      } catch (_e) {
+        resolve(null);
+      }
+    });
+  }
+
+  async function shareTurnStatusOnWhatsApp(teamId, mixLabel) {
+    unlockAudio();
+    audio.playSfx('tap');
+    const team = Core.getTeamById(appState, teamId);
+    if (!team || team.completed) return;
+
+    const completedEmp = Core.getEmployee(appState.activeEmployeeId, appState.employees);
+    const nextEmpId = team.members[team.currentTurnIndex];
+    const nextEmp = Core.getEmployee(nextEmpId, appState.employees);
+    const message = buildShareMessage(mixLabel || 'Mix', completedEmp, nextEmp);
+    const blob = await renderStatusShareBlob(team, mixLabel || 'Mix', completedEmp, nextEmp);
+
+    // 1. Mobile native share sheet (sends actual screenshot image + message + link straight to WhatsApp!)
+    if (blob && typeof File !== 'undefined' && typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        const file = new File([blob], 'the-mixing-crew-status.png', { type: 'image/png' });
+        if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: 'The Mixing Crew — Your Turn!',
+            text: message,
+            files: [file]
+          });
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+
+    // 2. Desktop / fallback: download screenshot PNG + open WhatsApp with message & launch link
+    if (blob) {
+      try {
+        const a = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        a.href = url;
+        a.download = 'the-mixing-crew-status.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      } catch (_e) {}
+    }
+
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
   }
 
   // ==================== PAGE 6: STATUS ====================
@@ -418,10 +630,13 @@
     const playBtn = $('btn-status-play');
     const switchBtn = $('btn-status-switch-mate');
     const bottomBox = $('status-bottom-box');
+    const statusWaBtn = $('btn-status-whatsapp');
+    const statusWaLabel = $('status-wa-label');
 
     renderCrewMembers($('status-crew-row'), team, empId);
     switchBtn.classList.add('hidden');
     playBtn.classList.add('hidden');
+    if (statusWaBtn) statusWaBtn.classList.add('hidden');
 
     if (isYourTurn) {
       // 6-1 already has baked "Your team mates are waiting for you to complete." inside bottom box!
@@ -432,11 +647,18 @@
       bgImg.src = assetUrl('assets/the-mixing-crew-assets/tmc-page-6-status-pages/tmc-page-6-3-your-turn-is-complete-bg.webp');
       bottomBox.classList.remove('hidden');
       const nextEmp = Core.getEmployee(currentTurnId, appState.employees);
+      const myMix = Core.getEmployeeMixes(appState, empId).find((m) => m.teamId === teamId);
+      const mixLabel = myMix ? myMix.label : 'Mix';
       mainMsg.textContent = `Handed over to ${nextEmp.name}`;
       subMsg.textContent = 'Waiting for remaining crew members.';
       switchBtn.textContent = `Switch to ${nextEmp.name}`;
       switchBtn.classList.remove('hidden');
       switchBtn.onclick = () => switchEmployee(nextEmp.id);
+      if (statusWaBtn) {
+        statusWaLabel.textContent = `Notify ${nextEmp.name.split(' ')[0]} on WhatsApp`;
+        statusWaBtn.classList.remove('hidden');
+        statusWaBtn.onclick = () => shareTurnStatusOnWhatsApp(teamId, mixLabel);
+      }
     } else if (team.completed) {
       bgImg.src = assetUrl('assets/the-mixing-crew-assets/tmc-page-6-status-pages/tmc-page-6-3-your-turn-is-complete-bg.webp');
       bottomBox.classList.remove('hidden');
