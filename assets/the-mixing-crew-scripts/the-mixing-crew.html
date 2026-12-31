@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>The Mixing Crew | RC Games</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="the-mixing-crew.css?v=3">
+</head>
+<body data-screen="title">
+  <!-- Portrait-Only Orientation Blocker -->
+  <div class="rotate-overlay" id="rotate-overlay" role="alert" aria-live="assertive">
+    <div class="rotate-card">
+      <div class="rotate-phone-anim" aria-hidden="true">
+        <svg viewBox="0 0 64 96" width="56" height="84" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="4" width="56" height="88" rx="12" fill="#43230f" stroke="#fbbf24" stroke-width="4"/>
+          <rect x="10" y="14" width="44" height="62" rx="4" fill="#1e3a5f"/>
+          <rect x="18" y="24" width="28" height="42" rx="4" fill="#22c55e" fill-opacity="0.88"/>
+          <circle cx="32" cy="83" r="3.5" fill="#fde68a"/>
+        </svg>
+      </div>
+      <h2 class="rotate-title">Rotate to Portrait</h2>
+      <p class="rotate-desc">The Mixing Crew is designed for portrait view. Please rotate your device vertically to play.</p>
+    </div>
+  </div>
+
+  <!-- Global Top Corner Bar (Close + Native Fullscreen + Mute) -->
+  <div class="global-corners" id="global-corners">
+    <button type="button" class="corner-btn" id="btn-close" title="Exit to Gallery" aria-label="Exit">✕</button>
+    <div class="corner-right-group">
+      <button type="button" class="corner-btn" id="btn-fullscreen" title="Enter Fullscreen" aria-label="Toggle Fullscreen" aria-pressed="false">
+        <svg class="fs-icon fs-enter" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+        </svg>
+        <svg class="fs-icon fs-exit hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+        </svg>
+      </button>
+      <button type="button" class="corner-btn" id="btn-mute" title="Toggle Audio" aria-label="Toggle Audio">🔊</button>
+    </div>
+  </div>
+
+  <main class="stage" id="app-stage">
+    <!-- ==================== PAGE 1: LANDING / TITLE ==================== -->
+    <section class="screen active" id="screen-title" aria-label="Title Screen">
+      <div class="scene-core">
+        <img src="../the-mixing-crew-assets/tmc-page-1-title/tmc-page-1-title-bg.webp" alt="The Mixing Crew" class="bg-full">
+        <div class="title-controls">
+          <div class="employee-card" id="title-employee-card">
+            <label for="employee-select" class="employee-label">Select Employee</label>
+            <select id="employee-select" class="employee-select" aria-label="Select your employee name"></select>
+          </div>
+          <div class="preloader-card" id="preloader-card">
+            <div class="preloader-row">
+              <span>Preparing Juice Bar…</span>
+              <span id="preloader-pct">0%</span>
+            </div>
+            <div class="preloader-track"><div class="preloader-fill" id="preloader-fill"></div></div>
+          </div>
+          <button type="button" class="img-btn title-next-btn hidden" id="btn-title-next" title="Next" aria-label="Next">
+            <img src="../the-mixing-crew-assets/tmc-next-button.webp" alt="Next">
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: 10-SLIDE DEMO / TUTORIAL ==================== -->
+    <section class="screen" id="screen-demo" aria-label="How to Play Demo">
+      <div class="scene-core">
+        <img src="../the-mixing-crew-assets/tmc-page-2-demo/tmc-demo-2-1.webp" alt="How to Play" class="bg-full" id="demo-img">
+        <div class="demo-top-bar">
+          <div class="demo-dots" id="demo-dots" aria-hidden="true"></div>
+          <button type="button" class="pill-btn demo-skip-btn hidden" id="btn-demo-skip">Skip ▶</button>
+        </div>
+        <!-- Single centered Next button (becomes invisible hotspot over baked center Next on slides 1 & 2) -->
+        <button type="button" class="img-btn demo-next-center" id="btn-demo-next" title="Next" aria-label="Next">
+          <img src="../the-mixing-crew-assets/tmc-next-button.webp" alt="Next" id="demo-next-img">
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: HOME PAGE ==================== -->
+    <section class="screen" id="screen-home" aria-label="Today's Crew and Recipes">
+      <div class="scene-core">
+        <!-- Artwork already has baked "Today's Crew" header at top! -->
+        <img src="../the-mixing-crew-assets/tmc-page-3-home-page/tmc-page-3-home-page-bg.webp" alt="Today's Crew" class="bg-full">
+        <div class="home-crew-slot">
+          <div class="crew-row" id="home-crew-row" aria-label="Today's Crew members"></div>
+        </div>
+
+        <div class="home-toolbar">
+          <button type="button" class="mini-wood-btn" id="btn-home-switch" title="Switch Tester Employee">👤 <span id="home-active-emp">EMP001</span></button>
+          <button type="button" class="mini-wood-btn" id="btn-home-demo">❔ Demo</button>
+          <button type="button" class="mini-wood-btn" id="btn-home-rank">🏆 Rank</button>
+          <button type="button" class="mini-wood-btn" id="btn-home-reset" title="Shuffle New Random Teams">↻ Shuffle</button>
+        </div>
+
+        <div class="home-recipes-header">
+          <img src="../the-mixing-crew-assets/tmc-page-3-home-page/tmc-todays-recipe-panel.webp" alt="Today's Recipes">
+        </div>
+
+        <div class="recipes-list" id="home-recipes-list" aria-label="Today's Recipes"></div>
+
+        <div class="home-play-wrap">
+          <button type="button" class="img-btn home-play-btn" id="btn-home-play" aria-label="Play">
+            <img src="../the-mixing-crew-assets/tmc-page-3-home-page/tmc-play-button.webp" alt="Play">
+          </button>
+          <p class="home-turn-hint" id="home-turn-hint"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 4-1: MAIN GAMEPLAY ==================== -->
+    <section class="screen" id="screen-game" aria-label="Juice Mixing Gameplay">
+      <div class="scene-core" id="game-scene-core">
+        <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-page-4-1-gameplay-bg.webp" alt="Juice Bar" class="bg-full">
+
+        <!-- Gameplay World (blurred when fullscreen STP modal is open §5.1) -->
+        <div class="gameplay-world" id="gameplay-world">
+          <!-- Top HUD: Centered Timer (matches tmc-page-4-1-a-gameplay-reference.webp) -->
+          <div class="game-hud">
+            <div class="hud-round" id="hud-round">R1/3</div>
+            <div class="hud-timer" id="hud-timer">
+              <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-timer-panel.webp" alt="" class="hud-timer-bg">
+              <span class="hud-timer-text" id="hud-timer-text">02:00</span>
+            </div>
+            <div class="hud-turn-dots" id="hud-turn-dots" aria-label="Team turns"></div>
+          </div>
+
+          <!-- STP Panel: Layered Outer Frame (flower + STP tab) + Wooden Shutter + Centered View Button -->
+          <div class="stp-bar" id="stp-bar">
+            <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-stp-panel.webp" alt="STP" class="stp-layer-img">
+            <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-stp-panel-shutter.webp" alt="" class="stp-layer-img stp-shutter-layer">
+            <button type="button" class="img-btn stp-view-btn" id="btn-stp-view" aria-label="View STP">
+              <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-view-button.webp" alt="View">
+              <span class="stp-lock-tag" id="stp-lock-tag"></span>
+            </button>
+            <span class="stp-views-chip" id="stp-views-left">2 left</span>
+          </div>
+
+          <!-- 12-Jar Shelf aligned precisely inside the 2 baked bamboo shelf rows -->
+          <div class="juice-shelf" id="juice-shelf" aria-label="Ingredient Shelf"></div>
+
+          <!-- Counter Station Labels (directly below bamboo shelf, exact reference placement) -->
+          <div class="station-labels">
+            <div class="station-tag station-used">
+              <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-used-glassware-panel.webp" alt="Used Glassware">
+            </div>
+            <div class="station-tag station-new">
+              <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-new-glassware-panel.webp" alt="New Glassware">
+            </div>
+          </div>
+
+          <!-- Counter Interactive Area -->
+          <div class="counter-zone" id="counter-zone">
+            <!-- Left: Used Glassware Slots (10 ml big, 5 ml small) -->
+            <div class="used-zone" id="used-zone">
+              <div class="used-slot used-slot-10" id="used-slot-10" data-slot-size="10" aria-label="Used 10 ml glassware slot">
+                <div class="used-stack" id="used-stack-10"></div>
+              </div>
+              <div class="used-slot used-slot-5" id="used-slot-5" data-slot-size="5" aria-label="Used 5 ml glassware slot">
+                <div class="used-stack" id="used-stack-5"></div>
+              </div>
+            </div>
+
+            <!-- Center: Main Beaker (90 ml or 100 ml) on Wooden Coaster -->
+            <div class="main-beaker-zone" id="main-beaker-zone">
+              <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-beaker-placeholder.webp" alt="" class="beaker-coaster">
+              <!-- Pouring Juice Arc Stream Animation -->
+              <div class="beaker-pour-anim hidden" id="beaker-pour-anim" aria-hidden="true">
+                <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-10-ml-glassware-new.webp" alt="" class="pour-anim-cup" id="pour-anim-cup">
+                <div class="pour-anim-stream" id="pour-anim-stream"></div>
+              </div>
+              <button type="button" class="main-beaker-btn" id="btn-main-beaker" aria-label="Main Beaker">
+                <div class="main-liquid-clip" id="main-liquid-clip">
+                  <div class="main-liquid-layers" id="main-liquid-layers"></div>
+                </div>
+                <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-90-ml-beaker.webp" alt="Main Beaker" class="main-beaker-img" id="main-beaker-img">
+                <span class="beaker-readout hidden" id="beaker-readout">0 / 30 ml</span>
+              </button>
+
+              <!-- Pending Used Glass resting in front of main beaker (drag left!) -->
+              <div class="pending-discard-wrap hidden" id="pending-discard-wrap">
+                <button type="button" class="pending-used-cup" id="btn-pending-used" aria-label="Drag used glass to Used Glassware zone">
+                  <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-10-ml-glassware-used.webp" alt="Used glass" id="pending-used-img">
+                  <span class="drag-arrow-badge">← Drag Left</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Right: New Glassware Stacks (10 ml & 5 ml with ghost stack depth matching reference!) -->
+            <div class="new-zone" id="new-zone">
+              <button type="button" class="new-cup-btn new-cup-10" id="btn-new-10" data-size="10" aria-label="Fresh 10 ml measuring glass">
+                <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-10-ml-glassware-new.webp" alt="" class="cup-ghost ghost-3" aria-hidden="true">
+                <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-10-ml-glassware-new.webp" alt="" class="cup-ghost ghost-2" aria-hidden="true">
+                <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-10-ml-glassware-new.webp" alt="10 ml glass" class="cup-front">
+              </button>
+              <button type="button" class="new-cup-btn new-cup-5" id="btn-new-5" data-size="5" aria-label="Fresh 5 ml measuring glass">
+                <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-5-ml-glassware-new.webp" alt="" class="cup-ghost ghost-3" aria-hidden="true">
+                <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-5-ml-glassware-new.webp" alt="" class="cup-ghost ghost-2" aria-hidden="true">
+                <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-5-ml-glassware-new.webp" alt="5 ml glass" class="cup-front">
+              </button>
+            </div>
+          </div>
+
+          <!-- Compact Floating Action Hint (never crowds the bamboo shelf!) -->
+          <div class="mix-progress-strip hidden" id="mix-progress-strip">
+            <span id="mix-guide-text"></span>
+            <span class="mix-ml-pill" id="mix-ml-pill">0 / 30 ml</span>
+          </div>
+
+          <!-- Bottom Submit Button -->
+          <div class="game-bottom-bar">
+            <button type="button" class="img-btn submit-btn" id="btn-submit-mix" aria-label="Submit Mix">
+              <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-submit-button.webp" alt="Submit">
+            </button>
+          </div>
+        </div>
+
+        <!-- Tap-to-Pour Quantity Picker Dock (NO rising fill animation inside 10ml/5ml glass!) -->
+        <div class="pour-dock hidden" id="pour-dock">
+          <div class="pour-card">
+            <div class="pour-head">
+              <span class="pour-juice-name" id="pour-juice-name">Select ml</span>
+              <button type="button" class="pour-cancel-btn" id="btn-pour-cancel" aria-label="Cancel">✕</button>
+            </div>
+            <div class="pour-body">
+              <div class="pour-static-cup">
+                <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-10-ml-glassware-new.webp" alt="Measuring glass" id="pour-cup-img">
+                <span class="pour-static-badge" id="pour-static-badge">10 ml</span>
+              </div>
+              <div class="pour-right">
+                <p class="pour-tip" id="pour-tip">Pick the ml to measure, then tap Pour:</p>
+                <div class="ml-chip-grid" id="ml-chip-grid"></div>
+                <button type="button" class="pour-tap-btn" id="btn-pour-tap">Tap to Pour</button>
+                <button type="button" class="pour-use-btn hidden" id="btn-pour-use">Tap Beaker to Pour Inside ▶</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fullscreen In-Game STP Modal (5s auto/manual viewing, blurs shelf behind it §5.1) -->
+        <div class="stp-fullscreen-overlay hidden" id="stp-fullscreen-overlay" role="dialog" aria-modal="true" aria-label="STP Instructions">
+          <div class="stp-modal-card">
+            <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-stp-panel.webp" alt="STP" class="stp-modal-bg">
+            <div class="stp-modal-body">
+              <ul class="stp-list" id="stp-modal-list"></ul>
+              <div class="stp-countdown-row">
+                <div class="stp-countdown-track"><div class="stp-countdown-fill" id="stp-countdown-fill"></div></div>
+                <span class="stp-countdown-num" id="stp-countdown-num">5s</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating Drag Ghost -->
+        <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-10-ml-glassware-used.webp" alt="" class="drag-ghost hidden" id="drag-ghost">
+        <!-- Floating Penalty Toast (-10s) -->
+        <div class="penalty-toast hidden" id="penalty-toast">-10 sec</div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 4-2: TEAM STP CHECKLIST ==================== -->
+    <section class="screen" id="screen-checklist" aria-label="Team STP Checklist">
+      <div class="scene-core">
+        <!-- Artwork already has baked "Team Checklist" banner at top! -->
+        <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-page-4-2-checklist-bg.webp" alt="Team Checklist" class="bg-full">
+        <div class="checklist-layout">
+          <div class="checklist-top">
+            <span class="chk-timer" id="chk-timer">01:20</span>
+            <span class="chk-counter" id="chk-counter">Selected: 0 / 3</span>
+          </div>
+          <div class="checklist-board">
+            <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-page-4-2-checklist-panel.webp" alt="" class="checklist-panel-bg">
+            <div class="checklist-inner">
+              <p class="checklist-prompt">Tick the 3 STPs you completed.</p>
+              <div class="checklist-items" id="checklist-items"></div>
+            </div>
+          </div>
+          <button type="button" class="img-btn pass-btn" id="btn-checklist-pass" aria-label="Pass">
+            <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-pass-button.webp" alt="Pass">
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 5: FULL-SCREEN OUTCOME PAGES (5-3, 5-4, 5-5, 5-7, 5-8) ==================== -->
+    <section class="screen" id="screen-outcome" aria-label="Outcome">
+      <div class="scene-core">
+        <img src="" alt="Outcome" class="bg-full" id="outcome-bg-img">
+        <div class="outcome-cta-wrap">
+          <button type="button" class="img-btn outcome-cta-btn hidden" id="btn-outcome-retry" aria-label="Retry">
+            <img src="../the-mixing-crew-assets/tmc-page-5-right-answer-wrong-answer/tmc-retry-button.webp" alt="Retry">
+          </button>
+          <button type="button" class="img-btn outcome-cta-btn hidden" id="btn-outcome-next" aria-label="Next">
+            <img src="../the-mixing-crew-assets/tmc-next-button.webp" alt="Next">
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 6: PLAYER TURN STATUS ==================== -->
+    <section class="screen" id="screen-status" aria-label="Player Turn Status">
+      <div class="scene-core">
+        <!-- Artwork already has baked top title ribbon AND bottom parchment box! -->
+        <img src="../the-mixing-crew-assets/tmc-page-6-status-pages/tmc-page-6-1-your-turn-page-bg.webp" alt="Turn Status" class="bg-full" id="status-bg-img">
+        <div class="status-crew-slot">
+          <div class="status-crew-row" id="status-crew-row"></div>
+        </div>
+        <div class="status-bottom-box" id="status-bottom-box">
+          <p class="status-main-msg" id="status-main-msg"></p>
+          <p class="status-sub-msg" id="status-sub-msg"></p>
+          <button type="button" class="mini-wood-btn switch-teammate-btn hidden" id="btn-status-switch-mate"></button>
+        </div>
+        <div class="status-actions">
+          <button type="button" class="img-btn status-action-btn hidden" id="btn-status-play" aria-label="Play">
+            <img src="../the-mixing-crew-assets/tmc-page-3-home-page/tmc-play-button.webp" alt="Play">
+          </button>
+          <button type="button" class="img-btn status-action-btn" id="btn-status-back" aria-label="Back">
+            <img src="../the-mixing-crew-assets/tmc-page-6-status-pages/tmc-back-button.webp" alt="Back">
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 7-1: STAR EARNED ==================== -->
+    <section class="screen" id="screen-star" aria-label="Star Earned">
+      <div class="scene-core">
+        <!-- Artwork already has baked "Star Earned!" & "Mix Completed!" -->
+        <img src="../the-mixing-crew-assets/tmc-page-7-star-ranking-pages/tmc-page-7-1-star-earned-bg.webp" alt="Star Earned" class="bg-full">
+        <img src="../the-mixing-crew-assets/tmc-page-7-star-ranking-pages/tmc-star.webp" alt="Gold Star" class="coaster-star pulse-star">
+        <button type="button" class="img-btn bottom-center-cta" id="btn-star-continue" aria-label="Continue">
+          <img src="../the-mixing-crew-assets/tmc-page-7-star-ranking-pages/tmc-continue-button.webp" alt="Continue">
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 7-2: CREW RANKING ==================== -->
+    <section class="screen" id="screen-ranking" aria-label="Crew Ranking">
+      <div class="scene-core">
+        <!-- Artwork already has baked "Crew Ranking", stopwatch & "Current Average Time" box! -->
+        <img src="../the-mixing-crew-assets/tmc-page-7-star-ranking-pages/tmc-page-7-2-crew-ranking-bg.webp" alt="Crew Ranking" class="bg-full">
+        <div class="coaster-badge-slot">
+          <img src="../the-mixing-crew-assets/tmc-page-7-star-ranking-pages/tmc-page-7-2-crew-ranking-1st.webp" alt="Rank Badge" class="rank-badge-img" id="rank-badge-img">
+          <span class="rank-plain-num hidden" id="rank-plain-num">#4</span>
+        </div>
+        <div class="rank-avg-slot" id="rank-avg-time">00:46</div>
+        <div class="rank-improve-slot" id="rank-improve-msg"></div>
+        <button type="button" class="img-btn bottom-center-cta" id="btn-ranking-home" aria-label="Home">
+          <img src="../the-mixing-crew-assets/tmc-page-7-star-ranking-pages/tmc-home-button.webp" alt="Home">
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 7-3: STAR ALREADY EARNED ==================== -->
+    <section class="screen" id="screen-star-already" aria-label="Star Already Earned">
+      <div class="scene-core">
+        <!-- Artwork already has baked "Star Already Earned!" & "You've already earned a star today." -->
+        <img src="../the-mixing-crew-assets/tmc-page-7-star-ranking-pages/tmc-page-7-3-star-already-earned-bg.webp" alt="Star Already Earned" class="bg-full">
+        <img src="../the-mixing-crew-assets/tmc-page-7-star-ranking-pages/tmc-star.webp" alt="Gold Star" class="coaster-star dimmed-star">
+        <button type="button" class="img-btn bottom-center-cta" id="btn-already-home" aria-label="Home">
+          <img src="../the-mixing-crew-assets/tmc-page-7-star-ranking-pages/tmc-home-button.webp" alt="Home">
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 5-1, 5-2, 5-6: CLEAN ARTWORK PENALTY POPUPS (NO DUPLICATE TEXT!) ==================== -->
+    <div class="modal-backdrop hidden" id="modal-penalty" role="dialog" aria-modal="true">
+      <div class="penalty-panel-wrap">
+        <img src="" alt="Penalty" class="penalty-panel-img" id="penalty-panel-img">
+        <button type="button" class="pill-btn penalty-ok-btn" id="btn-penalty-ok">Continue</button>
+      </div>
+    </div>
+
+    <!-- Switch Employee Tester Modal -->
+    <div class="modal-backdrop hidden" id="modal-switch-emp" role="dialog" aria-modal="true" aria-label="Switch Employee">
+      <div class="switch-card">
+        <h3 class="switch-title">Switch Tester Employee</h3>
+        <p class="switch-sub">Test any random teammate's turn, waiting timer, or 4-player mix.</p>
+        <div class="switch-list" id="switch-list"></div>
+        <button type="button" class="pill-btn switch-close-btn" id="btn-switch-close">Close</button>
+      </div>
+    </div>
+
+    <!-- Celebration FX Canvas -->
+    <canvas class="fx-canvas" id="fx-canvas"></canvas>
+  </main>
+
+  <script src="../shared/rc-media-preloader.js?v=1"></script>
+  <script src="the-mixing-crew-core.js?v=2"></script>
+  <script src="the-mixing-crew-audio.js?v=1"></script>
+  <script src="the-mixing-crew.js?v=3"></script>
+</body>
+</html>

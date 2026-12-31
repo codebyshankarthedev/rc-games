@@ -1,5 +1,5 @@
 // RC Games — Root Service Worker
-const CACHE = 'rc-games-v54';
+const CACHE = 'rc-games-v55';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -29,6 +29,7 @@ self.addEventListener('fetch', (event) => {
     event.request.url.includes('/assets/moisture-monster-') ||
     event.request.url.includes('/assets/contamination-the-final-war-') ||
     event.request.url.includes('/assets/bio-verdict-') ||
+    event.request.url.includes('/assets/the-mixing-crew-') ||
     event.request.url.includes('/assets/jet-set-go-scripts/') ||
     event.request.url.includes('/assets/shared/')
   ) {

@@ -414,14 +414,14 @@
         <input type="search" id="game-search" class="search-input" placeholder="Search games..."
           aria-label="Search games">
         <span class="game-count-pill" id="game-count-pill">12 Games</span>
-        <button type="button" class="fs-btn" id="btn-fullscreen" title="Enter Fullscreen"
-          aria-label="Toggle Fullscreen" aria-pressed="false">
+        <button type="button" class="fs-btn" id="btn-fullscreen" title="Enter Fullscreen" aria-label="Toggle Fullscreen"
+          aria-pressed="false">
           <svg class="fs-enter" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
             stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
           </svg>
-          <svg class="fs-exit fs-icon-hidden" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
-            stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="fs-exit fs-icon-hidden" viewBox="0 0 24 24" width="17" height="17" fill="none"
+            stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3" />
           </svg>
         </button>
@@ -441,18 +441,35 @@
        ==================================================================== -->
   <main class="gallery-section active" id="games">
     <div class="game-gallery">
-      <!-- 1. BIOVERDICT -->
+      <!-- 1. THE MIXING CREW -->
+      <a class="game-poster poster-the-mixing-crew playable-poster" data-category="puzzle"
+        data-title="the mixing crew team relay stp juice beaker contamination glassware checklist"
+        href="assets/the-mixing-crew-scripts/the-mixing-crew.html?v=1&amp;from=games" aria-label="Play The Mixing Crew">
+        <div class="poster-card-wrap">
+          <img src="assets/the-mixing-crew-assets/tmc-game-icon-500x500.webp" alt="The Mixing Crew"
+            class="poster-card-image">
+          <div class="poster-overlay">
+            <span class="poster-badge badge-moisture">Team STP Relay</span>
+            <div class="poster-title">The Mixing Crew</div>
+            <p class="poster-desc">Memorize STPs, measure exact ml pours, separate used glassware, and pass the crew
+              checklist on time!</p>
+            <div class="poster-cta"><span>▶</span> Tap to Play</div>
+          </div>
+        </div>
+      </a>
+
+      <!-- 2. BIOVERDICT -->
       <a class="game-poster poster-bio-verdict playable-poster" data-category="puzzle"
         data-title="bioverdict microbiology quiz true false pass flag match gram stain scda gpt tntc cleanroom audit"
-        href="assets/bio-verdict-scripts/bio-verdict.html?v=4&amp;from=games"
-        aria-label="Play BioVerdict">
+        href="assets/bio-verdict-scripts/bio-verdict.html?v=4&amp;from=games" aria-label="Play BioVerdict">
         <div class="poster-card-wrap">
-          <img src="assets/bio-verdict-assets/bv-preview-icon-500x500.webp?v=2"
-            alt="BioVerdict" class="poster-card-image">
+          <img src="assets/bio-verdict-assets/bv-preview-icon-500x500.webp?v=2" alt="BioVerdict"
+            class="poster-card-image">
           <div class="poster-overlay">
             <span class="poster-badge badge-hangman">QC Bio-Audit Quiz</span>
             <div class="poster-title">BioVerdict</div>
-            <p class="poster-desc">Inspect real lab cases, swipe PASS or FLAG, wager 2× calls, and link micro specs before time runs out!</p>
+            <p class="poster-desc">Inspect real lab cases, swipe PASS or FLAG, wager 2× calls, and link micro specs
+              before time runs out!</p>
             <div class="poster-cta"><span>▶</span> Tap to Play</div>
           </div>
         </div>
@@ -646,11 +663,10 @@
   <!-- Hidden RC Game Gallery for compatibility and testing (no duplicates displayed) -->
   <div id="rc-game-gallery" aria-hidden="true">
     <a class="game-poster poster-bio-verdict playable-poster"
-      href="assets/bio-verdict-scripts/bio-verdict.html?v=4&amp;from=rc-games"
-      aria-label="Play BioVerdict">
+      href="assets/bio-verdict-scripts/bio-verdict.html?v=4&amp;from=rc-games" aria-label="Play BioVerdict">
       <div class="poster-card-wrap">
-        <img src="assets/bio-verdict-assets/bv-preview-icon-500x500.webp?v=2"
-          alt="BioVerdict" class="poster-card-image">
+        <img src="assets/bio-verdict-assets/bv-preview-icon-500x500.webp?v=2" alt="BioVerdict"
+          class="poster-card-image">
         <div class="poster-overlay">
           <span class="poster-badge badge-hangman">QC Bio-Audit Quiz</span>
           <div class="poster-title">BioVerdict</div>
@@ -874,7 +890,7 @@
               const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
               if (exitFn) {
                 const p = exitFn.call(document);
-                if (p && typeof p.catch === 'function') p.catch(() => {});
+                if (p && typeof p.catch === 'function') p.catch(() => { });
               }
             } else {
               const docEl = document.documentElement;
@@ -884,15 +900,15 @@
                   p.catch(() => {
                     try {
                       const p2 = docEl.requestFullscreen();
-                      if (p2 && typeof p2.catch === 'function') p2.catch(() => {});
-                    } catch (_) {}
+                      if (p2 && typeof p2.catch === 'function') p2.catch(() => { });
+                    } catch (_) { }
                   });
                 }
               } else if (docEl.webkitRequestFullscreen) {
                 docEl.webkitRequestFullscreen();
               }
             }
-          } catch (_) {}
+          } catch (_) { }
         });
       }
 

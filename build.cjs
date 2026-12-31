@@ -65,6 +65,12 @@ const criticalFiles = [
   'assets/bio-verdict-scripts/bio-verdict.js',
   'assets/bio-verdict-scripts/bio-verdict-core.js',
   'assets/bio-verdict-scripts/bio-verdict-audio.js',
+  // The Mixing Crew
+  'assets/the-mixing-crew-scripts/the-mixing-crew.html',
+  'assets/the-mixing-crew-scripts/the-mixing-crew.js',
+  'assets/the-mixing-crew-scripts/the-mixing-crew-core.js',
+  'assets/the-mixing-crew-scripts/the-mixing-crew-audio.js',
+  'assets/the-mixing-crew-scripts/the-mixing-crew-rules.md',
   // Jet Set Go
   'assets/jet-set-go-scripts/jet-set-go.html',
   'assets/jet-set-go-scripts/jet-set-go-preloader.js',
@@ -126,6 +132,10 @@ const jsFilesToCheck = [
   'assets/bio-verdict-scripts/bio-verdict-core.js',
   'assets/bio-verdict-scripts/bio-verdict-audio.js',
   'assets/bio-verdict-scripts/bio-verdict.js',
+  // The Mixing Crew
+  'assets/the-mixing-crew-scripts/the-mixing-crew-core.js',
+  'assets/the-mixing-crew-scripts/the-mixing-crew-audio.js',
+  'assets/the-mixing-crew-scripts/the-mixing-crew.js',
   // Jet Set Go
   'assets/jet-set-go-scripts/jet-set-go-preloader.js',
   'assets/jet-set-go-scripts/jet-set-go-config.js',
@@ -140,7 +150,7 @@ for (const f of jsFilesToCheck) {
 console.log('JavaScript syntax valid for all game scripts.');
 
 execSync(
-  'node --test tests/media-preloader.test.cjs tests/orbital-slingshot.test.cjs tests/tetris.test.cjs tests/conveyor-sorter.test.cjs tests/sst-solitaire.test.cjs tests/pinball.test.cjs tests/sst-hangman.test.cjs tests/candy-drop.test.cjs tests/bomberman.test.cjs tests/moisture-monster.test.cjs tests/jet-set-go.test.cjs tests/contamination-the-final-war.test.cjs tests/bio-verdict.test.cjs',
+  'node --test tests/media-preloader.test.cjs tests/orbital-slingshot.test.cjs tests/tetris.test.cjs tests/conveyor-sorter.test.cjs tests/sst-solitaire.test.cjs tests/pinball.test.cjs tests/sst-hangman.test.cjs tests/candy-drop.test.cjs tests/bomberman.test.cjs tests/moisture-monster.test.cjs tests/jet-set-go.test.cjs tests/contamination-the-final-war.test.cjs tests/bio-verdict.test.cjs tests/the-mixing-crew.test.cjs',
   { stdio: 'inherit' }
 );
 console.log('All unit tests passed successfully.');
