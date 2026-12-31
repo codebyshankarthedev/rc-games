@@ -276,6 +276,9 @@
     $('btn-demo-next').classList.toggle('is-hotspot', hasBakedNext);
     // Remove Skip completely on first-time viewing!
     $('btn-demo-skip').classList.toggle('hidden', isFirstTimeDemo);
+    // Show small Back arrow on slides 2..10 so players can go back & re-read
+    const prevBtn = $('btn-demo-prev');
+    if (prevBtn) prevBtn.classList.toggle('hidden', demoIndex === 0);
     renderDemoDots();
   }
 
@@ -1484,6 +1487,14 @@
     });
 
     // Page 2 Demo
+    const demoPrevBtn = $('btn-demo-prev');
+    if (demoPrevBtn) {
+      demoPrevBtn.addEventListener('click', () => {
+        unlockAudio();
+        audio.playSfx('tap');
+        if (demoIndex > 0) showDemoSlide(demoIndex - 1);
+      });
+    }
     $('btn-demo-skip').addEventListener('click', () => {
       unlockAudio();
       audio.playSfx('tap');

@@ -279,6 +279,26 @@ html, body {
 .demo-next-center:active { transform: translateX(-50%) scale(0.95); }
 .demo-next-center.is-hotspot img { visibility: hidden; }
 
+.demo-prev-btn {
+  position: absolute;
+  left: 9.5%;
+  bottom: 3.1%;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2.5px solid #fde047;
+  background: linear-gradient(180deg, #854116 0%, #431a05 100%);
+  color: #fef08a;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  z-index: 10;
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+.demo-prev-btn:active { transform: scale(0.92); }
+.demo-prev-btn:hover { filter: brightness(1.08); }
+
 /* ==================== PAGE 3: HOME ==================== */
 .home-crew-slot {
   position: absolute;

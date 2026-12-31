@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="the-mixing-crew.css?v=15">
+  <link rel="stylesheet" href="the-mixing-crew.css?v=16">
 </head>
 <body data-screen="title">
   <!-- Portrait-Only Orientation Blocker -->
@@ -79,6 +79,12 @@
           <div class="demo-dots" id="demo-dots" aria-hidden="true"></div>
           <button type="button" class="pill-btn demo-skip-btn hidden" id="btn-demo-skip">Skip ▶</button>
         </div>
+        <!-- Small noticeable Back arrow (shown on slides 2–10 so players can re-read previous steps) -->
+        <button type="button" class="demo-prev-btn hidden" id="btn-demo-prev" title="Previous Slide" aria-label="Previous">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+        </button>
         <!-- Single centered Next button (becomes invisible hotspot over baked center Next on slides 1 & 2) -->
         <button type="button" class="img-btn demo-next-center" id="btn-demo-next" title="Next" aria-label="Next">
           <img src="../the-mixing-crew-assets/tmc-next-button.webp" alt="Next" id="demo-next-img">
@@ -409,6 +415,6 @@
   <script src="../shared/rc-media-preloader.js?v=1"></script>
   <script src="the-mixing-crew-core.js?v=13"></script>
   <script src="the-mixing-crew-audio.js?v=1"></script>
-  <script src="the-mixing-crew.js?v=14"></script>
+  <script src="the-mixing-crew.js?v=16"></script>
 </body>
 </html>
