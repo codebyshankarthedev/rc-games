@@ -132,8 +132,9 @@
   }
 
   /**
-   * Scales player name + empID fonts UNIFORMLY across all crew cards in a row
-   * so every player box keeps identical dimensions with clean inner padding and zero overflow.
+   * Keeps crew cards uniform in size with comfortable padding:
+   * if any player's full name overflows at legible font size, automatically switches
+   * overflowing/lengthy names to First Name only before uniformly fitting any outliers.
    */
   function fitCrewCardsEqual(container) {
     if (!container) return;
@@ -143,25 +144,33 @@
     const ids = Array.from(container.querySelectorAll('.emp-id'));
     if (!cards.length || !names.length) return;
 
-    let namePx = cols >= 4 ? 14.5 : 17.5;
-    const minPx = cols >= 4 ? 10.5 : 12.0;
+    let namePx = cols >= 4 ? 14.5 : 17.0;
+    const minPx = cols >= 4 ? 10.5 : 12.5;
 
-    names.forEach((n) => {
+    // 1. Restore full names at base target size and apply short first-name fallback if full name overflows padding
+    names.forEach((n, i) => {
+      const full = n.getAttribute('data-full-name') || n.textContent;
+      const first = n.getAttribute('data-first-name') || full;
+      n.textContent = full;
       n.style.whiteSpace = 'nowrap';
       n.style.fontSize = `${namePx}px`;
+      const avail = Math.max(40, (cards[i] ? cards[i].clientWidth : n.parentElement.clientWidth) - 20);
+      if (n.scrollWidth > avail && first && first.length < full.length) {
+        n.textContent = first;
+      }
     });
 
     const fitsAllSingleLine = () => names.every((n, i) => {
-      const avail = Math.max(40, (cards[i] ? cards[i].clientWidth : n.parentElement.clientWidth) - 16);
+      const avail = Math.max(40, (cards[i] ? cards[i].clientWidth : n.parentElement.clientWidth) - 20);
       return n.scrollWidth <= avail;
     });
 
+    // 2. If any first name in a 4-column row is still wide, scale font uniformly across ALL cards
     while (namePx > minPx && !fitsAllSingleLine()) {
       namePx -= 0.5;
       names.forEach((n) => { n.style.fontSize = `${namePx}px`; });
     }
 
-    // If any ultra-long name still needs 2 lines, wrap evenly across cards with uniform container stretch
     if (!fitsAllSingleLine()) {
       names.forEach((n) => {
         n.style.whiteSpace = 'normal';
@@ -169,7 +178,7 @@
       });
     }
 
-    const idPx = Math.max(10.5, Math.min(cols >= 4 ? 12.5 : 14.5, Math.round((namePx * 0.82) * 2) / 2));
+    const idPx = Math.max(10.5, Math.min(cols >= 4 ? 12.5 : 14.0, Math.round((namePx * 0.80) * 2) / 2));
     ids.forEach((idEl) => { idEl.style.fontSize = `${idPx}px`; });
   }
 
@@ -489,7 +498,7 @@
         </div>
         <div class="crew-name-card">
           <img src="${assetUrl('assets/the-mixing-crew-assets/tmc-name-panel.webp')}" alt="" class="crew-name-bg">
-          <div class="emp-name">${emp.name}</div>
+          <div class="emp-name" data-full-name="${emp.name}" data-first-name="${emp.name.trim().split(/\s+/)[0]}">${emp.name}</div>
           <div class="emp-id">${emp.id}</div>
         </div>
       `;
@@ -972,10 +981,31 @@
           <div class="shelf-jar-label"><span>${j.name}</span></div>
         </div>
       `;
-      btn.addEventListener('click', () => onJuiceTap(j.id));
+      let lastJarPtr = 0;
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        lastJarPtr = performance.now();
+        onJuiceTap(j.id);
+      });
+      btn.addEventListener('click', () => {
+        if (performance.now() - lastJarPtr < 450) return;
+        onJuiceTap(j.id);
+      });
       shelf.appendChild(btn);
     });
     requestAnimationFrame(() => fitJarLabels(shelf));
+  }
+
+  function updateJuiceShelfStates() {
+    if (!session) return;
+    const shelf = $('juice-shelf');
+    if (!shelf) return;
+    shelf.querySelectorAll('.jar-btn').forEach((btn) => {
+      const juiceId = btn.getAttribute('data-juice-id');
+      const stp = session.stps.find((s) => s.juiceId === juiceId);
+      btn.classList.toggle('is-selected', session.selectedJuiceId === juiceId);
+      btn.classList.toggle('is-done', !!(stp && stp.done));
+    });
   }
 
   /**
@@ -1185,7 +1215,6 @@
   }
 
   function onJuiceTap(juiceId) {
-    unlockAudio();
     if (!session || session.phase !== 'playing') return;
     const res = Core.selectJuiceBeaker(session, juiceId);
     if (!res.ok) {
@@ -1202,13 +1231,13 @@
       }
       return;
     }
-    audio.playSfx('clink');
-    renderJuiceShelf(false);
+    updateJuiceShelfStates();
     updateGameplayHud();
+    unlockAudio();
+    audio.playSfx('clink');
   }
 
   function onPickMeasuringGlass(size, reuseUsed) {
-    unlockAudio();
     if (!session || session.phase !== 'playing') return;
 
     // 2nd tap on the glowing green 10ml/5ml beaker fills/animates straight into the main jar!
@@ -1225,13 +1254,15 @@
           res.timeUp
         );
       } else if (res.error === 'no_juice') {
+        unlockAudio();
         audio.playSfx('tap');
       }
       return;
     }
-    audio.playSfx('clink');
     hidePourDock();
     updateGameplayHud();
+    unlockAudio();
+    audio.playSfx('clink');
   }
 
   function pourArmedCupIntoMainBeaker() {
@@ -1252,14 +1283,15 @@
     const pourRes = Core.pourCupIntoMainBeaker(session);
     if (!pourRes.ok) return;
 
-    audio.playSfx('pour');
-    setTimeout(() => audio.stopPour(), 480);
     hidePourDock();
     triggerBeakerPourAnimation(cupColor, cupSize);
     renderMainBeaker(true);
-    renderJuiceShelf(false);
+    updateJuiceShelfStates();
     renderPendingDiscard();
     updateGameplayHud();
+    unlockAudio();
+    audio.playSfx('pour');
+    setTimeout(() => audio.stopPour(), 480);
   }
 
   function hidePourDock() {
@@ -1351,15 +1383,35 @@
     btn.addEventListener('pointerup', endDrag);
     btn.addEventListener('pointercancel', endDrag);
 
-    slot10.addEventListener('click', () => {
-      unlockAudio();
+    let lastSlot10Ptr = 0;
+    let lastSlot5Ptr = 0;
+    const onSlot10Action = () => {
       if (session && session.pendingDiscardCup) handlePlaceUsedGlass(10);
       else if (session && session.used10mlCount > 0) onPickMeasuringGlass(10, true);
-    });
-    slot5.addEventListener('click', () => {
       unlockAudio();
+    };
+    const onSlot5Action = () => {
       if (session && session.pendingDiscardCup) handlePlaceUsedGlass(5);
       else if (session && session.used5mlCount > 0) onPickMeasuringGlass(5, true);
+      unlockAudio();
+    };
+    slot10.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      lastSlot10Ptr = performance.now();
+      onSlot10Action();
+    });
+    slot10.addEventListener('click', () => {
+      if (performance.now() - lastSlot10Ptr < 450) return;
+      onSlot10Action();
+    });
+    slot5.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      lastSlot5Ptr = performance.now();
+      onSlot5Action();
+    });
+    slot5.addEventListener('click', () => {
+      if (performance.now() - lastSlot5Ptr < 450) return;
+      onSlot5Action();
     });
   }
 
@@ -1644,9 +1696,18 @@
       hidePourDock();
       updateGameplayHud();
     });
+    let lastMainBeakerPtr = 0;
     $('btn-pour-tap').addEventListener('click', onTapToPour);
     $('btn-pour-use').addEventListener('click', onMainBeakerTap);
-    $('btn-main-beaker').addEventListener('click', onMainBeakerTap);
+    $('btn-main-beaker').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      lastMainBeakerPtr = performance.now();
+      onMainBeakerTap();
+    });
+    $('btn-main-beaker').addEventListener('click', () => {
+      if (performance.now() - lastMainBeakerPtr < 450) return;
+      onMainBeakerTap();
+    });
     $('btn-submit-mix').addEventListener('click', onSubmitMix);
     initPendingGlassDrag();
 

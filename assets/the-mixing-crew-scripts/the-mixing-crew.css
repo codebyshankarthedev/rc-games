@@ -448,7 +448,7 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 6px 8px;
+  padding: 7px 10px;
   text-align: center;
 }
 .crew-name-bg {
@@ -895,12 +895,15 @@ html, body {
   align-items: flex-end;
   justify-content: center;
   touch-action: manipulation;
-  transition: transform 0.1s ease, filter 0.1s ease;
+  will-change: transform;
 }
-.jar-btn:active { transform: scale(0.93); }
+.jar-btn:active { transform: scale(0.95); }
 .jar-btn.is-selected {
-  filter: drop-shadow(0 0 8px #fde047) drop-shadow(0 0 14px rgba(253, 224, 71, 0.9));
   transform: translateY(-4px);
+}
+.jar-btn.is-selected .shelf-jar-wrap {
+  box-shadow: 0 0 0 2.5px #fde047, 0 0 14px rgba(253, 224, 71, 0.92);
+  border-radius: 12px;
 }
 .jar-btn.is-done { opacity: 0.52; filter: saturate(0.45); }
 .jar-btn.is-done::after {
@@ -1053,10 +1056,14 @@ html, body {
   align-items: center;
   justify-content: center;
   background: transparent;
-  transition: border-color 0.1s ease, background 0.1s ease, transform 0.1s ease;
   cursor: pointer;
   touch-action: manipulation;
   flex-shrink: 0;
+}
+.used-slot::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
 }
 .used-slot-10 { width: clamp(50px, 14.8vw, 66px); height: clamp(28px, 8.2vw, 37px); }
 .used-slot-5 { width: clamp(36px, 10.6vw, 46px); height: clamp(21px, 6vw, 27px); }
@@ -1174,10 +1181,15 @@ html, body {
   cursor: pointer;
   padding: 0;
   touch-action: manipulation;
-  transition: transform 0.08s ease;
+  will-change: transform;
   flex-shrink: 0;
 }
-.new-cup-btn:active { transform: scale(0.94); }
+.new-cup-btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px -4px;
+}
+.new-cup-btn:active { transform: scale(0.95); }
 .new-cup-10 { width: clamp(56px, 16.2vw, 68px); height: clamp(96px, 26vw, 118px); }
 .new-cup-5 { width: clamp(48px, 14vw, 58px); height: clamp(86px, 23.5vw, 106px); }
 .new-cup-btn img {
@@ -1193,20 +1205,38 @@ html, body {
 .ghost-3 { bottom: 20px; z-index: 3; opacity: 0.46; }
 .ghost-4 { bottom: 30px; z-index: 2; opacity: 0.34; }
 .ghost-5 { bottom: 40px; z-index: 1; opacity: 0.22; }
-.new-cup-btn.is-pulse .cup-front { filter: drop-shadow(0 0 8px #fde047); animation: tmcPulse 1s infinite; }
-.new-cup-btn.is-armed-green .cup-front,
-.used-slot.is-armed-green {
-  filter: drop-shadow(0 0 5px #4ade80) drop-shadow(0 0 14px rgba(34, 197, 94, 0.96)) !important;
-  transform: translateY(-4px) scale(1.05);
-  animation: tmcGreenGlow 0.9s ease-in-out infinite;
+.new-cup-btn.is-pulse::before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  bottom: -2px;
+  height: 58%;
+  border-radius: 10px 10px 14px 14px;
+  box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.85), 0 0 12px rgba(253, 224, 71, 0.55);
+  pointer-events: none;
+  z-index: 4;
+}
+.new-cup-btn.is-armed-green .cup-front {
+  transform: translateY(-4px) scale(1.04);
+}
+.new-cup-btn.is-armed-green::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  bottom: -2px;
+  height: 60%;
+  border-radius: 10px 10px 14px 14px;
+  background: radial-gradient(circle at 50% 60%, rgba(74, 222, 128, 0.38), transparent 72%);
+  box-shadow: 0 0 0 3px #4ade80, 0 0 16px rgba(34, 197, 94, 0.96);
+  pointer-events: none;
+  z-index: 6;
 }
 .used-slot.is-armed-green {
   border-color: #4ade80 !important;
-  background: rgba(34, 197, 94, 0.25) !important;
-}
-@keyframes tmcGreenGlow {
-  0%, 100% { filter: drop-shadow(0 0 5px #4ade80) drop-shadow(0 0 12px rgba(34, 197, 94, 0.88)); }
-  50% { filter: drop-shadow(0 0 8px #86efac) drop-shadow(0 0 18px rgba(74, 222, 128, 1)); }
+  background: rgba(34, 197, 94, 0.28) !important;
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.9);
 }
 
 .game-bottom-bar {
