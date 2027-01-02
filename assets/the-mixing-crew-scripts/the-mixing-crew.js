@@ -121,10 +121,86 @@
       stopGameLoop();
       audio.playBgm('menu', 300);
       renderHome();
+    } else if (name === 'status') {
+      stopGameLoop();
+      audio.playBgm('menu', 300);
+      requestAnimationFrame(() => fitCrewCardsEqual($('status-crew-row')));
     } else if (name !== 'game' && name !== 'checklist') {
       stopGameLoop();
       audio.playBgm('menu', 300);
     }
+  }
+
+  /**
+   * Scales player name + empID fonts UNIFORMLY across all crew cards in a row
+   * so every player box keeps identical dimensions with clean inner padding and zero overflow.
+   */
+  function fitCrewCardsEqual(container) {
+    if (!container) return;
+    const cols = container.querySelectorAll('.crew-member').length || 3;
+    const cards = Array.from(container.querySelectorAll('.crew-name-card'));
+    const names = Array.from(container.querySelectorAll('.emp-name'));
+    const ids = Array.from(container.querySelectorAll('.emp-id'));
+    if (!cards.length || !names.length) return;
+
+    let namePx = cols >= 4 ? 14.5 : 17.5;
+    const minPx = cols >= 4 ? 10.5 : 12.0;
+
+    names.forEach((n) => {
+      n.style.whiteSpace = 'nowrap';
+      n.style.fontSize = `${namePx}px`;
+    });
+
+    const fitsAllSingleLine = () => names.every((n, i) => {
+      const avail = Math.max(40, (cards[i] ? cards[i].clientWidth : n.parentElement.clientWidth) - 16);
+      return n.scrollWidth <= avail;
+    });
+
+    while (namePx > minPx && !fitsAllSingleLine()) {
+      namePx -= 0.5;
+      names.forEach((n) => { n.style.fontSize = `${namePx}px`; });
+    }
+
+    // If any ultra-long name still needs 2 lines, wrap evenly across cards with uniform container stretch
+    if (!fitsAllSingleLine()) {
+      names.forEach((n) => {
+        n.style.whiteSpace = 'normal';
+        n.style.lineHeight = '1.06';
+      });
+    }
+
+    const idPx = Math.max(10.5, Math.min(cols >= 4 ? 12.5 : 14.5, Math.round((namePx * 0.82) * 2) / 2));
+    ids.forEach((idEl) => { idEl.style.fontSize = `${idPx}px`; });
+  }
+
+  function fitStpListText() {
+    const list = $('stp-modal-list');
+    if (!list) return;
+    const items = Array.from(list.querySelectorAll('li'));
+    if (!items.length) return;
+    let sz = 14.5;
+    items.forEach((li) => { li.style.fontSize = `${sz}px`; });
+    const overflows = () => items.some((li) => {
+      const nameSpan = li.querySelector('.stp-name');
+      return li.scrollWidth > li.clientWidth + 1 || (nameSpan && nameSpan.scrollWidth > nameSpan.clientWidth + 1);
+    });
+    while (sz > 11 && overflows()) {
+      sz -= 0.5;
+      items.forEach((li) => { li.style.fontSize = `${sz}px`; });
+    }
+  }
+
+  function fitJarLabels(shelf) {
+    if (!shelf) return;
+    const labels = Array.from(shelf.querySelectorAll('.shelf-jar-label'));
+    labels.forEach((lab) => {
+      let sz = 13.0;
+      lab.style.fontSize = `${sz}px`;
+      while (sz > 9.5 && (lab.scrollHeight > lab.clientHeight + 1 || lab.scrollWidth > lab.clientWidth + 1)) {
+        sz -= 0.5;
+        lab.style.fontSize = `${sz}px`;
+      }
+    });
   }
 
   function unlockAudio() {
@@ -351,6 +427,7 @@
   function renderCrewMembers(container, team, activeEmpId, mode) {
     container.innerHTML = '';
     if (!team) return;
+    container.style.setProperty('--crew-cols', String(team.members.length || 3));
     const renderMode = mode || 'home';
     const currentTurnId = team.completed ? null : team.members[team.currentTurnIndex];
 
@@ -418,6 +495,7 @@
       `;
       container.appendChild(col);
     });
+    requestAnimationFrame(() => fitCrewCardsEqual(container));
   }
 
   function renderHome() {
@@ -844,6 +922,7 @@
     $('stp-bar').classList.add('is-open');
     $('juice-shelf').classList.add('is-blurred');
     $('shelf-blur-scrim').classList.remove('hidden');
+    requestAnimationFrame(fitStpListText);
     updateStpModalTimer();
   }
 
@@ -886,18 +965,17 @@
       btn.className = 'jar-btn' + (isSelected ? ' is-selected' : '') + (isDone ? ' is-done' : '');
       btn.setAttribute('data-juice-id', j.id);
       btn.setAttribute('aria-label', j.name);
-      const isLong = j.name.length > 20 || j.name.split(/\s+/).some((w) => w.length >= 9);
       btn.innerHTML = `
-        <div class="css-jar" style="--jar-top:${j.topColor};--jar-mid:${j.color};" aria-hidden="true">
-          <div class="css-jar-rim"></div>
-          <div class="css-jar-liquid"></div>
-          <div class="css-jar-gloss"></div>
-          <div class="css-jar-label${isLong ? ' is-long' : ''}">${j.name}</div>
+        <div class="shelf-jar-wrap" style="--jar-top:${j.topColor};--jar-mid:${j.color};" aria-hidden="true">
+          <img src="${assetUrl('assets/the-mixing-crew-assets/tmc-page-4-gameplay/tmc-shelf-jar.webp')}" alt="" class="shelf-jar-img" draggable="false">
+          <div class="shelf-jar-tint"></div>
+          <div class="shelf-jar-label"><span>${j.name}</span></div>
         </div>
       `;
       btn.addEventListener('click', () => onJuiceTap(j.id));
       shelf.appendChild(btn);
     });
+    requestAnimationFrame(() => fitJarLabels(shelf));
   }
 
   /**
@@ -1541,8 +1619,26 @@
       updateGameplayHud();
     });
 
-    $('btn-new-10').addEventListener('click', () => onPickMeasuringGlass(10, false));
-    $('btn-new-5').addEventListener('click', () => onPickMeasuringGlass(5, false));
+    let lastNew10Ptr = 0;
+    let lastNew5Ptr = 0;
+    $('btn-new-10').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      lastNew10Ptr = performance.now();
+      onPickMeasuringGlass(10, false);
+    });
+    $('btn-new-10').addEventListener('click', () => {
+      if (performance.now() - lastNew10Ptr < 450) return;
+      onPickMeasuringGlass(10, false);
+    });
+    $('btn-new-5').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      lastNew5Ptr = performance.now();
+      onPickMeasuringGlass(5, false);
+    });
+    $('btn-new-5').addEventListener('click', () => {
+      if (performance.now() - lastNew5Ptr < 450) return;
+      onPickMeasuringGlass(5, false);
+    });
     $('btn-pour-cancel').addEventListener('click', () => {
       if (session) session.activeCup = null;
       hidePourDock();
@@ -1595,11 +1691,24 @@
     $('btn-ranking-home').addEventListener('click', () => { unlockAudio(); audio.playSfx('tap'); showScreen('home'); });
     $('btn-already-home').addEventListener('click', () => { unlockAudio(); audio.playSfx('tap'); showScreen('home'); });
 
-    window.addEventListener('resize', syncViewportHeight);
-    window.addEventListener('orientationchange', syncViewportHeight);
-    if (window.visualViewport) window.visualViewport.addEventListener('resize', syncViewportHeight);
-    document.addEventListener('fullscreenchange', syncFullscreenBtn);
-    document.addEventListener('webkitfullscreenchange', syncFullscreenBtn);
+    const handleResize = () => {
+      syncViewportHeight();
+      fitCrewCardsEqual($('home-crew-row'));
+      fitCrewCardsEqual($('status-crew-row'));
+      fitJarLabels($('juice-shelf'));
+      fitStpListText();
+    };
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('orientationchange', handleResize);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', handleResize);
+    document.addEventListener('fullscreenchange', () => {
+      syncFullscreenBtn();
+      setTimeout(handleResize, 60);
+    });
+    document.addEventListener('webkitfullscreenchange', () => {
+      syncFullscreenBtn();
+      setTimeout(handleResize, 60);
+    });
   }
 
   // ==================== BOOT ====================

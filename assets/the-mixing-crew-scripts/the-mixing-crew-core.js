@@ -66,6 +66,7 @@
       'assets/the-mixing-crew-assets/tmc-page-4-gameplay/tmc-beaker-placeholder.webp',
       'assets/the-mixing-crew-assets/tmc-page-4-gameplay/tmc-10-ml-glassware-new.webp',
       'assets/the-mixing-crew-assets/tmc-page-4-gameplay/tmc-10-ml-glassware-used.webp',
+      'assets/the-mixing-crew-assets/tmc-page-4-gameplay/tmc-shelf-jar.webp',
       'assets/the-mixing-crew-assets/tmc-page-4-gameplay/tmc-5-ml-glassware-new.webp',
       'assets/the-mixing-crew-assets/tmc-page-4-gameplay/tmc-5-ml-glassware-used.webp',
       'assets/the-mixing-crew-assets/tmc-page-4-gameplay/tmc-stp-panel.webp',
