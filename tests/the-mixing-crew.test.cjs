@@ -91,6 +91,7 @@ test('Dynamic Randomized & Activity-Ready 22-Employee Schedule (§1, §5.6, §9)
   assert.equal(new Set(chkLabels3).size, 9, 'All 9 checklist labels in a 3-player team must be unique');
   for (const empId of team3.members) {
     assert.equal(team3.memberStps[empId].reduce((a, s) => a + s.targetMl, 0), 30);
+    assert.ok(team3.memberStps[empId].every((s) => s.targetMl % 5 === 0), 'STP targets must use exact 5/10 ml multiples');
   }
 
   assert.equal(team4.shelfJuiceIds.length, 12);
@@ -101,6 +102,7 @@ test('Dynamic Randomized & Activity-Ready 22-Employee Schedule (§1, §5.6, §9)
   assert.equal(new Set(chkLabels4).size, 12, 'All 12 checklist labels in a 4-player team must be unique');
   for (const empId of team4.members) {
     assert.equal(team4.memberStps[empId].reduce((a, s) => a + s.targetMl, 0), 25);
+    assert.ok(team4.memberStps[empId].every((s) => s.targetMl % 5 === 0), 'STP targets must use exact 5/10 ml multiples');
   }
 });
 
@@ -151,8 +153,9 @@ test('Tap-to-Pour, -10s Penalties, Glassware Placement, Contamination After Subm
   assert.equal(Math.round(t0 - s.timeRemaining), 10);
 
   const stp0 = s.stps[0];
+  const exactCup0 = stp0.targetMl >= 10 ? 10 : 5;
   assert.equal(Core.selectJuiceBeaker(s, stp0.juiceId).ok, true);
-  assert.equal(Core.selectMeasuringGlass(s, 10).ok, true);
+  assert.equal(Core.selectMeasuringGlass(s, exactCup0).ok, true);
 
   const t1 = s.timeRemaining;
   const badPour = Core.tapPourIntoCup(s, 1);
@@ -160,35 +163,56 @@ test('Tap-to-Pour, -10s Penalties, Glassware Placement, Contamination After Subm
   assert.equal(badPour.error, 'wrong_measure');
   assert.equal(Math.round(t1 - s.timeRemaining), 10);
 
-  const expected0 = Math.min(10, stp0.targetMl - stp0.pouredMl);
-  assert.equal(Core.tapPourIntoCup(s, expected0).ok, true);
+  assert.equal(Core.tapPourIntoCup(s, exactCup0).ok, true);
   assert.equal(Core.pourCupIntoMainBeaker(s).ok, true);
   assert.ok(s.pendingDiscardCup);
 
   const t2 = s.timeRemaining;
-  const badSlot = Core.placeUsedGlass(s, 5);
+  const badSlot = Core.placeUsedGlass(s, exactCup0 === 10 ? 5 : 10);
   assert.equal(badSlot.ok, false);
   assert.equal(badSlot.error, 'bad_practice');
   assert.equal(Math.round(t2 - s.timeRemaining), 10);
 
-  assert.equal(Core.placeUsedGlass(s, 10).ok, true);
-  assert.equal(s.used10mlCount, 1);
+  assert.equal(Core.placeUsedGlass(s, exactCup0).ok, true);
+  if (exactCup0 === 10) assert.equal(s.used10mlCount, 1);
+  else assert.equal(s.used5mlCount, 1);
 
   // Contamination caught ONLY after Submit
   const sContam = Core.createGameplaySession(team, empId, { deterministic: true });
   Core.tickGameplay(sContam, 5.1);
+  const c0Size = sContam.stps[0].targetMl >= 10 ? 10 : 5;
+  const c1Size = sContam.stps[1].targetMl >= c0Size ? c0Size : 5;
   Core.selectJuiceBeaker(sContam, sContam.stps[0].juiceId);
-  Core.selectMeasuringGlass(sContam, 10);
-  Core.tapPourIntoCup(sContam, Math.min(10, sContam.stps[0].targetMl));
+  Core.selectMeasuringGlass(sContam, c0Size);
+  Core.tapPourIntoCup(sContam, c0Size);
   Core.pourCupIntoMainBeaker(sContam);
-  Core.placeUsedGlass(sContam, 10);
+  Core.placeUsedGlass(sContam, c0Size);
   Core.selectJuiceBeaker(sContam, sContam.stps[1].juiceId);
-  Core.selectMeasuringGlass(sContam, 10, { reuseUsed: true });
+  Core.selectMeasuringGlass(sContam, c0Size, { reuseUsed: true });
   assert.equal(sContam.usedContaminatedGlass, true);
   assert.equal(sContam.phase, 'playing');
-  Core.tapPourIntoCup(sContam, Math.min(10, sContam.stps[1].targetMl));
-  Core.pourCupIntoMainBeaker(sContam);
-  Core.placeUsedGlass(sContam, 10);
+  if (c1Size === c0Size) {
+    Core.tapPourIntoCup(sContam, c0Size);
+    Core.pourCupIntoMainBeaker(sContam);
+    Core.placeUsedGlass(sContam, c0Size);
+  } else {
+    // Even if 5 ml target fails exact 10 ml check, force contaminated completion path using exact cup + submit check:
+    Core.selectMeasuringGlass(sContam, c1Size);
+    Core.tapPourIntoCup(sContam, c1Size);
+    Core.pourCupIntoMainBeaker(sContam);
+    Core.placeUsedGlass(sContam, c1Size);
+  }
+  // Finish remaining STPs cleanly so submitMix reaches contamination check
+  for (const stp of sContam.stps) {
+    while (!stp.done) {
+      Core.selectJuiceBeaker(sContam, stp.juiceId);
+      const sz = (stp.targetMl - stp.pouredMl) >= 10 ? 10 : 5;
+      Core.selectMeasuringGlass(sContam, sz);
+      Core.tapPourIntoCup(sContam, sz);
+      Core.pourCupIntoMainBeaker(sContam);
+      Core.placeUsedGlass(sContam, sz);
+    }
+  }
   const subRes = Core.submitMix(sContam);
   assert.equal(subRes.error, 'contamination');
   assert.equal(subRes.retry, true);

@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="the-mixing-crew.css?v=18">
+  <link rel="stylesheet" href="the-mixing-crew.css?v=20">
 </head>
 <body data-screen="title">
   <!-- Portrait-Only Orientation Blocker -->
@@ -53,10 +53,9 @@
       <div class="scene-core">
         <img src="../the-mixing-crew-assets/tmc-page-1-title/tmc-page-1-title-bg.webp" alt="The Mixing Crew" class="bg-full">
         <div class="title-controls">
-          <div class="employee-card" id="title-employee-card">
-            <label for="employee-select" class="employee-label">Select Employee</label>
-            <select id="employee-select" class="employee-select" aria-label="Select your employee name"></select>
-          </div>
+          <button type="button" class="img-btn title-next-btn hidden" id="btn-title-next" title="Next" aria-label="Next">
+            <img src="../the-mixing-crew-assets/tmc-next-button.webp" alt="Next">
+          </button>
           <div class="preloader-card" id="preloader-card">
             <div class="preloader-row">
               <span>Preparing Juice Bar…</span>
@@ -64,9 +63,10 @@
             </div>
             <div class="preloader-track"><div class="preloader-fill" id="preloader-fill"></div></div>
           </div>
-          <button type="button" class="img-btn title-next-btn hidden" id="btn-title-next" title="Next" aria-label="Next">
-            <img src="../the-mixing-crew-assets/tmc-next-button.webp" alt="Next">
-          </button>
+          <div class="employee-card" id="title-employee-card">
+            <label for="employee-select" class="employee-label">Select Employee</label>
+            <select id="employee-select" class="employee-select" aria-label="Select your employee name"></select>
+          </div>
         </div>
       </div>
     </section>
@@ -108,22 +108,21 @@
         <div class="recipes-list" id="home-recipes-list" aria-label="Today's Recipes"></div>
 
         <button type="button" class="wa-share-btn hidden" id="btn-home-whatsapp" aria-label="Share status on WhatsApp">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
             <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.79 14.07c-.24.68-1.42 1.31-1.95 1.39-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.19-1.18-1.57-1.18-2.99 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.77-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.59.17.29.75 1.23 1.6 1.99 1.1.98 2.02 1.29 2.31 1.43.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.65-.14.27.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/>
           </svg>
           <span id="home-wa-label">Share on WhatsApp</span>
         </button>
 
+        <button type="button" class="img-btn home-demo-corner" id="btn-home-demo" aria-label="Demo" title="How to Play">
+          <img src="../the-mixing-crew-assets/tmc-page-3-home-page/tmc-demo-button.webp" alt="Demo">
+        </button>
+
         <div class="home-play-wrap">
-          <div class="home-cta-row">
-            <button type="button" class="img-btn home-demo-btn" id="btn-home-demo" aria-label="Demo">
-              <img src="../the-mixing-crew-assets/tmc-page-3-home-page/tmc-demo-button.webp" alt="Demo">
-            </button>
-            <button type="button" class="img-btn home-play-btn" id="btn-home-play" aria-label="Play">
-              <img src="../the-mixing-crew-assets/tmc-page-3-home-page/tmc-play-button.webp" alt="Play">
-            </button>
-          </div>
-          <p class="home-turn-hint" id="home-turn-hint"></p>
+          <button type="button" class="img-btn home-play-btn" id="btn-home-play" aria-label="Play">
+            <img src="../the-mixing-crew-assets/tmc-page-3-home-page/tmc-play-button.webp" alt="Play">
+          </button>
+          <p class="home-turn-hint hidden" id="home-turn-hint"></p>
         </div>
       </div>
     </section>
@@ -135,9 +134,9 @@
 
         <!-- Gameplay World (blurred when fullscreen STP modal is open §5.1) -->
         <div class="gameplay-world" id="gameplay-world">
-          <!-- Top HUD: Centered Timer (matches tmc-page-4-1-a-gameplay-reference.webp) -->
+          <!-- Top HUD: Centered Timer (exact match to tmc-page-4-1-a-gameplay-reference.webp) -->
           <div class="game-hud">
-            <div class="hud-round" id="hud-round">R1/3</div>
+            <div class="hud-round hidden" id="hud-round">R1/3</div>
             <div class="hud-timer" id="hud-timer">
               <img src="../the-mixing-crew-assets/tmc-page-4-gameplay/tmc-timer-panel.webp" alt="" class="hud-timer-bg">
               <span class="hud-timer-text" id="hud-timer-text">02 : 00</span>
@@ -308,6 +307,9 @@
     <section class="screen" id="screen-outcome" aria-label="Outcome">
       <div class="scene-core">
         <img src="" alt="Outcome" class="bg-full" id="outcome-bg-img">
+        <div class="outcome-crew-slot hidden" id="outcome-crew-slot">
+          <div class="crew-row" id="outcome-crew-row"></div>
+        </div>
         <div class="outcome-cta-wrap">
           <button type="button" class="img-btn outcome-cta-btn hidden" id="btn-outcome-retry" aria-label="Retry">
             <img src="../the-mixing-crew-assets/tmc-page-5-right-answer-wrong-answer/tmc-retry-button.webp" alt="Retry">
@@ -394,7 +396,9 @@
     <div class="modal-backdrop hidden" id="modal-penalty" role="dialog" aria-modal="true">
       <div class="penalty-panel-wrap">
         <img src="" alt="Penalty" class="penalty-panel-img" id="penalty-panel-img">
-        <button type="button" class="pill-btn penalty-ok-btn" id="btn-penalty-ok">Continue</button>
+        <button type="button" class="img-btn penalty-ok-btn" id="btn-penalty-ok" aria-label="Continue">
+          <img src="../the-mixing-crew-assets/tmc-page-7-star-ranking-pages/tmc-continue-button.webp" alt="Continue">
+        </button>
       </div>
     </div>
 
@@ -413,8 +417,8 @@
   </main>
 
   <script src="../shared/rc-media-preloader.js?v=1"></script>
-  <script src="the-mixing-crew-core.js?v=13"></script>
+  <script src="the-mixing-crew-core.js?v=15"></script>
   <script src="the-mixing-crew-audio.js?v=1"></script>
-  <script src="the-mixing-crew.js?v=17"></script>
+  <script src="the-mixing-crew.js?v=18"></script>
 </body>
 </html>

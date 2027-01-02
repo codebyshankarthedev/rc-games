@@ -195,10 +195,22 @@
     if (cb) cb();
   }
 
-  function showOutcomePage(bgImg, buttonType, onAction) {
+  function showOutcomePage(bgImg, buttonType, onAction, opts) {
     $('outcome-bg-img').src = assetUrl(bgImg);
     $('btn-outcome-retry').classList.toggle('hidden', buttonType !== 'retry');
     $('btn-outcome-next').classList.toggle('hidden', buttonType !== 'next');
+    const crewSlot = $('outcome-crew-slot');
+    const crewRow = $('outcome-crew-row');
+    if (crewSlot && crewRow) {
+      if (opts && opts.crewMode && activeTeamId) {
+        const team = Core.getTeamById(appState, activeTeamId);
+        renderCrewMembers(crewRow, team, appState.activeEmployeeId, opts.crewMode);
+        crewSlot.classList.remove('hidden');
+      } else {
+        crewRow.innerHTML = '';
+        crewSlot.classList.add('hidden');
+      }
+    }
     outcomeCallback = typeof onAction === 'function' ? onAction : null;
     showScreen('outcome');
   }
@@ -337,10 +349,17 @@
   }
 
   // ==================== PAGE 3: HOME ====================
-  function renderCrewMembers(container, team, activeEmpId) {
+  function renderCrewMembers(container, team, activeEmpId, mode) {
     container.innerHTML = '';
     if (!team) return;
+    const renderMode = mode || 'home';
     const currentTurnId = team.completed ? null : team.members[team.currentTurnIndex];
+
+    const connector = document.createElement('img');
+    connector.src = assetUrl('assets/the-mixing-crew-assets/tmc-connector-bar.webp');
+    connector.alt = '';
+    connector.className = 'crew-connector-img';
+    container.appendChild(connector);
 
     team.members.forEach((empId) => {
       const emp = Core.getEmployee(empId, appState.employees);
@@ -348,20 +367,54 @@
       const isDone = team.memberStatuses[empId] === 'completed';
       const isMixing = !team.completed && empId === currentTurnId;
 
+      let isGreen = false;
+      let pillImg = '';
+      let showRays = false;
+      let pillAlt = '';
+
+      if (renderMode === 'home') {
+        isGreen = isYou;
+        if (isYou) {
+          pillImg = 'assets/the-mixing-crew-assets/tmc-you-panel.webp';
+          pillAlt = 'You';
+        }
+      } else if (renderMode === 'status') {
+        isGreen = isMixing || isYou;
+        showRays = isMixing || isYou;
+        if (isMixing && !isYou) {
+          pillImg = 'assets/the-mixing-crew-assets/tmc-mixing-panel.webp';
+          pillAlt = 'Mixing';
+        } else if (isYou) {
+          pillImg = 'assets/the-mixing-crew-assets/tmc-you-panel.webp';
+          pillAlt = 'You';
+        } else if (!isDone) {
+          pillImg = 'assets/the-mixing-crew-assets/tmc-waiting-panel.webp';
+          pillAlt = 'Waiting';
+        }
+      } else {
+        isGreen = isDone || isYou;
+        showRays = isYou;
+      }
+
       const col = document.createElement('div');
       col.className = 'crew-member';
-      const stateLabel = isDone ? 'Done ✓' : (isMixing ? 'Mixing' : 'Waiting');
 
       col.innerHTML = `
-        <div class="crew-avatar-wrap ${isYou ? 'is-you' : ''} ${isMixing && !isYou ? 'is-mixing' : ''}">
-          <img src="${assetUrl('assets/the-mixing-crew-assets/tmc-player-icon.webp')}" alt="${emp.name}">
+        <div class="crew-avatar-wrap ${isGreen ? 'is-green' : ''} ${isMixing && !isGreen ? 'is-mixing-ring' : ''}">
+          ${showRays ? '<div class="crew-rays" aria-hidden="true"><span></span><span></span><span></span></div>' : ''}
+          <img src="${assetUrl('assets/the-mixing-crew-assets/tmc-player-base-panel.webp')}" alt="" class="crew-base-img">
+          <div class="crew-avatar-inner">
+            <img src="${assetUrl('assets/the-mixing-crew-assets/tmc-player-icon.webp')}" alt="${emp.name}" class="crew-avatar-icon">
+          </div>
           ${isDone ? `<img src="${assetUrl('assets/the-mixing-crew-assets/tmc-tick.webp')}" alt="Done" class="crew-tick-img">` : ''}
         </div>
-        ${isYou ? '<span class="you-chip">You</span>' : ''}
+        <div class="crew-pill-slot">
+          ${pillImg ? `<img src="${assetUrl(pillImg)}" alt="${pillAlt}" class="crew-status-pill-img">` : ''}
+        </div>
         <div class="crew-name-card">
+          <img src="${assetUrl('assets/the-mixing-crew-assets/tmc-name-panel.webp')}" alt="" class="crew-name-bg">
           <div class="emp-name">${emp.name}</div>
           <div class="emp-id">${emp.id}</div>
-          <div class="emp-state">${stateLabel}</div>
         </div>
       `;
       container.appendChild(col);
@@ -381,7 +434,7 @@
     const activeTeam = activeMix ? Core.getTeamById(appState, activeMix.teamId) : null;
     activeTeamId = activeTeam ? activeTeam.teamId : null;
 
-    renderCrewMembers($('home-crew-row'), activeTeam, empId);
+    renderCrewMembers($('home-crew-row'), activeTeam, empId, 'home');
 
     const listEl = $('home-recipes-list');
     listEl.innerHTML = '';
@@ -389,9 +442,6 @@
     mixes.forEach((mix) => {
       const row = document.createElement('div');
       row.className = `recipe-row is-${mix.uiStatus}`;
-      const beakerImg = mix.teamSize === 4
-        ? 'assets/the-mixing-crew-assets/tmc-page-4-gameplay/tmc-100-ml-beaker.webp'
-        : 'assets/the-mixing-crew-assets/tmc-page-4-gameplay/tmc-90-ml-beaker.webp';
 
       let rightHtml = '';
       if (mix.uiStatus === 'completed') {
@@ -401,16 +451,14 @@
           <img src="${assetUrl('assets/the-mixing-crew-assets/tmc-page-3-home-page/tmc-status-button.webp')}" alt="Status">
         </button>`;
       } else {
-        rightHtml = `<span class="recipe-lock-tag">🔒 Locked</span>`;
+        rightHtml = `<img src="${assetUrl('assets/the-mixing-crew-assets/tmc-page-3-home-page/tmc-locked-panel.webp')}" alt="Locked" class="recipe-lock-img">`;
       }
 
       row.innerHTML = `
+        <img src="${assetUrl('assets/the-mixing-crew-assets/tmc-page-3-home-page/tmc-mix-panel.webp')}" alt="" class="mix-panel-bg">
         <div class="recipe-left">
-          <img src="${assetUrl(beakerImg)}" alt="${mix.beakerCapacity} ml" class="recipe-beaker-mini">
-          <div>
-            <div class="recipe-title">${mix.label}</div>
-            <div class="recipe-meta">${mix.teamSize} players • ${mix.beakerCapacity} ml</div>
-          </div>
+          <div class="recipe-title">${mix.label}</div>
+          <div class="recipe-meta">${mix.teamSize} players • ${mix.beakerCapacity} ml</div>
         </div>
         ${rightHtml}
       `;
@@ -677,7 +725,7 @@
     const statusWaBtn = $('btn-status-whatsapp');
     const statusWaLabel = $('status-wa-label');
 
-    renderCrewMembers($('status-crew-row'), team, empId);
+    renderCrewMembers($('status-crew-row'), team, empId, 'status');
     switchBtn.classList.add('hidden');
     playBtn.classList.add('hidden');
     if (statusWaBtn) statusWaBtn.classList.add('hidden');
@@ -693,7 +741,7 @@
       const nextEmp = Core.getEmployee(currentTurnId, appState.employees);
       const myMix = Core.getEmployeeMixes(appState, empId).find((m) => m.teamId === teamId);
       const mixLabel = myMix ? myMix.label : 'Mix';
-      mainMsg.textContent = `Handed over to ${nextEmp.name}`;
+      mainMsg.textContent = `${nextEmp.name} is mixing next`;
       subMsg.textContent = 'Waiting for remaining crew members.';
       switchBtn.textContent = `Switch to ${nextEmp.name}`;
       switchBtn.classList.remove('hidden');
@@ -712,13 +760,15 @@
       bgImg.src = assetUrl('assets/the-mixing-crew-assets/tmc-page-6-status-pages/tmc-page-6-2-waiting-for-your-turn-page-bg.webp');
       bottomBox.classList.remove('hidden');
       const curEmp = Core.getEmployee(currentTurnId, appState.employees);
-      mainMsg.textContent = `${curEmp.name} is mixing now`;
+      const prevIdx = Math.max(0, team.currentTurnIndex - 1);
+      const prevEmp = Core.getEmployee(team.members[prevIdx], appState.employees);
+      mainMsg.textContent = `Waiting for ${curEmp.name}`;
 
       const updateElapsed = () => {
         if (!team.lastPassAt) {
-          subMsg.textContent = 'Waiting for first turn to complete.';
+          subMsg.textContent = `It's been 0 secs since ${curEmp.name} started mixing.`;
         } else {
-          subMsg.textContent = `Elapsed since last Pass: ${Core.formatElapsedHuman(Date.now() - team.lastPassAt)}`;
+          subMsg.textContent = `It's been ${Core.formatElapsedHuman(Date.now() - team.lastPassAt)} since ${prevEmp.name} passed the mix.`;
         }
       };
       updateElapsed();
@@ -785,7 +835,7 @@
     list.innerHTML = '';
     session.stps.forEach((s) => {
       const li = document.createElement('li');
-      li.innerHTML = `<span class="stp-name">• ${s.juiceName}${s.done ? ' ✓' : ''}</span><span class="stp-ml">${s.targetMl} ml</span>`;
+      li.innerHTML = `<span class="stp-name"><span class="stp-dot" aria-hidden="true"></span><span>${s.juiceName}${s.done ? ' ✓' : ''}</span></span><span class="stp-ml">- ${s.targetMl} ml</span>`;
       list.appendChild(li);
     });
     // Hide View button & countdown completely while shutter is open!
@@ -837,64 +887,14 @@
       btn.className = 'jar-btn' + (isSelected ? ' is-selected' : '') + (isDone ? ' is-done' : '');
       btn.setAttribute('data-juice-id', j.id);
       btn.setAttribute('aria-label', j.name);
-      const isLong = j.name.length > 24;
+      const isLong = j.name.length > 20 || j.name.split(/\s+/).some((w) => w.length >= 9);
       btn.innerHTML = `
-        <svg class="jar-svg" viewBox="5 4 90 123" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="jl-${j.id}" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="${j.topColor}"/>
-              <stop offset="28%" stop-color="${j.color}"/>
-              <stop offset="100%" stop-color="${j.color}"/>
-            </linearGradient>
-            <linearGradient id="jg-${j.id}" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="rgba(255,255,255,0.52)"/>
-              <stop offset="16%" stop-color="rgba(255,255,255,0.08)"/>
-              <stop offset="84%" stop-color="rgba(255,255,255,0.05)"/>
-              <stop offset="100%" stop-color="rgba(255,255,255,0.36)"/>
-            </linearGradient>
-            <linearGradient id="jlab-${j.id}" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#fffdf8" stop-opacity="0.96"/>
-              <stop offset="100%" stop-color="#fae9c8" stop-opacity="0.97"/>
-            </linearGradient>
-            <clipPath id="jc-${j.id}">
-              <path d="M12 20 Q12 28 10 34 L10 112 Q10 125 26 125 L74 125 Q90 125 90 112 L90 34 Q88 28 88 20 Z"/>
-            </clipPath>
-          </defs>
-          <!-- Soft shelf contact shadow -->
-          <ellipse cx="50" cy="126.5" rx="37" ry="4.5" fill="rgba(20,8,0,0.42)"/>
-          <!-- Clear back interior wall of open jar mouth (hollow glass, NO lid!) -->
-          <ellipse cx="50" cy="14" rx="43" ry="8.5" fill="rgba(255,255,255,0.16)"/>
-          <!-- Back half of glass rim behind liquid -->
-          <path d="M7 14 A43 8.5 0 0 1 93 14" fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="3.2"/>
-          <path d="M7 14 A43 8.5 0 0 1 93 14" fill="none" stroke="#3a2012" stroke-width="1.6"/>
-          <!-- Clear glass cylinder body -->
-          <path d="M12 20 Q12 28 10 34 L10 112 Q10 125 26 125 L74 125 Q90 125 90 112 L90 34 Q88 28 88 20 Z"
-            fill="rgba(255,255,255,0.20)"/>
-          <!-- Liquid + bigger cream label inside clipped jar body -->
-          <g clip-path="url(#jc-${j.id})">
-            <rect x="6" y="34" width="88" height="94" fill="url(#jl-${j.id})"/>
-            <ellipse cx="50" cy="34" rx="41" ry="7" fill="${j.topColor}" opacity="0.96"/>
-            <ellipse cx="50" cy="34" rx="33" ry="3.6" fill="rgba(255,255,255,0.34)"/>
-            <!-- Deep rich bottom curve shadow -->
-            <rect x="6" y="114" width="88" height="14" fill="rgba(28,10,0,0.20)"/>
-            <!-- Taller curved cream label band tucked cleanly inside the glass walls -->
-            <path d="M8 45 Q50 50 92 45 L92 108 Q50 113 8 108 Z" fill="url(#jlab-${j.id})"/>
-            <!-- Vertical glossy glass highlights passing OVER liquid & label -->
-            <rect x="13" y="22" width="7.5" height="98" rx="3.75" fill="rgba(255,255,255,0.36)"/>
-            <rect x="81" y="25" width="4.5" height="92" rx="2.25" fill="rgba(255,255,255,0.22)"/>
-            <path d="M12 20 Q12 28 10 34 L10 112 Q10 125 26 125 L74 125 Q90 125 90 112 L90 34 Q88 28 88 20 Z"
-              fill="url(#jg-${j.id})"/>
-          </g>
-          <!-- Front hollow rolled glass lip (open mouth — see right into jar!) -->
-          <path d="M7 14 A43 8.5 0 0 0 93 14" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="3.8" stroke-linecap="round"/>
-          <path d="M7 14 A43 8.5 0 0 0 93 14" fill="none" stroke="#3a2012" stroke-width="1.6" stroke-linecap="round"/>
-          <!-- Rounded thick glass bottom shine -->
-          <path d="M18 119 Q50 125 82 119" fill="none" stroke="rgba(255,255,255,0.70)" stroke-width="2.4" stroke-linecap="round"/>
-          <!-- Crisp outer flared glass sides outline -->
-          <path d="M7 14 Q12 21 10 34 L10 112 Q10 125 26 125 L74 125 Q90 125 90 112 L90 34 Q88 21 93 14"
-            fill="none" stroke="#3a2012" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-        </svg>
-        <div class="jar-label${isLong ? ' is-long' : ''}">${j.name}</div>
+        <div class="css-jar" style="--jar-top:${j.topColor};--jar-mid:${j.color};" aria-hidden="true">
+          <div class="css-jar-rim"></div>
+          <div class="css-jar-liquid"></div>
+          <div class="css-jar-gloss"></div>
+          <div class="css-jar-label${isLong ? ' is-long' : ''}">${j.name}</div>
+        </div>
       `;
       btn.addEventListener('click', () => onJuiceTap(j.id));
       shelf.appendChild(btn);
@@ -1035,22 +1035,25 @@
     }
 
     const guide = $('mix-guide-text');
+    const armedSize = session.activeCup && !session.activeCup.isContaminated ? session.activeCup.size : null;
+    const armedUsedSize = session.activeCup && session.activeCup.isContaminated ? session.activeCup.size : null;
     const needNewGlass = !!(session.selectedJuiceId && !session.activeCup && !session.pendingDiscardCup);
     $('btn-new-10').classList.toggle('is-pulse', needNewGlass);
     $('btn-new-5').classList.toggle('is-pulse', needNewGlass);
+    $('btn-new-10').classList.toggle('is-armed-green', armedSize === 10);
+    $('btn-new-5').classList.toggle('is-armed-green', armedSize === 5);
+    $('used-slot-10').classList.toggle('is-armed-green', armedUsedSize === 10);
+    $('used-slot-5').classList.toggle('is-armed-green', armedUsedSize === 5);
 
     const strip = $('mix-progress-strip');
     if (session.pendingDiscardCup) {
       guide.textContent = `Drag used ${session.pendingDiscardCup.size} ml glass left!`;
       strip.classList.remove('hidden');
-    } else if (session.activeCup && session.activeCup.isFilled) {
-      guide.textContent = 'Tap main beaker to pour juice inside!';
-      strip.classList.remove('hidden');
     } else if (session.activeCup) {
-      guide.textContent = `Select ml & Tap to Pour (${session.activeCup.size} ml)`;
+      guide.textContent = `${session.activeCup.size} ml ready — Tap ${session.activeCup.size} ml again to pour!`;
       strip.classList.remove('hidden');
     } else if (session.selectedJuiceId) {
-      guide.textContent = 'Pick 10 ml or 5 ml fresh glass';
+      guide.textContent = 'Tap 10 ml or 5 ml beaker to measure';
       strip.classList.remove('hidden');
     } else if (session.stps.every((s) => s.done)) {
       guide.textContent = 'All 3 STPs poured! Press Submit.';
@@ -1145,6 +1148,13 @@
   function onPickMeasuringGlass(size, reuseUsed) {
     unlockAudio();
     if (!session || session.phase !== 'playing') return;
+
+    // 2nd tap on the glowing green 10ml/5ml beaker fills/animates straight into the main jar!
+    if (session.activeCup && session.activeCup.size === size && !!session.activeCup.isContaminated === !!reuseUsed) {
+      pourArmedCupIntoMainBeaker();
+      return;
+    }
+
     const res = Core.selectMeasuringGlass(session, size, { reuseUsed });
     if (!res.ok) {
       if (res.error === 'bad_practice') {
@@ -1155,51 +1165,41 @@
       } else if (res.error === 'no_juice') {
         audio.playSfx('tap');
         $('mix-guide-text').textContent = 'Select a juice beaker on the shelf first!';
+        $('mix-progress-strip').classList.remove('hidden');
       }
       return;
     }
     audio.playSfx('clink');
-    openPourDock(res.cup);
+    hidePourDock();
     updateGameplayHud();
   }
 
-  function openPourDock(cup) {
-    const is10 = cup.size === 10;
-    const imgFile = cup.isContaminated
-      ? (is10 ? 'tmc-10-ml-glassware-used.webp' : 'tmc-5-ml-glassware-used.webp')
-      : (is10 ? 'tmc-10-ml-glassware-new.webp' : 'tmc-5-ml-glassware-new.webp');
-
-    $('pour-juice-name').textContent = cup.juiceName;
-    $('pour-cup-img').src = assetUrl(`assets/the-mixing-crew-assets/tmc-page-4-gameplay/${imgFile}`);
-    $('pour-static-badge').textContent = `${cup.size} ml`;
-
-    // Tap-to-Pour discrete ml selector (no slow rising animation inside 10ml/5ml glass!)
-    selectedPourMl = null;
-    const grid = $('ml-chip-grid');
-    grid.innerHTML = '';
-    for (let ml = 1; ml <= cup.size; ml++) {
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'ml-chip';
-      chip.textContent = `${ml}`;
-      chip.addEventListener('click', () => {
-        unlockAudio();
-        audio.playSfx('tap');
-        selectedPourMl = ml;
-        grid.querySelectorAll('.ml-chip').forEach((c) => c.classList.remove('is-picked'));
-        chip.classList.add('is-picked');
-        $('btn-pour-tap').disabled = false;
-        $('btn-pour-tap').textContent = `Tap to Pour ${ml} ml`;
-      });
-      grid.appendChild(chip);
+  function pourArmedCupIntoMainBeaker() {
+    if (!session || session.phase !== 'playing' || !session.activeCup) return;
+    const cup = session.activeCup;
+    const measureRes = Core.tapPourIntoCup(session, cup.size);
+    if (!measureRes.ok) {
+      session.activeCup = null;
+      triggerPenaltyFeedback(
+        'assets/the-mixing-crew-assets/tmc-page-5-right-answer-wrong-answer/tmc-page-5-2-incorrect-measure-level-panel.webp',
+        measureRes.timeUp
+      );
+      return;
     }
 
-    $('btn-pour-tap').disabled = true;
-    $('btn-pour-tap').textContent = 'Tap to Pour';
-    $('btn-pour-tap').classList.remove('hidden');
-    $('btn-pour-use').classList.add('hidden');
-    $('pour-tip').textContent = 'Pick exact ml, then Tap to Pour:';
-    $('pour-dock').classList.remove('hidden');
+    const cupColor = cup.color;
+    const cupSize = cup.size;
+    const pourRes = Core.pourCupIntoMainBeaker(session);
+    if (!pourRes.ok) return;
+
+    audio.playSfx('pour');
+    setTimeout(() => audio.stopPour(), 480);
+    hidePourDock();
+    triggerBeakerPourAnimation(cupColor, cupSize);
+    renderMainBeaker(true);
+    renderJuiceShelf(false);
+    renderPendingDiscard();
+    updateGameplayHud();
   }
 
   function hidePourDock() {
@@ -1209,45 +1209,18 @@
 
   function onTapToPour() {
     unlockAudio();
-    if (!session || !session.activeCup || selectedPourMl === null) return;
-    const res = Core.tapPourIntoCup(session, selectedPourMl);
-    if (!res.ok) {
-      triggerPenaltyFeedback(
-        'assets/the-mixing-crew-assets/tmc-page-5-right-answer-wrong-answer/tmc-page-5-2-incorrect-measure-level-panel.webp',
-        res.timeUp
-      );
-      return;
-    }
-
-    audio.playSfx('success');
-    $('pour-tip').textContent = `${res.measuredMl} ml ready! Pour into main beaker:`;
-    $('btn-pour-tap').classList.add('hidden');
-    $('btn-pour-use').classList.remove('hidden');
-    $('btn-pour-use').textContent = `Pour ${res.measuredMl} ml into Beaker ▶`;
-    renderMainBeaker(false);
-    updateGameplayHud();
+    if (!session || !session.activeCup) return;
+    pourArmedCupIntoMainBeaker();
   }
 
   function onMainBeakerTap() {
     unlockAudio();
     if (!session || session.phase !== 'playing') return;
-    if (!session.activeCup || !session.activeCup.isFilled) {
+    if (!session.activeCup) {
       audio.playSfx('tap');
       return;
     }
-    const cupColor = session.activeCup.color;
-    const cupSize = session.activeCup.size;
-    const res = Core.pourCupIntoMainBeaker(session);
-    if (!res.ok) return;
-
-    audio.playSfx('pour');
-    setTimeout(() => audio.stopPour(), 480);
-    hidePourDock();
-    triggerBeakerPourAnimation(cupColor, cupSize);
-    renderMainBeaker(true); // Animates the newly added liquid layer rising smoothly!
-    renderJuiceShelf(false);
-    renderPendingDiscard();
-    updateGameplayHud();
+    pourArmedCupIntoMainBeaker();
   }
 
   function handlePlaceUsedGlass(slotSize) {
@@ -1427,13 +1400,15 @@
           if (turnRes.starNewlyEarned) showScreen('star');
           else if (turnRes.starAlreadyEarned) showScreen('star-already');
           else openCrewRanking(activeTeamId);
-        }
+        },
+        { crewMode: 'complete' }
       );
     } else {
       showOutcomePage(
         'assets/the-mixing-crew-assets/tmc-page-5-right-answer-wrong-answer/tmc-page-5-7-one-player-portion-complete-bg.webp',
         'next',
-        () => openStatusScreen(activeTeamId)
+        () => openStatusScreen(activeTeamId),
+        { crewMode: 'portion' }
       );
     }
   }

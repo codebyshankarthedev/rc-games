@@ -11,7 +11,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const STORAGE_KEY = 'rc_tmc_state_v4';
+  const STORAGE_KEY = 'rc_tmc_state_v5';
 
   const PLAYER_TIME_LIMIT = 120; // 2 minutes per player (§5.5)
   const PENALTY_SECONDS = 10; // immediate deduction per qualifying mistake (§5.5)
@@ -283,20 +283,21 @@
     { id: 'EMP022', name: 'Divya R', activityScore: 81 }
   ];
 
-  // Clean integer 3-STP splits summing exactly to player target (§5.6)
+  // Clean 5ml/10ml multiple 3-STP splits summing exactly to player target (§5.6)
+  // Players mix using ONLY exact 10 ml and 5 ml measuring beakers!
   const THREE_PLAYER_SPLITS = [
     [15, 10, 5],
-    [14, 10, 6],
-    [12, 10, 8],
-    [15, 9, 6],
-    [13, 10, 7]
+    [10, 10, 10],
+    [20, 5, 5],
+    [15, 5, 10],
+    [10, 15, 5]
   ];
   const FOUR_PLAYER_SPLITS = [
     [10, 10, 5],
-    [12, 8, 5],
-    [10, 9, 6],
-    [10, 8, 7],
-    [11, 9, 5]
+    [15, 5, 5],
+    [5, 10, 10],
+    [5, 15, 5],
+    [10, 5, 10]
   ];
 
   const DEMO_SLIDES = Array.from({ length: 10 }, (_, idx) => (
@@ -540,6 +541,10 @@
                   if (!raw) return createInitialState(today);
                   const parsed = JSON.parse(raw);
                   if (!parsed || parsed.dayKey !== today || !Array.isArray(parsed.formations)) {
+                    return createInitialState(today);
+                  }
+                  const validSplits = parsed.formations.every((f) => f && f.memberStps && Object.values(f.memberStps).every((list) => Array.isArray(list) && list.every((s) => s && Number(s.targetMl) > 0 && Number(s.targetMl) % 5 === 0)));
+                  if (!validSplits) {
                     return createInitialState(today);
                   }
                   return parsed;
@@ -827,7 +832,8 @@
             }
 
             /**
-             * Tap-to-Pour validation (instant fill, no rising liquid animation inside 10ml/5ml glass).
+             * Exact 10 ml / 5 ml beaker validation: cup pours its full capacity (10 or 5)
+             * when <= remaining ml for the selected STP, otherwise triggers wrong_measure (-10s).
              */
               function tapPourIntoCup(session, chosenMl) {
                 if (session.phase !== 'playing' || !session.activeCup) return { ok: false, error: 'no_cup' };
@@ -835,10 +841,10 @@
                 if (cup.state !== 'ready') return { ok: false, error: 'already_filled' };
                 const stp = session.stps.find((s) => s.juiceId === cup.juiceId);
                 const remMl = stp ? (stp.targetMl - stp.pouredMl) : 0;
-                const target = Math.min(cup.size, remMl);
-                const val = Math.round(Number(chosenMl));
+                const val = typeof chosenMl === 'undefined' ? cup.size : Math.round(Number(chosenMl));
+                const validFull = Number.isFinite(val) && val === cup.size && cup.size <= remMl;
 
-                  if (!Number.isFinite(val) || val !== target) {
+                  if (!validFull) {
                     cup.fillMl = 0;
                     cup.state = 'ready';
                     const pen = applyPenalty(session, 'wrong_measure');
@@ -846,16 +852,16 @@
                       ok: false,
                       error: 'wrong_measure',
                       measuredMl: val,
-                      expectedMl: target,
+                      expectedMl: Math.min(cup.size, remMl),
                       message: 'The measured juice level is incorrect.',
                       ...pen
                     };
                   }
 
-                  cup.fillMl = target;
+                  cup.fillMl = cup.size;
                   cup.isFilled = true;
                   cup.state = 'filled';
-                  return { ok: true, cup, measuredMl: target };
+                  return { ok: true, cup, measuredMl: cup.size };
                 }
 
                 function selectFilledCup(session) {
