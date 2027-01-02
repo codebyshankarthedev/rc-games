@@ -81,9 +81,9 @@ test('Dynamic Randomized & Activity-Ready 22-Employee Schedule (§1, §5.6, §9)
   const team3 = state.formations.find((f) => f.teamSize === 3);
   const team4 = state.formations.find((f) => f.teamSize === 4);
   assert.ok(team3 && team4);
-  assert.equal(team3.shelfJuiceIds.length, 12);
+  assert.equal(team3.shelfJuiceIds.length, 10);
   const families3 = new Set(team3.shelfJuiceIds.map((id) => Core.getJuiceById(id).family));
-  assert.equal(families3.size, 6, '12-jar shelf must mix across all 6 families — never all Chocolate');
+  assert.equal(families3.size, 6, '10-jar shelf must mix across all 6 families — never all Chocolate');
   assert.equal(team3.beakerCapacity, 90);
   assert.equal(team3.playerTargetMl, 30);
   assert.equal(Core.getTeamChecklistOptions(team3).length, 9);
@@ -92,9 +92,10 @@ test('Dynamic Randomized & Activity-Ready 22-Employee Schedule (§1, §5.6, §9)
   for (const empId of team3.members) {
     assert.equal(team3.memberStps[empId].reduce((a, s) => a + s.targetMl, 0), 30);
     assert.ok(team3.memberStps[empId].every((s) => s.targetMl % 5 === 0), 'STP targets must use exact 5/10 ml multiples');
+    assert.ok(!team3.memberStps[empId].every((s) => s.targetMl === 10), 'Must mix 5 ml and 10 ml splits — never 10+10+10');
   }
 
-  assert.equal(team4.shelfJuiceIds.length, 12);
+  assert.equal(team4.shelfJuiceIds.length, 10);
   assert.equal(team4.beakerCapacity, 100);
   assert.equal(team4.playerTargetMl, 25);
   assert.equal(Core.getTeamChecklistOptions(team4).length, 12);

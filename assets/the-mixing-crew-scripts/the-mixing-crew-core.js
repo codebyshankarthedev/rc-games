@@ -11,7 +11,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const STORAGE_KEY = 'rc_tmc_state_v5';
+  const STORAGE_KEY = 'rc_tmc_state_v6';
 
   const PLAYER_TIME_LIMIT = 120; // 2 minutes per player (§5.5)
   const PENALTY_SECONDS = 10; // immediate deduction per qualifying mistake (§5.5)
@@ -283,14 +283,14 @@
     { id: 'EMP022', name: 'Divya R', activityScore: 81 }
   ];
 
-  // Clean 5ml/10ml multiple 3-STP splits summing exactly to player target (§5.6)
-  // Players mix using ONLY exact 10 ml and 5 ml measuring beakers!
+  // Clean mixed 5ml/10ml multiple 3-STP splits summing exactly to player target (§5.6)
+  // Always requires BOTH 10 ml and 5 ml beakers (never all 10+10+10)!
   const THREE_PLAYER_SPLITS = [
     [15, 10, 5],
-    [10, 10, 10],
     [20, 5, 5],
     [15, 5, 10],
-    [10, 15, 5]
+    [5, 15, 10],
+    [5, 20, 5]
   ];
   const FOUR_PLAYER_SPLITS = [
     [10, 10, 5],
@@ -361,24 +361,24 @@
       }
 
       /**
-       * Pick a 12-jar shelf pool for a given team from the 150 flavors.
-       * Uses a single confusable family pool (Chocolate / Almond / Pistachio / A-E / F-J / K-O)
-       * so jars look genuinely tricky, just like real QC label verification!
+       * Pick a 10-jar shelf pool (5 per row × 2 rows for large readable labels) across all 6 flavor families.
        */
       function pickShelfPool(teamId, rng) {
-        const families = ['chocolate', 'almond', 'pistachio', 'candyAE', 'candyFJ', 'candyKO'];
+        const families = shuffleArray(['chocolate', 'almond', 'pistachio', 'candyAE', 'candyFJ', 'candyKO'], rng);
         const picked = [];
-        for (const key of families) {
-          const sample = shuffleArray(JUICE_POOLS[key], rng).slice(0, 2);
-          picked.push(...sample);
-        }
+        families.forEach((key, idx) => {
+          const take = idx < 4 ? 2 : 1; // 4×2 + 2×1 = 10 unique jars across all 6 families
+          picked.push(...shuffleArray(JUICE_POOLS[key], rng).slice(0, take));
+        });
         return shuffleArray(picked, rng);
       }
 
-      function buildStpsForMember(teamId, memberEmpId, teamSize, shelfPool, rng) {
+      function buildStpsForMember(teamId, memberEmpId, teamSize, shelfPool, rng, overrideSplit) {
         const splits = teamSize === 4 ? FOUR_PLAYER_SPLITS : THREE_PLAYER_SPLITS;
-        const chosenSplit = splits[Math.floor(rng() * splits.length)];
-        const chosenJuices = shuffleArray(shelfPool, rng).slice(0, 3);
+        const chosenSplit = Array.isArray(overrideSplit) && overrideSplit.length === 3
+          ? overrideSplit.slice()
+          : shuffleArray(splits[Math.floor(rng() * splits.length)], rng);
+        const chosenJuices = shelfPool.length === 3 ? shelfPool.slice() : shuffleArray(shelfPool, rng).slice(0, 3);
         return chosenJuices.map((juice, idx) => ({
           stpId: `${teamId}:${memberEmpId}:${idx + 1}`,
           ownerId: memberEmpId,
@@ -452,15 +452,33 @@
               const teamId = `R${roundNum}-T${tIdx + 1}`;
               const specs = getTeamSpecs(size);
               const shelfPool = pickShelfPool(teamId, rng);
-              // Deal 3 UNIQUE juices per member from one shuffled team pool (0 duplicate checklist labels!)
+              // Deal 3 UNIQUE juices per member from the 10-jar shelf pool (0 duplicate checklist labels!)
               const teamJuiceDeck = shuffleArray(shelfPool, rng);
               const memberStps = {};
               const memberStatuses = {};
               const memberTimes = {};
+              const usedPairs = new Set();
               for (let mi = 0; mi < turnOrder.length; mi++) {
                 const empId = turnOrder[mi];
-                const slice = teamJuiceDeck.slice(mi * 3, mi * 3 + 3);
-                memberStps[empId] = buildStpsForMember(teamId, empId, size, slice.length === 3 ? slice : shelfPool, rng);
+                let slice;
+                let customSplit = null;
+                if (mi < 3 || teamJuiceDeck.length >= 12) {
+                  slice = teamJuiceDeck.slice(mi * 3, mi * 3 + 3);
+                } else {
+                  // 4th player shares 2 juices with earlier players using DIFFERENT ml values so all 12 labels stay unique!
+                  const j9 = teamJuiceDeck[9];
+                  const sharedA = teamJuiceDeck[0];
+                  const sharedB = teamJuiceDeck[3];
+                  slice = [j9, sharedA, sharedB];
+                  const perms = [
+                    [15, 5, 5], [5, 15, 5], [5, 5, 15],
+                    [10, 10, 5], [10, 5, 10], [5, 10, 10]
+                  ];
+                  customSplit = perms.find((p) => !usedPairs.has(`${sharedA.id}|${p[1]}`) && !usedPairs.has(`${sharedB.id}|${p[2]}`)) || perms[0];
+                }
+                const stps = buildStpsForMember(teamId, empId, size, slice.length === 3 ? slice : shelfPool, rng, customSplit);
+                stps.forEach((s) => usedPairs.add(`${s.juiceId}|${s.targetMl}`));
+                memberStps[empId] = stps;
                 memberStatuses[empId] = 'pending';
                 memberTimes[empId] = null;
               }
@@ -543,7 +561,18 @@
                   if (!parsed || parsed.dayKey !== today || !Array.isArray(parsed.formations)) {
                     return createInitialState(today);
                   }
-                  const validSplits = parsed.formations.every((f) => f && f.memberStps && Object.values(f.memberStps).every((list) => Array.isArray(list) && list.every((s) => s && Number(s.targetMl) > 0 && Number(s.targetMl) % 5 === 0)));
+                  const validSplits = parsed.formations.every((f) =>
+                    f &&
+                    Array.isArray(f.shelfJuiceIds) &&
+                    f.shelfJuiceIds.length === 10 &&
+                    f.memberStps &&
+                    Object.values(f.memberStps).every((list) =>
+                      Array.isArray(list) &&
+                      list.length === 3 &&
+                      list.every((s) => s && Number(s.targetMl) > 0 && Number(s.targetMl) % 5 === 0) &&
+                      !list.every((s) => Number(s.targetMl) === 10)
+                    )
+                  );
                   if (!validSplits) {
                     return createInitialState(today);
                   }
@@ -643,9 +672,9 @@
               const o = opts || {};
               const specs = getTeamSpecs(team.teamSize);
               const stps = (team.memberStps[empId] || []).map((s) => Object.assign({}, s, { pouredMl: 0, done: false }));
-              const shelfIds = Array.isArray(team.shelfJuiceIds) && team.shelfJuiceIds.length === 12
+              const shelfIds = Array.isArray(team.shelfJuiceIds) && team.shelfJuiceIds.length >= 10
                 ? team.shelfJuiceIds.slice()
-                : JUICE_CATALOG.slice(0, 12).map((j) => j.id);
+                : JUICE_CATALOG.slice(0, 10).map((j) => j.id);
               const rng = o.deterministic ? createRng(42) : Math.random;
               const beakerOrder = shuffleArray(shelfIds, typeof rng === 'function' ? rng : Math.random);
 

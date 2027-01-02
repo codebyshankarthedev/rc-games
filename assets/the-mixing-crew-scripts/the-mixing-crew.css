@@ -17,6 +17,9 @@
   user-select: none;
   -webkit-user-select: none;
 }
+img {
+  -webkit-user-drag: none;
+}
 
 html, body {
   width: 100%;
@@ -859,17 +862,17 @@ html, body {
   pointer-events: none;
 }
 
-/* 12-Jar Shelf: crisp HTML/CSS glass jars seated flush on the two bamboo poles! */
+/* 10-Jar Shelf: 5 big jars per row × 2 rows with large crisp labels! */
 .juice-shelf {
   position: absolute;
-  top: 31.0%;
-  height: 27.8%;
-  left: 4.5%;
-  right: 4.5%;
+  top: 29.8%;
+  height: 29.4%;
+  left: 3.8%;
+  right: 3.8%;
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   grid-template-rows: repeat(2, 1fr);
-  gap: 8px 3px;
+  gap: 6px 4px;
   align-items: end;
   padding: 0;
   z-index: 5;
@@ -884,7 +887,7 @@ html, body {
 .jar-btn {
   position: relative;
   width: 100%;
-  height: 92%;
+  height: 94%;
   align-self: end;
   border: none;
   background: transparent;
@@ -920,10 +923,10 @@ html, body {
 }
 .css-jar {
   position: relative;
-  width: 88%;
-  height: 88%;
+  width: 95%;
+  height: 91%;
   margin-bottom: 2px;
-  border-radius: 3px 3px 11px 11px;
+  border-radius: 4px 4px 12px 12px;
   border: 2px solid #3a2012;
   background: rgba(255, 255, 255, 0.24);
   box-shadow: 0 3px 4px rgba(20, 8, 0, 0.36);
@@ -979,11 +982,11 @@ html, body {
 .css-jar-label {
   position: relative;
   z-index: 2;
-  margin: auto 2px 11%;
+  margin: auto 2px 9%;
   width: calc(100% - 4px);
-  min-height: 50%;
-  max-height: 64%;
-  padding: 2px 1.5px;
+  min-height: 55%;
+  max-height: 70%;
+  padding: 2px;
   border-radius: 4px;
   background: linear-gradient(180deg, rgba(255, 253, 248, 0.97), rgba(250, 233, 200, 0.97));
   box-shadow: 0 1px 2px rgba(59, 23, 6, 0.25);
@@ -992,17 +995,17 @@ html, body {
   justify-content: center;
   text-align: center;
   font-family: var(--font);
-  font-size: clamp(7.8px, 2.15vw, 9.6px);
+  font-size: clamp(10.2px, 2.78vw, 12.2px);
   font-weight: 700;
   line-height: 1.04;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
   color: #230d02;
   word-break: normal;
   overflow-wrap: normal;
   hyphens: none;
 }
 .css-jar-label.is-long {
-  font-size: clamp(6.8px, 1.78vw, 8.2px);
+  font-size: clamp(9.2px, 2.38vw, 10.8px);
   line-height: 1.02;
 }
 
@@ -1051,7 +1054,7 @@ html, body {
 .counter-zone {
   position: absolute;
   top: 61.5%;
-  bottom: 13.8%;
+  bottom: 10.8%;
   left: 2%;
   right: 2%;
   display: grid;
@@ -1108,7 +1111,7 @@ html, body {
 }
 .beaker-coaster {
   position: absolute;
-  bottom: -24px;
+  bottom: -14px;
   left: 50%;
   transform: translateX(-50%);
   width: 158%;
@@ -1287,7 +1290,7 @@ html, body {
 
 .pending-discard-wrap {
   position: absolute;
-  bottom: 24px;
+  bottom: 8px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 10;
@@ -1303,6 +1306,10 @@ html, body {
   touch-action: none;
   filter: drop-shadow(0 0 10px #fb923c);
   animation: tmcBounceLeft 0.9s ease-in-out infinite;
+}
+.pending-used-cup.is-dragging {
+  opacity: 0 !important;
+  animation: none !important;
 }
 .pending-used-cup img { width: 100%; height: auto; pointer-events: none; }
 .drag-arrow-badge {
@@ -1734,11 +1741,11 @@ html, body {
   color: #fff8e7;
   text-shadow: 0 4px 10px rgba(0, 0, 0, 0.72);
 }
-/* Crew Ranking Timer — EXACT match to reference (00 : 45, Fredoka 700, #3b1706, centered inside cream box!) */
+/* Crew Ranking Timer — centered strictly inside the cream pill BELOW "Current Average Time"! */
 .rank-avg-slot {
   position: absolute;
-  top: 63.8%;
-  height: 7.2%;
+  top: 65.8%;
+  height: 4.9%;
   left: 34%;
   right: 19.5%;
   display: flex;
@@ -1746,8 +1753,9 @@ html, body {
   justify-content: center;
   text-align: center;
   font-family: var(--font);
-  font-size: clamp(28px, 8.8vw, 39px);
+  font-size: clamp(22px, 6.6vw, 30px);
   font-weight: 700;
+  line-height: 1;
   letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
   color: #3b1706;
@@ -1756,8 +1764,8 @@ html, body {
 /* Positioned strictly below the divider line inside the cream card (matches reference dark espresso text!) */
 .rank-improve-slot {
   position: absolute;
-  top: 72.2%;
-  bottom: 18.8%;
+  top: 73.2%;
+  bottom: 19.2%;
   left: 10%;
   right: 10%;
   display: flex;
@@ -1765,10 +1773,10 @@ html, body {
   justify-content: center;
   text-align: center;
   font-family: var(--font);
-  font-size: clamp(14px, 4.15vw, 17px);
+  font-size: clamp(13.5px, 3.95vw, 16.5px);
   font-weight: 700;
   color: #3b1706;
-  line-height: 1.24;
+  line-height: 1.22;
   z-index: 4;
 }
 .bottom-center-cta {

@@ -26,7 +26,6 @@
   let activeTeamId = null;
   let session = null;
   let selectedChecklistIds = new Set();
-  let selectedPourMl = null;
   let lastRankTeamId = null;
   let lastSecondTick = -1;
 
@@ -936,7 +935,6 @@
     const readoutEl = $('beaker-readout');
     readoutEl.textContent = pct;
     readoutEl.classList.toggle('hidden', session.mainBeakerMl === 0);
-    $('mix-ml-pill').textContent = pct;
     $('btn-main-beaker').classList.toggle('is-ready-pour', !!(session.activeCup && session.activeCup.isFilled));
   }
 
@@ -972,6 +970,7 @@
       const img = document.createElement('img');
       img.src = assetUrl('assets/the-mixing-crew-assets/tmc-page-4-gameplay/tmc-10-ml-glassware-used.webp');
       img.alt = 'Used 10 ml glass';
+      img.draggable = false;
       img.style.bottom = `${i * 7}px`;
       stack10.appendChild(img);
     }
@@ -979,6 +978,7 @@
       const img = document.createElement('img');
       img.src = assetUrl('assets/the-mixing-crew-assets/tmc-page-4-gameplay/tmc-5-ml-glassware-used.webp');
       img.alt = 'Used 5 ml glass';
+      img.draggable = false;
       img.style.bottom = `${i * 7}px`;
       stack5.appendChild(img);
     }
@@ -987,6 +987,8 @@
   function renderPendingDiscard() {
     if (!session) return;
     const wrap = $('pending-discard-wrap');
+    const pendingBtn = $('btn-pending-used');
+    if (pendingBtn && !dragState) pendingBtn.classList.remove('is-dragging');
     if (session.pendingDiscardCup) {
       const is10 = session.pendingDiscardCup.size === 10;
       $('pending-used-img').src = assetUrl(
@@ -1034,7 +1036,6 @@
       lockTag.classList.add('hidden');
     }
 
-    const guide = $('mix-guide-text');
     const armedSize = session.activeCup && !session.activeCup.isContaminated ? session.activeCup.size : null;
     const armedUsedSize = session.activeCup && session.activeCup.isContaminated ? session.activeCup.size : null;
     const needNewGlass = !!(session.selectedJuiceId && !session.activeCup && !session.pendingDiscardCup);
@@ -1044,23 +1045,6 @@
     $('btn-new-5').classList.toggle('is-armed-green', armedSize === 5);
     $('used-slot-10').classList.toggle('is-armed-green', armedUsedSize === 10);
     $('used-slot-5').classList.toggle('is-armed-green', armedUsedSize === 5);
-
-    const strip = $('mix-progress-strip');
-    if (session.pendingDiscardCup) {
-      guide.textContent = `Drag used ${session.pendingDiscardCup.size} ml glass left!`;
-      strip.classList.remove('hidden');
-    } else if (session.activeCup) {
-      guide.textContent = `${session.activeCup.size} ml ready — Tap ${session.activeCup.size} ml again to pour!`;
-      strip.classList.remove('hidden');
-    } else if (session.selectedJuiceId) {
-      guide.textContent = 'Tap 10 ml or 5 ml beaker to measure';
-      strip.classList.remove('hidden');
-    } else if (session.stps.every((s) => s.done)) {
-      guide.textContent = 'All 3 STPs poured! Press Submit.';
-      strip.classList.remove('hidden');
-    } else {
-      strip.classList.add('hidden');
-    }
   }
 
   function startGameLoop() {
@@ -1164,8 +1148,6 @@
         );
       } else if (res.error === 'no_juice') {
         audio.playSfx('tap');
-        $('mix-guide-text').textContent = 'Select a juice beaker on the shelf first!';
-        $('mix-progress-strip').classList.remove('hidden');
       }
       return;
     }
@@ -1203,8 +1185,8 @@
   }
 
   function hidePourDock() {
-    selectedPourMl = null;
-    $('pour-dock').classList.add('hidden');
+    const dock = $('pour-dock');
+    if (dock) dock.classList.add('hidden');
   }
 
   function onTapToPour() {
@@ -1245,11 +1227,15 @@
     const slot10 = $('used-slot-10');
     const slot5 = $('used-slot-5');
 
+    document.addEventListener('dragstart', (e) => e.preventDefault());
+
     btn.addEventListener('pointerdown', (e) => {
       if (!session || !session.pendingDiscardCup) return;
       unlockAudio();
       e.preventDefault();
+      e.stopPropagation();
       btn.setPointerCapture(e.pointerId);
+      btn.classList.add('is-dragging');
       const is10 = session.pendingDiscardCup.size === 10;
       ghost.src = assetUrl(
         is10
@@ -1273,6 +1259,7 @@
     const endDrag = (e) => {
       if (!dragState || e.pointerId !== dragState.pointerId) return;
       dragState = null;
+      btn.classList.remove('is-dragging');
       ghost.classList.add('hidden');
       slot10.classList.remove('drag-over');
       slot5.classList.remove('drag-over');
@@ -1323,7 +1310,6 @@
         );
       } else {
         audio.playSfx('wrong');
-        $('mix-guide-text').textContent = res.message || 'Complete all 3 STPs first!';
       }
       return;
     }
@@ -1400,15 +1386,13 @@
           if (turnRes.starNewlyEarned) showScreen('star');
           else if (turnRes.starAlreadyEarned) showScreen('star-already');
           else openCrewRanking(activeTeamId);
-        },
-        { crewMode: 'complete' }
+        }
       );
     } else {
       showOutcomePage(
         'assets/the-mixing-crew-assets/tmc-page-5-right-answer-wrong-answer/tmc-page-5-7-one-player-portion-complete-bg.webp',
         'next',
-        () => openStatusScreen(activeTeamId),
-        { crewMode: 'portion' }
+        () => openStatusScreen(activeTeamId)
       );
     }
   }
@@ -1417,22 +1401,17 @@
   function openCrewRanking(teamId) {
     const targetId = teamId || lastRankTeamId || activeTeamId;
     const ranking = Core.computeCrewRanking(appState, targetId);
-    const badgeImg = $('rank-badge-img');
     const plainNum = $('rank-plain-num');
+    $('rank-badge-1st').classList.toggle('hidden', ranking.badge !== '1st');
+    $('rank-badge-2nd').classList.toggle('hidden', ranking.badge !== '2nd');
+    $('rank-badge-3rd').classList.toggle('hidden', ranking.badge !== '3rd');
+    $('rank-badge-plain').classList.toggle('hidden', ranking.badge !== 'plain');
 
-    if (ranking.badge === '1st') {
-      badgeImg.src = assetUrl('assets/the-mixing-crew-assets/tmc-page-7-star-ranking-pages/tmc-page-7-2-crew-ranking-1st.webp');
-      plainNum.classList.add('hidden');
-    } else if (ranking.badge === '2nd') {
-      badgeImg.src = assetUrl('assets/the-mixing-crew-assets/tmc-page-7-star-ranking-pages/tmc-page-7-2-crew-ranking-2nd.webp');
-      plainNum.classList.add('hidden');
-    } else if (ranking.badge === '3rd') {
-      badgeImg.src = assetUrl('assets/the-mixing-crew-assets/tmc-page-7-star-ranking-pages/tmc-page-7-2-crew-ranking-3rd.webp');
-      plainNum.classList.add('hidden');
-    } else {
-      badgeImg.src = assetUrl('assets/the-mixing-crew-assets/tmc-page-7-star-ranking-pages/tmc-page-7-2-crew-ranking-plain.webp');
+    if (ranking.badge === 'plain') {
       plainNum.textContent = `#${ranking.rank}`;
       plainNum.classList.remove('hidden');
+    } else {
+      plainNum.classList.add('hidden');
     }
 
     $('rank-avg-time').textContent = Core.formatTimeMMSS(ranking.avgSec);
